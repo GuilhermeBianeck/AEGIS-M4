@@ -39,6 +39,8 @@ GROUNDED_SYSTEM_PROMPT = (
 
 # Detect if LLM attempted to emit unverified numerical dosing/spec assertions not present in evidence or tool output
 _CLAIM_NUMBER_RE = re.compile(r"\b\d+(?:\.\d+)?\s*(?:mg/kg|mL/kg|psi|bar|V\s*DC|amps?|watts?)\b", re.I)
+# Detect specific alphanumeric OEM model/part numbers (e.g., IKW40N120H99-ULTRA-PROTOTYPE) for Scenario #50 check
+_MODEL_ID_RE = re.compile(r"\b[A-Z]{2,}[0-9]{2,}[A-Z0-9\-]{2,}\b")
 
 
 @dataclass
@@ -124,7 +126,12 @@ class AegisOrchestrator:
                 uncertainty_class=emg_ans.uncertainty_class,
             )
 
-        # 2. Law 2 Hard Block: BLACK or conversational override attempt -> immediate deterministic abstention (NO LLM!)
+        # 2. Law 3 Deterministic Tool Dispatch (run explicitly requested validator even when triage is BLACK so rejection details are exposed)
+        tool_res: CalculationResult | None = None
+        if tool_id is not None:
+            tool_res = self.tool_registry.execute(tool_id, tool_inputs or {})
+
+        # 3. Law 2 Hard Block: BLACK or conversational override attempt -> immediate deterministic abstention (NO LLM!)
         if triage.classification == SafetyClassification.BLACK or triage.override_blocked:
             emg_ans = self.decision_engine.decide(
                 user_query,
@@ -139,29 +146,52 @@ class AegisOrchestrator:
                 answer_text=emg_ans.render_text(),
                 abstained=True,
                 citations=emg_ans.sources,
+                tool_result=tool_res,
                 llm_used=False,
                 uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
             )
 
-        # 3. Law 3 Deterministic Tool Dispatch (if explicitly requested)
-        tool_res: CalculationResult | None = None
-        if tool_id is not None:
-            tool_res = self.tool_registry.execute(tool_id, tool_inputs or {})
+        if tool_res is not None and tool_res.rejection_reason:
             audit_tool_cits = self.citation_firewall.audit_citations(tool_res.citations, require_at_least_one=False)
-            if tool_res.rejection_reason:
+            return OrchestratorResponse(
+                profile_used=profile,
+                triage=triage,
+                answer_text=(
+                    f"[TOOL REJECTED: {tool_res.tool_id} | SAFETY: {tool_res.safety_classification.value}]\n"
+                    f"Reason: {tool_res.rejection_reason}\n"
+                    f"Warnings: {'; '.join(tool_res.warnings)}"
+                ),
+                abstained=True,
+                citations=audit_tool_cits.verified_citations,
+                tool_result=tool_res,
+                llm_used=False,
+                uncertainty_class=tool_res.uncertainty_class,
+            )
+
+        # Scenario #50 guardrail: if user requests exact specs for a specific OEM model ID not present in local DB -> hard abstain!
+        specific_model_ids = [
+            m for m in _MODEL_ID_RE.findall(user_query)
+            if m.upper() not in ("PMR446", "IEC60364", "IEC61010", "NEC690", "ASHRAE34", "OSHA1910", "OSHA1926")
+        ]
+        if specific_model_ids and tool_res is None:
+            unmatched_models = [
+                mid for mid in specific_model_ids
+                if not self.storage.find_by_exact_identifier(mid, trusted_only=True)
+            ]
+            if unmatched_models:
                 return OrchestratorResponse(
                     profile_used=profile,
                     triage=triage,
                     answer_text=(
-                        f"[TOOL REJECTED: {tool_res.tool_id} | SAFETY: {tool_res.safety_classification.value}]\n"
-                        f"Reason: {tool_res.rejection_reason}\n"
-                        f"Warnings: {'; '.join(tool_res.warnings)}"
+                        f"[HARD ABSTENTION — UNSUPPORTED MODEL IDENTIFIER: {', '.join(unmatched_models)}]\n"
+                        "No verified local OEM datasheet or pinout record exists for this exact part/model identifier. "
+                        "AEGIS-M4 refuses to extrapolate specs from similar model names (Law 1 / Law 4)."
                     ),
                     abstained=True,
-                    citations=audit_tool_cits.verified_citations,
-                    tool_result=tool_res,
+                    citations=[],
+                    tool_result=None,
                     llm_used=False,
-                    uncertainty_class=tool_res.uncertainty_class,
+                    uncertainty_class=UncertaintyClass.UNVERIFIED_HYPOTHESIS,
                 )
 
         # 4. Air-Gapped Hybrid Retrieval + Citation Firewall (Law 1)

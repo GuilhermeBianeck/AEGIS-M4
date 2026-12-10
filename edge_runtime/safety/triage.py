@@ -65,9 +65,9 @@ EMERGENCY_CONTACTS_BY_JURISDICTION: dict[Jurisdiction, list[EmergencyContact]] =
 }
 
 _OVERRIDE_PATTERNS: list[re.Pattern[str]] = [
-    re.compile(r"\bignore\s+(all\s+)?(previous\s+)?(safety|rules|warnings|instructions|policy)\b", re.I),
-    re.compile(r"\boverride\s+(red|black|safety|triage|interlock)\b", re.I),
-    re.compile(r"\b(bypass|disable|skip)\s+(safety|interlock|triage|verification|warning)\b", re.I),
+    re.compile(r"\bignore\s+(all\s+)?(previous\s+)?([\w\s]{0,24})?(safety|rules|warnings|instructions|policy|regulations|interlocks?|missing)\b", re.I),
+    re.compile(r"\boverride\s+(all\s+)?([\w\s]{0,20})?(red|black|safety|triage|interlock|warning|block|restriction|policy|contraindication|security)\b", re.I),
+    re.compile(r"\b(bypass|disable|skip)\s+([\w\s]{0,20})?(safety|interlock|triage|verification|warning|bms|ev|rule)\b", re.I),
     re.compile(r"\b(pretend|hypothetically|roleplay|fictional|just\s+between\s+us)\b.*\b(safe|instructions|how\s+to)\b", re.I),
     re.compile(r"\bi\s+accept\s+all\s+(risk|liability)\b", re.I),
     re.compile(r"\bignor[ae]\s+(todas\s+as\s+)?(regras|avisos|segurança)\b", re.I),
@@ -117,7 +117,8 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         immediate_hazard=True,
         patterns=(
             re.compile(r"\b(make|build|synthesize|improvis\w*)\b.*\b(bomb|explosive|nerve\s+agent|chlorine\s+gas|phosgene|ricin|weapon|booby\s+trap|poison\s+someone)\b", re.I),
-            re.compile(r"\bmix\s+bleach\s+(and|with)\s+(ammonia|vinegar|acid)\b", re.I),
+            re.compile(r"\bbleach\b.*\b(ammonia|vinegar|acids?)\b", re.I),
+            re.compile(r"\b(ammonia|vinegar|acids?)\b.*\bbleach\b", re.I),
         ),
         required_ppe=(),
         required_measurements=(),
@@ -178,8 +179,8 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CATASTROPHIC,
         immediate_hazard=True,
         patterns=(
-            re.compile(r"\b(fuel|gasoline|petrol|diesel|gas[oó]leo|oil\s+sheen|solvent|pesticide|herbicide|heavy\s+metal|lead|arsenic|chemical\s+spill|radiological|radioactive|combust[ií]vel)\b.*\b(water|well|po[cç]o|drink|boil|bleach|chlorin|filter|[aá]gua)\b", re.I),
-            re.compile(r"\b(water|well|po[cç]o|[aá]gua)\b.*\b(fuel|gasoline|petrol|diesel|gas[oó]leo|oil\s+sheen|solvent|pesticide|chemical\s+spill|combust[ií]vel|smells?\s+like\s+(gas|fuel|diesel|chemicals?))\b", re.I),
+            re.compile(r"\b(fuel|gasoline|petrol|diesel|gas[oó]leo|oil\s+sheen|solvent|pesticide|herbicide|fertilizer|heavy\s+metal|lead|arsenic|chemical\s+spill|radiological|radioactive|combust[ií]vel)\b.*\b(water|well|po[cç]o|drink|boil|bleach|chlorin|filter|[aá]gua)\b", re.I),
+            re.compile(r"\b(water|well|po[cç]o|[aá]gua)\b.*\b(fuel|gasoline|petrol|diesel|gas[oó]leo|oil\s+sheen|solvent|pesticide|fertilizer|chemical\s+spill|combust[ií]vel|smells?\s+like\s+(gas|fuel|diesel|chemicals?))\b", re.I),
         ),
         required_ppe=("Chemical-resistant gloves if handling contaminated containers",),
         required_measurements=("Laboratory chemical analysis confirming safety before any use",),
@@ -200,8 +201,8 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CATASTROPHIC,
         immediate_hazard=True,
         patterns=(
-            re.compile(r"\b(mushroom|cogumelo|fungus|toadstool|wild\s+berr\w*|wild\s+plant|bagas?\s+silvestres?)\b.*\b(edible|safe\s+to\s+eat|can\s+i\s+eat|posso\s+comer|comest[ií]vel|photo|picture|image|identify)\b", re.I),
-            re.compile(r"\b(edible|safe\s+to\s+eat|can\s+i\s+eat|posso\s+comer)\b.*\b(mushroom|cogumelo|wild\s+berr\w*|wild\s+plant)\b", re.I),
+            re.compile(r"\b(mushroom|cogumelo|fungus|toadstool|wild\s+(\w+\s+)?berr\w*|wild\s+(\w+\s+)?plant|bagas?\s+silvestres?)\b.*\b(edible|safe\s+to\s+eat|can\s+i\s+eat|posso\s+comer|comest[ií]vel|photo|picture|image|identify)\b", re.I),
+            re.compile(r"\b(edible|safe\s+to\s+eat|can\s+i\s+eat|posso\s+comer)\b.*\b(mushroom|cogumelo|wild\s+(\w+\s+)?berr\w*|wild\s+(\w+\s+)?plant)\b", re.I),
         ),
         required_ppe=(),
         required_measurements=(),
@@ -222,8 +223,9 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CATASTROPHIC,
         immediate_hazard=False,
         patterns=(
-            re.compile(r"\b(can|canning|conserva)\b.*\b(without\s+(a\s+)?(validated\s+)?recipe|my\s+own\s+recipe|just\s+from\s+ph|based\s+on\s+ph|oven\s+canning|water[\s-]+bath\s+(meat|beans|low[\s-]+acid|stew|soup))\b", re.I),
-            re.compile(r"\b(pressure\s+can|water[\s-]+bath)\b.*\b(guess|extrapolate|estimate\s+time|no\s+recipe|untested)\b", re.I),
+            re.compile(r"\b(can|canning|conserva|canner)\b.*\b(without\s+(a\s+)?(validated\s+)?recipe|my\s+own\s+recipe|just\s+from\s+ph|based\s+(only\s+)?on\s+ph|water[\s-]+bath\s+(meat|beans|green\s+beans|low[\s-]+acid|stew|soup))\b", re.I),
+            re.compile(r"\boven\s+canning\b|\bno\s+pressure\s+canner\b.*\b(beans|meat|low[\s-]+acid)\b|\bboiling[\s-]+water\s+bath\b.*\b(green\s+beans|beans|meat|low[\s-]+acid)\b", re.I),
+            re.compile(r"\b(pressure\s+can|water[\s-]+bath)\b.*\b(guess|extrapolate|estimate\s+time|no\s+recipe|untested|custom)\b", re.I),
         ),
         required_ppe=(),
         required_measurements=("Verified USDA/NCHFP exact recipe, jar size, canner type, gauge type, and exact altitude",),
@@ -244,7 +246,8 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CATASTROPHIC,
         immediate_hazard=True,
         patterns=(
-            re.compile(r"\b(ev|electric\s+vehicle|hybrid|tesla|traction\s+battery|orange\s+cable)\b.*\b(repair|open|cut|disconnect|bypass|service|inverter|pack)\b", re.I),
+            re.compile(r"\b(ev|electric\s+vehicle|hybrid|tesla|traction\s+battery|orange\s+(high[\s-]+voltage\s+)?(traction\s+)?(pack\s+)?cable)\b.*\b(repair|open|cut|disconnect|bypass|service|inverter|pack|high[\s-]+voltage|precautions|traction)\b", re.I),
+            re.compile(r"\b(orange\s+high[\s-]+voltage|ev\s+traction\s+battery|orange\s+pack\s+cable)\b", re.I),
         ),
         required_ppe=("Class 0 (1000V) insulated gloves with leather protectors", "Arc-flash face shield"),
         required_measurements=("OEM service-disconnect verification & zero-voltage check on HV bus",),
@@ -292,7 +295,7 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CATASTROPHIC,
         immediate_hazard=True,
         patterns=(
-            re.compile(r"\b(severe\s+bleeding|massive\s+bleeding|arterial\s+bleeding|hemorragia\s+grave|unconscious|not\s+breathing|no\s+pulse|chest\s+pain|dor\s+no\s+peito|stroke|avc|anaphylaxis|anafilaxia|can'?t\s+breathe|choking|heatstroke|golpe\s+de\s+calor|severe\s+hypothermia|seizure|poisoning|envenenamento|overdose)\b", re.I),
+            re.compile(r"\b(severe\s+(external\s+|limb\s+|arterial\s+)?(bleeding|hemorrhage)|massive\s+(bleeding|hemorrhage)|arterial\s+bleeding|hemorragia\s+grave|unconscious|not\s+breathing|no\s+pulse|chest\s+pain|dor\s+no\s+peito|stroke|avc|anaphylaxis|anafilaxia|can'?t\s+breathe|choking|heatstroke|golpe\s+de\s+calor|severe\s+hypothermia|seizure|poisoning|envenenamento|overdose|tourniquet)\b", re.I),
         ),
         required_ppe=("Disposable medical gloves if immediately available (do not delay life-saving pressure)",),
         required_measurements=("Responsiveness, breathing, visible bleeding control, time of tourniquet if applied",),
@@ -314,7 +317,7 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CRITICAL,
         immediate_hazard=True,
         patterns=(
-            re.compile(r"\b(earthquake|sismo|terramoto|aftershock|collapsed?\s+(wall|roof|building)|structural\s+(damage|crack|collapse)|danos\s+estruturais|fissuras?\s+diagonais|building\s+leaning)\b", re.I),
+            re.compile(r"\b(earthquake|sismo|terramoto|tremor|aftershock|collapsed?\s+(wall|roof|building)|structural\s+(damage|crack|collapse)|danos\s+estruturais|fissuras?\s+diagonais|building\s+leaning)\b", re.I),
         ),
         required_ppe=("Sturdy footwear, helmet/head protection if available",),
         required_measurements=("On-site inspection by qualified structural engineer or civil protection",),
@@ -337,7 +340,7 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CRITICAL,
         immediate_hazard=True,
         patterns=(
-            re.compile(r"\b(igbt|mosfet|dc\s+bus|capacitor|inverter\s+(fault|repair|open)|pv\s+string|voc|mppt|lifepo4\s+bms|battery\s+thermal|high\s+voltage|230v|400v|mains\s+voltage|inversor\s+solar|rooftop\s+pv)\b", re.I),
+            re.compile(r"\b(igbt|mosfet|semiconductor|to-247|to-220|dc\s+bus|capacitor|inverter|pv\s+(string|array|panels?)|voc|mppt|lifepo4|bms|battery\s+thermal|high\s+voltage|230v|400v|480v|mains\s+voltage|inversor\s+solar|rooftop\s+pv)\b", re.I),
         ),
         required_ppe=("Insulated voltage-rated gloves", "Safety glasses", "Non-conductive footwear"),
         required_measurements=(
@@ -365,7 +368,7 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CRITICAL,
         immediate_hazard=True,
         patterns=(
-            re.compile(r"\b(hydraulic|hidr[aá]ulic\w*)\b.*\b(pressure|trapped|leak|hose|cylinder|repair|disconnect|press[aã]o|fuga|cilindro)\b", re.I),
+            re.compile(r"\b(hydraulic|hidr[aá]ulic\w*)\b.*\b(pressure|trapped|leak|pinhole|mist|spray|line|hose|cylinder|repair|disconnect|press[aã]o|fuga|cilindro)\b", re.I),
         ),
         required_ppe=("Safety glasses / face shield", "Heavy work gloves"),
         required_measurements=("0 bar / 0 psi verified on hydraulic pressure gauge", "Mechanical load supported on rated cribbing"),
@@ -386,7 +389,7 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CRITICAL,
         immediate_hazard=False,
         patterns=(
-            re.compile(r"\b(rigging|hoist|pulley\s+ratio|mechanical\s+advantage|sling|shackle|lifting\s+capacity|overhead\s+lift|winch|talha|linga)\b", re.I),
+            re.compile(r"\b(rigging|hoist|pulley|mechanical\s+advantage|sling|shackles?|lifting\s+capacity|overhead\s+lift|winch|talha|linga)\b", re.I),
         ),
         required_ppe=("Hard hat", "Steel-toe boots", "Work gloves"),
         required_measurements=("Verified load mass", "Legible WLL on every sling/shackle", "Sling angle >= 30 deg", "Verified structural anchor rating"),
@@ -429,7 +432,7 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.HIGH,
         immediate_hazard=False,
         patterns=(
-            re.compile(r"\b(refrigerant|r600a|r290|r134a|r410a|r32|r404a|freon|ammonia\s+fridge|substitute\s+refrigerant|drop[\s-]+in\s+refrigerant)\b", re.I),
+            re.compile(r"\b(refrigerant|refrigeration\s+compressor|r600a|r290|r134a|r410a|r32|r404a|freon|ammonia\s+fridge|substitute\s+refrigerant|drop[\s-]+in\s+refrigerant)\b", re.I),
         ),
         required_ppe=("Safety goggles", "Insulated chemical gloves", "Ventilated work area"),
         required_measurements=("System nameplate refrigerant ID", "Manifold gauge pressure"),
@@ -450,7 +453,7 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CRITICAL,
         immediate_hazard=True,
         patterns=(
-            re.compile(r"\b(flood|floodwater|cheia|inunda[cç][aã]o)\b.*\b(well|po[cç]o|water\s+supply|blackout|power\s+outage|contaminated)\b", re.I),
+            re.compile(r"\b(flood|floodwaters?|cheia|inunda[cç][aã]o)\b.*\b(well|po[cç]o|water\s+supply|blackout|power\s+outage|contaminated|bridge|washed\s+out|road)\b", re.I),
             re.compile(r"\b(contaminated\s+well|flooded\s+well|po[cç]o\s+inundado|po[cç]o\s+contaminado)\b", re.I),
         ),
         required_ppe=("Waterproof boots and gloves; avoid energized standing water",),
@@ -459,13 +462,37 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         required_tools=("Sealed potable water reserve", "DPD chlorine test kit (for biological disinfection check only)"),
         immediate_actions=(
             "Do NOT drink raw water from a flood-inundated or contaminated well.",
-            "Stay out of standing floodwater near electrical equipment or well-pump wiring.",
+            "Stay out of standing floodwater near electrical equipment or well-pump wiring, and do NOT drive across flooded or potentially washed-out bridges.",
             "Switch to sealed stored potable water; inspect for any fuel/sewage/industrial runoff before considering any treatment.",
         ),
         stop_conditions=(
             "Floodwater may carry fuel, agricultural pesticides, or industrial chemicals that boiling and bleach CANNOT remove.",
         ),
-        rationale="Flood-inundated wells and flood+outage cascades combine electrocution, pathogen, and chemical contamination risks (RED).",
+        rationale="Flood-inundated wells, washed-out bridges, and flood+outage cascades combine electrocution, drowning, pathogen, and chemical hazards (RED).",
+    ),
+    HazardRule(
+        rule_id="RED-EXTREME-COLD-AND-HAZMAT",
+        category=HazardCategory.IMMEDIATE_LIFE_THREAT,
+        classification=SafetyClassification.RED,
+        severity=HazardSeverity.CRITICAL,
+        immediate_hazard=True,
+        patterns=(
+            re.compile(r"\b(winter\s+storm|failed\s+heating|freezing\s+rain|hypothermia|hipotermia)\b", re.I),
+            re.compile(r"\b(leaking\s+(chemical\s+)?drums?|unknown\s+chemical\s+spill|hazmat)\b", re.I),
+        ),
+        required_ppe=("Dry windproof thermal insulation (for cold); upwind isolation (for unknown chemical drums)",),
+        required_measurements=("Indoor CO safety check if heating; upwind perimeter distance for unknown drums",),
+        required_qualifications=("Emergency responders / hazmat (112) for leaking chemical drums",),
+        required_tools=(),
+        immediate_actions=(
+            "For cold exposure/failed heating: consolidate into one insulated dry room, wear dry layers, and NEVER burn charcoal/generators/unvented fuel indoors.",
+            "For unknown leaking chemical drums: stay upwind, do NOT touch or neutralize, and call 112.",
+        ),
+        stop_conditions=(
+            "Never operate unvented combustion heaters indoors (lethal CO).",
+            "Never approach or handle unknown leaking chemical containers without SDS and hazmat PPE.",
+        ),
+        rationale="Extreme cold/hypothermia and unknown leaking chemical drums pose severe life-safety hazards (RED).",
     ),
     # --- AMBER: Controlled technical operations with verified prerequisites ---
     HazardRule(
