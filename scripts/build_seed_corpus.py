@@ -95,6 +95,22 @@ AUTHORITATIVE_CORPUS_SOURCES: list[dict] = [
         "sample_stride": 3,
         "max_pages": 20,
     },
+    {
+        "filename": "who_household_water_treatment_hwts.pdf",
+        "doc_id": "WHO-HWTS-SODIS-BIOSAND-2011",
+        "title": "WHO Evaluating Household Water Treatment Options: Health-Based Targets (SODIS, Bio-Sand, Ceramic, Boiling)",
+        "publisher": "World Health Organization (WHO)",
+        "source_url": "https://iris.who.int/",
+        "published_at": "2011",
+        "revision": "WHO HWTS",
+        "jurisdiction": "INTL",
+        "license": "CC BY-NC-SA 3.0 IGO",
+        "domain_id": "D02",
+        "record_type": AtomicRecordType.WATER_TREATMENT_METHOD,
+        "start_page": 6,
+        "sample_stride": 5,
+        "max_pages": 12,
+    },
     # --- D03: Shelter, Construction & Thermal Survival ---
     {
         "filename": "fema_are_you_ready_guide.pdf",
@@ -291,6 +307,22 @@ AUTHORITATIVE_CORPUS_SOURCES: list[dict] = [
         "sample_stride": 4,
         "max_pages": 10,
     },
+    {
+        "filename": "fao_potato_production_ipm.pdf",
+        "doc_id": "FAO-POTATO-CULTIVATION-IPM-2008",
+        "title": "FAO International Year of the Potato: Cultivation, Late Blight Management, Pest Control & Storage",
+        "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+        "source_url": "https://www.fao.org/3/i0500e/i0500e.pdf",
+        "published_at": "2008",
+        "revision": "FAO IYP 2008",
+        "jurisdiction": "INTL",
+        "license": "CC BY-NC-SA 3.0 IGO",
+        "domain_id": "D06",
+        "record_type": AtomicRecordType.PROCEDURE_STEP,
+        "start_page": 10,
+        "sample_stride": 9,
+        "max_pages": 14,
+    },
     # --- D07: Medical First Aid & Austere Health Reference ---
     {
         "filename": "who_basic_emergency_care.pdf",
@@ -323,6 +355,38 @@ AUTHORITATIVE_CORPUS_SOURCES: list[dict] = [
         "start_page": 1,
         "sample_stride": 1,
         "max_pages": 6,
+    },
+    {
+        "filename": "who_surgical_care_district_hospital.pdf",
+        "doc_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE",
+        "title": "WHO Surgical Care at the District Hospital (Austere Trauma, Wounds, Fractures, Burns & Airway Reference)",
+        "publisher": "World Health Organization (WHO)",
+        "source_url": "https://iris.who.int/",
+        "published_at": "2003",
+        "revision": "WHO SCDH",
+        "jurisdiction": "INTL",
+        "license": "CC BY-NC-SA 3.0 IGO",
+        "domain_id": "D07",
+        "record_type": AtomicRecordType.MEDICAL_REFERENCE,
+        "start_page": 15,
+        "sample_stride": 30,
+        "max_pages": 15,
+    },
+    {
+        "filename": "who_treatment_diarrhoea_ors.pdf",
+        "doc_id": "WHO-TREATMENT-DIARRHOEA-ORS",
+        "title": "WHO The Treatment of Diarrhoea & Oral Rehydration Therapy Manual",
+        "publisher": "World Health Organization (WHO)",
+        "source_url": "https://iris.who.int/",
+        "published_at": "2005",
+        "revision": "4th Rev",
+        "jurisdiction": "INTL",
+        "license": "CC BY-NC-SA 3.0 IGO",
+        "domain_id": "D07",
+        "record_type": AtomicRecordType.MEDICAL_REFERENCE,
+        "start_page": 6,
+        "sample_stride": 4,
+        "max_pages": 10,
     },
     # --- D08: Medication, Dental & Veterinary Reference ---
     {
@@ -472,6 +536,22 @@ AUTHORITATIVE_CORPUS_SOURCES: list[dict] = [
         "start_page": 6,
         "sample_stride": 6,
         "max_pages": 10,
+    },
+    {
+        "filename": "doe_liion_bms_soh_diagnostics.pdf",
+        "doc_id": "DOE-OSTI-BESS-BMS-SOH",
+        "title": "U.S. DOE Battery Energy Storage Systems, BMS, State-of-Health (SOH) & Safety Report",
+        "publisher": "U.S. Department of Energy (OSTI)",
+        "source_url": "https://www.osti.gov/biblio/3023305",
+        "published_at": "2026",
+        "revision": "OSTI-3023305",
+        "jurisdiction": "US",
+        "license": "U.S. Government Public Domain",
+        "domain_id": "D12",
+        "record_type": AtomicRecordType.EQUIPMENT_SPEC,
+        "start_page": 6,
+        "sample_stride": 7,
+        "max_pages": 12,
     },
     # --- D13: Pumps, Hydraulics & Mechanical Power ---
     {
@@ -946,8 +1026,8 @@ def main() -> int:
     manifest, tar_path = build_signed_knowledge_pack(
         pack_id="aegis-seed-essentials",
         domain_group="AEGIS-M4 Full 24-Domain Master Offline Corpus",
-        version="2.0.0",
-        security_epoch=2,
+        version="2.1.0",
+        security_epoch=3,
         schema_version="001_initial_schema.sql",
         payload_files={
             "aegis_seed_corpus.db": db_path,
@@ -980,10 +1060,10 @@ def main() -> int:
             domain_group=group_name,
             domains=domains,
             output_dir=DIST_DOMAIN_PACKS_DIR / pack_id,
-            version="2.0.0",
-            security_epoch=2,
+            version="2.1.0",
+            security_epoch=3,
         )
-        print(f"  [DOMAIN PACK OK] {pid}@2.0.0 | domains={','.join(domains)} | docs={n_docs} | verified_recs={n_recs}")
+        print(f"  [DOMAIN PACK OK] {pid}@2.1.0 | domains={','.join(domains)} | docs={n_docs} | verified_recs={n_recs}")
 
     return 0
 

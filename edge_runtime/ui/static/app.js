@@ -119,6 +119,36 @@
     });
   });
 
+  $("diy-plan-btn").addEventListener("click", async () => {
+    const query = $("ask-query").value.trim();
+    if (!query) return;
+    const resp = await fetch("/api/diy/plan", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query,
+        austere_no_help_mode: $("austere-mode-chk").checked,
+        jurisdiction: $("ask-jurisdiction").value,
+        user_role: $("ask-role").value,
+        language: state.lang,
+      }),
+    });
+    const plan = await resp.json();
+    $("ask-result-card").style.display = "block";
+    $("ask-badges").innerHTML = `
+      <span class="pill pill-${plan.safety_classification}">[${plan.safety_classification}]</span>
+      <span class="pill" style="margin-left:6px">OPEN-WORLD 4-TIER DIY LADDER</span>
+      <span class="pill" style="margin-left:6px">${plan.corpus_gap_logged ? "GAP LOGGED FOR IMPORT" : "CORPUS GROUNDED"}</span>
+    `;
+    $("ask-output").textContent = JSON.stringify(plan, null, 2);
+    $("ask-citations").innerHTML = (plan.supporting_citations || [])
+      .map((c) => `<button type="button" class="citation-link" data-doc="${c.doc_id}">Inspect Source: ${c.doc_id} (${c.section_or_page})</button>`)
+      .join("");
+    document.querySelectorAll(".citation-link").forEach((b) => {
+      b.addEventListener("click", () => inspectSource(b.dataset.doc));
+    });
+  });
+
   async function inspectSource(docId) {
     const resp = await fetch(`/api/library/source/${encodeURIComponent(docId)}`);
     const data = await resp.json();
@@ -243,6 +273,20 @@
     $("photo-inspect-out").textContent = JSON.stringify(data, null, 2);
   });
 
+  $("oem-import-btn").addEventListener("click", async () => {
+    const f = $("oem-pdf-input").files[0];
+    if (!f) return;
+    const fd = new FormData();
+    fd.append("file", f);
+    fd.append("title", $("oem-title").value.trim() || f.name);
+    fd.append("domain_id", $("oem-domain").value);
+    fd.append("equipment_tag", $("oem-tag").value.trim());
+    const resp = await fetch("/api/library/import-manual", { method: "POST", body: fd });
+    const data = await resp.json();
+    $("oem-import-out").style.display = "block";
+    $("oem-import-out").textContent = JSON.stringify(data, null, 2);
+  });
+
   // 5. Calculators
   $("run-pv-btn").addEventListener("click", async () => {
     const resp = await fetch("/api/calculators/pv_cold_voc_calculator", {
@@ -280,6 +324,11 @@
     thermal_heat_loss_calculator: { room_floor_area: { value: 20, unit: "m**2" }, ceiling_height: { value: 2.5, unit: "m" }, indoor_target_temp: { value: 18, unit: "degC" }, outdoor_temp: { value: 2, unit: "degC" }, insulation_grade: "standard_eu_home", occupants: 2, proposed_heat_source: "electric_or_passive" },
     food_ration_nutrition_planner: { adults: 2, children: 1, stored_calories: { value: 45000, unit: "kcal" }, activity_or_climate: "normal", fridge_temp: { value: 3.5, unit: "degC" }, hours_above_4c: 0 },
     agriculture_soil_crop_planner: { crop_key: "potato", plot_area: { value: 50, unit: "m**2" }, portugal_zone: "csa_south", measured_soil_ph: 5.5, soil_texture: "loam" },
+    agronomy_crop_disease_and_ipm: { mode: "disease_pest_triage", crop_key: "potato", observed_symptoms: "dark brown water-soaked blotches white fuzz underside", spray_volume: { value: 10, unit: "liter" }, ambient_temp: { value: 20, unit: "degC" }, available_supplies: ["baking soda", "olive soap"] },
+    fermentation_brine_and_saline_calculator: { mode: "who_homemade_ors", water_volume: { value: 1.0, unit: "liter" } },
+    sodis_and_rainwater_calculator: { mode: "sodis", bottle_material: "clear_pet", bottle_volume: { value: 1.5, unit: "liter" }, turbidity_ntu: 5, sky_condition: "clear_or_partly_cloudy" },
+    diy_soap_saponification_calculator: { oil_type: "olive_oil", oil_mass: { value: 1000, unit: "g" }, alkali_type: "naoh_bar_soap", superfat_pct: 5.0 },
+    ev_bms_soh_diagnostic_evaluator: { vehicle_model: "renault_zoe", pack_voltage: { value: 390, unit: "V" }, aux_12v_voltage: { value: 12.6, unit: "V" }, cell_min_mv: 3710, cell_max_mv: 3732, reported_soh_pct: 72.0, isolation_resistance_kohm: 4500, pe_earth_resistance_ohm: 65 },
     pump_head_power_calculator: { flow_rate: { value: 40, unit: "liter / minute" }, static_head: { value: 25, unit: "m" }, suction_lift_m: 4.0, pipe_length: { value: 50, unit: "m" }, pipe_inner_diameter: { value: 32, unit: "mm" }, pipe_material: "hdpe_pvc" },
     refrigerant_pt_reference: { refrigerant: "R600A", temperature: { value: 25, unit: "degC" } },
     fuel_consumption_planner: { fuel_type: "diesel", rated_power: { value: 5.0, unit: "kW" }, load_fraction: 0.5, fuel_reserve: { value: 40, unit: "liter" }, indoor_or_garage_operation: false, backfeed_wall_outlet: false },
@@ -331,6 +380,10 @@
 
   $("load-crops-ref-btn").addEventListener("click", async () => {
     const resp = await fetch("/api/reference/crops");
+    $("calc-output").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+  $("load-ipm-ref-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/reference/crop-diseases");
     $("calc-output").textContent = JSON.stringify(await resp.json(), null, 2);
   });
   $("load-refrig-ref-btn").addEventListener("click", async () => {

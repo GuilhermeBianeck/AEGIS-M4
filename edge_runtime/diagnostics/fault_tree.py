@@ -782,6 +782,233 @@ def build_seed_fault_trees() -> list[FaultTreeDefinition]:
         ],
     )
 
+    ev_bms_soh_tree = FaultTreeDefinition(
+        tree_id="FT-EV-BMS-SOH-DIAG",
+        version="1.0.0",
+        domain_id="D12",
+        title="EV & Renault Zoe BMS / SOH / Charge Fault Diagnostic Tree (12V OBD-II First, HV Interlock Gated)",
+        equipment_or_hazard="EV Traction BMS / SOH Drift / Chameleon Charger Fault (350-400 V DC Boundary)",
+        safety_classification=SafetyClassification.RED,
+        nodes=[
+            FaultTreeNode(
+                node_id="verify_12v_aux_battery",
+                title="Step 1 (Safe 12V): Measure 12 V Auxiliary Battery Voltage (>= 12.2 V)",
+                instruction="With vehicle OFF and EVSE unplugged, measure the 12 V lead-acid auxiliary battery under the hood. A weak 12 V battery (<12.2 V) triggers cascade false BMS/ABS/traction lockouts on Renault Zoe and most EVs.",
+                safety_classification=SafetyClassification.AMBER,
+                required_tools=["multimeter"],
+                required_ppe=["safety glasses"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="aux_12v_voltage_v",
+                        description="Measured 12 V auxiliary battery resting voltage must be >= 12.2 V (and <= 14.8 V).",
+                        unit="V",
+                        min_value=12.2,
+                        max_value=14.8,
+                        required_tool="multimeter",
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["STOP: Recharge or replace the 12 V auxiliary battery before troubleshooting BMS or clearing DTCs."],
+                citation_doc_id="SAE-J1979-OBD2-ISO6469",
+                citation_section="12V Auxiliary Cascade Check",
+            ),
+            FaultTreeNode(
+                node_id="read_obd_cell_delta_and_isolation",
+                title="Step 2 (Safe 12V OBD-II/CAN): Read Cell-Voltage Spread & HV Isolation Resistance",
+                instruction="Connect verified ELM327 v1.5 / CanZE / DDT4ALL to the cabin 12 V OBD-II port (DO NOT touch orange HV cables). Record HV isolation resistance (>= 500 Ohm/V DC, typically >= 200 kOhm on 400 V pack) and cell spread (max_mV - min_mV).",
+                safety_classification=SafetyClassification.RED,
+                prerequisites=["verify_12v_aux_battery"],
+                required_tools=["OBD-II adapter"],
+                required_ppe=["none (cabin 12V port only)"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="isolation_kohm",
+                        description="OBD-II reported HV isolation resistance must be >= 200 kOhm (>= 500 Ohm/V on 400 V pack).",
+                        unit="kOhm",
+                        min_value=200.0,
+                        max_value=100000.0,
+                        required_tool="OBD-II adapter",
+                        stop_if_out_of_range=True,
+                    ),
+                    EvidenceRequirement(
+                        key="cell_delta_mv",
+                        description="OBD-II reported cell voltage spread (max - min) must be <= 100 mV to rule out severe dead cell.",
+                        unit="mV",
+                        min_value=0.0,
+                        max_value=100.0,
+                        required_tool="OBD-II adapter",
+                        stop_if_out_of_range=True,
+                    ),
+                ],
+                stop_conditions=[
+                    "BLACK STOP if isolation < 40 kOhm (<100 Ohm/V) or any cell < 2500 mV / > 4250 mV — shock/fire hazard; DO NOT charge or reset BMS!",
+                    "RED STOP if cell_delta > 100 mV — physical weak module present; software SOH reset will NOT fix hardware capacity loss.",
+                ],
+                citation_doc_id="SAE-J1979-OBD2-ISO6469",
+                citation_section="ISO 6469 Isolation & Cell Balance",
+            ),
+            FaultTreeNode(
+                node_id="perform_safe_ac_balancing_cycle",
+                title="Step 3 (Non-Invasive): Verify Earth Loop (<=100 Ohm) & Run Slow 100% AC Balancing Cycle",
+                instruction="For Renault Zoe Chameleon AC charging, confirm grounded PE earth loop <= 100 Ohm (bonded neutral-earth on off-grid inverter). Run one continuous slow AC charge (10 A) from ~15% to 100% and leave plugged in 4 hours so passive BMS bleed resistors equalize cells; re-check SOH and usable kWh.",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["read_obd_cell_delta_and_isolation"],
+                required_tools=[],
+                required_ppe=[],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="ac_balancing_cycle_completed",
+                        description="Slow AC 100% + 4h passive balancing cycle completed and OBD-II ECU backup saved before any LBC counter recalibration.",
+                        required_boolean=True,
+                    )
+                ],
+                stop_conditions=["NEVER write unverified ECU firmware/CAN frames offline — bricking the LBC permanently immobilizes the vehicle."],
+                citation_doc_id="SAE-J1979-OBD2-ISO6469",
+                citation_section="LBC SOH Calibration & Chameleon Grounding",
+            ),
+            FaultTreeNode(
+                node_id="hv_pack_ppe_interlock_gate",
+                title="Step 4 (HARD HV INTERLOCK — ONLY If Physical Pack Repair Required)",
+                instruction="Opening a 350-400 V traction pack is a LETHAL high-voltage & thermal-runaway operation. Proceed ONLY if you possess Class 0 (1000 V) tested insulated gloves, CAT III/IV 1000 V meter, insulated tools, verified OEM service-plug removal manual, and outdoor fire clearance; otherwise keep pack sealed and operate in conservative reduced-range mode.",
+                safety_classification=SafetyClassification.RED,
+                prerequisites=["perform_safe_ac_balancing_cycle"],
+                required_tools=["multimeter", "class 0 1000v gloves", "oem service manual"],
+                required_ppe=["class 0 1000v gloves", "arc face shield"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="hv_service_plug_removed_and_zero_v_verified",
+                        description="OEM HV service disconnect removed, wait >= 10 min capacitor bleed, and 0 V DC confirmed on HV bus with CAT III/IV meter.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["BLACK STOP: Missing Class 0 1000 V gloves, CAT III/IV meter, or OEM service manual prohibits opening any EV traction battery."],
+                citation_doc_id="SAE-J1979-OBD2-ISO6469",
+                citation_section="ISO 6469 High-Voltage De-Energization",
+            ),
+        ],
+    )
+
+    lone_survivor_medical_tree = FaultTreeDefinition(
+        tree_id="FT-LONE-SURVIVOR-SELF-RESCUE",
+        version="1.0.0",
+        domain_id="D07",
+        title="Lone-Survivor Self-Rescue & Austere Wound/Dehydration Stabilization (Zero External Help)",
+        equipment_or_hazard="Solo Casualty Self-Aid When 112 / Hospital Is Unavailable",
+        safety_classification=SafetyClassification.RED,
+        nodes=[
+            FaultTreeNode(
+                node_id="self_bleeding_and_airway_stabilization",
+                title="Step 1 (0-5 min): Immediate Self-Hemorrhage Control & Choking/Exposure Rescue",
+                instruction="Stop life-threatening bleeding FIRST: press folded clean cloth hard directly on wound; if arterial limb bleeding persists uncontrollably, self-apply manufactured windlass tourniquet 5-7 cm above wound (not on joint) and write exact time on skin/forehead. If choking alone: perform abdominal thrusts over sturdy chair back.",
+                safety_classification=SafetyClassification.RED,
+                required_tools=[],
+                required_ppe=["clean cloth or gauze"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="active_hemorrhage_controlled",
+                        description="Active severe external bleeding stopped or controlled with firm pressure dressing / tourniquet.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["Attempt 112 / radio distress beacon immediately if ANY signal exists; sit or lie flat if dizzy/fainting to prevent head injury."],
+                citation_doc_id="ERC-FIRSTAID-2021",
+                citation_section="Section 4 — Control of Life-Threatening Bleeding",
+            ),
+            FaultTreeNode(
+                node_id="austere_saline_wound_irrigation",
+                title="Step 2 (5-60 min): Irrigate Non-Life-Threatening Wound with Boiled-Cooled 0.9% Saline",
+                instruction="Prepare lukewarm boiled-and-cooled 0.9% normal saline (9 g non-iodized salt per 1 L boiled water — NEVER pour alcohol, peroxide, or bleach into deep open wounds). Flush debris copiously, remove visible splinters with flame-sterilized cooled tweezers, cover with clean dry dressing. Do NOT suture dirty/bite/puncture wounds shut (traps anaerobic infection!).",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["self_bleeding_and_airway_stabilization"],
+                required_tools=["clean container"],
+                required_ppe=["clean cloth or gauze"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="wound_irrigated_and_dressed",
+                        description="Wound flushed with boiled-cooled clean water/saline and covered with clean dressing.",
+                        required_boolean=True,
+                    )
+                ],
+                stop_conditions=["RED STOP: Deep chest/abdominal wounds, embedded objects (leave in place & stabilize), or arterial spurting require surgical care."],
+                citation_doc_id="ERC-FIRSTAID-2021",
+                citation_section="Austere Wound Care",
+            ),
+            FaultTreeNode(
+                node_id="hydration_and_sepsis_watch",
+                title="Step 3 (1-72 h): Maintain Oral Hydration (WHO ORS) & Monitor Sepsis Red Flags",
+                instruction="Drink small frequent sips of safe water or WHO ORS (1 L safe water + 6 level tsp sugar + 1/2 level tsp salt — no saltier than tears). Change dressing daily with clean washed hands; draw ink line around redness border to track spreading.",
+                safety_classification=SafetyClassification.RED,
+                prerequisites=["austere_saline_wound_irrigation"],
+                required_tools=[],
+                required_ppe=[],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="no_systemic_sepsis_red_flags",
+                        description="Confirm absence of high fever >38.5°C, rapidly spreading red streaks, foul pus, confusion, or inability to keep fluids down.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["RED EMERGENCY: Spreading cellulitis past ink line, red lymph streaks, high fever, rigor, or confusion indicates systemic sepsis requiring urgent medical evacuation/antibiotics."],
+                citation_doc_id="WHO-FORMULARY-REF",
+                citation_section="ORS & Infection Escalation",
+            ),
+        ],
+    )
+
+    crop_blight_tree = FaultTreeDefinition(
+        tree_id="FT-CROP-BLIGHT-TRIAGE",
+        version="1.0.0",
+        domain_id="D06",
+        title="Field Crop Disease & Pest Triage Tree (Product J -> DIY Fallback K -> Zero-Supply Quarantine)",
+        equipment_or_hazard="Potato / Tomato / Staple Crop Fungal Blight or Pest Outbreak",
+        safety_classification=SafetyClassification.AMBER,
+        nodes=[
+            FaultTreeNode(
+                node_id="inspect_leaf_undersides_and_weather",
+                title="Step 1: Inspect Leaf Undersides, Stems, Fruit & Soil Moisture (Rule Out Abiotic Stress)",
+                instruction="Examine leaf undersides at dawn for white fuzzy rings (Late Blight), concentric bullseye rings (Early Blight), white powder on top (Powdery Mildew), or insect eggs/aphids. Confirm soil moisture 10 cm deep before spraying anything.",
+                safety_classification=SafetyClassification.GREEN,
+                required_tools=[],
+                required_ppe=[],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="differential_inspection_done",
+                        description="Inspected leaf undersides, stems, soil moisture, and checked for insects vs fungal lesions.",
+                        required_boolean=True,
+                    )
+                ],
+                stop_conditions=["Do NOT spray fungicide on physiological Blossom-End Rot or drought wilt — it wastes supplies and stresses plants."],
+                citation_doc_id="FAO-SOIL-SEED-PT",
+                citation_section="Differential Crop Inspection",
+            ),
+            FaultTreeNode(
+                node_id="quarantine_infected_foliage_and_apply_tier",
+                title="Step 2: Prune & Destroy Infected Foliage, Check Shade Temp (<30°C), Apply Best Available Tier",
+                instruction="Cut and bag/burn/deep-bury blighted foliage (NEVER compost Late Blight!). Check shade temperature before spraying (NEVER spray sulfur >=30°C!). Apply Tier 1 Product J (copper/sulfur/Bt) if owned, else Tier 2 DIY Fallback K (baking soda+potassium soap / horsetail / milk 1:9 / wood ash), else Tier 3 cultural haulm-kill.",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["inspect_leaf_undersides_and_weather"],
+                required_tools=[],
+                required_ppe=["gloves", "eye protection"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="ambient_temp_c",
+                        description="Measured shade ambient temperature must be <= 29 °C before applying foliar sprays to avoid phytotoxic leaf burn.",
+                        unit="degC",
+                        min_value=2.0,
+                        max_value=29.0,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["STOP foliar spraying in midday heat >=30°C or high wind; test DIY spray on 1 leaf 24h first."],
+                citation_doc_id="FAO-SOIL-SEED-PT",
+                citation_section="Tiered IPM Spray Safety",
+            ),
+        ],
+    )
+
     return [
         pv_isolate_subgraph,
         igbt_replace_tree,
@@ -789,4 +1016,7 @@ def build_seed_fault_trees() -> list[FaultTreeDefinition]:
         water_screen_tree,
         small_engine_tree,
         post_quake_shelter_tree,
+        ev_bms_soh_tree,
+        lone_survivor_medical_tree,
+        crop_blight_tree,
     ]

@@ -3,7 +3,18 @@ from edge_runtime.calculators.agriculture_materials import (
     MaterialMixAndCompatibilityChecker,
     PORTUGAL_EU_CROP_CALENDAR,
 )
+from edge_runtime.calculators.agronomy_ipm import (
+    AgronomyDiseaseAndIPMEngine,
+    CROP_DISEASE_IPM_DB,
+    CROP_LIFECYCLE_DB,
+)
 from edge_runtime.calculators.clinical_ref import ClinicalReferenceGate
+from edge_runtime.calculators.diy_survival import (
+    DIYSoapSaponificationCalculator,
+    EVBMSSOHDiagnosticEvaluator,
+    FermentationBrineAndSalineCalculator,
+    SODISAndRainwaterCalculator,
+)
 from edge_runtime.calculators.food_safety import FoodPreservationValidator
 from edge_runtime.calculators.mechanical_hvac_env import (
     EnvironmentalExposureCalculator,
@@ -48,6 +59,11 @@ def build_default_tool_registry() -> ToolRegistry:
     registry.register(FoodRationNutritionPlanner())
     registry.register(FoodPreservationValidator())
     registry.register(AgricultureSoilCropPlanner())
+    registry.register(AgronomyDiseaseAndIPMEngine())
+    registry.register(FermentationBrineAndSalineCalculator())
+    registry.register(SODISAndRainwaterCalculator())
+    registry.register(DIYSoapSaponificationCalculator())
+    registry.register(EVBMSSOHDiagnosticEvaluator())
     registry.register(WeldingParameterLookup())
     registry.register(FastenerTorqueReference())
     registry.register(FuelConsumptionPlanner())
@@ -64,12 +80,18 @@ def build_default_tool_registry() -> ToolRegistry:
 
 __all__ = [
     "AgricultureSoilCropPlanner",
+    "AgronomyDiseaseAndIPMEngine",
     "BaseCalculator",
     "BatteryRuntimeCalculator",
+    "CROP_DISEASE_IPM_DB",
+    "CROP_LIFECYCLE_DB",
     "CableVoltageDropCalculator",
     "ClinicalReferenceGate",
+    "DIYSoapSaponificationCalculator",
+    "EVBMSSOHDiagnosticEvaluator",
     "EnvironmentalExposureCalculator",
     "FastenerTorqueReference",
+    "FermentationBrineAndSalineCalculator",
     "FoodPreservationValidator",
     "FoodRationNutritionPlanner",
     "FuelConsumptionPlanner",
@@ -82,6 +104,7 @@ __all__ = [
     "REFRIGERANT_PT_TABLES",
     "RefrigerantPTReferenceCalculator",
     "RiggingLoadCalculator",
+    "SODISAndRainwaterCalculator",
     "SolarProductionEstimator",
     "ThermalHeatLossCalculator",
     "ToolRegistry",

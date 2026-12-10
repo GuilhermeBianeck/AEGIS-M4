@@ -1,5 +1,5 @@
 {
-  "manifest_version": "2.0.0",
+  "manifest_version": "2.1.0",
   "note": "Verified authoritative seed metadata and safety-critical atomic reference records across all 24 AEGIS-M4 survival domains (PT/EU localized).",
   "documents": [
     {
@@ -1434,6 +1434,206 @@
         "Approaching downed electrical lines during damage documentation"
       ],
       "verification_status": "VERIFIED",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D06-POTATO-LATE-BLIGHT-IPM",
+      "record_type": "ProcedureStep",
+      "doc_id": "FAO-SOIL-SEED-PT",
+      "domain_id": "D06",
+      "section_or_page": "FAO Potato Cultivation & 3-Tier Late Blight (Phytophthora infestans) IPM",
+      "identifier_keys": [
+        "batata",
+        "potato",
+        "Phytophthora",
+        "míldio",
+        "late_blight",
+        "calda_bordalesa",
+        "bordeaux",
+        "cavalinha",
+        "horsetail",
+        "IPM"
+      ],
+      "title": "Potato Planting Schedule & Late Blight 3-Tier Treatment Ladder (Product J -> DIY Fallback K -> Zero-Supply)",
+      "body_text": "Potato lifecycle: incorporate 3 kg/m2 mature compost (target pH 5.2-6.2), plant chitted tubers 10 cm deep x 30 cm spacing (rows 70 cm), hill soil 10-15 cm at Day 20-30 and Day 45-60, water roots in morning (~30 mm/week). If dark water-soaked blotches with white fuzzy underside margin appear after cool damp weather (Phytophthora infestans Late Blight): TIER 1 (Product J): preventative 1% Bordeaux mixture (10 g CuSO4 + 10 g Ca(OH)2 per L) or Copper Oxychloride 3-4 g/L every 7-10 days (PHI 7d, wear PPE). TIER 2 (DIY Fallback K): Horsetail (Equisetum) silica decoction (100 g fresh/L simmered 30 min, diluted 1:5) OR 5 g/L baking soda + 2 mL/L plain potassium/olive soap (reduced efficacy ~30-50%; test 1 leaf first). TIER 3 (Zero-Supply): Immediately prune & burn/deep-bury infected leaves (NEVER compost!), haulm-kill all vines 14 days before harvest so spores cannot contaminate tubers, cure 10d dark and store at 4-8°C dark (NEVER eat green toxic solanine tubers).",
+      "payload": {
+        "compost_kg_per_m2": 3.0,
+        "copper_g_per_l": 4.0,
+        "bicarbonate_g_per_l": 5.0,
+        "haulm_kill_days_before_dig": 14
+      },
+      "applicability_conditions": [
+        "Potato and tomato crops; differential confirmation of white underside sporulation required"
+      ],
+      "limitations": [
+        "Tier 2 household fallbacks slow spread but cannot cure dead tissue or stop severe wet epidemics alone."
+      ],
+      "contraindications": [
+        "Composting Late Blight foliage",
+        "Applying sulfur at >=30°C",
+        "Eating green/sprouted potato skins"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D12-RENAULT-ZOE-BMS-SOH",
+      "record_type": "EquipmentSpec",
+      "doc_id": "SAE-J1979-OBD2-ISO6469",
+      "domain_id": "D12",
+      "section_or_page": "EV / Renault Zoe (ZE20/ZE40/ZE50) 12V OBD-II BMS/SOH Diagnostics & ISO 6469 HV Interlock",
+      "identifier_keys": [
+        "Renault",
+        "Zoe",
+        "ZE40",
+        "ZE50",
+        "BMS",
+        "SOH",
+        "LBC",
+        "CanZE",
+        "DDT4ALL",
+        "Chameleon",
+        "ELM327",
+        "ISO6469"
+      ],
+      "title": "Renault Zoe & EV BMS/SOH Field Diagnostics (Safe 12V OBD-II/CAN vs 400V HV Boundary)",
+      "body_text": "When an EV / Renault Zoe shows sudden SOH drop or traction/charging lockout with no mechanic available, exhaust ALL safe 12 V / non-invasive steps first: (1) Measure 12 V auxiliary battery (>=12.2 V resting; weak 12 V causes false BMS lockouts); (2) For Renault Zoe Chameleon AC charging failures, verify PE earth-loop resistance <=100 Ohm and bonded neutral-earth (<5 V) on off-grid inverters; (3) Via cabin 12 V OBD-II port (ELM327 v1.5 PIC18F25K80 + CanZE/DDT4ALL offline), read ISO 6469 HV isolation (must be >=500 Ohm/V DC; <100 Ohm/V is lethal chassis leakage -> STOP!) and 96-cell voltage spread (Delta = max_mV - min_mV). If Delta <=35 mV and isolation >=500 Ohm/V despite low SOH (<78%), LBC coulomb-counter/firmware drift is likely: perform an uninterrupted slow 10A AC calibration cycle (15%->100% + 4h passive balancing) and ALWAYS save a full ECU backup before any LBC counter recalibration for your exact ECU revision. NEVER write unverified firmware offline (bricks LBC). NEVER open the 350-400 V traction pack without Class 0 (1000 V) insulated gloves, CAT III/IV 1000 V meter, and exact OEM service-plug manual.",
+      "payload": {
+        "min_aux_12v": 12.2,
+        "max_zoe_earth_ohm": 100,
+        "iso6469_min_ohm_per_v_dc": 500,
+        "healthy_cell_delta_mv": 35
+      },
+      "applicability_conditions": [
+        "12V OBD-II diagnostic checks safe; physical traction pack disassembly strictly HV-PPE gated"
+      ],
+      "limitations": [
+        "Exact DDT4ALL/CAN parameter addresses vary by exact LBC hardware/software revision — import your vehicle's OEM workshop PDF offline."
+      ],
+      "contraindications": [
+        "Opening 400 V traction pack without Class 0 gloves & OEM disconnect manual",
+        "Charging pack with cell <2.5V or >4.25V or isolation <100 Ohm/V"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D02-WHO-SODIS-RAINWATER",
+      "record_type": "WaterTreatmentMethod",
+      "doc_id": "WHO-TN-WASH-2013",
+      "domain_id": "D02",
+      "section_or_page": "WHO HWTS — SODIS Solar Disinfection, Bio-Sand Filtration & Rainwater First-Flush",
+      "identifier_keys": [
+        "SODIS",
+        "solar_disinfection",
+        "PET",
+        "rainwater",
+        "first_flush",
+        "biosand",
+        "zero_bleach",
+        "agua_chuva"
+      ],
+      "title": "Zero-Bleach Water Treatment: WHO SODIS, Bio-Sand Pre-Filtration & Rainwater Catchment",
+      "body_text": "When chlorine bleach and fuel are scarce: (1) Collect rainwater from clean metal or clay-tile roofs ONLY (NEVER asbestos-cement, tar/bitumen, or lead roofs), discarding the mandatory first-flush volume (1.0-2.0 L per m2 of roof area); (2) Pre-filter cloudy water through clean cloth + layered gravel/coarse-sand/fine-sand column until newspaper headlines are readable through bottle depth (<=30 NTU); (3) WHO SODIS: fill clean clear uncolored PET bottles (<=2 L; NEVER glass!), shake 20 s to oxygenate, lay horizontally on reflective corrugated metal in direct sun for 6 hours (>=50% sun) or 48 hours (>50% cloud). SODIS does NOT work in continuous heavy rain and NEVER removes fuel, solvents, pesticides, or heavy metals.",
+      "payload": {
+        "sodis_sun_hours": 6,
+        "sodis_cloud_hours": 48,
+        "max_turbidity_ntu": 30,
+        "max_pet_liters": 2.0
+      },
+      "applicability_conditions": [
+        "Biological pathogens only in clear pre-filtered water"
+      ],
+      "limitations": [
+        "Ineffective for chemical/fuel/heavy-metal contamination or continuous rainstorms (boil >=1 min instead)."
+      ],
+      "contraindications": [
+        "Glass or tinted bottles for SODIS",
+        "Asbestos/tar roof catchment",
+        "Turbidity >30 NTU"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D07-LONE-SURVIVOR-SALINE-ORS",
+      "record_type": "MedicalReference",
+      "doc_id": "ERC-FIRSTAID-2021",
+      "domain_id": "D07",
+      "section_or_page": "Austere Solo Self-Rescue: 0.9% Wound Saline, WHO Homemade ORS & Sepsis Watch",
+      "identifier_keys": [
+        "sozinho",
+        "self_rescue",
+        "saline",
+        "soro_caseiro",
+        "ORS",
+        "wound_irrigation",
+        "sepsis",
+        "tourniquet",
+        "heimlich"
+      ],
+      "title": "Lone-Survivor Austere Self-Rescue: Wound Saline, WHO Homemade ORS & Infection Watch",
+      "body_text": "When injured or ill completely alone with no immediate EMS: (1) Life-threatening bleeding: direct pressure or self-applied manufactured windlass tourniquet 5-7 cm above limb wound (write time on skin); self-Heimlich over sturdy chair back for choking. (2) Wound irrigation: boil 1.0 L clean water >=5 min, dissolve 9.0 g pure non-iodized salt (0.9% isotonic saline), cool covered to lukewarm, flush wound copiously (EXTERNAL ONLY — never pour alcohol/peroxide/bleach into deep tissue; do NOT suture dirty/bite wounds closed). (3) WHO Homemade ORS (if packets unavailable): 1.0 L safe boiled water + 6 level tsp (18 g) sugar + 1/2 level tsp (2.6 g) salt — MUST taste NO saltier than tears (excess salt causes fatal hypernatremia!). (4) Draw ink ring around wound redness; fever >38.5°C, rapidly spreading redness/streaks, or confusion indicates life-threatening sepsis.",
+      "payload": {
+        "saline_g_per_l": 9.0,
+        "ors_sugar_g_per_l": 18.0,
+        "ors_salt_g_per_l": 2.6
+      },
+      "applicability_conditions": [
+        "Austere emergency stabilization when professional medical care is temporarily unreachable"
+      ],
+      "limitations": [
+        "Does NOT replace antibiotics for systemic sepsis, tetanus prophylaxis, or surgery for internal trauma."
+      ],
+      "contraindications": [
+        "IV administration of homemade saline",
+        "Oversalted ORS",
+        "Suturing contaminated wounds"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D19-WOOD-ASH-LYE-SOAP-HAYBOX",
+      "record_type": "MaterialProperty",
+      "doc_id": "UNECE-GHS-REV10-CHEM",
+      "domain_id": "D19",
+      "section_or_page": "Low-Resource Homestead Essentials: Wood-Ash Lye Soap, Lacto-Fermentation & Haybox Cooking",
+      "identifier_keys": [
+        "sabão",
+        "soap",
+        "lye",
+        "potash",
+        "wood_ash",
+        "cinza",
+        "NaOH",
+        "KOH",
+        "haybox",
+        "rocket_stove",
+        "lacto_fermentation"
+      ],
+      "title": "Austere Homestead Essentials: Hygiene Soap from Olive Oil/Ash, Haybox Fuel Saver & Fermentation",
+      "body_text": "Long-term hygiene & fuel conservation: (1) Hygiene Soap: saponify olive oil/tallow using verified 5% superfat NaOH/KOH calculation OR hardwood-ash leached potash (KOH) simmered in stainless steel/HDPE (#2) until a fresh egg/potato floats showing a ~2 cm circle. HARD SAFETY LAW: wear chemical splash goggles & alkali gloves, NEVER use aluminum pots (explosive H2 gas!), ALWAYS add lye slowly to cold water (never water to lye!), and flush skin splashes with copious cool water 15-20 min (never vinegar). (2) Retained-Heat Haybox Cooker: bring stew/beans to full boil outdoors on rocket stove, then seal pot tightly inside an insulated wool/straw/blanket box to finish cooking passively using 70-80% less firewood (keep food >60°C or re-boil before eating). (3) Lacto-Fermentation: weigh vegetables + water and add 2.0-3.5% non-iodized salt by total weight, keeping all produce submerged beneath brine.",
+      "payload": {
+        "soap_superfat_pct": 5.0,
+        "ferment_salt_pct_range": [
+          2.0,
+          5.0
+        ],
+        "haybox_fuel_savings_pct": 75
+      },
+      "applicability_conditions": [
+        "Long-term self-sufficiency with mandatory caustic PPE and outdoor combustion"
+      ],
+      "limitations": [
+        "Test cured soap pH (target 9-10; >11 is caustic); wood-ash potash yields soft liquid soap rather than hard bars."
+      ],
+      "contraindications": [
+        "Aluminum vessels with lye",
+        "Water added onto dry NaOH/KOH",
+        "Indoor rocket stove use (lethal CO)"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     }
   ]

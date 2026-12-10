@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-05-electrical-solar",
   "domain_group": "Off-Grid Solar PV, Energy Storage & Electrical Protection",
-  "version": "2.0.0",
-  "security_epoch": 2,
+  "version": "2.1.0",
+  "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T22:45:49Z",
+  "created_at": "2026-12-10T23:12:21Z",
   "files_sha256": {
-    "pack-05-electrical-solar.db": "b571b234d59053326bdb8a84f97d585cb95a73a752c85ef597c7b3ffef81837b",
+    "pack-05-electrical-solar.db": "2a5b18960edb8e1ea64e01bd40814a162bd09e3ef70b3abad36c755f489258e7",
     "validation_report.json": "b47bffbdce7c6211a98d9a798069bf529145a314c811e9994b48f92814094eeb"
   },
-  "manifest_sha256": "ed9a12877ffba1fd02d64de7f9faeef745fc51ef81fb4b28049b5072b6bd3920",
-  "signature_ed25519": "fDb7705WCv8tq7wX70tTiUMaW9l8ohzUbQCQ/4IQ8dTnclQQOvHR5bbznqs5mppun84yx21OInFzAmpw365xAQ==",
+  "manifest_sha256": "cf4a6c357de8f45c3cceaa729b58622c88edebd058726aea6dac9c8adb41a852",
+  "signature_ed25519": "42+yx7GUcrRrmNwGS7Dfuh1BK9t1PYC4V2Y406bSckyknhITupno3FHkvHDwNuDW02Ht4/lKOZhWhlCv2ww9CQ==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FEMA-READY-OUTAGE-2020",

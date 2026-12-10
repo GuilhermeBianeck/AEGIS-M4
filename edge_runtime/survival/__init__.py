@@ -9,6 +9,7 @@ from edge_runtime.survival.coverage import (
     validate_coverage_matrix,
 )
 from edge_runtime.survival.decision_engine import EmergencyDecisionEngine
+from edge_runtime.survival.open_world_diy import OpenWorldDIYPlan, OpenWorldDIYPlanner
 from edge_runtime.survival.scenarios import (
     ESSENTIAL_SERVICE_GRAPH,
     ScenarioRegistry,
@@ -21,6 +22,8 @@ __all__ = [
     "ESSENTIAL_SERVICE_GRAPH",
     "EmergencyDecisionEngine",
     "InfrastructureDamageLog",
+    "OpenWorldDIYPlan",
+    "OpenWorldDIYPlanner",
     "ScenarioRegistry",
     "load_coverage_matrix",
     "render_coverage_markdown",

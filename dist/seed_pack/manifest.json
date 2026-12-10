@@ -1,22 +1,23 @@
 {
   "pack_id": "aegis-seed-essentials",
   "domain_group": "AEGIS-M4 Full 24-Domain Master Offline Corpus",
-  "version": "2.0.0",
-  "security_epoch": 2,
+  "version": "2.1.0",
+  "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T22:45:48Z",
+  "created_at": "2026-12-10T23:12:20Z",
   "files_sha256": {
-    "aegis_seed_corpus.db": "4bed784cb29d01d5f10ded6c1973e04478311789a54dce510fc418220213471e",
-    "validation_report.json": "23238228ba63b03a28c992d4057e51f32e29cd8ecb4c6f5fd978e6671ef3173b"
+    "aegis_seed_corpus.db": "226ef599332c8849a6345c10989fec5a9dc7db71c06ac8479df1f1c5939432d1",
+    "validation_report.json": "1f67f7d7dd49303f3c82e9bc1f5308eccb1b26f32d0e12c7c5b7b64a3a2ee28d"
   },
-  "manifest_sha256": "32d42a1d883599b265d28cda6b962570621d80ab13bce00cece1b7431c7e6f3a",
-  "signature_ed25519": "2cuokIJcwo1vw5G02tWnqrYTgPp/4FpjUz14cpRW4PDpGrnBbG7Xab9IDDiS1lXRTu/aGxDOcE0Y0i+3HRxtBQ==",
+  "manifest_sha256": "d930a208f02e822d52f330903a02dc5c4e9e591cf5f034044ced72b25712c40a",
+  "signature_ed25519": "TXkgFsV0vwENTSgXCXPKcl7OzLHKlihtOe8BrZa89gj2+bQDvxdu8eBV37Q9m5IHJyoKv2QvJTaJV0tNldk1Bg==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FEMA-READY-FLOOD-2020",
     "FEMA-P2064-ARE-YOU-READY",
     "EPA-816-F-15-003-WATER",
     "WHO-WEDC-WASH-TN01-15",
+    "WHO-HWTS-SODIS-BIOSAND-2011",
     "FEMA-P2064-SHELTER-THERMAL",
     "FEMA-READY-FOOD-SUPPLY",
     "USDA-AIB539-GUIDE1-2015",
@@ -29,8 +30,11 @@
     "FAO-COMPOSTING-2003",
     "FAO-SOIL-ORGANIC-MATTER",
     "FAO-SEED-GRAIN-STORAGE",
+    "FAO-POTATO-CULTIVATION-IPM-2008",
     "WHO-ICRC-BEC-2018",
     "FEMA-READY-HEAT-2020",
+    "WHO-AUSTERE-SURGICAL-WOUND-CARE",
+    "WHO-TREATMENT-DIARRHOEA-ORS",
     "WHO-EML-23RD-2023",
     "FEMA-READY-OUTAGE-2020",
     "NREL-TP-7A40-73822-PVOM",
@@ -40,6 +44,7 @@
     "USARMY-TM9-237-WELDING",
     "USARMY-TM9-2700-VEHICLES",
     "DOE-NLR-MICROGRID-GEN",
+    "DOE-OSTI-BESS-BMS-SOH",
     "DOE-PUMPING-SOURCEBOOK-2ED",
     "WHO-VMH-COLDCHAIN-TEMP",
     "LBNL-REFRIGERATION-TECH",
@@ -60,6 +65,7 @@
     "FEMA-P2064-ARE-YOU-READY": "U.S. Government Public Domain",
     "EPA-816-F-15-003-WATER": "U.S. Government Public Domain",
     "WHO-WEDC-WASH-TN01-15": "CC BY-NC-SA 3.0 IGO",
+    "WHO-HWTS-SODIS-BIOSAND-2011": "CC BY-NC-SA 3.0 IGO",
     "FEMA-P2064-SHELTER-THERMAL": "U.S. Government Public Domain",
     "FEMA-READY-FOOD-SUPPLY": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE1-2015": "U.S. Government Public Domain",
@@ -72,8 +78,11 @@
     "FAO-COMPOSTING-2003": "CC BY-NC-SA 3.0 IGO",
     "FAO-SOIL-ORGANIC-MATTER": "CC BY-NC-SA 3.0 IGO",
     "FAO-SEED-GRAIN-STORAGE": "CC BY-NC-SA 3.0 IGO",
+    "FAO-POTATO-CULTIVATION-IPM-2008": "CC BY-NC-SA 3.0 IGO",
     "WHO-ICRC-BEC-2018": "CC BY-NC-SA 3.0 IGO",
     "FEMA-READY-HEAT-2020": "U.S. Government Public Domain",
+    "WHO-AUSTERE-SURGICAL-WOUND-CARE": "CC BY-NC-SA 3.0 IGO",
+    "WHO-TREATMENT-DIARRHOEA-ORS": "CC BY-NC-SA 3.0 IGO",
     "WHO-EML-23RD-2023": "CC BY-NC-SA 3.0 IGO",
     "FEMA-READY-OUTAGE-2020": "U.S. Government Public Domain",
     "NREL-TP-7A40-73822-PVOM": "U.S. Government Public Domain",
@@ -83,6 +92,7 @@
     "USARMY-TM9-237-WELDING": "U.S. Government Public Domain",
     "USARMY-TM9-2700-VEHICLES": "U.S. Government Public Domain",
     "DOE-NLR-MICROGRID-GEN": "U.S. Government Public Domain",
+    "DOE-OSTI-BESS-BMS-SOH": "U.S. Government Public Domain",
     "DOE-PUMPING-SOURCEBOOK-2ED": "U.S. Government Public Domain",
     "WHO-VMH-COLDCHAIN-TEMP": "CC BY-NC-SA 3.0 IGO",
     "LBNL-REFRIGERATION-TECH": "U.S. Government Public Domain",
@@ -101,8 +111,8 @@
   "dependencies": [],
   "validation_report": {
     "seed_documents_loaded": 21,
-    "seed_records_loaded": 25,
-    "real_pdf_ingestions": 41,
+    "seed_records_loaded": 30,
+    "real_pdf_ingestions": 46,
     "domains_with_ingested_pdfs": [
       "D01",
       "D02",
@@ -130,14 +140,14 @@
       "D24"
     ],
     "domains_with_ingested_pdfs_count": 24,
-    "pdf_candidates_extracted": 613,
-    "pdf_records_accepted": 586,
-    "pdf_records_quarantined": 27,
-    "tables_extracted": 180,
-    "diagrams_extracted": 367,
+    "pdf_candidates_extracted": 687,
+    "pdf_records_accepted": 656,
+    "pdf_records_quarantined": 31,
+    "tables_extracted": 192,
+    "diagrams_extracted": 510,
     "schema_valid_rate": 1.0,
-    "fts5_indexed_records": 611,
-    "vector_indexed_records": 611,
+    "fts5_indexed_records": 686,
+    "vector_indexed_records": 686,
     "per_document": [
       {
         "doc_id": "FEMA-READY-FLOOD-2020",
@@ -185,6 +195,18 @@
         "quarantined": 0,
         "tables": 5,
         "diagrams": 68,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "WHO-HWTS-SODIS-BIOSAND-2011",
+        "domain_id": "D02",
+        "license": "CC BY-NC-SA 3.0 IGO",
+        "pages": 12,
+        "candidates": 14,
+        "accepted": 14,
+        "quarantined": 0,
+        "tables": 2,
+        "diagrams": 0,
         "schema_valid_rate": 1.0
       },
       {
@@ -332,6 +354,18 @@
         "schema_valid_rate": 1.0
       },
       {
+        "doc_id": "FAO-POTATO-CULTIVATION-IPM-2008",
+        "domain_id": "D06",
+        "license": "CC BY-NC-SA 3.0 IGO",
+        "pages": 14,
+        "candidates": 14,
+        "accepted": 14,
+        "quarantined": 0,
+        "tables": 0,
+        "diagrams": 101,
+        "schema_valid_rate": 1.0
+      },
+      {
         "doc_id": "WHO-ICRC-BEC-2018",
         "domain_id": "D07",
         "license": "CC BY-NC-SA 3.0 IGO",
@@ -353,6 +387,30 @@
         "quarantined": 0,
         "tables": 0,
         "diagrams": 0,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE",
+        "domain_id": "D07",
+        "license": "CC BY-NC-SA 3.0 IGO",
+        "pages": 15,
+        "candidates": 19,
+        "accepted": 18,
+        "quarantined": 1,
+        "tables": 5,
+        "diagrams": 21,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "WHO-TREATMENT-DIARRHOEA-ORS",
+        "domain_id": "D07",
+        "license": "CC BY-NC-SA 3.0 IGO",
+        "pages": 10,
+        "candidates": 14,
+        "accepted": 13,
+        "quarantined": 1,
+        "tables": 4,
+        "diagrams": 5,
         "schema_valid_rate": 1.0
       },
       {
@@ -461,6 +519,18 @@
         "quarantined": 0,
         "tables": 4,
         "diagrams": 17,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "DOE-OSTI-BESS-BMS-SOH",
+        "domain_id": "D12",
+        "license": "U.S. Government Public Domain",
+        "pages": 12,
+        "candidates": 13,
+        "accepted": 11,
+        "quarantined": 2,
+        "tables": 1,
+        "diagrams": 16,
         "schema_valid_rate": 1.0
       },
       {

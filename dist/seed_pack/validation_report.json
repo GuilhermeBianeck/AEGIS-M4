@@ -1,7 +1,7 @@
 {
   "seed_documents_loaded": 21,
-  "seed_records_loaded": 25,
-  "real_pdf_ingestions": 41,
+  "seed_records_loaded": 30,
+  "real_pdf_ingestions": 46,
   "domains_with_ingested_pdfs": [
     "D01",
     "D02",
@@ -29,14 +29,14 @@
     "D24"
   ],
   "domains_with_ingested_pdfs_count": 24,
-  "pdf_candidates_extracted": 613,
-  "pdf_records_accepted": 586,
-  "pdf_records_quarantined": 27,
-  "tables_extracted": 180,
-  "diagrams_extracted": 367,
+  "pdf_candidates_extracted": 687,
+  "pdf_records_accepted": 656,
+  "pdf_records_quarantined": 31,
+  "tables_extracted": 192,
+  "diagrams_extracted": 510,
   "schema_valid_rate": 1.0,
-  "fts5_indexed_records": 611,
-  "vector_indexed_records": 611,
+  "fts5_indexed_records": 686,
+  "vector_indexed_records": 686,
   "per_document": [
     {
       "doc_id": "FEMA-READY-FLOOD-2020",
@@ -84,6 +84,18 @@
       "quarantined": 0,
       "tables": 5,
       "diagrams": 68,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "WHO-HWTS-SODIS-BIOSAND-2011",
+      "domain_id": "D02",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "pages": 12,
+      "candidates": 14,
+      "accepted": 14,
+      "quarantined": 0,
+      "tables": 2,
+      "diagrams": 0,
       "schema_valid_rate": 1.0
     },
     {
@@ -231,6 +243,18 @@
       "schema_valid_rate": 1.0
     },
     {
+      "doc_id": "FAO-POTATO-CULTIVATION-IPM-2008",
+      "domain_id": "D06",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "pages": 14,
+      "candidates": 14,
+      "accepted": 14,
+      "quarantined": 0,
+      "tables": 0,
+      "diagrams": 101,
+      "schema_valid_rate": 1.0
+    },
+    {
       "doc_id": "WHO-ICRC-BEC-2018",
       "domain_id": "D07",
       "license": "CC BY-NC-SA 3.0 IGO",
@@ -252,6 +276,30 @@
       "quarantined": 0,
       "tables": 0,
       "diagrams": 0,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE",
+      "domain_id": "D07",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "pages": 15,
+      "candidates": 19,
+      "accepted": 18,
+      "quarantined": 1,
+      "tables": 5,
+      "diagrams": 21,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "WHO-TREATMENT-DIARRHOEA-ORS",
+      "domain_id": "D07",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "pages": 10,
+      "candidates": 14,
+      "accepted": 13,
+      "quarantined": 1,
+      "tables": 4,
+      "diagrams": 5,
       "schema_valid_rate": 1.0
     },
     {
@@ -360,6 +408,18 @@
       "quarantined": 0,
       "tables": 4,
       "diagrams": 17,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "DOE-OSTI-BESS-BMS-SOH",
+      "domain_id": "D12",
+      "license": "U.S. Government Public Domain",
+      "pages": 12,
+      "candidates": 13,
+      "accepted": 11,
+      "quarantined": 2,
+      "tables": 1,
+      "diagrams": 16,
       "schema_valid_rate": 1.0
     },
     {

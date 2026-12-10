@@ -1,30 +1,34 @@
 {
   "pack_id": "pack-02-medical-public-health",
   "domain_group": "Medical First Aid, Public Health & Medication Safety",
-  "version": "2.0.0",
-  "security_epoch": 2,
+  "version": "2.1.0",
+  "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T22:45:48Z",
+  "created_at": "2026-12-10T23:12:20Z",
   "files_sha256": {
-    "pack-02-medical-public-health.db": "a68092c13705e2f36cb67e84cc8e9c86917616d883d415e30db38697e9a2ae27",
-    "validation_report.json": "e603abaff2ff669950a56930032a54da56829d2300eaa14b9916b6b5cf15e066"
+    "pack-02-medical-public-health.db": "9360ac4e25ca170794d03cce420df6b5ea1380852a986dc015f359d384628540",
+    "validation_report.json": "37dee9821f2cc90ff7665ec2577d9dc286c30436b42a225e93e867c1e69e14b2"
   },
-  "manifest_sha256": "1f3d60d5c5e785c3aa02128d9dbd6d30505543a4b415906a905694f38cf7a57e",
-  "signature_ed25519": "RNVYoql6EoX5L52VrAseQTA/DIewA639w3wazcSZcPQlSFW/dJXJZ8/UWYR8gSzSyOmVAPSWyNySiZXJs4zWCA==",
+  "manifest_sha256": "75362ad8f521891323122e1f70b50ed35ae95962f2ca965c22b1556cabe42813",
+  "signature_ed25519": "5XoHU2URfTWvcA+tlZhmEnPLv2yFBR6stIaTbgwPNDSDSVRK83QlsySU1vyTDeDjJmnuAPcA4qmnURiP48ViDg==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ERC-FIRSTAID-2021",
     "FEMA-READY-HEAT-2020",
+    "WHO-AUSTERE-SURGICAL-WOUND-CARE",
     "WHO-EML-23RD-2023",
     "WHO-FORMULARY-REF",
-    "WHO-ICRC-BEC-2018"
+    "WHO-ICRC-BEC-2018",
+    "WHO-TREATMENT-DIARRHOEA-ORS"
   ],
   "license_manifest": {
     "ERC-FIRSTAID-2021": "Public Clinical Practice Summary Reference",
     "FEMA-READY-HEAT-2020": "U.S. Government Public Domain",
+    "WHO-AUSTERE-SURGICAL-WOUND-CARE": "CC BY-NC-SA 3.0 IGO",
     "WHO-EML-23RD-2023": "CC BY-NC-SA 3.0 IGO",
     "WHO-FORMULARY-REF": "Public Health Reference (Clinical Authorization Required)",
-    "WHO-ICRC-BEC-2018": "CC BY-NC-SA 3.0 IGO"
+    "WHO-ICRC-BEC-2018": "CC BY-NC-SA 3.0 IGO",
+    "WHO-TREATMENT-DIARRHOEA-ORS": "CC BY-NC-SA 3.0 IGO"
   },
   "dependencies": [],
   "validation_report": {
@@ -33,10 +37,10 @@
       "D07",
       "D08"
     ],
-    "documents": 5,
-    "verified_records": 57,
-    "fts5_indexed_records": 57,
-    "vector_indexed_records": 57
+    "documents": 7,
+    "verified_records": 89,
+    "fts5_indexed_records": 89,
+    "vector_indexed_records": 89
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

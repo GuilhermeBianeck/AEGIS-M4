@@ -83,8 +83,10 @@
               </select>
             </div>
           </div>
-          <div style="margin-top:14px">
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center">
             <button type="button" class="btn" id="ask-submit-btn">Run Safety Triage &amp; Evidence Lookup</button>
+            <button type="button" class="btn btn-secondary" id="diy-plan-btn">Build 4-Tier Austere DIY Fallback Ladder</button>
+            <label style="margin:0; font-size:0.9rem"><input type="checkbox" id="austere-mode-chk" checked style="width:auto;margin-right:6px" /> Lone Survivor / No External Help Mode</label>
           </div>
         </div>
         <div id="ask-result-card" class="card" style="margin-top:16px; display:none" aria-live="polite">
@@ -157,6 +159,30 @@
           <pre id="photo-inspect-out" class="output" style="display:none"></pre>
         </div>
 
+        <div class="card" style="margin-top:16px">
+          <h2>Offline Personal OEM Service Manual Importer (Local-Only PDF)</h2>
+          <p>Drop in your own Renault Zoe workshop manual, solar inverter datasheet, generator or tractor PDF to index offline into FTS5 + vector search.</p>
+          <div class="grid" style="margin-top:0">
+            <div><label for="oem-title">Manual Title</label><input id="oem-title" placeholder="e.g., Renault Zoe ZE40 LBC Workshop Manual" /></div>
+            <div><label for="oem-tag">Equipment / Model Tag</label><input id="oem-tag" placeholder="e.g., Renault Zoe ZE40 LBC BMS" /></div>
+            <div>
+              <label for="oem-domain">Domain</label>
+              <select id="oem-domain">
+                <option value="D12">D12 — Vehicles / EV / Engines</option>
+                <option value="D09">D09 — Solar PV / Batteries / Electrical</option>
+                <option value="D10">D10 — Electronics / Inverters</option>
+                <option value="D06">D06 — Agriculture / Crops</option>
+                <option value="D13">D13 — Pumps / Hydraulics</option>
+                <option value="D14">D14 — Refrigeration / Cold Chain</option>
+                <option value="D07">D07 — Medical / First Aid</option>
+              </select>
+            </div>
+            <div><label for="oem-pdf-input">PDF File</label><input type="file" id="oem-pdf-input" accept="application/pdf" /></div>
+          </div>
+          <button type="button" class="btn" id="oem-import-btn" style="margin-top:10px">Import &amp; Index Offline PDF</button>
+          <pre id="oem-import-out" class="output" style="display:none; margin-top:10px"></pre>
+        </div>
+
         <div id="source-modal" class="card" style="margin-top:16px; display:none">
           <h2>Source Document Provenance Inspector</h2>
           <pre id="source-modal-content" class="output"></pre>
@@ -196,7 +222,7 @@
           </div>
         </div>
         <div class="card" style="margin-top:16px">
-          <h2>All 21 Deterministic Calculators &amp; Reference Tools (D02–D21)</h2>
+          <h2>All 26 Deterministic Calculators &amp; DIY Survival Tools (D02–D21)</h2>
           <label for="calc-all-select">Select Verified Deterministic Tool</label>
           <select id="calc-all-select"></select>
           <label for="calc-json-input" style="margin-top:8px">Typed Inputs with Explicit Units (JSON — Law 3)</label>
@@ -204,6 +230,7 @@
           <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
             <button type="button" class="btn" id="run-generic-calc-btn">Execute Selected Calculator</button>
             <button type="button" class="btn btn-secondary" id="load-crops-ref-btn">Portugal Crop Calendar</button>
+            <button type="button" class="btn btn-secondary" id="load-ipm-ref-btn">Crop Diseases &amp; DIY IPM</button>
             <button type="button" class="btn btn-secondary" id="load-refrig-ref-btn">NIST Refrigerant P-T Table</button>
             <button type="button" class="btn btn-secondary" id="load-fasteners-ref-btn">ISO 898-1 Fastener Torque</button>
           </div>

@@ -4,8 +4,8 @@
     "D07",
     "D08"
   ],
-  "documents": 5,
-  "verified_records": 57,
-  "fts5_indexed_records": 57,
-  "vector_indexed_records": 57
+  "documents": 7,
+  "verified_records": 89,
+  "fts5_indexed_records": 89,
+  "vector_indexed_records": 89
 }

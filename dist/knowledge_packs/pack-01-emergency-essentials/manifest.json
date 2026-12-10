@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-01-emergency-essentials",
   "domain_group": "Emergency Essentials, Wilderness, Fire & Human Factors",
-  "version": "2.0.0",
-  "security_epoch": 2,
+  "version": "2.1.0",
+  "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T22:45:48Z",
+  "created_at": "2026-12-10T23:12:20Z",
   "files_sha256": {
-    "pack-01-emergency-essentials.db": "4134efd1789f2815a0329443756fedbda61df6b81cf802fa700f80fd20008408",
+    "pack-01-emergency-essentials.db": "21f15fc391d22d14554bfea44b981edb570270c78202202b6301dadbd3f2c519",
     "validation_report.json": "f7415ace433ba9e852571510cb372c0f42e118cb7a9dcc46da920441a545777b"
   },
-  "manifest_sha256": "ee49c9844ef8a5877240be97f76e9bc335487c9ad4f6c3b25b691e6a2bbdd6e6",
-  "signature_ed25519": "w48IfeMM7XHiuxPwfb8pLOdCyzKdpQHUWyAxEb3b2Eq1uNDCO7vVIJHNACaREuM1Z5Ouos1NKzFqctxXWTLxBA==",
+  "manifest_sha256": "0f8058abb5a04f8362554489a234ce39711e4acadb7b244d506ab036deab1e31",
+  "signature_ed25519": "jaFZ37nAICn0DMG4XMlqx6sbcMj55hBPpwNQdecIcQjYIF9Xnm+ZZPmX5bjTkKeXk+i+INoWZi5gv3Sfm7HcAQ==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ANEPC-PT-EMERG-2024",

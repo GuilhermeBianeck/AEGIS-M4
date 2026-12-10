@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-09-navigation-mapping",
   "domain_group": "Offline Navigation, Topographic Maps & Geodesy",
-  "version": "2.0.0",
-  "security_epoch": 2,
+  "version": "2.1.0",
+  "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T22:45:49Z",
+  "created_at": "2026-12-10T23:12:21Z",
   "files_sha256": {
-    "pack-09-navigation-mapping.db": "48abd6c3ea92f484463809e7b3f0dff0d3c345d7760915e533bf98aac85e7686",
+    "pack-09-navigation-mapping.db": "fd58025fd7fbdef8c288eaba2a9eed8bf14825a90381d939efb1c751f2f59973",
     "validation_report.json": "1a760473502af16395b1efac18c025a37b91c2b224427489c20ca4323e70a9c2"
   },
-  "manifest_sha256": "19bff7c985fd88404106c8bc3856ec254891960f4c772a4d6ab1e02b1ac21f81",
-  "signature_ed25519": "Huzj9eYVTkK4c+qbfpDcL/DmhqAHE+H7VX8FEtxwm2lB84LimExsWVa2L16JvvNQeoHQUYmKKUtsbDPQYVb1CQ==",
+  "manifest_sha256": "d83f65909ca5463601093674154401064343c5cdd3117401138b425a2ab7c47b",
+  "signature_ed25519": "kTwZMfYoKFdGdNMa8BmaViaKiq0YClQjylWn5ZdM5NzVy0YF0AkMW/gsgiU6a8AxDodpzW86Qkvu2+vwyhLJCw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "USGS-TOPO-MAP-SYMBOLS"

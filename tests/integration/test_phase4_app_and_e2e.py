@@ -156,11 +156,22 @@ def test_maps_gpx_photo_tentative_and_concurrent_local_users(tmp_path: Path) -> 
 
         # Expanded 24-Domain Calculators, Structured Reference Tables & Consent-Gated Community Recovery
         calcs_resp = client.get("/api/calculators")
-        assert calcs_resp.status_code == 200 and len(calcs_resp.json()) == 21
+        assert calcs_resp.status_code == 200 and len(calcs_resp.json()) == 26
         assert client.get("/api/reference/crops").status_code == 200
         assert "potato" in client.get("/api/reference/crops").json()["crops"]
+        ipm_resp = client.get("/api/reference/crop-diseases")
+        assert ipm_resp.status_code == 200 and ipm_resp.json()["crop_lifecycles_count"] == 12
         assert "R600A" in client.get("/api/reference/refrigerants").json()["refrigerants"]
         assert "M10" in client.get("/api/reference/fasteners").json()["fasteners"]
+
+        # Open-World DIY 4-Tier Fallback Ladder & Gap Logger
+        diy_resp = client.post(
+            "/api/diy/plan",
+            json={"query": "Batata com fungo míldio sem produto comercial disponível", "austere_no_help_mode": True},
+        )
+        assert diy_resp.status_code == 200
+        assert "agronomy_crop_disease_and_ipm" in diy_resp.json()["recommended_deterministic_tools"]
+        assert client.get("/api/diy/gaps").status_code == 200
 
         # Community check-in MUST reject consent_recorded=False (Domain 24 privacy)
         r_no_consent = client.post(
@@ -185,8 +196,8 @@ def test_maps_gpx_photo_tentative_and_concurrent_local_users(tmp_path: Path) -> 
         assert bundle["members"][0]["display_name"] == "Dona Maria"
 
         health = client.get("/api/health").json()
-        assert health["deterministic_calculators_count"] == 21
-        assert health["fault_trees_count"] >= 5
+        assert health["deterministic_calculators_count"] == 26
+        assert health["fault_trees_count"] >= 8
         assert len(health["modular_domain_packs"]) == 12
         assert all(p["valid"] for p in health["modular_domain_packs"])
         assert health["coverage"]["verified_with_restrictions"] == 24

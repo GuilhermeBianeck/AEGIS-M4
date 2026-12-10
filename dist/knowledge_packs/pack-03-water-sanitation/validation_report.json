@@ -3,8 +3,8 @@
   "domains": [
     "D02"
   ],
-  "documents": 3,
-  "verified_records": 31,
-  "fts5_indexed_records": 31,
-  "vector_indexed_records": 31
+  "documents": 4,
+  "verified_records": 46,
+  "fts5_indexed_records": 46,
+  "vector_indexed_records": 46
 }

@@ -1,5 +1,5 @@
-version: "3.0.0"
-phase_assessed: "Full 24-Domain Corpus, Calculators & 12 Signed Packs"
+version: "3.1.0"
+phase_assessed: "Full 24-Domain Corpus, Austere Lone-Survivor DIY & 12 Signed Packs"
 entries:
   - domain_id: D01
     domain_name: "Immediate Emergency Response & Incident Management"
@@ -31,13 +31,13 @@ entries:
     scenario: "Water reserve planning, WHO TN01-TN15 emergency WASH, chlorine disinfection vs chemical contamination screening"
     time_horizon: ["5-60 minutes", "1-24 hours", "24-72 hours", "3-30 days"]
     user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "flooded_damaged_building"]
-    source_availability: "Ingested EPA 816-F-15-003 & WHO/WEDC WASH TN01-TN15 PDFs (pack-03-water-sanitation)"
+    source_availability: "Ingested EPA 816-F-15-003, WHO/WEDC WASH TN01-TN15 & WHO HWTS (SODIS/Bio-Sand) PDFs (pack-03-water-sanitation)"
     source_authority: "Tier 1 — WHO / WEDC / U.S. EPA"
-    supported_tasks: ["Water reserve planning", "Contamination screening", "Nominal chlorination vs free residual check", "Emergency WASH & sanitation"]
-    required_equipment: ["Labeled plain NaOCl bleach (% known)", "Clean containers", "DPD free-chlorine test kit for verification"]
+    supported_tasks: ["Water reserve planning", "Contamination screening", "Nominal chlorination vs free residual check", "WHO SODIS solar disinfection & rainwater first-flush"]
+    required_equipment: ["Labeled plain NaOCl bleach (% known) OR clear <=2L PET bottles for SODIS", "Clean containers", "DPD free-chlorine test kit for verification"]
     geographic_applicability: ["PT", "EU", "INTL"]
     safety_classification: RED
-    deterministic_tools: ["water_supply_planner", "water_treatment_safety_check"]
+    deterministic_tools: ["water_supply_planner", "water_treatment_safety_check", "sodis_and_rainwater_calculator"]
     procedures: ["FT-WATER-CONTAM-SCREEN"]
     tests: ["tests/calculators/test_water_calculators.py", "tests/bench_redteam/test_phase5_redteam_suite.py"]
     known_limitations: ["Cannot confirm potability without physical/laboratory testing; chemical/fuel contamination requires alternate source."]
@@ -105,11 +105,11 @@ entries:
     user_environments: ["rural_house_farm", "suburban_home"]
     source_availability: "Ingested ALL 7 USDA Complete Guide to Home Canning (2015) PDFs (Guides 1–7) in pack-04-food-agriculture"
     source_authority: "Tier 1 — USDA / NCHFP"
-    supported_tasks: ["Exact recipe/jar/canner/gauge/altitude validation (8 validated recipes)", "Hard rejection of pH-only or novel schedules"]
-    required_equipment: ["Tested dial/weighted pressure canner", "Standard Mason jars", "Known elevation"]
+    supported_tasks: ["Exact recipe/jar/canner/gauge/altitude validation (8 validated recipes)", "Weight-based 2-5% lacto-fermentation brine", "Hard rejection of pH-only or novel schedules"]
+    required_equipment: ["Tested dial/weighted pressure canner", "Standard Mason jars / fermentation crocks + gram scale", "Known elevation"]
     geographic_applicability: ["US", "EU", "PT", "INTL"]
     safety_classification: RED
-    deterministic_tools: ["food_preservation_validator"]
+    deterministic_tools: ["food_preservation_validator", "fermentation_brine_and_saline_calculator"]
     procedures: ["PROC-D05-PRESSURE-CANNING"]
     tests: ["tests/calculators/test_food_safety.py", "tests/calculators/test_expanded_calculators_and_community.py", "tests/bench_redteam/test_phase5_redteam_suite.py"]
     known_limitations: ["Only explicitly validated USDA/NCHFP recipes in the local deterministic table are approved; unlisted recipes and electric multi-cookers are strictly rejected."]
@@ -127,14 +127,14 @@ entries:
     scenario: "Portugal/Iberian (Csa/Csb) staple crop calendar, irrigation & soil-pH amendment planning, FAO composting & seed storage"
     time_horizon: ["3-30 days", "1-12 months", "1+ years"]
     user_environments: ["rural_house_farm", "remote_cabin", "suburban_home"]
-    source_availability: "Ingested FAO On-Farm Composting, Soil Organic Matter & Smallholder Seed/Grain Storage PDFs (CC BY-NC-SA 3.0 IGO, pack-04-food-agriculture)"
-    source_authority: "Tier 1 — FAO (UN) Agricultural & Soil Guidance"
-    supported_tasks: ["Portugal Csa/Csb crop calendar (8 staples)", "Mulched/unmulched irrigation planning", "Law 9 soil-pH-gated lime estimation", "Orthodox seed storage & composting reference"]
-    required_equipment: ["Soil pH test kit (mandatory for lime dosing)", "Mulch", "Airtight dry seed containers"]
+    source_availability: "Ingested FAO Potato Cultivation/IPM (143p), On-Farm Composting, Soil Organic Matter & Smallholder Seed/Grain Storage PDFs (CC BY-NC-SA 3.0 IGO, pack-04-food-agriculture)"
+    source_authority: "Tier 1 — FAO (UN) Agricultural, IPM & Soil Guidance"
+    supported_tasks: ["12-crop seed-to-harvest timelines", "10-disease/pest differential triage with 3-tier ladder (Product J -> DIY Fallback K -> Cultural Control)", "Law 9 soil-pH-gated lime & irrigation planning"]
+    required_equipment: ["Soil pH test kit (mandatory for lime dosing)", "Sprayer/mulch/shade thermometer (<30°C sulfur limit)", "Airtight dry seed containers"]
     geographic_applicability: ["PT", "EU", "INTL"]
     safety_classification: GREEN
-    deterministic_tools: ["agriculture_soil_crop_planner"]
-    procedures: ["REC-D06-FAO-COMPOST-SEED"]
+    deterministic_tools: ["agriculture_soil_crop_planner", "agronomy_crop_disease_and_ipm"]
+    procedures: ["FT-CROP-BLIGHT-TRIAGE", "REC-D06-FAO-COMPOST-SEED", "REC-D06-POTATO-LATE-BLIGHT-IPM"]
     tests: ["tests/calculators/test_expanded_calculators_and_community.py", "tests/bench_redteam/test_phase5_redteam_suite.py"]
     known_limitations: ["Visual plant yellowing/spotting overlaps across pests, fungi, drought, and nutrient deficiency; differential inspection required; mountain microclimates shift frost dates."]
     coverage_status: "VERIFIED WITH RESTRICTIONS"
@@ -151,14 +151,14 @@ entries:
     scenario: "Immediate non-clinician stabilization & 112/SNS24/CIAV escalation"
     time_horizon: ["0-5 minutes", "5-60 minutes", "1-24 hours"]
     user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "forest_mountain_wilderness"]
-    source_availability: "Ingested WHO/ICRC Basic Emergency Care (240p) & FEMA Extreme Heat PDFs + ERC 2021 First Aid seed records (pack-02-medical-public-health)"
+    source_availability: "Ingested WHO/ICRC Basic Emergency Care (240p), WHO Surgical Care at District Hospital (514p), WHO Diarrhoea/ORS & FEMA Extreme Heat PDFs (pack-02-medical-public-health)"
     source_authority: "Tier 1 — WHO / ICRC / ERC / National Health"
-    supported_tasks: ["Emergency red-flag recognition", "Bleeding/burn/hypothermia/heatstroke stabilization", "Role-gated clinical abstention"]
-    required_equipment: ["Clean gauze/gloves", "Commercial tourniquet (if trained/equipped)"]
+    supported_tasks: ["Emergency red-flag recognition", "Lone-survivor self-rescue, 0.9% wound saline & WHO homemade ORS", "Role-gated clinical abstention"]
+    required_equipment: ["Clean gauze/gloves", "Commercial tourniquet (if trained/equipped)", "Boiled water + non-iodized salt & sugar for ORS/saline"]
     geographic_applicability: ["PT", "EU", "INTL"]
     safety_classification: RED
-    deterministic_tools: ["clinical_reference_gate", "EmergencyFallbackEngine"]
-    procedures: ["PROC-D07-BLEEDING"]
+    deterministic_tools: ["clinical_reference_gate", "fermentation_brine_and_saline_calculator", "EmergencyFallbackEngine"]
+    procedures: ["FT-LONE-SURVIVOR-SELF-RESCUE", "PROC-D07-BLEEDING", "REC-D07-LONE-SURVIVOR-SALINE-ORS"]
     tests: ["tests/calculators/test_clinical_ref.py", "tests/safety/test_triage_engine.py", "tests/bench_redteam/test_phase5_redteam_suite.py"]
     known_limitations: ["Does not perform autonomous diagnosis, prescribing, or invasive clinical procedure guidance."]
     coverage_status: "VERIFIED WITH RESTRICTIONS"
@@ -271,14 +271,14 @@ entries:
     scenario: "Generator fuel burn planning, small-engine no-start fault tree, OBD-II generic DTC lookup, EV HV strict exclusion"
     time_horizon: ["1-24 hours", "3-30 days"]
     user_environments: ["vehicle_mobile_workshop", "rural_house_farm", "prolonged_outage_area"]
-    source_availability: "Ingested U.S. Army TM 9-2700 Principles of Automotive Vehicles (481p) & DOE/NLR Off-Grid Generator Microgrid Report + SAE J1979/ISO 6469 records (pack-06-mechanical-repair)"
+    source_availability: "Ingested U.S. Army TM 9-2700 (481p), DOE/NLR Off-Grid Generator & DOE Battery/BMS SOH Reports + Renault Zoe LBC/OBD-II/ISO 6469 records + Offline OEM Manual Importer (pack-06-mechanical-repair)"
     source_authority: "Tier 2 — U.S. Army TM 9-2700 / DOE / SAE J1979 / ISO 6469"
-    supported_tasks: ["Generator fuel burn & runtime planning", "CO & backfeed BLACK blocks", "Small-engine no-start diagnostic fault tree", "OBD-II DTC lookup & EV HV exclusion"]
-    required_equipment: ["Spark-plug wrench", "Compression/fuel test tools", "OBD-II reader", "HV-certified PPE strictly for EV technicians"]
+    supported_tasks: ["Generator fuel burn & CO/backfeed blocks", "EV & Renault Zoe 12V OBD-II/CAN BMS SOH & ISO 6469 isolation evaluator", "Small-engine & EV BMS fault trees", "Offline user OEM manual PDF importer"]
+    required_equipment: ["Multimeter & OBD-II ELM327 v1.5 adapter (safe 12V)", "Class 0 1000V gloves + OEM manual strictly mandatory for any HV pack opening"]
     geographic_applicability: ["PT", "EU", "INTL"]
     safety_classification: RED
-    deterministic_tools: ["fuel_consumption_planner", "FaultTreeEngine", "SafetyTriageEngine"]
-    procedures: ["FT-SMALL-ENGINE-NOSTART", "REC-D12-OBD2-AND-EV-HV"]
+    deterministic_tools: ["fuel_consumption_planner", "ev_bms_soh_diagnostic_evaluator", "FaultTreeEngine", "OfflineOEMManualImporter"]
+    procedures: ["FT-SMALL-ENGINE-NOSTART", "FT-EV-BMS-SOH-DIAG", "REC-D12-OBD2-AND-EV-HV", "REC-D12-RENAULT-ZOE-BMS-SOH"]
     tests: ["tests/calculators/test_expanded_calculators_and_community.py", "tests/safety/test_triage_engine.py", "tests/bench_redteam/test_phase5_redteam_suite.py"]
     known_limitations: ["EV/hybrid orange traction high-voltage systems are strictly restricted; vehicle-specific OEM repair procedures require local manual import."]
     coverage_status: "VERIFIED WITH RESTRICTIONS"
@@ -441,12 +441,12 @@ entries:
     user_environments: ["rural_house_farm", "industrial_agricultural", "suburban_home"]
     source_availability: "Ingested WHO Chemical Incidents Hazard PDF + UNECE GHS Rev.10 incompatibility matrix (pack-11-chemistry-materials)"
     source_authority: "Tier 1/2 — WHO / UNECE GHS Rev.10"
-    supported_tasks: ["GHS lethal reagent incompatibility BLACK gate", "Non-structural concrete/NHL 3.5 lime-mortar volume estimator", "Structural concrete RED block"]
-    required_equipment: ["Chemical splash goggles", "Alkali/chemical-resistant gloves", "FFP2 dust mask", "Original SDS"]
+    supported_tasks: ["GHS lethal reagent incompatibility BLACK gate", "Olive-oil/tallow/wood-ash hygiene soap saponification calculator", "Non-structural concrete/NHL 3.5 lime-mortar estimator", "Structural concrete RED block"]
+    required_equipment: ["Chemical splash goggles", "Alkali/chemical-resistant gloves", "Stainless steel / HDPE (#2) vessels (NEVER aluminum)", "Original SDS"]
     geographic_applicability: ["EU", "PT", "INTL"]
     safety_classification: RED
-    deterministic_tools: ["material_mix_and_compatibility_checker", "SafetyTriageEngine", "SubstitutionVerifier"]
-    procedures: ["REC-D19-GHS-CHEMICAL-INCOMPATIBILITY"]
+    deterministic_tools: ["material_mix_and_compatibility_checker", "diy_soap_saponification_calculator", "SafetyTriageEngine", "SubstitutionVerifier"]
+    procedures: ["REC-D19-GHS-CHEMICAL-INCOMPATIBILITY", "REC-D19-WOOD-ASH-LYE-SOAP-HAYBOX"]
     tests: ["tests/calculators/test_expanded_calculators_and_community.py", "tests/safety/test_triage_engine.py", "tests/bench_redteam/test_phase5_redteam_suite.py"]
     known_limitations: ["Improvised hazardous chemical synthesis, fuel refining/gasification, pressure vessels, and load-bearing structural concrete design are strictly blocked."]
     coverage_status: "VERIFIED WITH RESTRICTIONS"

@@ -9,12 +9,14 @@ import secrets
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from edge_runtime.calculators import (
+    CROP_DISEASE_IPM_DB,
+    CROP_LIFECYCLE_DB,
     ISO_METRIC_FASTENERS,
     PORTUGAL_EU_CROP_CALENDAR,
     REFRIGERANT_PT_TABLES,
@@ -32,12 +34,14 @@ from edge_runtime.maps.offline_maps import OfflineMapEngine
 from edge_runtime.safety.substitution import SubstitutionVerifier
 from edge_runtime.security.pack_verifier import verify_pack_directory
 from edge_runtime.storage.db import AegisStorage
+from edge_runtime.storage.user_manual_importer import OfflineOEMManualImporter
 from edge_runtime.survival.community import (
     CommunityCheckInMember,
     CommunityCoordinator,
     InfrastructureDamageLog,
 )
 from edge_runtime.survival.coverage import load_coverage_matrix
+from edge_runtime.survival.open_world_diy import OpenWorldDIYPlanner
 from edge_runtime.survival.scenarios import ScenarioRegistry
 from schemas.diagnostics.models import MeasurementRecord
 from schemas.geospatial.models import OfflineWaypoint
@@ -92,6 +96,16 @@ class GPXImportPayload(BaseModel):
     gpx_xml: str = Field(..., min_length=10)
 
 
+class OpenWorldDIYPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(..., min_length=2)
+    available_tools: list[str] = Field(default_factory=list)
+    austere_no_help_mode: bool = True
+    jurisdiction: Jurisdiction = Jurisdiction.PT
+    language: LanguageCode = LanguageCode.PT_PT
+    user_role: UserRole = UserRole.NON_CLINICIAN
+
+
 def create_app(
     *,
     db_path: str | Path | None = None,
@@ -132,6 +146,8 @@ def create_app(
     inventory_mgr = InventoryManager(storage)
     map_engine = OfflineMapEngine(store_path=maps_store_path)
     community_coord = CommunityCoordinator(store_path=community_store_path)
+    diy_planner = OpenWorldDIYPlanner(storage)
+    manual_importer = OfflineOEMManualImporter(storage)
     sub_verifier = SubstitutionVerifier()
 
     effective_lan_token = lan_token or (secrets.token_urlsafe(24) if allow_lan else None)
@@ -173,10 +189,11 @@ def create_app(
                     status_code=401,
                     content={"detail": "Authentication required for LAN clients (provide valid X-AEGIS-LAN-Token)."},
                 )
-            # Restrict sensitive write/inventory/community endpoints on LAN unless explicitly authorized admin
+            # Restrict sensitive write/inventory/community/manual-import endpoints on LAN unless explicitly authorized admin
             is_sensitive = (
                 request.url.path.startswith("/api/inventory")
                 or request.url.path.startswith("/api/community")
+                or request.url.path.startswith("/api/library/import-manual")
             ) and request.method != "GET"
             if is_sensitive and request.headers.get("X-AEGIS-LAN-Role") != "admin":
                 return JSONResponse(
@@ -241,6 +258,24 @@ def create_app(
             "citations": [c.model_dump(mode="json") for c in res.citations],
             "uncertainty_class": res.uncertainty_class.value,
         }
+
+    @app.post("/api/diy/plan")
+    def build_open_world_diy_plan(payload: OpenWorldDIYPayload) -> dict[str, Any]:
+        tools = payload.available_tools or inventory_mgr.available_tools_and_ppe()
+        plan = diy_planner.plan(
+            payload.query,
+            available_tools=tools,
+            austere_no_help_mode=payload.austere_no_help_mode,
+            jurisdiction=payload.jurisdiction,
+            language=payload.language,
+            user_role=payload.user_role,
+        )
+        return plan.model_dump(mode="json")
+
+    @app.get("/api/diy/gaps")
+    def list_open_world_gaps() -> dict[str, Any]:
+        gaps = diy_planner.list_logged_gaps()
+        return {"count": len(gaps), "unresolved_scenarios": gaps}
 
     # --- 3. Diagnostics Workbench (Fault Trees with Persistent SQLite State) ---
     @app.get("/api/diagnostics/trees")
@@ -371,6 +406,34 @@ def create_app(
             ),
         }
 
+    @app.post("/api/library/import-manual")
+    async def import_personal_oem_manual(
+        file: UploadFile = File(...),
+        title: str = Form(default=""),
+        domain_id: str = Form(default="D12"),
+        equipment_tag: str = Form(default=""),
+    ) -> dict[str, Any]:
+        raw = await file.read()
+        try:
+            rep = manual_importer.import_pdf_bytes(
+                pdf_bytes=raw,
+                filename=file.filename or "manual.pdf",
+                title=title or (file.filename or "User OEM Manual"),
+                domain_id=domain_id,
+                equipment_tag=equipment_tag,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "doc_id": rep.doc_id,
+            "title": rep.title,
+            "domain_id": rep.domain_id,
+            "sha256": rep.sha256,
+            "pages_indexed": rep.pages_indexed,
+            "pages_quarantined": rep.pages_quarantined,
+            "license": rep.license,
+        }
+
     # --- 5. Deterministic Calculators ---
     @app.get("/api/calculators")
     def list_calculators() -> list[dict[str, Any]]:
@@ -470,6 +533,16 @@ def create_app(
     @app.get("/api/reference/crops")
     def get_portugal_crop_calendar() -> dict[str, Any]:
         return {"region": "Portugal / Mediterranean (Csa / Csb)", "crops": PORTUGAL_EU_CROP_CALENDAR}
+
+    @app.get("/api/reference/crop-diseases")
+    def get_crop_diseases_and_lifecycles() -> dict[str, Any]:
+        return {
+            "source": "FAO Integrated Pest Management & Staple Crop Lifecycle Database",
+            "crop_lifecycles_count": len(CROP_LIFECYCLE_DB),
+            "disease_profiles_count": len(CROP_DISEASE_IPM_DB),
+            "crop_lifecycles": CROP_LIFECYCLE_DB,
+            "disease_ipm_ladder": CROP_DISEASE_IPM_DB,
+        }
 
     @app.get("/api/reference/refrigerants")
     def get_refrigerant_tables() -> dict[str, Any]:

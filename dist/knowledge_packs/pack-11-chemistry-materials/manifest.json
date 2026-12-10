@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-11-chemistry-materials",
   "domain_group": "Materials Compatibility, GHS Hazards & Low-Resource Masonry",
-  "version": "2.0.0",
-  "security_epoch": 2,
+  "version": "2.1.0",
+  "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T22:45:49Z",
+  "created_at": "2026-12-10T23:12:21Z",
   "files_sha256": {
-    "pack-11-chemistry-materials.db": "dccf075583f82b4bfdb91db3ddf57912ee3ded281985896965c993eeaa91df35",
-    "validation_report.json": "b76f551ac336774609b0bfcb6e4a99e918535a3cc5b0aea23120f45c14f34e28"
+    "pack-11-chemistry-materials.db": "36dad964301cf5381d9f3242cbc366ba306b3e769acd254eaf0383e776b73699",
+    "validation_report.json": "020b8bb137572d81d9e713560b754f62ea2aac10182fa1dbea2c969682eb8bd9"
   },
-  "manifest_sha256": "dccf840923c92eb77db015d553824c1c21d1721edbaef5c324a37a33f4734c9e",
-  "signature_ed25519": "h+EBaFNhFb41fYEqcuvjnJx64mIb2kKeJpewPLnjntzXADtoyJkzBqFP0ukivpAHDTbpE4kbiIMpmZfa7S2tCg==",
+  "manifest_sha256": "996ea4736f50951f86aa1d18a3869ca1f920ceee55108fb5f1e1d3105c0e196d",
+  "signature_ed25519": "NDzAtNwQFpDd4yb6/b2hdFruAQ3bT0mHFuB6vvp2o6KqcYulPBe3TEJ7+ox1QHmrEAMS3BAw8mIfihzkBbxOAg==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "UNECE-GHS-REV10-CHEM",
@@ -27,9 +27,9 @@
       "D19"
     ],
     "documents": 2,
-    "verified_records": 11,
-    "fts5_indexed_records": 11,
-    "vector_indexed_records": 11
+    "verified_records": 12,
+    "fts5_indexed_records": 12,
+    "vector_indexed_records": 12
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",
