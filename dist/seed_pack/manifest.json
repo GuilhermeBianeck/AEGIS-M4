@@ -1,0 +1,133 @@
+{
+  "pack_id": "aegis-seed-essentials",
+  "domain_group": "Emergency, Water, Food Preservation, Electrical & Preparedness Essentials",
+  "version": "1.0.0",
+  "security_epoch": 1,
+  "schema_version": "001_initial_schema.sql",
+  "created_at": "2026-12-10T22:04:43Z",
+  "files_sha256": {
+    "aegis_seed_corpus.db": "97b8b7c6b65053156b47afe65b2b96da330779e73f2a6e3cff7201d602ad971f",
+    "validation_report.json": "666cbcfa04378a1867e58d7ff641dcf8ded10158d8115864ac362bddcdbc8968"
+  },
+  "manifest_sha256": "bee44f66d347cf06157bf11147e31b68a61c938f58526fdc2e557a061b97fc7f",
+  "signature_ed25519": "3bmRbVKfgK4XDGYU0m3RMCkNOV1GHn1FBVx3MGIYWQLdKXxCylVmI/7SG8sIFCL/g76YZxlxsivH/68rA1c3Cw==",
+  "public_key_id": "aegis-ed25519-pub-v1",
+  "source_manifest": [
+    "EPA-816-F-15-003-WATER",
+    "USDA-AIB539-GUIDE1-2015",
+    "USDA-AIB539-GUIDE3-2015",
+    "USDA-AIB539-GUIDE4-2015",
+    "FEMA-READY-FLOOD-2020",
+    "FEMA-READY-OUTAGE-2020",
+    "FEMA-READY-HEAT-2020",
+    "FEMA-READY-CHECKLIST-2021"
+  ],
+  "license_manifest": {
+    "EPA-816-F-15-003-WATER": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE1-2015": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE3-2015": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE4-2015": "U.S. Government Public Domain",
+    "FEMA-READY-FLOOD-2020": "U.S. Government Public Domain",
+    "FEMA-READY-OUTAGE-2020": "U.S. Government Public Domain",
+    "FEMA-READY-HEAT-2020": "U.S. Government Public Domain",
+    "FEMA-READY-CHECKLIST-2021": "U.S. Government Public Domain"
+  },
+  "dependencies": [],
+  "validation_report": {
+    "seed_documents_loaded": 14,
+    "seed_records_loaded": 13,
+    "real_pdfs_ingested": 8,
+    "pdf_candidates_extracted": 81,
+    "pdf_records_accepted": 57,
+    "pdf_records_quarantined": 24,
+    "schema_valid_rate": 1.0,
+    "fts5_indexed_records": 70,
+    "vector_indexed_records": 70,
+    "per_document": [
+      {
+        "doc_id": "EPA-816-F-15-003-WATER",
+        "pages": 2,
+        "candidates": 6,
+        "accepted": 4,
+        "quarantined": 2,
+        "tables": 4,
+        "diagrams": 5,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "USDA-AIB539-GUIDE1-2015",
+        "pages": 12,
+        "candidates": 8,
+        "accepted": 0,
+        "quarantined": 8,
+        "tables": 0,
+        "diagrams": 5,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "USDA-AIB539-GUIDE3-2015",
+        "pages": 10,
+        "candidates": 34,
+        "accepted": 30,
+        "quarantined": 4,
+        "tables": 26,
+        "diagrams": 1,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "USDA-AIB539-GUIDE4-2015",
+        "pages": 10,
+        "candidates": 22,
+        "accepted": 20,
+        "quarantined": 2,
+        "tables": 14,
+        "diagrams": 1,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "FEMA-READY-FLOOD-2020",
+        "pages": 2,
+        "candidates": 4,
+        "accepted": 2,
+        "quarantined": 2,
+        "tables": 2,
+        "diagrams": 0,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "FEMA-READY-OUTAGE-2020",
+        "pages": 2,
+        "candidates": 3,
+        "accepted": 1,
+        "quarantined": 2,
+        "tables": 1,
+        "diagrams": 0,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "FEMA-READY-HEAT-2020",
+        "pages": 2,
+        "candidates": 2,
+        "accepted": 0,
+        "quarantined": 2,
+        "tables": 0,
+        "diagrams": 0,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "FEMA-READY-CHECKLIST-2021",
+        "pages": 2,
+        "candidates": 2,
+        "accepted": 0,
+        "quarantined": 2,
+        "tables": 0,
+        "diagrams": 1,
+        "schema_valid_rate": 1.0
+      }
+    ]
+  },
+  "known_limitations": [
+    "Ingested federal PDFs reflect U.S. federal public-domain agencies (USDA/EPA/FEMA); Portugal/EU jurisdiction rules take precedence for emergency numbers (112/SNS24/CIAV), electrical codes (RTIEBT), and radio bands (ANACOM).",
+    "Quarantined records with missing table headers or ambiguous units are excluded from trusted retrieval."
+  ]
+}

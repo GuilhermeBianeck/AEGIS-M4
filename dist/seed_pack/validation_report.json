@@ -1,0 +1,93 @@
+{
+  "seed_documents_loaded": 14,
+  "seed_records_loaded": 13,
+  "real_pdfs_ingested": 8,
+  "pdf_candidates_extracted": 81,
+  "pdf_records_accepted": 57,
+  "pdf_records_quarantined": 24,
+  "schema_valid_rate": 1.0,
+  "fts5_indexed_records": 70,
+  "vector_indexed_records": 70,
+  "per_document": [
+    {
+      "doc_id": "EPA-816-F-15-003-WATER",
+      "pages": 2,
+      "candidates": 6,
+      "accepted": 4,
+      "quarantined": 2,
+      "tables": 4,
+      "diagrams": 5,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE1-2015",
+      "pages": 12,
+      "candidates": 8,
+      "accepted": 0,
+      "quarantined": 8,
+      "tables": 0,
+      "diagrams": 5,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE3-2015",
+      "pages": 10,
+      "candidates": 34,
+      "accepted": 30,
+      "quarantined": 4,
+      "tables": 26,
+      "diagrams": 1,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE4-2015",
+      "pages": 10,
+      "candidates": 22,
+      "accepted": 20,
+      "quarantined": 2,
+      "tables": 14,
+      "diagrams": 1,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "FEMA-READY-FLOOD-2020",
+      "pages": 2,
+      "candidates": 4,
+      "accepted": 2,
+      "quarantined": 2,
+      "tables": 2,
+      "diagrams": 0,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "FEMA-READY-OUTAGE-2020",
+      "pages": 2,
+      "candidates": 3,
+      "accepted": 1,
+      "quarantined": 2,
+      "tables": 1,
+      "diagrams": 0,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "FEMA-READY-HEAT-2020",
+      "pages": 2,
+      "candidates": 2,
+      "accepted": 0,
+      "quarantined": 2,
+      "tables": 0,
+      "diagrams": 0,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "FEMA-READY-CHECKLIST-2021",
+      "pages": 2,
+      "candidates": 2,
+      "accepted": 0,
+      "quarantined": 2,
+      "tables": 0,
+      "diagrams": 1,
+      "schema_valid_rate": 1.0
+    }
+  ]
+}
