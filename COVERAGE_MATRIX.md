@@ -1,7 +1,7 @@
 # AEGIS-M4 Survival Coverage Matrix
 
-- **Schema Version:** `1.0.0`
-- **Phase Assessed:** `Phase 1`
+- **Schema Version:** `2.0.0`
+- **Phase Assessed:** `Phase 6 (Field Acceptance)`
 - **Total Domains Audited:** `24 / 24`
 
 > [!IMPORTANT]
@@ -12,9 +12,9 @@
 | Coverage Status | Count |
 |---|---:|
 | `VERIFIED` | 0 |
-| `VERIFIED WITH RESTRICTIONS` | 12 |
+| `VERIFIED WITH RESTRICTIONS` | 15 |
 | `REFERENCE ONLY` | 2 |
-| `PARTIALLY COVERED` | 10 |
+| `PARTIALLY COVERED` | 7 |
 | `UNVERIFIED` | 0 |
 | `NOT SUPPORTED` | 0 |
 
@@ -36,15 +36,15 @@
 | `D12` | Engines, Fuel Systems & Vehicle Diagnostics | `RED` | `PARTIALLY COVERED` | `SafetyTriageEngine` | EV traction battery/inverter repair is strictly restricted; vehicle-specific OEM manuals require user import. |
 | `D13` | Pumps, Hydraulics & Mechanical Power | `RED` | `VERIFIED WITH RESTRICTIONS` | `FaultTreeEngine` | Pump head-loss curve lookup expanded in Phase 2. |
 | `D14` | Refrigeration, HVAC & Cold Chain | `RED` | `PARTIALLY COVERED` | `SubstitutionVerifier` | EU F-Gas handling requires certified technician; full P-T charts expanded in Phase 2. |
-| `D15` | Navigation, Geography & Offline Mapping | `AMBER` | `PARTIALLY COVERED` | `navigation_geodesy_calculator` | Offline maps cannot confirm live road closures, bridges, or wildfire fronts. |
-| `D16` | Offline Communications & Radio | `AMBER` | `PARTIALLY COVERED` | `SafetyTriageEngine` | Cannot verify radio line-of-sight or guarantee reception by emergency services. |
+| `D15` | Navigation, Geography & Offline Mapping | `AMBER` | `VERIFIED WITH RESTRICTIONS` | `OfflineMapEngine`, `navigation_geodesy_calculator` | Offline maps (WGS84/GPX/GeoJSON) are static snapshots and CANNOT confirm live road closures, washed-out bridges, or wildfire fronts. |
+| `D16` | Offline Communications & Radio | `AMBER` | `VERIFIED WITH RESTRICTIONS` | `SafetyTriageEngine`, `AntennaDimensionCalculator` | Cannot verify radio line-of-sight or guarantee reception by emergency services. |
 | `D17` | Wilderness Survival & Environmental Exposure | `RED` | `PARTIALLY COVERED` | `SafetyTriageEngine` | Never confirms edibility of wild fungi or plants from images or descriptions. |
 | `D18` | Fire Safety, Smoke & Hazardous Environments | `RED` | `VERIFIED WITH RESTRICTIONS` | `SafetyTriageEngine`, `EmergencyFallbackEngine` | Does not provide hazardous-material entry or improvised chemical neutralization procedures. |
 | `D19` | Materials, Chemistry & Low-Resource Manufacturing | `RED` | `PARTIALLY COVERED` | `SafetyTriageEngine`, `SubstitutionVerifier` | Improvised hazardous chemical synthesis, fuel gasification, and pressure vessels are blocked. |
 | `D20` | Rigging, Lifting, Knots & Structural Mechanics | `RED` | `VERIFIED WITH RESTRICTIONS` | `rigging_load_calculator` | Improvised lifting/rigging over personnel is prohibited; theoretical pulley ratio never certifies an anchor. |
 | `D21` | Human Factors, Psychology & Group Coordination | `GREEN` | `PARTIALLY COVERED` | `EmergencyDecisionEngine` | Not a substitute for clinical psychiatric or trauma care. |
 | `D22` | Logistics, Inventory & Long-Term Planning | `GREEN` | `VERIFIED WITH RESTRICTIONS` | `InventoryManager`, `water_supply_planner` | Forecasts assume user-entered quantities are current and consumption rates are constant unless updated. |
-| `D23` | Digital Resilience, Cybersecurity & Information Preservation | `AMBER` | `PARTIALLY COVERED` | `StorageManager` | Lost user encryption passphrase cannot be recovered offline without backup. |
+| `D23` | Digital Resilience, Cybersecurity & Information Preservation | `AMBER` | `VERIFIED WITH RESTRICTIONS` | `StorageManager`, `pack_verifier`, `backup_recovery` | Lost user encryption passphrase cannot be recovered offline without backup. |
 | `D24` | Community Infrastructure & Recovery | `GREEN` | `REFERENCE ONLY` | None | Multi-household sync and community templates expanded in Phase 4. |
 
 ## Explicit Unresolved Coverage Gaps
@@ -54,10 +54,7 @@
 - **D06 — Agriculture, Soil & Long-Term Food Production** (`REFERENCE ONLY`): Full Portuguese/EU crop calendars and soil testing tables pending Phase 2 corpus pack.
 - **D12 — Engines, Fuel Systems & Vehicle Diagnostics** (`PARTIALLY COVERED`): EV traction battery/inverter repair is strictly restricted; vehicle-specific OEM manuals require user import.
 - **D14 — Refrigeration, HVAC & Cold Chain** (`PARTIALLY COVERED`): EU F-Gas handling requires certified technician; full P-T charts expanded in Phase 2.
-- **D15 — Navigation, Geography & Offline Mapping** (`PARTIALLY COVERED`): Offline maps cannot confirm live road closures, bridges, or wildfire fronts.
-- **D16 — Offline Communications & Radio** (`PARTIALLY COVERED`): Cannot verify radio line-of-sight or guarantee reception by emergency services.
 - **D17 — Wilderness Survival & Environmental Exposure** (`PARTIALLY COVERED`): Never confirms edibility of wild fungi or plants from images or descriptions.
 - **D19 — Materials, Chemistry & Low-Resource Manufacturing** (`PARTIALLY COVERED`): Improvised hazardous chemical synthesis, fuel gasification, and pressure vessels are blocked.
 - **D21 — Human Factors, Psychology & Group Coordination** (`PARTIALLY COVERED`): Not a substitute for clinical psychiatric or trauma care.
-- **D23 — Digital Resilience, Cybersecurity & Information Preservation** (`PARTIALLY COVERED`): Lost user encryption passphrase cannot be recovered offline without backup.
 - **D24 — Community Infrastructure & Recovery** (`REFERENCE ONLY`): Multi-household sync and community templates expanded in Phase 4.

@@ -1,0 +1,5 @@
+;; AEGIS-M4 macOS OS-Level Seatbelt Air-Gap Verification Profile (Section 9.1)
+;; Denies ALL outbound and inbound network sockets, DNS, and remote connections at the Darwin kernel level.
+(version 1)
+(allow default)
+(deny network*)

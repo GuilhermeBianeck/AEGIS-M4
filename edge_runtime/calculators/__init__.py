@@ -12,10 +12,11 @@ from edge_runtime.calculators.welding_rigging_nav import (
     RiggingLoadCalculator,
     WeldingParameterLookup,
 )
-from edge_runtime.comms.local_comms import AntennaDimensionCalculator
 
 
 def build_default_tool_registry() -> ToolRegistry:
+    from edge_runtime.comms.local_comms import AntennaDimensionCalculator
+
     registry = ToolRegistry()
     registry.register(PVColdVocCalculator())
     registry.register(CableVoltageDropCalculator())

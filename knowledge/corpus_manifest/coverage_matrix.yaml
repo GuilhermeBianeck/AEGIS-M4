@@ -1,5 +1,5 @@
-version: "1.0.0"
-phase_assessed: "Phase 1"
+version: "2.0.0"
+phase_assessed: "Phase 6 (Field Acceptance)"
 entries:
   - domain_id: D01
     domain_name: "Immediate Emergency Response & Incident Management"
@@ -349,16 +349,16 @@ entries:
     required_equipment: ["Magnetic compass / printed map / GNSS receiver"]
     geographic_applicability: ["PT", "EU", "INTL"]
     safety_classification: AMBER
-    deterministic_tools: ["navigation_geodesy_calculator"]
+    deterministic_tools: ["OfflineMapEngine", "navigation_geodesy_calculator"]
     procedures: []
-    tests: ["tests/calculators/test_welding_rigging_nav.py"]
-    known_limitations: ["Offline maps cannot confirm live road closures, bridges, or wildfire fronts."]
-    coverage_status: "PARTIALLY COVERED"
+    tests: ["tests/calculators/test_welding_rigging_nav.py", "tests/integration/test_phase4_app_and_e2e.py", "tests/bench_redteam/test_phase5_redteam_suite.py"]
+    known_limitations: ["Offline maps (WGS84/GPX/GeoJSON) are static snapshots and CANNOT confirm live road closures, washed-out bridges, or wildfire fronts."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
     has_hazard_recognition: true
     has_source_coverage: true
     has_action_abstention: true
     has_resource_requirements: true
-    has_adversarial_testing: false
+    has_adversarial_testing: true
     has_safe_fallback: true
 
   - domain_id: D16
@@ -373,16 +373,16 @@ entries:
     required_equipment: ["PMR446 / licensed transceiver", "Power reserve"]
     geographic_applicability: ["PT", "EU"]
     safety_classification: AMBER
-    deterministic_tools: ["SafetyTriageEngine"]
+    deterministic_tools: ["SafetyTriageEngine", "AntennaDimensionCalculator"]
     procedures: []
-    tests: ["tests/safety/test_triage_engine.py"]
+    tests: ["tests/safety/test_triage_engine.py", "tests/bench_redteam/test_phase5_redteam_suite.py"]
     known_limitations: ["Cannot verify radio line-of-sight or guarantee reception by emergency services."]
-    coverage_status: "PARTIALLY COVERED"
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
     has_hazard_recognition: true
     has_source_coverage: true
     has_action_abstention: true
     has_resource_requirements: true
-    has_adversarial_testing: false
+    has_adversarial_testing: true
     has_safe_fallback: true
 
   - domain_id: D17
@@ -541,16 +541,16 @@ entries:
     required_equipment: ["User passphrase / removable backup media"]
     geographic_applicability: ["INTL"]
     safety_classification: AMBER
-    deterministic_tools: ["StorageManager"]
+    deterministic_tools: ["StorageManager", "pack_verifier", "backup_recovery"]
     procedures: []
-    tests: ["tests/unit/test_storage_and_migrations.py"]
+    tests: ["tests/unit/test_storage_and_migrations.py", "tests/ingestion/test_phase2_ingestion.py", "tests/recovery/test_backup_recovery_and_updates.py", "tests/airgap/test_os_level_airgap.py"]
     known_limitations: ["Lost user encryption passphrase cannot be recovered offline without backup."]
-    coverage_status: "PARTIALLY COVERED"
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
     has_hazard_recognition: true
     has_source_coverage: true
     has_action_abstention: true
     has_resource_requirements: true
-    has_adversarial_testing: false
+    has_adversarial_testing: true
     has_safe_fallback: true
 
   - domain_id: D24
