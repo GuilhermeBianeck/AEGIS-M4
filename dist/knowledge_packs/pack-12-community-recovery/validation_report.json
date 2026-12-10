@@ -1,0 +1,12 @@
+{
+  "pack_id": "pack-12-community-recovery",
+  "domains": [
+    "D22",
+    "D23",
+    "D24"
+  ],
+  "documents": 5,
+  "verified_records": 30,
+  "fts5_indexed_records": 30,
+  "vector_indexed_records": 30
+}

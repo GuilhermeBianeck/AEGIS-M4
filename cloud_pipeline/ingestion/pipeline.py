@@ -38,6 +38,8 @@ class IngestionSourceSpec:
     domain_id: str
     record_type: AtomicRecordType = AtomicRecordType.PROCEDURE_STEP
     max_pages: int | None = None
+    start_page: int = 1
+    sample_stride: int = 1
     for_redistribution: bool = True
     is_test_fixture: bool = False
 
@@ -59,12 +61,17 @@ class IngestionReport:
 
 def _extract_identifier_keys(text: str, domain_id: str) -> list[str]:
     keys: set[str] = set()
-    for token in re.findall(r"\b(?:USDA|FEMA|EPA|WHO|OSHA|IEC|NEC|PMR446|NaOCl|IGBT|MOSFET|R\d{2,4}[a-zA-Z]?|E\d{2}T-\w+)\b", text):
+    for token in re.findall(
+        r"\b(?:USDA|FEMA|EPA|WHO|FAO|NIST|CISA|NIFOG|USGS|NOAA|NREL|ANEPC|ANACOM|OSHA|IEC|NEC|ISO|GHS|"
+        r"PMR446|EU868|LoRa|WGS84|UTM|MGRS|NaOCl|IGBT|MOSFET|SMPS|BMS|MPPT|LiFePO4|TO-247|UC3842|IRFP460|"
+        r"OBD-II|P0\d{3}|R\d{2,4}[a-zA-Z]?|E\d{2}T-\w+|E[678]0\d{2}|FM\s*21-76|FM\s*5-125|TM\s*9-237)\b",
+        text,
+    ):
         keys.add(token)
-    for m in re.findall(r"\b\d+\s*(?:psi|minutes|min|ft|feet|mg/L|NTU|°F|°C|%)\b", text, re.I):
+    for m in re.findall(r"\b\d+(?:\.\d+)?\s*(?:psi|bar|kPa|minutes|min|ft|feet|mg/L|NTU|°F|°C|MHz|kHz|V|A|W|kW|kWh|%)\b", text, re.I):
         keys.add(m.strip())
     keys.add(domain_id)
-    return sorted(keys)[:12]
+    return sorted(keys)[:16]
 
 
 class DocumentIngestionPipeline:
@@ -93,7 +100,11 @@ class DocumentIngestionPipeline:
 
         sha = sha256_file(spec.pdf_path)
         extracted: ExtractedPDFDocument = extract_pdf_layout(
-            spec.pdf_path, max_pages=spec.max_pages, enable_ocr_fallback=True
+            spec.pdf_path,
+            max_pages=spec.max_pages,
+            enable_ocr_fallback=True,
+            start_page=spec.start_page,
+            sample_stride=spec.sample_stride,
         )
 
         # Register SourceDocument with exact SHA-256 provenance

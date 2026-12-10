@@ -14,7 +14,12 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTex
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from edge_runtime.calculators import build_default_tool_registry
+from edge_runtime.calculators import (
+    ISO_METRIC_FASTENERS,
+    PORTUGAL_EU_CROP_CALENDAR,
+    REFRIGERANT_PT_TABLES,
+    build_default_tool_registry,
+)
 from edge_runtime.comms.local_comms import PMR446_CHANNELS, check_portugal_frequency_compliance
 from edge_runtime.diagnostics.fault_tree import FaultTreeEngine, build_seed_fault_trees
 from edge_runtime.emergency_fallback.engine import EmergencyFallbackEngine
@@ -27,6 +32,11 @@ from edge_runtime.maps.offline_maps import OfflineMapEngine
 from edge_runtime.safety.substitution import SubstitutionVerifier
 from edge_runtime.security.pack_verifier import verify_pack_directory
 from edge_runtime.storage.db import AegisStorage
+from edge_runtime.survival.community import (
+    CommunityCheckInMember,
+    CommunityCoordinator,
+    InfrastructureDamageLog,
+)
 from edge_runtime.survival.coverage import load_coverage_matrix
 from edge_runtime.survival.scenarios import ScenarioRegistry
 from schemas.diagnostics.models import MeasurementRecord
@@ -89,6 +99,7 @@ def create_app(
     lan_token: str | None = None,
     disable_llm: bool = False,
     maps_store_path: Path | None = None,
+    community_store_path: Path | None = None,
 ) -> FastAPI:
     """Create a self-contained offline FastAPI instance (binds 127.0.0.1 by default)."""
     resolved_db = Path(db_path) if db_path is not None else DEFAULT_SEED_DB
@@ -120,6 +131,7 @@ def create_app(
     )
     inventory_mgr = InventoryManager(storage)
     map_engine = OfflineMapEngine(store_path=maps_store_path)
+    community_coord = CommunityCoordinator(store_path=community_store_path)
     sub_verifier = SubstitutionVerifier()
 
     effective_lan_token = lan_token or (secrets.token_urlsafe(24) if allow_lan else None)
@@ -161,8 +173,11 @@ def create_app(
                     status_code=401,
                     content={"detail": "Authentication required for LAN clients (provide valid X-AEGIS-LAN-Token)."},
                 )
-            # Restrict sensitive write/inventory endpoints on LAN unless explicitly authorized admin
-            is_sensitive = request.url.path.startswith("/api/inventory") and request.method != "GET"
+            # Restrict sensitive write/inventory/community endpoints on LAN unless explicitly authorized admin
+            is_sensitive = (
+                request.url.path.startswith("/api/inventory")
+                or request.url.path.startswith("/api/community")
+            ) and request.method != "GET"
             if is_sensitive and request.headers.get("X-AEGIS-LAN-Role") != "admin":
                 return JSONResponse(
                     status_code=403,
@@ -434,6 +449,39 @@ def create_app(
     def check_radio_freq(freq_mhz: float = Query(..., gt=0.0), amateur_license: bool = False) -> dict[str, Any]:
         return check_portugal_frequency_compliance(freq_mhz, has_amateur_license=amateur_license)
 
+    # --- 9b. Domain 24 Community Recovery & Structured Engineering Reference Tables ---
+    @app.get("/api/community/bundle")
+    def get_community_bundle() -> dict[str, Any]:
+        return community_coord.export_bundle()
+
+    @app.post("/api/community/members")
+    def add_community_member(member: CommunityCheckInMember) -> dict[str, Any]:
+        try:
+            saved = community_coord.register_member(member)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return saved.model_dump(mode="json")
+
+    @app.post("/api/community/damage")
+    def add_community_damage(entry: InfrastructureDamageLog) -> dict[str, Any]:
+        saved = community_coord.log_damage(entry)
+        return saved.model_dump(mode="json")
+
+    @app.get("/api/reference/crops")
+    def get_portugal_crop_calendar() -> dict[str, Any]:
+        return {"region": "Portugal / Mediterranean (Csa / Csb)", "crops": PORTUGAL_EU_CROP_CALENDAR}
+
+    @app.get("/api/reference/refrigerants")
+    def get_refrigerant_tables() -> dict[str, Any]:
+        return {
+            "source": "NIST Chemistry WebBook / ASHRAE 34 / EU F-Gas (EU) 2024/573",
+            "refrigerants": REFRIGERANT_PT_TABLES,
+        }
+
+    @app.get("/api/reference/fasteners")
+    def get_fastener_tables() -> dict[str, Any]:
+        return {"source": "ISO 898-1 Metric Coarse Thread Torque Reference", "fasteners": ISO_METRIC_FASTENERS}
+
     @app.get("/api/plans/printable", response_class=HTMLResponse)
     def printable_quick_reference(lang: str = Query(default="en")) -> HTMLResponse:
         guides = emergency_fallback.list_guides(lang=lang)
@@ -471,11 +519,26 @@ def create_app(
             else None
         )
         cov_meta, cov_entries = load_coverage_matrix(COVERAGE_YAML)
+        kp_dir = ROOT / "dist" / "knowledge_packs"
+        domain_packs_summary = []
+        if kp_dir.exists() and PUB_KEY_PATH.exists():
+            for sub in sorted(kp_dir.iterdir()):
+                if sub.is_dir() and (sub / "manifest.json").exists():
+                    vres = verify_pack_directory(sub, PUB_KEY_PATH)
+                    domain_packs_summary.append(
+                        {
+                            "pack_id": vres.manifest.pack_id if vres.manifest else sub.name,
+                            "version": vres.manifest.version if vres.manifest else None,
+                            "valid": vres.valid,
+                        }
+                    )
         return {
             "status": "OK",
             "offline_only": True,
             "lan_enabled": allow_lan,
             "llm_disabled": disable_llm,
+            "deterministic_calculators_count": len(tool_registry.list_metadata()),
+            "fault_trees_count": len([t for t in ft_engine.list_trees() if not t.is_reusable_subgraph]),
             "memory": mem.__dict__,
             "battery": batt,
             "models": [
@@ -493,6 +556,7 @@ def create_app(
                 "version": pack_status.manifest.version if (pack_status and pack_status.manifest) else None,
                 "error": pack_status.error if pack_status else "Seed pack not built",
             },
+            "modular_domain_packs": domain_packs_summary,
             "coverage": {
                 "phase": cov_meta.get("phase_assessed"),
                 "domains_total": len(cov_entries),

@@ -171,15 +171,21 @@ def extract_pdf_layout(
     pdf_path: Path,
     max_pages: int | None = None,
     enable_ocr_fallback: bool = True,
+    start_page: int = 1,
+    sample_stride: int = 1,
 ) -> ExtractedPDFDocument:
     """Layout-aware PDF extraction preserving reading order, tables, footnotes, bboxes & diagrams."""
     pages_out: list[ExtractedPage] = []
 
     with pymupdf.open(str(pdf_path)) as doc, pdfplumber.open(str(pdf_path)) as plumber_doc:
         total_pages = len(doc)
-        limit = min(total_pages, max_pages) if max_pages else total_pages
+        start_idx = max(0, start_page - 1)
+        stride = max(1, sample_stride)
+        indices = list(range(start_idx, total_pages, stride))
+        if max_pages is not None:
+            indices = indices[:max_pages]
 
-        for idx in range(limit):
+        for idx in indices:
             page = doc[idx]
             page_num = idx + 1
             rect = page.rect

@@ -1,0 +1,52 @@
+{
+  "pack_id": "pack-06-mechanical-repair",
+  "domain_group": "Engines, Pumps, Hydraulics & Refrigeration Cold-Chain",
+  "version": "2.0.0",
+  "security_epoch": 2,
+  "schema_version": "001_initial_schema.sql",
+  "created_at": "2026-12-10T22:45:49Z",
+  "files_sha256": {
+    "pack-06-mechanical-repair.db": "2fa1f5af0cb6fc35b70d1163693b5cd68c27727b330c127c154903521f95c364",
+    "validation_report.json": "2471eb87987b241b981a1f205439c0bb74a68811265d27999cf7f4a4c9a6ed34"
+  },
+  "manifest_sha256": "67fec14469b10e3b0e48e0ee9ba5f0666450cecd067119f1825fbc9a3359ae7d",
+  "signature_ed25519": "aetLq3cYNFiz3nIKAe1fL7c07q+4LkpSXTqXnTLVaErNvI2ggp+fNszOtjml0FOXCpXkGTcp/8Im7NS74pIxCg==",
+  "public_key_id": "aegis-ed25519-pub-v1",
+  "source_manifest": [
+    "ASHRAE34-EU-FGAS-2024",
+    "DOE-NLR-MICROGRID-GEN",
+    "DOE-PUMPING-SOURCEBOOK-2ED",
+    "LBNL-REFRIGERATION-TECH",
+    "OSHA-1910-147-HYDRAULIC",
+    "SAE-J1979-OBD2-ISO6469",
+    "USARMY-TM9-2700-VEHICLES",
+    "WHO-VMH-COLDCHAIN-TEMP"
+  ],
+  "license_manifest": {
+    "ASHRAE34-EU-FGAS-2024": "EU Regulatory Public Reference",
+    "DOE-NLR-MICROGRID-GEN": "U.S. Government Public Domain",
+    "DOE-PUMPING-SOURCEBOOK-2ED": "U.S. Government Public Domain",
+    "LBNL-REFRIGERATION-TECH": "U.S. Government Public Domain",
+    "OSHA-1910-147-HYDRAULIC": "U.S. Government Public Domain",
+    "SAE-J1979-OBD2-ISO6469": "Engineering Safety Reference (No Copyrighted Normative Text Redistributed)",
+    "USARMY-TM9-2700-VEHICLES": "U.S. Government Public Domain",
+    "WHO-VMH-COLDCHAIN-TEMP": "CC BY-NC-SA 3.0 IGO"
+  },
+  "dependencies": [],
+  "validation_report": {
+    "pack_id": "pack-06-mechanical-repair",
+    "domains": [
+      "D12",
+      "D13",
+      "D14"
+    ],
+    "documents": 8,
+    "verified_records": 75,
+    "fts5_indexed_records": 75,
+    "vector_indexed_records": 75
+  },
+  "known_limitations": [
+    "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",
+    "Quarantined extraction candidates are excluded from this verified pack."
+  ]
+}

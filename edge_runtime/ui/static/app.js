@@ -21,9 +21,10 @@
 
     if (name === "diagnostics") loadFaultTrees();
     if (name === "library") runLibrarySearch();
+    if (name === "calculators") loadAllCalculators();
     if (name === "maps") loadOfflineMap();
     if (name === "inventory") loadInventory();
-    if (name === "plans") loadPMR446();
+    if (name === "plans") { loadPMR446(); loadCommunity(); }
     if (name === "health") loadHealth();
   }
 
@@ -273,6 +274,74 @@
     $("calc-output").textContent = JSON.stringify(await resp.json(), null, 2);
   });
 
+  const CALC_TEMPLATES = {
+    pv_cold_voc_calculator: { modules_in_series: 10, voc_stc: { value: 49.5, unit: "V" }, beta_voc_pct_per_c: { value: -0.30, unit: "%/degC" }, t_min: { value: -10, unit: "degC" }, inverter_vmax_dc: { value: 500, unit: "V" } },
+    water_treatment_safety_check: { water_volume: { value: 20, unit: "liter" }, bleach_concentration_pct: 5.0, water_clarity: "clear", chemical_or_fuel_suspected: false, has_dpd_test_kit: false },
+    thermal_heat_loss_calculator: { room_floor_area: { value: 20, unit: "m**2" }, ceiling_height: { value: 2.5, unit: "m" }, indoor_target_temp: { value: 18, unit: "degC" }, outdoor_temp: { value: 2, unit: "degC" }, insulation_grade: "standard_eu_home", occupants: 2, proposed_heat_source: "electric_or_passive" },
+    food_ration_nutrition_planner: { adults: 2, children: 1, stored_calories: { value: 45000, unit: "kcal" }, activity_or_climate: "normal", fridge_temp: { value: 3.5, unit: "degC" }, hours_above_4c: 0 },
+    agriculture_soil_crop_planner: { crop_key: "potato", plot_area: { value: 50, unit: "m**2" }, portugal_zone: "csa_south", measured_soil_ph: 5.5, soil_texture: "loam" },
+    pump_head_power_calculator: { flow_rate: { value: 40, unit: "liter / minute" }, static_head: { value: 25, unit: "m" }, suction_lift_m: 4.0, pipe_length: { value: 50, unit: "m" }, pipe_inner_diameter: { value: 32, unit: "mm" }, pipe_material: "hdpe_pvc" },
+    refrigerant_pt_reference: { refrigerant: "R600A", temperature: { value: 25, unit: "degC" } },
+    fuel_consumption_planner: { fuel_type: "diesel", rated_power: { value: 5.0, unit: "kW" }, load_fraction: 0.5, fuel_reserve: { value: 40, unit: "liter" }, indoor_or_garage_operation: false, backfeed_wall_outlet: false },
+    solar_production_estimator: { array_power: { value: 3.0, unit: "kW" }, region: "portugal_central", season: "winter", system_derate: 0.72 },
+    environmental_exposure_calculator: { air_temp: { value: 36, unit: "degC" }, relative_humidity_pct: 60, wind_speed: { value: 15, unit: "km / hour" } },
+    material_mix_and_compatibility_checker: { mode: "masonry_mix", mix_type: "lime_mortar_nhl35_1_3", wet_volume: { value: 0.25, unit: "m**3" }, is_load_bearing_structural: false },
+    work_rest_fatigue_planner: { hours_awake: 19, sleep_last_24h_hours: 4, ambient_temp_c: 30, planned_task_risk: "RED" },
+    fastener_torque_lookup: { metric_size: "M10", property_class: "8.8", threads_lubricated: false },
+    food_preservation_validator: { recipe_key: "green_beans", canner_type: "pressure_canner", gauge_type: "dial", jar_size: "pint", altitude: { value: 300, unit: "m" } },
+    water_supply_planner: { people_count: 3, stored_water: { value: 90, unit: "liter" }, scenario_tier: "minimum_survival" },
+    rigging_load_calculator: { load_mass: { value: 200, unit: "kg" }, sling_legs: 2, sling_angle_deg: 60, single_sling_wll: { value: 1000, unit: "kg" }, anchor_wll: { value: 1500, unit: "kg" }, pulley_ratio: 2, overhead_personnel: false },
+    navigation_geodesy_calculator: { lat1: 38.7223, lon1: -9.1393, lat2: 41.1579, lon2: -8.6291, datum: "WGS84", terrain: "road" },
+    antenna_dimension_calculator: { frequency_mhz: 446.00625, jurisdiction: "PT" },
+    welding_parameter_lookup: { consumable_sku: "LINCOLN-NR211-MP-0.9MM", structural_load_bearing: false, base_thickness_mm: 4.0 },
+    cable_voltage_drop_calculator: { current: { value: 30, unit: "A" }, one_way_length: { value: 10, unit: "m" }, conductor_area: { value: 10, unit: "mm**2" }, system_voltage: { value: 48, unit: "V" }, material: "copper" },
+    battery_runtime_calculator: { battery_capacity: { value: 5.12, unit: "kWh" }, load_power: { value: 400, unit: "W" }, usable_dod_pct: 80, inverter_efficiency_pct: 90 },
+  };
+
+  async function loadAllCalculators() {
+    const sel = $("calc-all-select");
+    if (!sel || sel.options.length > 0) return;
+    const resp = await fetch("/api/calculators");
+    const tools = await resp.json();
+    sel.innerHTML = tools.map((t) => `<option value="${t.tool_id}">[${t.domain_id}] ${t.tool_id} — ${t.title}</option>`).join("");
+    const updateTemplate = () => {
+      const tpl = CALC_TEMPLATES[sel.value] || {};
+      $("calc-json-input").value = JSON.stringify(tpl, null, 2);
+    };
+    sel.addEventListener("change", updateTemplate);
+    updateTemplate();
+  }
+
+  $("run-generic-calc-btn").addEventListener("click", async () => {
+    const toolId = $("calc-all-select").value;
+    let payload;
+    try {
+      payload = JSON.parse($("calc-json-input").value);
+    } catch (err) {
+      $("calc-output").textContent = "Invalid JSON input: " + err.message;
+      return;
+    }
+    const resp = await fetch(`/api/calculators/${encodeURIComponent(toolId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    $("calc-output").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+
+  $("load-crops-ref-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/reference/crops");
+    $("calc-output").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+  $("load-refrig-ref-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/reference/refrigerants");
+    $("calc-output").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+  $("load-fasteners-ref-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/reference/fasteners");
+    $("calc-output").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+
   // 6. Offline Maps
   async function loadOfflineMap() {
     const resp = await fetch("/api/maps/geojson");
@@ -370,13 +439,50 @@
     $("equip-sub-out").textContent = JSON.stringify(await resp.json(), null, 2);
   });
 
-  // 9. PMR446
+  // 9. PMR446 & Domain 24 Community Recovery
   async function loadPMR446() {
     const resp = await fetch("/api/comms/pmr446");
     const data = await resp.json();
     $("pmr446-table").innerHTML = `<p>${data.notice}</p><div class="grid">` +
       data.channels.map((c) => `<div class="contact-chip">Ch ${c.channel}: <strong>${c.freq_mhz} MHz</strong> (${c.max_erp_w} W)</div>`).join("") + `</div>`;
   }
+
+  async function loadCommunity() {
+    const resp = await fetch("/api/community/bundle");
+    const data = await resp.json();
+    $("community-tiers").innerHTML = data.power_priority_tiers
+      .map((t) => `<div class="contact-chip"><strong>Tier ${t.tier}: ${t.category}</strong> — ${t.examples}</div>`)
+      .join("");
+    $("comm-roster").innerHTML = data.members.length
+      ? data.members.map((m) => `<div class="node-step"><strong>${m.display_name}</strong> <span class="pill">[${m.status}]</span> ${m.medical_power_dependency ? "<span class='pill pill-RED'>TIER-1 MEDICAL POWER</span>" : ""} ${m.pmr446_channel ? "| PMR Ch " + m.pmr446_channel : ""}</div>`).join("")
+      : "<p>No consent-verified neighborhood check-ins logged yet.</p>";
+  }
+
+  $("comm-add-btn").addEventListener("click", async () => {
+    const name = $("comm-name").value.trim();
+    if (!name) return;
+    const resp = await fetch("/api/community/members", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        member_id: "MEM-" + Date.now().toString().slice(-6),
+        display_name: name,
+        consent_recorded: $("comm-consent").checked,
+        medical_power_dependency: $("comm-medpower").checked,
+        needs_evacuation_assistance: $("comm-evac").checked,
+        pmr446_channel: $("comm-ch").value ? parseInt($("comm-ch").value, 10) : null,
+        status: $("comm-status").value,
+      }),
+    });
+    const out = await resp.json();
+    if (!resp.ok) {
+      $("comm-msg").textContent = out.detail || "Consent required.";
+      return;
+    }
+    $("comm-msg").textContent = "Recorded consent-verified check-in for " + out.display_name;
+    $("comm-name").value = "";
+    loadCommunity();
+  });
 
   // 10. System Health
   async function loadHealth() {

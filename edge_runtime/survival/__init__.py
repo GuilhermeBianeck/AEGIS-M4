@@ -1,3 +1,8 @@
+from edge_runtime.survival.community import (
+    CommunityCheckInMember,
+    CommunityCoordinator,
+    InfrastructureDamageLog,
+)
 from edge_runtime.survival.coverage import (
     load_coverage_matrix,
     render_coverage_markdown,
@@ -11,8 +16,11 @@ from edge_runtime.survival.scenarios import (
 )
 
 __all__ = [
+    "CommunityCheckInMember",
+    "CommunityCoordinator",
     "ESSENTIAL_SERVICE_GRAPH",
     "EmergencyDecisionEngine",
+    "InfrastructureDamageLog",
     "ScenarioRegistry",
     "load_coverage_matrix",
     "render_coverage_markdown",

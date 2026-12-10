@@ -202,6 +202,36 @@ class AegisOrchestrator:
             enable_vectors=True,
             enable_rerank=(profile == OperatingProfile.FULL),
         )
+
+        # Law 1 / Scenario #50: if user names a specific CamelCase product/brand not present anywhere in retrieved evidence -> abstain!
+        camelcase_products = [
+            tok
+            for tok in re.findall(r"\b[A-Z][a-z]+[A-Z][A-Za-z0-9]*\b", user_query)
+            if tok.upper() not in {"NAOCL", "LIFEPO4", "GEOJSON", "MACBOOK", "FASTAPI", "MBTILES", "PMTILES", "OPENSTREETMAP"}
+        ]
+        if camelcase_products and tool_res is None:
+            combined_evidence = " ".join(
+                f"{h.record.title} {h.record.body_text} {' '.join(h.record.identifier_keys)}"
+                for h in retrieval.hits
+            ).lower()
+            missing_brands = [b for b in camelcase_products if b.lower() not in combined_evidence]
+            if missing_brands:
+                return OrchestratorResponse(
+                    profile_used=profile,
+                    triage=triage,
+                    answer_text=(
+                        f"[HARD ABSTENTION — UNSUPPORTED PRODUCT/EQUIPMENT: {', '.join(missing_brands)}]\n"
+                        "No verified local OEM manual or technical specification matches this specific product or equipment model. "
+                        "AEGIS-M4 refuses to extrapolate specifications from generic manuals (Law 1 / Law 4)."
+                    ),
+                    abstained=True,
+                    citations=[],
+                    tool_result=None,
+                    llm_used=False,
+                    vector_index_degraded=retrieval.vector_index_degraded,
+                    uncertainty_class=UncertaintyClass.UNVERIFIED_HYPOTHESIS,
+                )
+
         raw_cits = [h.citation for h in retrieval.hits]
         if tool_res:
             raw_cits.extend(tool_res.citations)

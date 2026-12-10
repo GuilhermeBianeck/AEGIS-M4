@@ -1,0 +1,13 @@
+{
+  "pack_id": "pack-01-emergency-essentials",
+  "domains": [
+    "D01",
+    "D17",
+    "D18",
+    "D21"
+  ],
+  "documents": 9,
+  "verified_records": 68,
+  "fts5_indexed_records": 68,
+  "vector_indexed_records": 68
+}

@@ -1,0 +1,40 @@
+{
+  "pack_id": "pack-07-electronics",
+  "domain_group": "Electronics, Solid-State Power & Semiconductor Repair",
+  "version": "2.0.0",
+  "security_epoch": 2,
+  "schema_version": "001_initial_schema.sql",
+  "created_at": "2026-12-10T22:45:49Z",
+  "files_sha256": {
+    "pack-07-electronics.db": "279a79d4db2ea08bf81e930d889e4665de1511c37696634ea8581c23d7504ade",
+    "validation_report.json": "0eb904f1a5d1dc3eba61ae986f41f35c278a0d9b466e0c2f3c270efa197e126c"
+  },
+  "manifest_sha256": "c69825baa66e082bec5d109ee29da8ac7d4e057173e5231102f817b8db148e92",
+  "signature_ed25519": "+IXZaZ7JFFX6qyYBhLLX3UZ+fin4wJaswEUAo9HVr5R6Gc8qXmEpOp0djL5VRuEOLJkub/hGXOCs7ZC/wSsSCw==",
+  "public_key_id": "aegis-ed25519-pub-v1",
+  "source_manifest": [
+    "DOE-NLR-INVERTER-IGBT",
+    "IEC-61010-SMPS-SAFETY",
+    "USNAVY-NEETS-MOD07-SOLIDSTATE"
+  ],
+  "license_manifest": {
+    "DOE-NLR-INVERTER-IGBT": "U.S. Government Public Domain",
+    "IEC-61010-SMPS-SAFETY": "Engineering Safety Protocol Reference",
+    "USNAVY-NEETS-MOD07-SOLIDSTATE": "U.S. Government Public Domain"
+  },
+  "dependencies": [],
+  "validation_report": {
+    "pack_id": "pack-07-electronics",
+    "domains": [
+      "D10"
+    ],
+    "documents": 3,
+    "verified_records": 36,
+    "fts5_indexed_records": 36,
+    "vector_indexed_records": 36
+  },
+  "known_limitations": [
+    "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",
+    "Quarantined extraction candidates are excluded from this verified pack."
+  ]
+}

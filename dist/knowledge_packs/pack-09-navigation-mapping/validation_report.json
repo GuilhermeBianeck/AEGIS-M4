@@ -1,0 +1,10 @@
+{
+  "pack_id": "pack-09-navigation-mapping",
+  "domains": [
+    "D15"
+  ],
+  "documents": 1,
+  "verified_records": 4,
+  "fts5_indexed_records": 4,
+  "vector_indexed_records": 4
+}

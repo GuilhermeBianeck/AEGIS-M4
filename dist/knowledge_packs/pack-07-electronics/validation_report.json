@@ -1,0 +1,10 @@
+{
+  "pack_id": "pack-07-electronics",
+  "domains": [
+    "D10"
+  ],
+  "documents": 3,
+  "verified_records": 36,
+  "fts5_indexed_records": 36,
+  "vector_indexed_records": 36
+}

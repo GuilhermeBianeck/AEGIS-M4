@@ -1,0 +1,38 @@
+{
+  "pack_id": "pack-11-chemistry-materials",
+  "domain_group": "Materials Compatibility, GHS Hazards & Low-Resource Masonry",
+  "version": "2.0.0",
+  "security_epoch": 2,
+  "schema_version": "001_initial_schema.sql",
+  "created_at": "2026-12-10T22:45:49Z",
+  "files_sha256": {
+    "pack-11-chemistry-materials.db": "dccf075583f82b4bfdb91db3ddf57912ee3ded281985896965c993eeaa91df35",
+    "validation_report.json": "b76f551ac336774609b0bfcb6e4a99e918535a3cc5b0aea23120f45c14f34e28"
+  },
+  "manifest_sha256": "dccf840923c92eb77db015d553824c1c21d1721edbaef5c324a37a33f4734c9e",
+  "signature_ed25519": "h+EBaFNhFb41fYEqcuvjnJx64mIb2kKeJpewPLnjntzXADtoyJkzBqFP0ukivpAHDTbpE4kbiIMpmZfa7S2tCg==",
+  "public_key_id": "aegis-ed25519-pub-v1",
+  "source_manifest": [
+    "UNECE-GHS-REV10-CHEM",
+    "WHO-CHEM-HAZARDS-D19"
+  ],
+  "license_manifest": {
+    "UNECE-GHS-REV10-CHEM": "UN Public International Reference",
+    "WHO-CHEM-HAZARDS-D19": "CC BY-NC-SA 3.0 IGO"
+  },
+  "dependencies": [],
+  "validation_report": {
+    "pack_id": "pack-11-chemistry-materials",
+    "domains": [
+      "D19"
+    ],
+    "documents": 2,
+    "verified_records": 11,
+    "fts5_indexed_records": 11,
+    "vector_indexed_records": 11
+  },
+  "known_limitations": [
+    "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",
+    "Quarantined extraction candidates are excluded from this verified pack."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "pack_id": "pack-03-water-sanitation",
+  "domain_group": "Water Acquisition, Treatment & Emergency Sanitation",
+  "version": "2.0.0",
+  "security_epoch": 2,
+  "schema_version": "001_initial_schema.sql",
+  "created_at": "2026-12-10T22:45:48Z",
+  "files_sha256": {
+    "pack-03-water-sanitation.db": "4c4a01897ec09f2332eb5135c4dad7f9a95fd6e0dadc02b1fdd32be0db3b3c96",
+    "validation_report.json": "f923c1ef9797d512d82af677874404c5c344b3350ba270f22b2c4d3fd6142aa6"
+  },
+  "manifest_sha256": "34a6d56c1853df0cbbcee19529b8f0b085d087a021228478c6a8d8bc3af1abc7",
+  "signature_ed25519": "rjFjQmRGF2xJkfah85TtDcKersd1ZYxF+O0/zPR7cq+W++Fl0QxwrszJAC4BKHmb7WJLkGE9kVp23E1GxqIyDQ==",
+  "public_key_id": "aegis-ed25519-pub-v1",
+  "source_manifest": [
+    "EPA-816-F-15-003-WATER",
+    "WHO-TN-WASH-2013",
+    "WHO-WEDC-WASH-TN01-15"
+  ],
+  "license_manifest": {
+    "EPA-816-F-15-003-WATER": "U.S. Government Public Domain",
+    "WHO-TN-WASH-2013": "WHO Public Health Reference (CC BY-NC-SA 3.0 IGO)",
+    "WHO-WEDC-WASH-TN01-15": "CC BY-NC-SA 3.0 IGO"
+  },
+  "dependencies": [],
+  "validation_report": {
+    "pack_id": "pack-03-water-sanitation",
+    "domains": [
+      "D02"
+    ],
+    "documents": 3,
+    "verified_records": 31,
+    "fts5_indexed_records": 31,
+    "vector_indexed_records": 31
+  },
+  "known_limitations": [
+    "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",
+    "Quarantined extraction candidates are excluded from this verified pack."
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "pack_id": "pack-08-construction-fabrication",
+  "domain_group": "Shelter, Thermal Survival, Welding & Rigging",
+  "version": "2.0.0",
+  "security_epoch": 2,
+  "schema_version": "001_initial_schema.sql",
+  "created_at": "2026-12-10T22:45:49Z",
+  "files_sha256": {
+    "pack-08-construction-fabrication.db": "ff08de988425d65867149b17e9168162987d4d30604f99a3f109b43d73e642c1",
+    "validation_report.json": "1651ddaddcd49c1a03c698d06061298ed259d8bdf6a7b1643d34c0229bdbf430"
+  },
+  "manifest_sha256": "e4622494fb93a104878980722222f3eea0941cf3685c678c48cf9b94bf8f2027",
+  "signature_ed25519": "75pZnKnCNKtyjh15fpYm+CvXM2MVgiX+HZf2G6QCB3pTLGYCBuch6QX4QHeaPY8PvxdYW2UN5YuS4DxIePxjBg==",
+  "public_key_id": "aegis-ed25519-pub-v1",
+  "source_manifest": [
+    "AWS-ISO-WELD-SAFETY",
+    "FEMA-P2055-STRUCTURAL",
+    "FEMA-P2064-SHELTER-THERMAL",
+    "OSHA-1926-251-RIGGING",
+    "USARMY-FM5-125-RIGGING",
+    "USARMY-TM9-237-WELDING"
+  ],
+  "license_manifest": {
+    "AWS-ISO-WELD-SAFETY": "Engineering Safety Boundary Reference",
+    "FEMA-P2055-STRUCTURAL": "U.S. Government Public Domain",
+    "FEMA-P2064-SHELTER-THERMAL": "U.S. Government Public Domain",
+    "OSHA-1926-251-RIGGING": "U.S. Government Public Domain",
+    "USARMY-FM5-125-RIGGING": "U.S. Government Public Domain",
+    "USARMY-TM9-237-WELDING": "U.S. Government Public Domain"
+  },
+  "dependencies": [],
+  "validation_report": {
+    "pack_id": "pack-08-construction-fabrication",
+    "domains": [
+      "D03",
+      "D11",
+      "D20"
+    ],
+    "documents": 6,
+    "verified_records": 44,
+    "fts5_indexed_records": 44,
+    "vector_indexed_records": 44
+  },
+  "known_limitations": [
+    "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",
+    "Quarantined extraction candidates are excluded from this verified pack."
+  ]
+}

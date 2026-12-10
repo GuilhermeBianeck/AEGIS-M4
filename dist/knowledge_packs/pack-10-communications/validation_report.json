@@ -1,0 +1,10 @@
+{
+  "pack_id": "pack-10-communications",
+  "domains": [
+    "D16"
+  ],
+  "documents": 2,
+  "verified_records": 24,
+  "fts5_indexed_records": 24,
+  "vector_indexed_records": 24
+}

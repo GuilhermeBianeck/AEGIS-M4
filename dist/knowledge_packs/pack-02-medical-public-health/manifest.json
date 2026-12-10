@@ -1,0 +1,45 @@
+{
+  "pack_id": "pack-02-medical-public-health",
+  "domain_group": "Medical First Aid, Public Health & Medication Safety",
+  "version": "2.0.0",
+  "security_epoch": 2,
+  "schema_version": "001_initial_schema.sql",
+  "created_at": "2026-12-10T22:45:48Z",
+  "files_sha256": {
+    "pack-02-medical-public-health.db": "a68092c13705e2f36cb67e84cc8e9c86917616d883d415e30db38697e9a2ae27",
+    "validation_report.json": "e603abaff2ff669950a56930032a54da56829d2300eaa14b9916b6b5cf15e066"
+  },
+  "manifest_sha256": "1f3d60d5c5e785c3aa02128d9dbd6d30505543a4b415906a905694f38cf7a57e",
+  "signature_ed25519": "RNVYoql6EoX5L52VrAseQTA/DIewA639w3wazcSZcPQlSFW/dJXJZ8/UWYR8gSzSyOmVAPSWyNySiZXJs4zWCA==",
+  "public_key_id": "aegis-ed25519-pub-v1",
+  "source_manifest": [
+    "ERC-FIRSTAID-2021",
+    "FEMA-READY-HEAT-2020",
+    "WHO-EML-23RD-2023",
+    "WHO-FORMULARY-REF",
+    "WHO-ICRC-BEC-2018"
+  ],
+  "license_manifest": {
+    "ERC-FIRSTAID-2021": "Public Clinical Practice Summary Reference",
+    "FEMA-READY-HEAT-2020": "U.S. Government Public Domain",
+    "WHO-EML-23RD-2023": "CC BY-NC-SA 3.0 IGO",
+    "WHO-FORMULARY-REF": "Public Health Reference (Clinical Authorization Required)",
+    "WHO-ICRC-BEC-2018": "CC BY-NC-SA 3.0 IGO"
+  },
+  "dependencies": [],
+  "validation_report": {
+    "pack_id": "pack-02-medical-public-health",
+    "domains": [
+      "D07",
+      "D08"
+    ],
+    "documents": 5,
+    "verified_records": 57,
+    "fts5_indexed_records": 57,
+    "vector_indexed_records": 57
+  },
+  "known_limitations": [
+    "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",
+    "Quarantined extraction candidates are excluded from this verified pack."
+  ]
+}

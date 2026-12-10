@@ -1,0 +1,12 @@
+{
+  "pack_id": "pack-06-mechanical-repair",
+  "domains": [
+    "D12",
+    "D13",
+    "D14"
+  ],
+  "documents": 8,
+  "verified_records": 75,
+  "fts5_indexed_records": 75,
+  "vector_indexed_records": 75
+}

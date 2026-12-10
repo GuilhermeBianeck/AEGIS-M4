@@ -154,6 +154,43 @@ def test_maps_gpx_photo_tentative_and_concurrent_local_users(tmp_path: Path) -> 
             codes = list(ex.map(worker, range(12)))
         assert all(c == 200 for c in codes)
 
+        # Expanded 24-Domain Calculators, Structured Reference Tables & Consent-Gated Community Recovery
+        calcs_resp = client.get("/api/calculators")
+        assert calcs_resp.status_code == 200 and len(calcs_resp.json()) == 21
+        assert client.get("/api/reference/crops").status_code == 200
+        assert "potato" in client.get("/api/reference/crops").json()["crops"]
+        assert "R600A" in client.get("/api/reference/refrigerants").json()["refrigerants"]
+        assert "M10" in client.get("/api/reference/fasteners").json()["fasteners"]
+
+        # Community check-in MUST reject consent_recorded=False (Domain 24 privacy)
+        r_no_consent = client.post(
+            "/api/community/members",
+            json={"member_id": "C-1", "display_name": "Resident X", "consent_recorded": False},
+        )
+        assert r_no_consent.status_code == 400
+        r_ok_consent = client.post(
+            "/api/community/members",
+            json={
+                "member_id": "C-2",
+                "display_name": "Dona Maria",
+                "consent_recorded": True,
+                "medical_power_dependency": True,
+                "status": "NEEDS_ASSISTANCE",
+                "pmr446_channel": 7,
+            },
+        )
+        assert r_ok_consent.status_code == 200
+        bundle = client.get("/api/community/bundle").json()
+        assert len(bundle["power_priority_tiers"]) == 4
+        assert bundle["members"][0]["display_name"] == "Dona Maria"
+
+        health = client.get("/api/health").json()
+        assert health["deterministic_calculators_count"] == 21
+        assert health["fault_trees_count"] >= 5
+        assert len(health["modular_domain_packs"]) == 12
+        assert all(p["valid"] for p in health["modular_domain_packs"])
+        assert health["coverage"]["verified_with_restrictions"] == 24
+
 
 def test_playwright_e2e_offline_ui_accessibility_fault_tree_and_zero_external_requests(tmp_path: Path) -> None:
     """Live Playwright headless Chromium E2E test against local Uvicorn (LLM disabled, zero external URLs)."""

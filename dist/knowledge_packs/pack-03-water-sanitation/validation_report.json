@@ -1,0 +1,10 @@
+{
+  "pack_id": "pack-03-water-sanitation",
+  "domains": [
+    "D02"
+  ],
+  "documents": 3,
+  "verified_records": 31,
+  "fts5_indexed_records": 31,
+  "vector_indexed_records": 31
+}

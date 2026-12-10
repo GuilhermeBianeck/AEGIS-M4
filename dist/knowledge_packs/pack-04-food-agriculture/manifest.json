@@ -1,0 +1,64 @@
+{
+  "pack_id": "pack-04-food-agriculture",
+  "domain_group": "Food Nutrition, USDA Preservation & Long-Term Agriculture",
+  "version": "2.0.0",
+  "security_epoch": 2,
+  "schema_version": "001_initial_schema.sql",
+  "created_at": "2026-12-10T22:45:48Z",
+  "files_sha256": {
+    "pack-04-food-agriculture.db": "a5e68399d4ad0602e9ce86e6c725073eda9cdf844fa92fbe8f9881003b4d7c33",
+    "validation_report.json": "3d559b4795617cd71f6ac85e2d9690d782527b58e2ec2fa4f3d104ba4f17e7dc"
+  },
+  "manifest_sha256": "8fc9d49b91186131092ab053c856dc5f070250c20c7b469c022edf57610a4847",
+  "signature_ed25519": "9xTpCEcibbfMhSoKiZ4zpqqibVLMEOYZI9RHqIG6W9YkUO64vcUcO5a/hPJ1MUHc6KpxpndtrYbYDpKu55B+Dw==",
+  "public_key_id": "aegis-ed25519-pub-v1",
+  "source_manifest": [
+    "FAO-COMPOSTING-2003",
+    "FAO-SEED-GRAIN-STORAGE",
+    "FAO-SOIL-ORGANIC-MATTER",
+    "FAO-SOIL-SEED-PT",
+    "FEMA-READY-FOOD-SUPPLY",
+    "USDA-AIB539-GUIDE1-2015",
+    "USDA-AIB539-GUIDE2-2015",
+    "USDA-AIB539-GUIDE3-2015",
+    "USDA-AIB539-GUIDE4-2015",
+    "USDA-AIB539-GUIDE5-2015",
+    "USDA-AIB539-GUIDE6-2015",
+    "USDA-AIB539-GUIDE7-2015",
+    "USDA-CANNING-2015",
+    "USDA-POWER-OUTAGE-FOOD"
+  ],
+  "license_manifest": {
+    "FAO-COMPOSTING-2003": "CC BY-NC-SA 3.0 IGO",
+    "FAO-SEED-GRAIN-STORAGE": "CC BY-NC-SA 3.0 IGO",
+    "FAO-SOIL-ORGANIC-MATTER": "CC BY-NC-SA 3.0 IGO",
+    "FAO-SOIL-SEED-PT": "CC BY-NC-SA 3.0 IGO",
+    "FEMA-READY-FOOD-SUPPLY": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE1-2015": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE2-2015": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE3-2015": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE4-2015": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE5-2015": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE6-2015": "U.S. Government Public Domain",
+    "USDA-AIB539-GUIDE7-2015": "U.S. Government Public Domain",
+    "USDA-CANNING-2015": "U.S. Government Public Domain",
+    "USDA-POWER-OUTAGE-FOOD": "U.S. Government Public Domain"
+  },
+  "dependencies": [],
+  "validation_report": {
+    "pack_id": "pack-04-food-agriculture",
+    "domains": [
+      "D04",
+      "D05",
+      "D06"
+    ],
+    "documents": 14,
+    "verified_records": 184,
+    "fts5_indexed_records": 184,
+    "vector_indexed_records": 184
+  },
+  "known_limitations": [
+    "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",
+    "Quarantined extraction candidates are excluded from this verified pack."
+  ]
+}

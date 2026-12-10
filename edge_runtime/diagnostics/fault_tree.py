@@ -662,4 +662,131 @@ def build_seed_fault_trees() -> list[FaultTreeDefinition]:
         ],
     )
 
-    return [pv_isolate_subgraph, igbt_replace_tree, hydraulic_tree, water_screen_tree]
+    small_engine_tree = FaultTreeDefinition(
+        tree_id="FT-SMALL-ENGINE-NOSTART",
+        version="1.0.0",
+        domain_id="D12",
+        title="Small 4-Stroke / Generator Engine No-Start Diagnostic Interlock Tree",
+        equipment_or_hazard="Portable Generator / Small Agricultural Engine (Non-EV)",
+        safety_classification=SafetyClassification.AMBER,
+        nodes=[
+            FaultTreeNode(
+                node_id="verify_outdoor_co_clearance",
+                title="Step 1: Confirm Outdoor Placement (>= 6 m) & Zero Backfeed Connection",
+                instruction="Place generator/engine strictly outdoors >= 6 m from doors, windows, and vents. Confirm NO connection to house wall outlets or un-interlocked panels.",
+                safety_classification=SafetyClassification.BLACK,
+                required_tools=[],
+                required_ppe=["hearing protection", "work gloves"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="outdoor_clearance_and_no_backfeed",
+                        description="Engine is strictly outdoors >= 6 m from openings and NOT backfeeding house wiring.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["BLACK STOP: Never run combustion engines indoors/garages or backfeed electrical panels."],
+                citation_doc_id="IEC-60364-NEC690-PV",
+                citation_section="Generator Transfer & CO Safety",
+            ),
+            FaultTreeNode(
+                node_id="verify_oil_and_fuel_supply",
+                title="Step 2: Verify Engine Oil Level, Fresh Fuel & Open Fuel Shutoff Valve",
+                instruction="Check dipstick oil level (low-oil sensor kills ignition on most generators), inspect fuel age/water separation, and verify fuel petcock ON.",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["verify_outdoor_co_clearance"],
+                required_tools=["clean container"],
+                required_ppe=["work gloves"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="oil_and_fuel_verified",
+                        description="Engine oil level within marks and fresh clean fuel reaching carburetor bowl.",
+                        required_boolean=True,
+                    )
+                ],
+                stop_conditions=["STOP if fuel leak is present near hot exhaust — allow >= 15 min cooldown and clean spills."],
+                citation_doc_id="ANEPC-PT-EMERG-2024",
+                citation_section="Backup Equipment Safety",
+            ),
+            FaultTreeNode(
+                node_id="check_air_and_ignition_spark",
+                title="Step 3: Inspect Air Filter, Kill Switch & Spark Plug Condition",
+                instruction="Verify ignition switch ON, choke position, clean air filter element, and inspect spark plug gap/fouling (with ignition OFF and cool engine).",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["verify_oil_and_fuel_supply"],
+                required_tools=["spark plug wrench"],
+                required_ppe=["safety glasses"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="spark_and_air_checked",
+                        description="Air filter unobstructed and spark plug dry/gapped within OEM spec.",
+                        required_boolean=True,
+                    )
+                ],
+                stop_conditions=["Do not test spark near open fuel container or fuel vapors."],
+                citation_doc_id="ANEPC-PT-EMERG-2024",
+                citation_section="Backup Equipment Safety",
+            ),
+        ],
+    )
+
+    post_quake_shelter_tree = FaultTreeDefinition(
+        tree_id="FT-POST-QUAKE-SHELTER",
+        version="1.0.0",
+        domain_id="D03",
+        title="Post-Earthquake Building Hazard Screen (NEVER Certifies Damaged Structure Safe)",
+        equipment_or_hazard="Post-Earthquake Structural & Utility Screening",
+        safety_classification=SafetyClassification.RED,
+        nodes=[
+            FaultTreeNode(
+                node_id="evacuate_and_check_aftershocks",
+                title="Step 1: Evacuate to Open Area Clear of Masonry, Glass & Downed Lines",
+                instruction="Move all occupants outdoors away from facades, chimneys, and power lines. Account for all household members.",
+                safety_classification=SafetyClassification.RED,
+                required_tools=[],
+                required_ppe=["sturdy footwear"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="occupants_safe_outside",
+                        description="All occupants accounted for outside in open clear area.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["Call 112 immediately if anyone is trapped or injured."],
+                citation_doc_id="FEMA-P2055-STRUCTURAL",
+                citation_section="Section 3",
+            ),
+            FaultTreeNode(
+                node_id="screen_gas_fire_and_structural_red_flags",
+                title="Step 2: Exterior Screen for Gas Smell, Electrical Arcing & Structural Red Flags",
+                instruction="From OUTSIDE only: check for gas odor/hissing, broken water/sewer lines, leaning walls, diagonal shear cracks, shifted foundation, or damaged rooftop PV.",
+                safety_classification=SafetyClassification.RED,
+                prerequisites=["evacuate_and_check_aftershocks"],
+                required_tools=[],
+                required_ppe=["sturdy footwear"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="no_visible_red_flag_damage_or_gas",
+                        description="Confirm ZERO gas odor, ZERO electrical arcing, and ZERO leaning walls / diagonal shear cracks / displaced foundation.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=[
+                    "RED STOP: Any diagonal crack, leaning wall, displaced foundation, or gas leak prohibits re-entry until cleared by licensed structural engineer / ANEPC.",
+                ],
+                citation_doc_id="FEMA-P2055-STRUCTURAL",
+                citation_section="Section 3",
+            ),
+        ],
+    )
+
+    return [
+        pv_isolate_subgraph,
+        igbt_replace_tree,
+        hydraulic_tree,
+        water_screen_tree,
+        small_engine_tree,
+        post_quake_shelter_tree,
+    ]

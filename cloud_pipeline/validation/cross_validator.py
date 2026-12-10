@@ -149,7 +149,16 @@ class CrossValidator:
     def _extract_payload_numbers(payload: dict[str, Any]) -> list[str]:
         found: list[str] = []
         for k, v in payload.items():
-            if k in ("page_num", "table_index", "width", "height", "row_count", "col_count"):
+            if k in (
+                "page_num",
+                "table_index",
+                "width",
+                "height",
+                "row_count",
+                "col_count",
+                "warnings_count",
+                "diagrams_count",
+            ):
                 continue
             if isinstance(v, bool):
                 continue

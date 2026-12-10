@@ -6,3 +6,6 @@ __pycache__/
 *.db-wal
 *.db-shm
 dist/tmp/
+# Large downloaded reference PDFs stay locally on disk (re-ingestible offline);
+# the 8 core Phase 2 verification PDFs remain tracked in Git.
+cloud_pipeline/raw_sources/*.pdf

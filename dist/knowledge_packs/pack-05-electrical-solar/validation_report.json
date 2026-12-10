@@ -1,0 +1,10 @@
+{
+  "pack_id": "pack-05-electrical-solar",
+  "domains": [
+    "D09"
+  ],
+  "documents": 4,
+  "verified_records": 47,
+  "fts5_indexed_records": 47,
+  "vector_indexed_records": 47
+}

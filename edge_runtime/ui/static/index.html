@@ -195,6 +195,19 @@
             <button type="button" class="btn" id="run-water-btn" style="margin-top:12px">Validate Disinfection</button>
           </div>
         </div>
+        <div class="card" style="margin-top:16px">
+          <h2>All 21 Deterministic Calculators &amp; Reference Tools (D02–D21)</h2>
+          <label for="calc-all-select">Select Verified Deterministic Tool</label>
+          <select id="calc-all-select"></select>
+          <label for="calc-json-input" style="margin-top:8px">Typed Inputs with Explicit Units (JSON — Law 3)</label>
+          <textarea id="calc-json-input" rows="5"></textarea>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="btn" id="run-generic-calc-btn">Execute Selected Calculator</button>
+            <button type="button" class="btn btn-secondary" id="load-crops-ref-btn">Portugal Crop Calendar</button>
+            <button type="button" class="btn btn-secondary" id="load-refrig-ref-btn">NIST Refrigerant P-T Table</button>
+            <button type="button" class="btn btn-secondary" id="load-fasteners-ref-btn">ISO 898-1 Fastener Torque</button>
+          </div>
+        </div>
         <pre id="calc-output" class="output" style="margin-top:16px">Select a calculator and press calculate to inspect deterministic outputs, equations, and warnings.</pre>
       </section>
 
@@ -268,12 +281,37 @@
         </div>
       </section>
 
-      <!-- 9. PLANS & COMMS -->
+      <!-- 9. PLANS, COMMS & COMMUNITY RECOVERY -->
       <section id="sec-plans" class="section" aria-labelledby="h-plans">
-        <h1 id="h-plans">Emergency Plans, Checklists &amp; Portugal ANACOM PMR446</h1>
+        <h1 id="h-plans">Emergency Plans, Portugal ANACOM PMR446 &amp; Community Recovery (D24)</h1>
         <div class="card">
           <h2>ANACOM Portugal PMR446 License-Exempt Channels (Max 0.5 W ERP)</h2>
           <div id="pmr446-table"></div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>ANEPC Aldeia Segura — Consent-Gated Community Check-In &amp; Power Priorities</h2>
+          <div id="community-tiers" class="grid"></div>
+          <div class="grid" style="margin-top:12px">
+            <div><label for="comm-name">Resident Display Name</label><input id="comm-name" placeholder="Neighbor / Household" /></div>
+            <div>
+              <label for="comm-status">Status</label>
+              <select id="comm-status">
+                <option value="SAFE">SAFE</option>
+                <option value="NEEDS_ASSISTANCE">NEEDS ASSISTANCE</option>
+                <option value="EVACUATED">EVACUATED</option>
+                <option value="UNKNOWN">UNKNOWN</option>
+              </select>
+            </div>
+            <div><label for="comm-ch">PMR446 Channel (1-16)</label><input id="comm-ch" type="number" min="1" max="16" value="7" /></div>
+          </div>
+          <div style="margin-top:10px; display:flex; gap:16px; flex-wrap:wrap">
+            <label><input type="checkbox" id="comm-consent" style="width:auto;margin-right:6px" /> Explicit resident consent recorded (Mandatory — Domain 24)</label>
+            <label><input type="checkbox" id="comm-medpower" style="width:auto;margin-right:6px" /> Tier-1 medical power dependency (O2 / insulin cooler)</label>
+            <label><input type="checkbox" id="comm-evac" style="width:auto;margin-right:6px" /> Needs evacuation mobility assistance</label>
+          </div>
+          <button type="button" class="btn" id="comm-add-btn" style="margin-top:12px">Register Consent-Gated Check-In</button>
+          <div id="comm-msg" style="margin-top:8px; font-weight:600"></div>
+          <div id="comm-roster" style="margin-top:12px"></div>
         </div>
       </section>
 

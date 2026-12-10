@@ -1,0 +1,11 @@
+{
+  "pack_id": "pack-02-medical-public-health",
+  "domains": [
+    "D07",
+    "D08"
+  ],
+  "documents": 5,
+  "verified_records": 57,
+  "fts5_indexed_records": 57,
+  "vector_indexed_records": 57
+}

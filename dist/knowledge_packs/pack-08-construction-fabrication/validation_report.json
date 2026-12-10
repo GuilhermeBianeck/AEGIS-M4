@@ -1,0 +1,12 @@
+{
+  "pack_id": "pack-08-construction-fabrication",
+  "domains": [
+    "D03",
+    "D11",
+    "D20"
+  ],
+  "documents": 6,
+  "verified_records": 44,
+  "fts5_indexed_records": 44,
+  "vector_indexed_records": 44
+}

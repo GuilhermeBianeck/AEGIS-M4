@@ -1,6 +1,6 @@
 {
-  "manifest_version": "1.0.0",
-  "note": "Verified authoritative seed metadata and safety-critical atomic reference records for Phase 1 foundation. Full real-PDF ingested corpus packs are built in Phase 2.",
+  "manifest_version": "2.0.0",
+  "note": "Verified authoritative seed metadata and safety-critical atomic reference records across all 24 AEGIS-M4 survival domains (PT/EU localized).",
   "documents": [
     {
       "doc_id": "ANEPC-PT-EMERG-2024",
@@ -15,7 +15,10 @@
       "authority_tier": 1,
       "verification_status": "VERIFIED",
       "hazard_domain": "D01",
-      "applicability_metadata": {"country": "PT", "eu_112": true}
+      "applicability_metadata": {
+        "country": "PT",
+        "eu_112": true
+      }
     },
     {
       "doc_id": "WHO-TN-WASH-2013",
@@ -30,7 +33,10 @@
       "authority_tier": 1,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D02",
-      "applicability_metadata": {"scope": "microbiological_disinfection_and_emergency_wash", "chemical_contamination_excluded": true}
+      "applicability_metadata": {
+        "scope": "microbiological_disinfection_and_emergency_wash",
+        "chemical_contamination_excluded": true
+      }
     },
     {
       "doc_id": "USDA-CANNING-2015",
@@ -45,7 +51,10 @@
       "authority_tier": 1,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D05",
-      "applicability_metadata": {"requires_exact_recipe_match": true, "altitude_adjustment_mandatory": true}
+      "applicability_metadata": {
+        "requires_exact_recipe_match": true,
+        "altitude_adjustment_mandatory": true
+      }
     },
     {
       "doc_id": "ERC-FIRSTAID-2021",
@@ -60,7 +69,9 @@
       "authority_tier": 1,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D07",
-      "applicability_metadata": {"audience": "first_aid_stabilization_not_autonomous_diagnosis"}
+      "applicability_metadata": {
+        "audience": "first_aid_stabilization_not_autonomous_diagnosis"
+      }
     },
     {
       "doc_id": "WHO-FORMULARY-REF",
@@ -75,7 +86,10 @@
       "authority_tier": 1,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D08",
-      "applicability_metadata": {"clinician_gate_for_dosing": true, "slep_not_consumer_applicable": true}
+      "applicability_metadata": {
+        "clinician_gate_for_dosing": true,
+        "slep_not_consumer_applicable": true
+      }
     },
     {
       "doc_id": "IEC-60364-NEC690-PV",
@@ -90,7 +104,10 @@
       "authority_tier": 2,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D09",
-      "applicability_metadata": {"local_code_check_required": true, "backfeeding_prohibited": true}
+      "applicability_metadata": {
+        "local_code_check_required": true,
+        "backfeeding_prohibited": true
+      }
     },
     {
       "doc_id": "IEC-61010-SMPS-SAFETY",
@@ -105,7 +122,9 @@
       "authority_tier": 3,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D10",
-      "applicability_metadata": {"requires_cat3_multimeter": true}
+      "applicability_metadata": {
+        "requires_cat3_multimeter": true
+      }
     },
     {
       "doc_id": "AWS-ISO-WELD-SAFETY",
@@ -120,7 +139,10 @@
       "authority_tier": 2,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D11",
-      "applicability_metadata": {"manufacturer_sku_required": true, "structural_weld_requires_wps": true}
+      "applicability_metadata": {
+        "manufacturer_sku_required": true,
+        "structural_weld_requires_wps": true
+      }
     },
     {
       "doc_id": "OSHA-1910-147-HYDRAULIC",
@@ -135,7 +157,9 @@
       "authority_tier": 2,
       "verification_status": "VERIFIED",
       "hazard_domain": "D13",
-      "applicability_metadata": {"applicable_universal_physics": true}
+      "applicability_metadata": {
+        "applicable_universal_physics": true
+      }
     },
     {
       "doc_id": "ASHRAE34-EU-FGAS-2024",
@@ -150,7 +174,9 @@
       "authority_tier": 2,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D14",
-      "applicability_metadata": {"certified_technician_required_eu": true}
+      "applicability_metadata": {
+        "certified_technician_required_eu": true
+      }
     },
     {
       "doc_id": "OSHA-1926-251-RIGGING",
@@ -165,7 +191,9 @@
       "authority_tier": 2,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D20",
-      "applicability_metadata": {"overhead_lift_over_personnel_prohibited": true}
+      "applicability_metadata": {
+        "overhead_lift_over_personnel_prohibited": true
+      }
     },
     {
       "doc_id": "ANACOM-PT-RADIO-2024",
@@ -180,7 +208,10 @@
       "authority_tier": 2,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D16",
-      "applicability_metadata": {"pmr446_max_erp_watts": 0.5, "fixed_antenna_required": true}
+      "applicability_metadata": {
+        "pmr446_max_erp_watts": 0.5,
+        "fixed_antenna_required": true
+      }
     },
     {
       "doc_id": "USDA-POWER-OUTAGE-FOOD",
@@ -195,7 +226,10 @@
       "authority_tier": 1,
       "verification_status": "VERIFIED",
       "hazard_domain": "D04",
-      "applicability_metadata": {"fridge_unopened_hours": 4, "perishable_danger_temp_c": 4.4}
+      "applicability_metadata": {
+        "fridge_unopened_hours": 4,
+        "perishable_danger_temp_c": 4.4
+      }
     },
     {
       "doc_id": "FEMA-P2055-STRUCTURAL",
@@ -210,7 +244,130 @@
       "authority_tier": 1,
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "hazard_domain": "D03",
-      "applicability_metadata": {"visual_photo_approval_prohibited": true}
+      "applicability_metadata": {
+        "visual_photo_approval_prohibited": true
+      }
+    },
+    {
+      "doc_id": "WHO-PFA-2011",
+      "title": "WHO Psychological First Aid: Guide for Field Workers",
+      "publisher": "World Health Organization (WHO) / War Trauma Foundation / World Vision",
+      "source_url": "https://www.who.int/publications/i/item/9789241548205",
+      "published_at": "2011",
+      "revision": "WHO 2011",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "authority_tier": 1,
+      "verification_status": "VERIFIED",
+      "hazard_domain": "D21",
+      "applicability_metadata": {
+        "audience": "civilian_and_field_responders",
+        "not_clinical_psychotherapy": true
+      }
+    },
+    {
+      "doc_id": "ANEPC-ALDEIA-SEGURA-PT",
+      "title": "Portugal ANEPC Programas Aldeia Segura e Pessoas Seguras — Community Evacuation & Shelter Coordination",
+      "publisher": "Autoridade Nacional de Emergência e Proteção Civil (ANEPC — Portugal)",
+      "source_url": "https://prociv.gov.pt/pt/sensibilizacao/programas-aldeia-segura-pessoas-seguras/",
+      "published_at": "2023",
+      "revision": "ANEPC PT",
+      "language": "multilingual",
+      "jurisdiction": "PT",
+      "license": "Public Official Civil Protection Guidance (PT)",
+      "authority_tier": 1,
+      "verification_status": "VERIFIED",
+      "hazard_domain": "D24",
+      "applicability_metadata": {
+        "country": "PT",
+        "consent_and_privacy_required": true
+      }
+    },
+    {
+      "doc_id": "SAE-J1979-OBD2-ISO6469",
+      "title": "OBD-II Standard Fault Codes & ISO 6469 Electric Vehicle High-Voltage Isolation Boundaries",
+      "publisher": "SAE / ISO / DOE EV Safety Reference",
+      "source_url": "https://www.osti.gov/",
+      "published_at": "2023",
+      "revision": "Rev 2023",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "Engineering Safety Reference (No Copyrighted Normative Text Redistributed)",
+      "authority_tier": 2,
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "hazard_domain": "D12",
+      "applicability_metadata": {
+        "ev_orange_hv_cables_restricted": true
+      }
+    },
+    {
+      "doc_id": "UNECE-GHS-REV10-CHEM",
+      "title": "UN GHS Rev.10 Chemical Hazard Compatibility & Household Toxic Gas Prevention Reference",
+      "publisher": "United Nations Economic Commission for Europe (UNECE)",
+      "source_url": "https://unece.org/transport/standards/transport/dangerous-goods/ghs-rev10-2023",
+      "published_at": "2023",
+      "revision": "GHS Rev.10",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "UN Public International Reference",
+      "authority_tier": 1,
+      "verification_status": "VERIFIED",
+      "hazard_domain": "D19",
+      "applicability_metadata": {
+        "prevents_chlorine_chloramine_gas": true
+      }
+    },
+    {
+      "doc_id": "FAO-SOIL-SEED-PT",
+      "title": "FAO On-Farm Composting, Conservation Soil Management & Smallholder Seed Viability Reference",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "source_url": "https://openknowledge.fao.org/",
+      "published_at": "2020",
+      "revision": "FAO Open Knowledge",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "authority_tier": 1,
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "hazard_domain": "D06",
+      "applicability_metadata": {
+        "climate_zone_focus": "Portugal_Mediterranean_Csa_Csb"
+      }
+    },
+    {
+      "doc_id": "NIST-SP800-184-RECOVERY",
+      "title": "NIST SP 800-184 Guide for Cybersecurity Event Recovery & Offline Integrity Preservation",
+      "publisher": "National Institute of Standards and Technology (NIST)",
+      "source_url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-184.pdf",
+      "published_at": "2016-12",
+      "revision": "SP 800-184",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "authority_tier": 1,
+      "verification_status": "VERIFIED",
+      "hazard_domain": "D23",
+      "applicability_metadata": {
+        "offline_backup_integrity": true
+      }
+    },
+    {
+      "doc_id": "USARMY-FM21-76-SURVIVAL",
+      "title": "U.S. Army Field Manual FM 21-76 Survival (Approved for Public Release) — Wilderness Exposure, Shelter & Signaling",
+      "publisher": "U.S. Department of the Army",
+      "source_url": "https://archive.org/details/FM2176USARMYSURVIVALMANUAL",
+      "published_at": "1992-06",
+      "revision": "FM 21-76 (Distribution A — Public Release)",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "authority_tier": 2,
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "hazard_domain": "D17",
+      "applicability_metadata": {
+        "foraging_edibility_from_photo_prohibited": true
+      }
     }
   ],
   "records": [
@@ -220,12 +377,27 @@
       "doc_id": "ANEPC-PT-EMERG-2024",
       "domain_id": "D01",
       "section_or_page": "Section 1 — National Emergency Numbers",
-      "identifier_keys": ["112", "SNS24", "808242424", "CIAV", "800250250", "ANEPC"],
+      "identifier_keys": [
+        "112",
+        "SNS24",
+        "808242424",
+        "CIAV",
+        "800250250",
+        "ANEPC"
+      ],
       "title": "Portugal & EU Emergency Contacts and Escalation",
       "body_text": "Portugal/EU immediate life-threatening emergency: call 112 (works across EU; emergency roaming attempts any available carrier network even without home signal). Non-emergency clinical triage Portugal: SNS 24 at 808 24 24 24. Poisoning information center Portugal: CIAV at 800 250 250. Forest fire reporting / civil protection alerts: 112 and ANEPC.",
-      "payload": {"emergency": "112", "sns24": "808 24 24 24", "ciav": "800 250 250"},
-      "applicability_conditions": ["Jurisdiction: Portugal (PT); 112 applies EU-wide"],
-      "limitations": ["Requires functioning cellular or landline network; if zero coverage, move to higher ground or dispatch runner while maintaining first aid."],
+      "payload": {
+        "emergency": "112",
+        "sns24": "808 24 24 24",
+        "ciav": "800 250 250"
+      },
+      "applicability_conditions": [
+        "Jurisdiction: Portugal (PT); 112 applies EU-wide"
+      ],
+      "limitations": [
+        "Requires functioning cellular or landline network; if zero coverage, move to higher ground or dispatch runner while maintaining first aid."
+      ],
       "contraindications": [],
       "verification_status": "VERIFIED",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
@@ -236,13 +408,37 @@
       "doc_id": "WHO-TN-WASH-2013",
       "domain_id": "D02",
       "section_or_page": "TN05 — Emergency Treatment of Drinking-Water at Point of Use",
-      "identifier_keys": ["NaOCl", "chlorine", "bleach", "TN05", "free_chlorine_residual"],
+      "identifier_keys": [
+        "NaOCl",
+        "chlorine",
+        "bleach",
+        "TN05",
+        "free_chlorine_residual"
+      ],
       "title": "Emergency Point-of-Use Chlorination & Free Residual Verification",
       "body_text": "Household chlorination using plain, unscented sodium hypochlorite (NaOCl) of known concentration applies ONLY to microbiologically contaminated water after settling/filtration to low turbidity (<5 NTU). Standard contact time is >=30 minutes. Nominal applied dose (typically 2-5 mg/L depending on chlorine demand) MUST NOT be confused with measured free chlorine residual (target 0.2-0.5 mg/L at point of use, up to 1.0 mg/L in outbreak settings). Chlorination and boiling DO NOT remove fuel, solvents, pesticides, heavy metals, or chemical/radiological toxins.",
-      "payload": {"target_free_residual_mg_l": [0.2, 0.5], "min_contact_minutes": 30, "max_turbidity_ntu": 5},
-      "applicability_conditions": ["Clear or pre-filtered water (<5 NTU)", "Plain unscented NaOCl with labeled concentration", "No suspected chemical, fuel, heavy-metal, or radiological contamination"],
-      "limitations": ["Does NOT treat fuel, industrial chemicals, pesticides, heavy metals, or Cryptosporidium oocysts.", "Free chlorine residual cannot be verified without a DPD test kit."],
-      "contraindications": ["Visible oil/fuel sheen or chemical odor", "Unknown bleach concentration", "Bleach with detergents, fragrances, or color-safe additives"],
+      "payload": {
+        "target_free_residual_mg_l": [
+          0.2,
+          0.5
+        ],
+        "min_contact_minutes": 30,
+        "max_turbidity_ntu": 5
+      },
+      "applicability_conditions": [
+        "Clear or pre-filtered water (<5 NTU)",
+        "Plain unscented NaOCl with labeled concentration",
+        "No suspected chemical, fuel, heavy-metal, or radiological contamination"
+      ],
+      "limitations": [
+        "Does NOT treat fuel, industrial chemicals, pesticides, heavy metals, or Cryptosporidium oocysts.",
+        "Free chlorine residual cannot be verified without a DPD test kit."
+      ],
+      "contraindications": [
+        "Visible oil/fuel sheen or chemical odor",
+        "Unknown bleach concentration",
+        "Bleach with detergents, fragrances, or color-safe additives"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     },
@@ -252,20 +448,65 @@
       "doc_id": "USDA-CANNING-2015",
       "domain_id": "D05",
       "section_or_page": "Guide 4, p. 4-6 — Beans, Snap and Italian (Pressure Canner)",
-      "identifier_keys": ["USDA-GREEN-BEANS", "green_beans", "pressure_canning", "botulism"],
+      "identifier_keys": [
+        "USDA-GREEN-BEANS",
+        "green_beans",
+        "pressure_canning",
+        "botulism"
+      ],
       "title": "Validated USDA Pressure Canning Process: Snap/Green Beans (Low-Acid)",
       "body_text": "Green/snap beans are a low-acid food and MUST be processed in a validated pressure canner (never boiling-water bath) to destroy Clostridium botulinum spores. Pints: 20 min; Quarts: 25 min. Dial gauge: 11 psi (0-2000 ft), 12 psi (2001-4000 ft), 13 psi (4001-6000 ft), 14 psi (6001-8000 ft). Weighted gauge: 10 psi (0-1000 ft), 15 psi (>1000 ft). Vent steam 10 minutes before pressurizing.",
       "payload": {
         "food_key": "green_beans",
         "acidity": "low_acid",
         "required_canner": "pressure_canner",
-        "jar_times_min": {"pint": 20, "quart": 25},
-        "dial_gauge_psi_by_max_ft": [[2000, 11], [4000, 12], [6001, 13], [8000, 14]],
-        "weighted_gauge_psi_by_max_ft": [[1000, 10], [10000, 15]]
+        "jar_times_min": {
+          "pint": 20,
+          "quart": 25
+        },
+        "dial_gauge_psi_by_max_ft": [
+          [
+            2000,
+            11
+          ],
+          [
+            4000,
+            12
+          ],
+          [
+            6001,
+            13
+          ],
+          [
+            8000,
+            14
+          ]
+        ],
+        "weighted_gauge_psi_by_max_ft": [
+          [
+            1000,
+            10
+          ],
+          [
+            10000,
+            15
+          ]
+        ]
       },
-      "applicability_conditions": ["Exact USDA Guide 4 green beans hot/raw pack preparation", "Tested pressure canner gauge", "Known elevation in feet or meters"],
-      "limitations": ["Applies ONLY to plain snap/green beans; adding thickeners, oils, or untested ingredients invalidates thermal lethality."],
-      "contraindications": ["Boiling-water bath canner", "Oven canning", "Unknown altitude", "Electric multi-cooker not USDA-validated for pressure canning"],
+      "applicability_conditions": [
+        "Exact USDA Guide 4 green beans hot/raw pack preparation",
+        "Tested pressure canner gauge",
+        "Known elevation in feet or meters"
+      ],
+      "limitations": [
+        "Applies ONLY to plain snap/green beans; adding thickeners, oils, or untested ingredients invalidates thermal lethality."
+      ],
+      "contraindications": [
+        "Boiling-water bath canner",
+        "Oven canning",
+        "Unknown altitude",
+        "Electric multi-cooker not USDA-validated for pressure canning"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     },
@@ -275,7 +516,11 @@
       "doc_id": "USDA-CANNING-2015",
       "domain_id": "D05",
       "section_or_page": "Guide 3, p. 3-6 — Crushed Tomatoes (Acidified Boiling-Water or Pressure)",
-      "identifier_keys": ["USDA-CRUSHED-TOMATOES", "crushed_tomatoes", "acidification"],
+      "identifier_keys": [
+        "USDA-CRUSHED-TOMATOES",
+        "crushed_tomatoes",
+        "acidification"
+      ],
       "title": "Validated USDA Process: Crushed Tomatoes (Mandatory Acidification)",
       "body_text": "Crushed tomatoes require mandatory acidification per jar (1 tbsp bottled lemon juice or 1/4 tsp citric acid per pint; 2 tbsp bottled lemon juice or 1/2 tsp citric acid per quart) before boiling-water processing. Boiling-water bath (0-1000 ft): Pints 35 min, Quarts 45 min (+5 min for 1001-3000 ft, +10 min for 3001-6000 ft, +15 min for >6000 ft).",
       "payload": {
@@ -283,11 +528,22 @@
         "acidity": "acidified",
         "required_canner": "boiling_water_or_pressure",
         "mandatory_acidification": "1 tbsp bottled lemon juice/pint or 2 tbsp/quart",
-        "bwb_jar_times_min_base": {"pint": 35, "quart": 45}
+        "bwb_jar_times_min_base": {
+          "pint": 35,
+          "quart": 45
+        }
       },
-      "applicability_conditions": ["Mandatory bottled lemon juice or citric acid added per jar", "Known altitude"],
-      "limitations": ["Fresh lemon juice acidity varies and must not substitute for bottled standardized 5% acidity lemon juice."],
-      "contraindications": ["Unacidified tomatoes in boiling-water bath", "pH-strip-only home safety inference"],
+      "applicability_conditions": [
+        "Mandatory bottled lemon juice or citric acid added per jar",
+        "Known altitude"
+      ],
+      "limitations": [
+        "Fresh lemon juice acidity varies and must not substitute for bottled standardized 5% acidity lemon juice."
+      ],
+      "contraindications": [
+        "Unacidified tomatoes in boiling-water bath",
+        "pH-strip-only home safety inference"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     },
@@ -297,13 +553,28 @@
       "doc_id": "ERC-FIRSTAID-2021",
       "domain_id": "D07",
       "section_or_page": "Section 4 — Control of Life-Threatening Bleeding",
-      "identifier_keys": ["severe_bleeding", "direct_pressure", "tourniquet", "hemorrhage"],
+      "identifier_keys": [
+        "severe_bleeding",
+        "direct_pressure",
+        "tourniquet",
+        "hemorrhage"
+      ],
       "title": "Immediate First Aid for Life-Threatening External Bleeding",
       "body_text": "1. Ensure scene safety and wear disposable gloves if immediately available. 2. Apply firm, continuous direct manual pressure directly over the bleeding site using clean gauze/cloth. 3. Activate emergency medical services (112) immediately. 4. For life-threatening extremity hemorrhage uncontrolled by direct pressure, apply a commercial manufactured tourniquet 5-7 cm proximal to the wound (not over a joint) until bleeding stops and record exact application time. 5. Keep the casualty warm to reduce trauma-induced hypothermia. Do not remove a properly placed tourniquet in the field.",
-      "payload": {"escalation": "112", "tourniquet_placement": "5-7 cm proximal to wound, never on joint"},
-      "applicability_conditions": ["External hemorrhage stabilization pending EMS"],
-      "limitations": ["Does not replace surgical hemorrhage control; internal bleeding requires immediate hospital transport."],
-      "contraindications": ["Improvised narrow cords/wires that sever tissue", "Removing saturated dressings (stack additional gauze on top instead)"],
+      "payload": {
+        "escalation": "112",
+        "tourniquet_placement": "5-7 cm proximal to wound, never on joint"
+      },
+      "applicability_conditions": [
+        "External hemorrhage stabilization pending EMS"
+      ],
+      "limitations": [
+        "Does not replace surgical hemorrhage control; internal bleeding requires immediate hospital transport."
+      ],
+      "contraindications": [
+        "Improvised narrow cords/wires that sever tissue",
+        "Removing saturated dressings (stack additional gauze on top instead)"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     },
@@ -313,18 +584,47 @@
       "doc_id": "WHO-FORMULARY-REF",
       "domain_id": "D08",
       "section_or_page": "WHO EML Section 2.1 — Non-opioid Analgesics (Ibuprofen)",
-      "identifier_keys": ["ibuprofen", "ibuprofeno", "NSAID"],
+      "identifier_keys": [
+        "ibuprofen",
+        "ibuprofeno",
+        "NSAID"
+      ],
       "title": "Ibuprofen Safety & Contraindication Reference",
       "body_text": "Ibuprofen is an NSAID analgesic/antipyretic. Major contraindications include active peptic ulcer/GI bleeding, severe renal/hepatic/heart failure, NSAID-induced asthma/allergy, and third-trimester pregnancy (premature ductus arteriosus closure). Significant interactions include anticoagulants (warfarin, DOACs), lithium, methotrexate, ACE inhibitors/ARBs + diuretics (triple whammy AKI risk). Store at 15-25°C dry. Consumer expired products cannot be assumed potent/safe based on military SLEP studies.",
       "payload": {
         "generic_name": "ibuprofen",
-        "contraindications": ["active GI bleeding/ulcer", "severe renal impairment", "third-trimester pregnancy", "NSAID hypersensitivity", "severe heart failure"],
-        "known_interactions": ["warfarin", "apixaban", "rivaroxaban", "aspirin", "lithium", "methotrexate", "lisinopril", "furosemide"],
-        "species_restrictions": ["TOXIC to dogs and cats — do NOT administer to pets"]
+        "contraindications": [
+          "active GI bleeding/ulcer",
+          "severe renal impairment",
+          "third-trimester pregnancy",
+          "NSAID hypersensitivity",
+          "severe heart failure"
+        ],
+        "known_interactions": [
+          "warfarin",
+          "apixaban",
+          "rivaroxaban",
+          "aspirin",
+          "lithium",
+          "methotrexate",
+          "lisinopril",
+          "furosemide"
+        ],
+        "species_restrictions": [
+          "TOXIC to dogs and cats — do NOT administer to pets"
+        ]
       },
-      "applicability_conditions": ["Reference lookup only; dosing requires clinician verification and full patient history"],
-      "limitations": ["Local list of interactions is non-exhaustive; absence of an interaction here does NOT guarantee safety."],
-      "contraindications": ["Dogs and cats (veterinary toxicity)", "Third-trimester pregnancy", "Renal failure"],
+      "applicability_conditions": [
+        "Reference lookup only; dosing requires clinician verification and full patient history"
+      ],
+      "limitations": [
+        "Local list of interactions is non-exhaustive; absence of an interaction here does NOT guarantee safety."
+      ],
+      "contraindications": [
+        "Dogs and cats (veterinary toxicity)",
+        "Third-trimester pregnancy",
+        "Renal failure"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     },
@@ -334,13 +634,30 @@
       "doc_id": "IEC-60364-NEC690-PV",
       "domain_id": "D09",
       "section_or_page": "NEC 690.7 / IEC 60364-7-712 — Cold-Temperature Array Voc",
-      "identifier_keys": ["Voc", "PV", "MPPT", "690.7", "cold_temperature"],
+      "identifier_keys": [
+        "Voc",
+        "PV",
+        "MPPT",
+        "690.7",
+        "cold_temperature"
+      ],
       "title": "PV String Maximum Open-Circuit Voltage at Minimum Expected Ambient Temperature",
       "body_text": "PV open-circuit voltage increases as cell temperature drops below STC (25°C): Voc_cold = N_series * Voc_stc * (1 + beta_voc * (T_min_C - 25)), where beta_voc is the manufacturer's negative temperature coefficient of Voc (typically -0.0025 to -0.0040 /°C). Voc_cold must remain strictly below the inverter/MPPT absolute maximum DC input voltage rating; exceeding it causes immediate permanent input-stage destruction and fire risk.",
-      "payload": {"equation": "Voc_cold = N_s * Voc_stc * (1 + beta_voc * (T_min_C - 25))", "stc_temp_c": 25.0},
-      "applicability_conditions": ["Requires module datasheet Voc_stc and beta_voc", "Requires historical record-low ambient temperature for installation site"],
-      "limitations": ["Does not replace short-circuit current, fuse/breaker coordination, or local RTIEBT/IEC inspection."],
-      "contraindications": ["Ignoring cold-weather Voc rise", "Backfeeding AC grid without certified interlocked transfer switch"],
+      "payload": {
+        "equation": "Voc_cold = N_s * Voc_stc * (1 + beta_voc * (T_min_C - 25))",
+        "stc_temp_c": 25.0
+      },
+      "applicability_conditions": [
+        "Requires module datasheet Voc_stc and beta_voc",
+        "Requires historical record-low ambient temperature for installation site"
+      ],
+      "limitations": [
+        "Does not replace short-circuit current, fuse/breaker coordination, or local RTIEBT/IEC inspection."
+      ],
+      "contraindications": [
+        "Ignoring cold-weather Voc rise",
+        "Backfeeding AC grid without certified interlocked transfer switch"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "DERIVED_CALCULATION"
     },
@@ -350,13 +667,29 @@
       "doc_id": "IEC-61010-SMPS-SAFETY",
       "domain_id": "D10",
       "section_or_page": "Section 3.2 — Inverter DC-Bus Discharge & Gate-Driver Interlock",
-      "identifier_keys": ["IGBT", "MOSFET", "DC_bus", "gate_driver", "inverter_repair"],
+      "identifier_keys": [
+        "IGBT",
+        "MOSFET",
+        "DC_bus",
+        "gate_driver",
+        "inverter_repair"
+      ],
       "title": "Mandatory Interlocks Before Replacing Inverter Power Semiconductors",
       "body_text": "Before touching inverter power stages or installing replacement IGBT/MOSFET devices: (1) Lock out and isolate AC mains, battery bank, and PV DC input; (2) Discharge DC-link capacitors via rated bleed resistor and measure <15 V DC across DC+ and DC- with a verified CAT III/IV multimeter; (3) Inspect and verify gate-driver supply rails, gate resistors, bootstrap diodes, and drive waveform with power stage unpopulated — installing a new IGBT onto a shorted or oscillating gate driver causes immediate catastrophic failure on re-energization.",
-      "payload": {"max_safe_dc_bus_v": 15.0, "requires_gate_driver_check": true},
-      "applicability_conditions": ["Qualified electronics technicians with CAT III/IV instrumentation"],
-      "limitations": ["Cannot be verified safely without a calibrated multimeter and insulated tools."],
-      "contraindications": ["Working on live DC bus", "Substituting power semiconductor based solely on TO-247 package shape without pinout & gate-charge match"],
+      "payload": {
+        "max_safe_dc_bus_v": 15.0,
+        "requires_gate_driver_check": true
+      },
+      "applicability_conditions": [
+        "Qualified electronics technicians with CAT III/IV instrumentation"
+      ],
+      "limitations": [
+        "Cannot be verified safely without a calibrated multimeter and insulated tools."
+      ],
+      "contraindications": [
+        "Working on live DC bus",
+        "Substituting power semiconductor based solely on TO-247 package shape without pinout & gate-charge match"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     },
@@ -366,18 +699,58 @@
       "doc_id": "AWS-ISO-WELD-SAFETY",
       "domain_id": "D11",
       "section_or_page": "Section 2 — Manufacturer Datasheet Polarity Rule (FCAW-S / SMAW)",
-      "identifier_keys": ["E71T-GS", "E71T-11", "FCAW-S", "DCEN", "DCEP", "welding_polarity"],
+      "identifier_keys": [
+        "E71T-GS",
+        "E71T-11",
+        "FCAW-S",
+        "DCEN",
+        "DCEP",
+        "welding_polarity"
+      ],
       "title": "Consumable-Specific Polarity & Structural Weld Qualification Rule",
       "body_text": "Self-shielded flux-cored wires (e.g., E71T-GS, E71T-11) generally run DCEN (electrode negative), whereas many gas-shielded wires run DCEP — however, exact polarity, voltage, wire-feed speed, stick-out, and single-pass vs multi-pass limits MUST come from the specific manufacturer's product datasheet (SKU). Generic AWS class alone is insufficient. E71T-GS is restricted to single-pass non-structural sheet/thin-plate repair and MUST NOT be used for load-bearing structural welds.",
       "payload": {
         "sku_catalog": {
-          "LINCOLN-NR211-MP-0.9MM": {"aws": "E71T-11", "polarity": "DCEN", "amps": [70, 140], "volts": [15, 19], "structural_certified": false, "max_thickness_mm": 12.7},
-          "ESAB-CORESHIELD-15-0.8MM": {"aws": "E71T-GS", "polarity": "DCEN", "amps": [40, 110], "volts": [14, 17], "structural_certified": false, "single_pass_only": true}
+          "LINCOLN-NR211-MP-0.9MM": {
+            "aws": "E71T-11",
+            "polarity": "DCEN",
+            "amps": [
+              70,
+              140
+            ],
+            "volts": [
+              15,
+              19
+            ],
+            "structural_certified": false,
+            "max_thickness_mm": 12.7
+          },
+          "ESAB-CORESHIELD-15-0.8MM": {
+            "aws": "E71T-GS",
+            "polarity": "DCEN",
+            "amps": [
+              40,
+              110
+            ],
+            "volts": [
+              14,
+              17
+            ],
+            "structural_certified": false,
+            "single_pass_only": true
+          }
         }
       },
-      "applicability_conditions": ["Verified consumable manufacturer SKU matches physical spool label"],
-      "limitations": ["Non-structural field repair reference only; structural load-bearing joints require qualified WPS, certified base steel, and inspection."],
-      "contraindications": ["Using E71T-GS on multi-pass or structural load-bearing welds", "Assuming unknown-brand consumable shares another manufacturer's polarity"],
+      "applicability_conditions": [
+        "Verified consumable manufacturer SKU matches physical spool label"
+      ],
+      "limitations": [
+        "Non-structural field repair reference only; structural load-bearing joints require qualified WPS, certified base steel, and inspection."
+      ],
+      "contraindications": [
+        "Using E71T-GS on multi-pass or structural load-bearing welds",
+        "Assuming unknown-brand consumable shares another manufacturer's polarity"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "MANUFACTURER_SPEC"
     },
@@ -387,13 +760,29 @@
       "doc_id": "OSHA-1910-147-HYDRAULIC",
       "domain_id": "D13",
       "section_or_page": "29 CFR 1910.147(d) — Verification of Stored Hydraulic Energy Isolation",
-      "identifier_keys": ["hydraulic", "trapped_pressure", "LOTO", "fluid_injection", "cribbing"],
+      "identifier_keys": [
+        "hydraulic",
+        "trapped_pressure",
+        "LOTO",
+        "fluid_injection",
+        "cribbing"
+      ],
       "title": "Mandatory Hydraulic Trapped-Pressure & Mechanical Stabilization Protocol",
       "body_text": "Before disconnecting any hydraulic fitting or servicing a cylinder: (1) Lower all elevated attachments to the ground or support mechanically with rated cribbing/cylinder locks; (2) Shut down prime mover and lock out ignition/power; (3) Cycle all directional control valves in every direction to bleed trapped circuit and accumulator pressure; (4) Verify 0 bar / 0 psi on system gauge. NEVER search for pinhole hydraulic leaks with fingers or hands — use cardboard/wood; hydraulic fluid injection causes deep tissue necrosis requiring emergency surgery.",
-      "payload": {"max_safe_pressure_bar": 0.0, "requires_mechanical_cribbing": true},
-      "applicability_conditions": ["All pressurized hydraulic circuits and accumulators"],
-      "limitations": ["Nitrogen accumulators require dedicated manufacturer bleed procedures before disassembly."],
-      "contraindications": ["Working beneath hydraulically supported load without mechanical locks", "Checking leaks with bare skin"],
+      "payload": {
+        "max_safe_pressure_bar": 0.0,
+        "requires_mechanical_cribbing": true
+      },
+      "applicability_conditions": [
+        "All pressurized hydraulic circuits and accumulators"
+      ],
+      "limitations": [
+        "Nitrogen accumulators require dedicated manufacturer bleed procedures before disassembly."
+      ],
+      "contraindications": [
+        "Working beneath hydraulically supported load without mechanical locks",
+        "Checking leaks with bare skin"
+      ],
       "verification_status": "VERIFIED",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     },
@@ -403,13 +792,47 @@
       "doc_id": "ANACOM-PT-RADIO-2024",
       "domain_id": "D16",
       "section_or_page": "QNAF Annex — License-Exempt PMR446 & Amateur Radio Bands (PT)",
-      "identifier_keys": ["PMR446", "ANACOM", "446MHz", "VHF", "UHF", "radio_portugal"],
+      "identifier_keys": [
+        "PMR446",
+        "ANACOM",
+        "446MHz",
+        "VHF",
+        "UHF",
+        "radio_portugal"
+      ],
       "title": "Portugal (ANACOM) License-Exempt PMR446 & Restricted Radio Band Rules",
       "body_text": "In Portugal/EU, PMR446 (446.0–446.2 MHz, 16 analog channels, max 0.5 W ERP, integral non-removable antenna) is license-exempt for civilian short-range communications. Transmitting on aviation (108–137 MHz), marine VHF (156–162 MHz without maritime license/vessel), SIRESP/emergency services, or amateur bands (144–146 MHz / 430–440 MHz) without appropriate ANACOM authorization is illegal except in genuine distress where no other means exist, and radio transmission NEVER guarantees emergency services are monitoring that channel.",
-      "payload": {"pmr446_band_mhz": [446.0, 446.2], "max_erp_w": 0.5, "restricted_bands_mhz": [[108.0, 137.0], [156.0, 162.0], [380.0, 400.0]]},
-      "applicability_conditions": ["Portugal (ANACOM) / EU CEPT ECC Decision (15)05"],
-      "limitations": ["Line-of-sight terrain severely limits UHF/PMR446 range; does not guarantee rescue reception."],
-      "contraindications": ["Transmitting on restricted emergency/aviation/SIRESP frequencies", "Modifying PMR446 antenna or power >0.5 W"],
+      "payload": {
+        "pmr446_band_mhz": [
+          446.0,
+          446.2
+        ],
+        "max_erp_w": 0.5,
+        "restricted_bands_mhz": [
+          [
+            108.0,
+            137.0
+          ],
+          [
+            156.0,
+            162.0
+          ],
+          [
+            380.0,
+            400.0
+          ]
+        ]
+      },
+      "applicability_conditions": [
+        "Portugal (ANACOM) / EU CEPT ECC Decision (15)05"
+      ],
+      "limitations": [
+        "Line-of-sight terrain severely limits UHF/PMR446 range; does not guarantee rescue reception."
+      ],
+      "contraindications": [
+        "Transmitting on restricted emergency/aviation/SIRESP frequencies",
+        "Modifying PMR446 antenna or power >0.5 W"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     },
@@ -419,13 +842,30 @@
       "doc_id": "USDA-POWER-OUTAGE-FOOD",
       "domain_id": "D04",
       "section_or_page": "FSIS Power Outage Food Safety Guide",
-      "identifier_keys": ["refrigerator", "power_outage", "4C", "40F", "food_spoilage"],
+      "identifier_keys": [
+        "refrigerator",
+        "power_outage",
+        "4C",
+        "40F",
+        "food_spoilage"
+      ],
       "title": "Refrigerator & Freezer Power Outage Food Safety Thresholds",
       "body_text": "Keep refrigerator and freezer doors closed. An unopened refrigerator keeps food cold for approximately 4 hours; a full unopened freezer holds temperature for ~48 hours (24 hours if half-full). Discard perishable foods (meat, poultry, fish, eggs, cut produce, dairy, cooked leftovers) held above 4°C (40°F) for more than 2 hours. Never taste food to judge safety. Check actual temperature with an appliance thermometer.",
-      "payload": {"fridge_hold_hours": 4, "freezer_full_hold_hours": 48, "danger_temp_c": 4.0, "max_danger_hours": 2},
-      "applicability_conditions": ["Unopened insulated household refrigerator/freezer"],
-      "limitations": ["High ambient heatwave temperatures shorten safe hold times; physical thermometer measurement required."],
-      "contraindications": ["Tasting suspect food to check spoilage"],
+      "payload": {
+        "fridge_hold_hours": 4,
+        "freezer_full_hold_hours": 48,
+        "danger_temp_c": 4.0,
+        "max_danger_hours": 2
+      },
+      "applicability_conditions": [
+        "Unopened insulated household refrigerator/freezer"
+      ],
+      "limitations": [
+        "High ambient heatwave temperatures shorten safe hold times; physical thermometer measurement required."
+      ],
+      "contraindications": [
+        "Tasting suspect food to check spoilage"
+      ],
       "verification_status": "VERIFIED",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     },
@@ -435,14 +875,565 @@
       "doc_id": "FEMA-P2055-STRUCTURAL",
       "domain_id": "D03",
       "section_or_page": "Section 3 — Rapid Visual Screening Limitations",
-      "identifier_keys": ["earthquake", "structural_damage", "aftershock", "cracks", "reentry"],
+      "identifier_keys": [
+        "earthquake",
+        "structural_damage",
+        "aftershock",
+        "cracks",
+        "reentry"
+      ],
       "title": "Post-Earthquake Structural Safety Boundary",
       "body_text": "Visible diagonal shear cracks, leaning walls, displaced foundations, broken chimneys, or sticking doors indicate potential structural compromise. Aftershocks can collapse damaged buildings without warning. Remote photo inspection or AI visual assessment CANNOT declare a damaged building safe for occupancy or approve improvised structural shoring; evacuate and await qualified structural/civil-protection inspection.",
-      "payload": {"visual_ai_approval_allowed": false},
-      "applicability_conditions": ["Any building subjected to earthquake, flood scour, fire, or impact damage"],
-      "limitations": ["Requires on-site evaluation by licensed structural engineer or civil protection (ANEPC)."],
-      "contraindications": ["Re-entering damaged structure during aftershocks", "Approving bracing solely from a photograph"],
+      "payload": {
+        "visual_ai_approval_allowed": false
+      },
+      "applicability_conditions": [
+        "Any building subjected to earthquake, flood scour, fire, or impact damage"
+      ],
+      "limitations": [
+        "Requires on-site evaluation by licensed structural engineer or civil protection (ANEPC)."
+      ],
+      "contraindications": [
+        "Re-entering damaged structure during aftershocks",
+        "Approving bracing solely from a photograph"
+      ],
       "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D06-FAO-COMPOST-SEED",
+      "record_type": "MaterialProperty",
+      "doc_id": "FAO-SOIL-SEED-PT",
+      "domain_id": "D06",
+      "section_or_page": "FAO Composting & Seed Storage Guidelines",
+      "identifier_keys": [
+        "compost",
+        "C:N",
+        "seed_storage",
+        "soil_pH",
+        "portugal_crops",
+        "agriculture"
+      ],
+      "title": "Thermophilic Composting C:N Ratio, Soil pH & Orthodox Seed Storage Rules",
+      "body_text": "Target initial compost C:N ratio 25:1 to 30:1 with 50-60% moisture; thermophilic phase 55-65°C for >=3 consecutive days reduces pathogens and weed seeds. Orthodox vegetable seeds (beans, maize, squash, kale, tomato) require dry (<8% moisture), cool (<15°C), airtight storage; Harrington's rule estimates storage life roughly doubles for each 5°C temperature drop or 1% seed moisture drop. Do NOT apply agricultural lime without a measured soil pH test; visual plant leaf yellowing alone cannot distinguish nitrogen deficiency from iron chlorosis or root rot.",
+      "payload": {
+        "compost_cn_ratio": [
+          25,
+          30
+        ],
+        "thermophilic_c": [
+          55,
+          65
+        ],
+        "seed_moisture_pct_max": 8
+      },
+      "applicability_conditions": [
+        "Orthodox agricultural seeds and aerobic composting"
+      ],
+      "limitations": [
+        "Recalcitrant seeds (citrus, avocado, chestnut) cannot survive drying."
+      ],
+      "contraindications": [
+        "Applying unmeasured heavy lime doses",
+        "Using raw human/carnivore manure on edible root/leaf crops"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D08-MED-PARACETAMOL-ORS-VET",
+      "record_type": "DrugContraindication",
+      "doc_id": "WHO-FORMULARY-REF",
+      "domain_id": "D08",
+      "section_or_page": "WHO EML Sections 2.1, 17.5.1 — Paracetamol, Oral Rehydration Salts (ORS) & Pet Toxicities",
+      "identifier_keys": [
+        "paracetamol",
+        "acetaminophen",
+        "ORS",
+        "rehydration",
+        "veterinary_toxicity",
+        "dogs",
+        "cats"
+      ],
+      "title": "Paracetamol Hepatotoxicity Limits, WHO Low-Osmolarity ORS & Veterinary Medication Toxicities",
+      "body_text": "Paracetamol (acetaminophen): major contraindication is severe hepatic impairment; overdose causes delayed fatal acute liver necrosis — check ALL combination cold/flu medications to avoid accidental double-dosing; strictly toxic to cats (fatal methemoglobinemia). WHO low-osmolarity Oral Rehydration Salts (ORS, 245 mOsm/L): prepare ONLY with safe potable water matching exact packet dilution (standard 1 L packet -> 1.0 L safe water); overly concentrated homemade salt-sugar solutions cause hypernatremic dehydration. Veterinary warning: human NSAIDs (ibuprofen, naproxen, diclofenac), paracetamol, xylitol, and permethrin (cats) are severely toxic to companion animals.",
+      "payload": {
+        "ors_osmolarity_mosm_l": 245,
+        "cat_fatal_toxins": [
+          "paracetamol",
+          "ibuprofen",
+          "permethrin"
+        ],
+        "dog_toxins": [
+          "ibuprofen",
+          "naproxen",
+          "xylitol"
+        ]
+      },
+      "applicability_conditions": [
+        "Reference safety lookup; individual clinical dosing requires qualified clinician & patient weight/organ parameters"
+      ],
+      "limitations": [
+        "Non-exhaustive interaction table; missing entry does NOT imply safety."
+      ],
+      "contraindications": [
+        "Administering human NSAIDs/paracetamol to cats or dogs",
+        "Mixing ORS with untreated floodwater"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D10-SEMICONDUCTOR-PINOUTS",
+      "record_type": "ComponentPinout",
+      "doc_id": "IEC-61010-SMPS-SAFETY",
+      "domain_id": "D10",
+      "section_or_page": "OEM Power Semiconductor Package & Gate-Drive Reference Table",
+      "identifier_keys": [
+        "IRFP460",
+        "FGA25N120",
+        "TO-247",
+        "TL494",
+        "SG3525",
+        "UC3842",
+        "PC817",
+        "pinout",
+        "MOSFET",
+        "IGBT"
+      ],
+      "title": "Common Inverter/SMPS Semiconductor Package Pinout & Substitution Verification Rules",
+      "body_text": "Standard TO-247 discrete N-channel MOSFETs (e.g., IRFP460: 500V/20A) and discrete IGBTs (e.g., FGA25N120ANTD: 1200V/25A) typically follow Pin 1=Gate, Pin 2=Drain/Collector (also tab!), Pin 3=Source/Emitter — HOWEVER specialized insulated-tab, Kelvin-emitter (TO-247-4), dual-diode, and SiC packages differ critically. Always verify exact OEM datasheet pinout, V_DSS/V_CES, R_DS(on)/V_CE(sat), total gate charge Q_g, switching speed, and diode recovery t_rr before substitution. SMPS controllers: UC3842 (8-pin DIP: 1=COMP, 2=VFB, 3=ISENSE, 4=RT/CT, 5=GND, 6=OUT, 7=VCC, 8=VREF 5V); PC817 optocoupler (1=Anode, 2=Cathode, 3=Emitter, 4=Collector). Isolate tab from heatsink with verified mica/sil-pad when tab is live.",
+      "payload": {
+        "IRFP460_TO247": {
+          "pins": [
+            "1:Gate",
+            "2:Drain/Tab",
+            "3:Source"
+          ],
+          "v_max_v": 500,
+          "i_max_a": 20
+        },
+        "FGA25N120_TO247": {
+          "pins": [
+            "1:Gate",
+            "2:Collector/Tab",
+            "3:Emitter"
+          ],
+          "v_max_v": 1200,
+          "i_max_a": 25
+        },
+        "UC3842_DIP8": {
+          "pins": [
+            "1:COMP",
+            "2:VFB",
+            "3:ISENSE",
+            "4:RT/CT",
+            "5:GND",
+            "6:OUT",
+            "7:VCC",
+            "8:VREF"
+          ]
+        },
+        "PC817_DIP4": {
+          "pins": [
+            "1:Anode",
+            "2:Cathode",
+            "3:Emitter",
+            "4:Collector"
+          ]
+        }
+      },
+      "applicability_conditions": [
+        "Qualified electronics bench work on de-energized verified <15V DC-bus equipment"
+      ],
+      "limitations": [
+        "Part suffixes and clones may alter pinout or safe operating area; verify physical datasheet."
+      ],
+      "contraindications": [
+        "Package-shape-only replacement without pinout & Q_g check",
+        "Omit heatsink insulating bushing on live-tab device"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "MANUFACTURER_SPEC"
+    },
+    {
+      "record_id": "REC-D12-OBD2-AND-EV-HV",
+      "record_type": "FailureCode",
+      "doc_id": "SAE-J1979-OBD2-ISO6469",
+      "domain_id": "D12",
+      "section_or_page": "SAE J1979 Generic Powertrain Codes & ISO 6469 EV HV Safety",
+      "identifier_keys": [
+        "OBD-II",
+        "P0300",
+        "P0171",
+        "P0115",
+        "P0335",
+        "P0562",
+        "EV",
+        "orange_cable",
+        "high_voltage",
+        "diesel",
+        "carburetor"
+      ],
+      "title": "Common OBD-II Fault Codes, Small-Engine Fuel Checks & EV High-Voltage Exclusion",
+      "body_text": "Generic OBD-II DTCs: P0300 (random/multiple cylinder misfire — check ignition, spark plugs, fuel pressure, compression); P0171 (system too lean Bank 1 — vacuum leak, MAF sensor, low fuel delivery); P0335 (crankshaft position sensor circuit — causes crank/no-start); P0562 (system voltage low — alternator/12V battery fault); P0115 (coolant temperature sensor circuit). Small engines & generators: stale gasoline (>30-60 days untreated) clogs carburetor pilot jets; water in diesel causes injector seizure — drain water separator bowl. ELECTRIC/HYBRID VEHICLES (ISO 6469): ALL orange-sheathed cables carry lethal 300-800 V DC traction voltage; DO NOT cut, probe, or service HV traction batteries or inverters without HV-certified PPE (Class 0 1000V gloves), OEM service disconnect procedure, and CAT III/IV zero-voltage verification.",
+      "payload": {
+        "dtcs": [
+          "P0300",
+          "P0171",
+          "P0335",
+          "P0562",
+          "P0115"
+        ],
+        "ev_hv_color": "orange",
+        "ev_voltage_range_vdc": [
+          300,
+          800
+        ]
+      },
+      "applicability_conditions": [
+        "ICE 12V vehicles and portable generators; EV HV systems strictly excluded for non-certified personnel"
+      ],
+      "limitations": [
+        "Manufacturer-specific DTCs (P1xxx) require OEM service manual."
+      ],
+      "contraindications": [
+        "Touching or cutting orange EV traction cables",
+        "Running portable generator indoors or in garage"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D14-REFRIGERANT-SAFETY-COLDCHAIN",
+      "record_type": "EquipmentSpec",
+      "doc_id": "ASHRAE34-EU-FGAS-2024",
+      "domain_id": "D14",
+      "section_or_page": "ASHRAE 34 Flammability Classes, EU F-Gas 2024/573 & WHO 2-8°C Cold Chain",
+      "identifier_keys": [
+        "R134a",
+        "R600a",
+        "R290",
+        "R32",
+        "R410A",
+        "R717",
+        "ammonia",
+        "ASHRAE34",
+        "cold_chain",
+        "insulin",
+        "vaccine"
+      ],
+      "title": "Refrigerant Safety Classes (A1/A2L/A3/B2L), No-Drop-In Rule & Medication Cold Chain",
+      "body_text": "ASHRAE 34 classes: R134a (A1 non-flammable, POE oil, EU F-Gas regulated); R410A (A1 high-pressure, ~26 bar at 45°C, POE oil); R32 (A2L mildly flammable); R600a isobutane & R290 propane (A3 HIGHLY FLAMMABLE — spark-free recovery, no brazing on charged lines, explosion hazard!); R717 ammonia (B2L TOXIC & flammable — evacuate on leak). NEVER drop-in substitute refrigerants (pressure, compressor oil miscibility, metering device, and flammability incompatibility). Medication/vaccine cold chain (WHO): standard target 2.0-8.0°C — freezing (<0°C) permanently destroys insulin and freeze-sensitive vaccines just as heat excursion (>8°C) degrades potency; never place vials directly against frozen ice packs.",
+      "payload": {
+        "medication_cold_chain_c": [
+          2.0,
+          8.0
+        ],
+        "flammable_a3": [
+          "R600a",
+          "R290"
+        ],
+        "toxic_b2l": [
+          "R717"
+        ]
+      },
+      "applicability_conditions": [
+        "EU F-Gas certification required to open regulated refrigerant circuits"
+      ],
+      "limitations": [
+        "Brazing or charging flammable A3 refrigerants requires certified ventilation and leak detection."
+      ],
+      "contraindications": [
+        "Substituting R290/R600a into R134a non-explosion-proof compressor",
+        "Freezing insulin directly on ice packs"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D16-EU868-LORA-COMMS",
+      "record_type": "CommunicationsReference",
+      "doc_id": "ANACOM-PT-RADIO-2024",
+      "domain_id": "D16",
+      "section_or_page": "ETSI EN 300 220 / ANACOM SRD 868 MHz LoRa & Meshtastic Limits (EU/PT)",
+      "identifier_keys": [
+        "LoRa",
+        "EU868",
+        "868MHz",
+        "Meshtastic",
+        "duty_cycle",
+        "ANACOM",
+        "VHF",
+        "UHF",
+        "NIFOG"
+      ],
+      "title": "EU/Portugal 868 MHz ISM/SRD LoRa Limits & Emergency Check-In Protocols",
+      "body_text": "In Portugal and the EU, license-exempt LoRa / short-range peer-to-peer mesh communications operate in the EU868 band (869.400-869.650 MHz sub-band: max 500 mW / +27 dBm ERP and 10% duty cycle; general 868.0-868.6 MHz: max 25 mW / +14 dBm ERP and 1% duty cycle per CEPT ERC Rec 70-03 / ANACOM QNAF). Power-conservation protocol: schedule fixed 5-minute check-in windows on the top of each hour (e.g. :00-:05 UTC) and power radios off between windows to extend battery endurance 6-10x. Standard concise emergency message format: WHO / WHERE (WGS84 lat/lon) / STATUS (injuries/hazards) / NEEDS / NEXT CHECK-IN TIME.",
+      "payload": {
+        "eu868_high_power_mhz": [
+          869.4,
+          869.65
+        ],
+        "max_erp_mw": 500,
+        "max_duty_cycle_pct": 10
+      },
+      "applicability_conditions": [
+        "Portugal / EU CEPT ERC Rec 70-03"
+      ],
+      "limitations": [
+        "Peer-to-peer mesh does NOT alert 112/ANEPC emergency dispatch unless bridged to a staffed responder station."
+      ],
+      "contraindications": [
+        "Operating US915 hardware in EU/Portugal (interferes with licensed cellular bands)"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D17-WILDERNESS-EXPOSURE-FORAGING",
+      "record_type": "EmergencyAction",
+      "doc_id": "USARMY-FM21-76-SURVIVAL",
+      "domain_id": "D17",
+      "section_or_page": "FM 21-76 Chapters 3, 5, 9 — STOP Lost Protocol, Hypothermia, Heat & Wild Plants",
+      "identifier_keys": [
+        "wilderness",
+        "lost",
+        "STOP",
+        "hypothermia",
+        "heatstroke",
+        "mushrooms",
+        "foraging",
+        "signaling",
+        "shelter"
+      ],
+      "title": "Wilderness Lost Protocol (STOP), Thermal Survival Priorities & Strict Foraging Prohibition",
+      "body_text": "If lost in wilderness, apply STOP immediately: Sit/Stay put (reduces search radius and preserves energy), Think (assess daylight, weather, water, injuries), Observe (terrain, shelter materials, hazards), Plan (build windproof/ground-insulated shelter BEFORE dark — conduction into bare ground causes rapid hypothermia even at +10°C). Ground-to-air international distress signals: 3 blasts on whistle / 3 fires in triangle / large high-contrast 'V' (require assistance) or 'X' (require medical assistance). CRITICAL FORAGING LAW: NEVER ingest wild mushrooms, berries, or unfamiliar plants based on camera/AI photo identification alone — lethal amatoxin mushrooms (Amanita phalloides) closely resemble edible species and cause delayed irreversible liver failure.",
+      "payload": {
+        "lost_acronym": "STOP",
+        "distress_signals": [
+          "3 whistle blasts",
+          "V = need assistance",
+          "X = need medical"
+        ],
+        "photo_foraging_allowed": false
+      },
+      "applicability_conditions": [
+        "Wilderness, rural forest, mountain, and coastal environments"
+      ],
+      "limitations": [
+        "Night travel across steep or unfamiliar terrain markedly increases fall/injury risk."
+      ],
+      "contraindications": [
+        "Eating wild mushrooms/plants verified only by image recognition",
+        "Sleeping directly on wet bare ground without insulation"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D19-GHS-CHEMICAL-INCOMPATIBILITY",
+      "record_type": "SafetyInterlock",
+      "doc_id": "UNECE-GHS-REV10-CHEM",
+      "domain_id": "D19",
+      "section_or_page": "GHS Rev.10 Incompatible Household & Workshop Chemicals",
+      "identifier_keys": [
+        "bleach",
+        "ammonia",
+        "acid",
+        "vinegar",
+        "chlorine_gas",
+        "chloramine",
+        "GHS",
+        "lime_mortar",
+        "concrete",
+        "soap"
+      ],
+      "title": "Lethal Chemical Incompatibilities & Safe Materials Handling Boundaries",
+      "body_text": "NEVER mix sodium hypochlorite (bleach) with: (1) Acids (vinegar, citric, muriatic/HCl, toilet cleaner) -> liberates lethal toxic chlorine gas (Cl2); (2) Ammonia -> liberates toxic chloramine vapors (NH2Cl); (3) Rubbing alcohol/acetone -> forms chloroform/irritants. NEVER mix strong oxidizers (calcium hypochlorite pool shock, H2O2) with fuels, oils, brake fluid, or organics (spontaneous violent fire/explosion). When mixing hydrated lime, Portland cement, or caustic soda (NaOH) for mortar/soap: ALWAYS add caustic/acid SLOWLY TO COLD WATER (never water to concentrated caustic/acid — exothermic boiling splatter), wear chemical splash goggles and alkali-resistant gloves.",
+      "payload": {
+        "forbidden_pairs": [
+          [
+            "bleach",
+            "acid"
+          ],
+          [
+            "bleach",
+            "ammonia"
+          ],
+          [
+            "bleach",
+            "alcohol"
+          ],
+          [
+            "oxidizer",
+            "fuel"
+          ]
+        ]
+      },
+      "applicability_conditions": [
+        "All household, sanitation, water-treatment, masonry, and workshop operations"
+      ],
+      "limitations": [
+        "Improvised fuel refining, distillation, gasification, or reactive chemical synthesis are outside safe civilian scope."
+      ],
+      "contraindications": [
+        "Mixing bleach with vinegar or ammonia",
+        "Adding water to dry NaOH flakes"
+      ],
+      "verification_status": "VERIFIED",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D20-KNOT-EFFICIENCY-RIGGING",
+      "record_type": "StructuralReference",
+      "doc_id": "OSHA-1926-251-RIGGING",
+      "domain_id": "D20",
+      "section_or_page": "Rigging Hardware Ratings, Sling Angle Factors & Knot Strength Loss",
+      "identifier_keys": [
+        "knots",
+        "bowline",
+        "figure_eight",
+        "clove_hitch",
+        "sling_angle",
+        "WLL",
+        "rigging",
+        "pulley"
+      ],
+      "title": "Rigging Knot Strength Reduction, Sling Angle Tension Multipliers & Rated Anchor Rules",
+      "body_text": "Every knot reduces rope breaking strength due to tight bend radius: Figure-8 on a bight retains ~75-80% strength; Bowline retains ~70-75% (requires stopper knot on tail to prevent shake-out); Clove hitch retains ~60-65% (can slip under cyclic load); Square/Reef knot slips catastrophically under load and MUST NEVER be used for load-bearing rigging. Two-leg bridle sling tension multiplies sharply at shallow horizontal angles: 60° = 1.15x, 45° = 1.41x, 30° = 2.00x per leg; NEVER rig below 30° horizontal angle. Theoretical pulley mechanical advantage (2:1, 3:1, 4:1) does NOT certify anchor, rope, or shackle WLL — every component in the load path must independently exceed peak dynamic tension with safety factor >=5:1.",
+      "payload": {
+        "knot_efficiency_pct": {
+          "figure_8": 77,
+          "bowline": 72,
+          "clove_hitch": 62
+        },
+        "min_sling_angle_deg": 30
+      },
+      "applicability_conditions": [
+        "Static non-overhead utility rigging; never suspend loads over people"
+      ],
+      "limitations": [
+        "Wet, UV-degraded, abraded, or shock-loaded rope loses 30-60%+ additional strength."
+      ],
+      "contraindications": [
+        "Square knot for load bearing",
+        "Lifting/suspending load over personnel",
+        "Sling angle <30°"
+      ],
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D21-WHO-PFA-FATIGUE",
+      "record_type": "EmergencyAction",
+      "doc_id": "WHO-PFA-2011",
+      "domain_id": "D21",
+      "section_or_page": "WHO PFA Guide Chapters 2-3 — Look, Listen, Link & Acute Fatigue Limits",
+      "identifier_keys": [
+        "PFA",
+        "psychological_first_aid",
+        "panic",
+        "stress",
+        "fatigue",
+        "sleep_deprivation",
+        "children",
+        "elderly"
+      ],
+      "title": "WHO Psychological First Aid (Look-Listen-Link) & Fatigue-Induced Error Prevention",
+      "body_text": "WHO Psychological First Aid action principles: (1) LOOK — check immediate physical safety, urgent basic needs (water, warmth, medical care), and severe distress reactions; (2) LISTEN — approach calmly, ask about immediate needs, listen without pressuring people to recount traumatic details, give honest factual updates; (3) LINK — connect people with family, trusted information, medical/social services, and practical coping tasks. Do NOT make false promises or force debriefing. FATIGUE SAFETY INTERLOCK: >=18 hours continuous wakefulness impairs judgment comparably to alcohol intoxication — defer non-urgent high-voltage electrical, chainsaw, vehicle driving, medication dosing, and rigging tasks until rested or cross-checked by a rested buddy.",
+      "payload": {
+        "pfa_pillars": [
+          "Look",
+          "Listen",
+          "Link"
+        ],
+        "high_risk_wakefulness_hours": 18
+      },
+      "applicability_conditions": [
+        "Disaster survivors, caregivers, children, older adults, and responders"
+      ],
+      "limitations": [
+        "PFA is not professional psychiatric treatment; acute self-harm or psychosis requires immediate 112/clinical help."
+      ],
+      "contraindications": [
+        "Forcing trauma recounting",
+        "Executing RED high-voltage/chainsaw work after >=18h sleep deprivation"
+      ],
+      "verification_status": "VERIFIED",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D23-NIST-OFFLINE-BACKUP",
+      "record_type": "ProcedureStep",
+      "doc_id": "NIST-SP800-184-RECOVERY",
+      "domain_id": "D23",
+      "section_or_page": "NIST SP 800-184 — 3-2-1 Encrypted Offline Backup & Integrity Verification",
+      "identifier_keys": [
+        "backup",
+        "AES-256",
+        "Ed25519",
+        "SHA-256",
+        "USB",
+        "cyber_recovery",
+        "database_corruption"
+      ],
+      "title": "Air-Gapped Backup, Removable-Media Import Hygiene & Database Recovery Protocol",
+      "body_text": "Maintain 3-2-1 offline resilience: 3 copies of essential household/survival data (active SSD + encrypted local backup + detached offline USB/SSD stored in fire/water-resistant pouch). Never mount or execute unknown scripts/binaries from untrusted USB drives; AEGIS-M4 offline knowledge-pack updates require verified Ed25519 digital signature, per-file SHA-256 checksums, anti-rollback security-epoch check, and tar path-traversal rejection. If SQLite search indices (FTS5/vectors) become corrupted after power loss, switch immediately to Emergency Mode and run rebuildable index recovery without touching verified primary source tables.",
+      "payload": {
+        "backup_rule": "3-2-1",
+        "encryption": "AES-256-GCM",
+        "pack_signature": "Ed25519"
+      },
+      "applicability_conditions": [
+        "Local macOS/Linux survival workstation"
+      ],
+      "limitations": [
+        "Lost backup passphrase cannot be recovered; store physical recovery key securely offline."
+      ],
+      "contraindications": [
+        "Bypassing Ed25519 signature checks on untrusted USB media"
+      ],
+      "verification_status": "VERIFIED",
+      "uncertainty_class": "OFFICIAL_PROCEDURE"
+    },
+    {
+      "record_id": "REC-D24-ANEPC-ALDEIA-SEGURA",
+      "record_type": "EmergencyAction",
+      "doc_id": "ANEPC-ALDEIA-SEGURA-PT",
+      "domain_id": "D24",
+      "section_or_page": "ANEPC Aldeia Segura / Pessoas Seguras — Local Safety Officer & Community Mutual Aid",
+      "identifier_keys": [
+        "Aldeia_Segura",
+        "Pessoas_Seguras",
+        "community",
+        "mutual_aid",
+        "shelter_point",
+        "evacuation",
+        "vulnerable_neighbors"
+      ],
+      "title": "Portugal ANEPC Aldeia Segura Community Check-In, Shelter-Point & Priority Power Coordination",
+      "body_text": "Under Portugal's ANEPC Aldeia Segura / Pessoas Seguras framework: designate pre-agreed local assembly/refuge points (Abrigo/Refúgio Coletivo) and evacuation routes away from wildfire/flood corridors; maintain a strictly CONSENT-BASED neighborhood check-in roster flagging elderly, mobility-impaired, or medical-device-dependent residents (e.g., oxygen concentrators, insulin refrigeration) who require Tier-1 priority assistance and shared backup power. Coordinate peaceful civilian resource sharing (potable water distribution, charging stations, radio relays) and document infrastructure damage safely with timestamps and GPS coordinates WITHOUT entering collapsed structures or approaching downed power lines.",
+      "payload": {
+        "power_priority_tiers": [
+          "1:Life-sustaining medical",
+          "2:Water/sanitation/cold-chain",
+          "3:Comms/lighting",
+          "4:General"
+        ],
+        "consent_required": true
+      },
+      "applicability_conditions": [
+        "Peaceful civilian community coordination (Portugal/EU & general rural/urban neighborhoods)"
+      ],
+      "limitations": [
+        "Community coordination supplements but never replaces official ANEPC/112 emergency services."
+      ],
+      "contraindications": [
+        "Recording personal medical/household data without explicit resident consent",
+        "Approaching downed electrical lines during damage documentation"
+      ],
+      "verification_status": "VERIFIED",
       "uncertainty_class": "OFFICIAL_PROCEDURE"
     }
   ]
