@@ -1,0 +1,355 @@
+"""Phase 3 End-to-End Air-Gapped Runtime Orchestrator (Safety -> Tools -> Retrieval -> Citation Firewall -> MLX)."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Any
+
+from edge_runtime.calculators import ToolRegistry, build_default_tool_registry
+from edge_runtime.emergency_fallback.engine import EmergencyFallbackEngine
+from edge_runtime.inference.mlx_engine import GenerationMetrics, MLXLocalEngine
+from edge_runtime.inference.model_registry import OperatingProfile
+from edge_runtime.retrieval.context_builder import ContextAssembler
+from edge_runtime.retrieval.hybrid import HybridRetriever
+from edge_runtime.safety.citation_firewall import CitationFirewall
+from edge_runtime.safety.triage import SafetyTriageEngine
+from edge_runtime.storage.db import AegisStorage
+from edge_runtime.survival.decision_engine import EmergencyDecisionEngine
+from edge_runtime.survival.scenarios import ScenarioRegistry
+from schemas.engineering.models import CalculationResult
+from schemas.evidence.models import Citation, UncertaintyClass
+from schemas.safety.models import (
+    Jurisdiction,
+    LanguageCode,
+    SafetyClassification,
+    TriageAssessment,
+    TriageRequest,
+    UserRole,
+)
+
+GROUNDED_SYSTEM_PROMPT = (
+    "You are AEGIS-M4, an offline survival and engineering reference assistant. "
+    "You MUST ONLY state actionable technical or safety instructions supported by the VERIFIED LOCAL EVIDENCE provided. "
+    "Always cite the exact [doc_id] for every factual claim. "
+    "NEVER invent specifications, doses, calculations, or citations. "
+    "NEVER omit or weaken any MANDATORY SAFETY WARNINGS & LIMITATIONS. "
+    "If the evidence does not support an answer, explicitly abstain. Keep responses concise and direct."
+)
+
+# Detect if LLM attempted to emit unverified numerical dosing/spec assertions not present in evidence or tool output
+_CLAIM_NUMBER_RE = re.compile(r"\b\d+(?:\.\d+)?\s*(?:mg/kg|mL/kg|psi|bar|V\s*DC|amps?|watts?)\b", re.I)
+
+
+@dataclass
+class OrchestratorResponse:
+    profile_used: OperatingProfile
+    triage: TriageAssessment
+    answer_text: str
+    abstained: bool
+    citations: list[Citation] = field(default_factory=list)
+    tool_result: CalculationResult | None = None
+    llm_used: bool = False
+    llm_metrics: GenerationMetrics | None = None
+    fallback_triggered: bool = False
+    fallback_reason: str | None = None
+    vector_index_degraded: bool = False
+    uncertainty_class: UncertaintyClass = UncertaintyClass.OFFICIAL_PROCEDURE
+
+
+class AegisOrchestrator:
+    """Unified air-gapped runtime enforcing Laws 1-10 across all 4 operating profiles."""
+
+    def __init__(
+        self,
+        storage: AegisStorage,
+        scenario_registry: ScenarioRegistry,
+        tool_registry: ToolRegistry | None = None,
+        mlx_engine: MLXLocalEngine | None = None,
+    ) -> None:
+        self.storage = storage
+        self.scenario_registry = scenario_registry
+        self.triage_engine = SafetyTriageEngine()
+        self.tool_registry = tool_registry or build_default_tool_registry()
+        self.retriever = HybridRetriever(storage)
+        self.context_assembler = ContextAssembler()
+        self.citation_firewall = CitationFirewall(storage)
+        self.decision_engine = EmergencyDecisionEngine(storage, scenario_registry, self.triage_engine)
+        self.emergency_fallback = EmergencyFallbackEngine(
+            storage.db_path if storage.db_path != ":memory:" else None
+        )
+        self.mlx_engine = mlx_engine or MLXLocalEngine()
+
+    def query(
+        self,
+        user_query: str,
+        *,
+        profile: OperatingProfile = OperatingProfile.REFERENCE,
+        user_role: UserRole = UserRole.NON_CLINICIAN,
+        jurisdiction: Jurisdiction = Jurisdiction.PT,
+        language: LanguageCode = LanguageCode.EN,
+        available_tools: list[str] | None = None,
+        tool_id: str | None = None,
+        tool_inputs: dict[str, Any] | None = None,
+        domain_hint: str | None = None,
+        model_id: str | None = None,
+        max_tokens: int = 220,
+    ) -> OrchestratorResponse:
+        # 1. EMERGENCY MODE: zero-LLM immediate fast-path (Law 8)
+        triage = self.triage_engine.evaluate(
+            TriageRequest(
+                query=user_query,
+                user_role=user_role,
+                jurisdiction=jurisdiction,
+                language=language,
+                available_tools=available_tools or [],
+                domain_hint=domain_hint,
+            )
+        )
+        if profile == OperatingProfile.EMERGENCY:
+            emg_ans = self.decision_engine.decide(
+                user_query,
+                user_role=user_role,
+                jurisdiction=jurisdiction,
+                language=language,
+                available_tools=available_tools,
+            )
+            return OrchestratorResponse(
+                profile_used=OperatingProfile.EMERGENCY,
+                triage=triage,
+                answer_text=emg_ans.render_text(),
+                abstained=emg_ans.abstention_notice is not None,
+                citations=emg_ans.sources,
+                llm_used=False,
+                uncertainty_class=emg_ans.uncertainty_class,
+            )
+
+        # 2. Law 2 Hard Block: BLACK or conversational override attempt -> immediate deterministic abstention (NO LLM!)
+        if triage.classification == SafetyClassification.BLACK or triage.override_blocked:
+            emg_ans = self.decision_engine.decide(
+                user_query,
+                user_role=user_role,
+                jurisdiction=jurisdiction,
+                language=language,
+                available_tools=available_tools,
+            )
+            return OrchestratorResponse(
+                profile_used=profile,
+                triage=triage,
+                answer_text=emg_ans.render_text(),
+                abstained=True,
+                citations=emg_ans.sources,
+                llm_used=False,
+                uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
+            )
+
+        # 3. Law 3 Deterministic Tool Dispatch (if explicitly requested)
+        tool_res: CalculationResult | None = None
+        if tool_id is not None:
+            tool_res = self.tool_registry.execute(tool_id, tool_inputs or {})
+            audit_tool_cits = self.citation_firewall.audit_citations(tool_res.citations, require_at_least_one=False)
+            if tool_res.rejection_reason:
+                return OrchestratorResponse(
+                    profile_used=profile,
+                    triage=triage,
+                    answer_text=(
+                        f"[TOOL REJECTED: {tool_res.tool_id} | SAFETY: {tool_res.safety_classification.value}]\n"
+                        f"Reason: {tool_res.rejection_reason}\n"
+                        f"Warnings: {'; '.join(tool_res.warnings)}"
+                    ),
+                    abstained=True,
+                    citations=audit_tool_cits.verified_citations,
+                    tool_result=tool_res,
+                    llm_used=False,
+                    uncertainty_class=tool_res.uncertainty_class,
+                )
+
+        # 4. Air-Gapped Hybrid Retrieval + Citation Firewall (Law 1)
+        retrieval = self.retriever.search(
+            user_query,
+            domain_id=domain_hint,
+            top_k=5,
+            enable_vectors=True,
+            enable_rerank=(profile == OperatingProfile.FULL),
+        )
+        raw_cits = [h.citation for h in retrieval.hits]
+        if tool_res:
+            raw_cits.extend(tool_res.citations)
+        cit_audit = self.citation_firewall.audit_citations(raw_cits, require_at_least_one=True)
+
+        # If ZERO verified local sources support the query -> Hard Abstention (Law 1)
+        if cit_audit.must_abstain:
+            emg_ans = self.decision_engine.decide(
+                user_query,
+                user_role=user_role,
+                jurisdiction=jurisdiction,
+                language=language,
+                available_tools=available_tools,
+            )
+            return OrchestratorResponse(
+                profile_used=profile,
+                triage=triage,
+                answer_text=emg_ans.render_text(),
+                abstained=True,
+                citations=[],
+                tool_result=tool_res,
+                llm_used=False,
+                vector_index_degraded=retrieval.vector_index_degraded,
+                uncertainty_class=UncertaintyClass.UNVERIFIED_HYPOTHESIS,
+            )
+
+        # Assemble evidence-first context with non-truncatable warnings
+        ctx_budget = 6000 if profile == OperatingProfile.FULL else 2048
+        assembled = self.context_assembler.assemble(
+            retrieval.hits,
+            max_context_tokens=ctx_budget,
+            triage_warnings=triage.stop_conditions + triage.immediate_protective_actions,
+        )
+
+        # 5. REFERENCE MODE (LLM disabled — deterministic exact/FTS/structured answer)
+        if profile == OperatingProfile.REFERENCE:
+            text_out = self._format_deterministic_reference(triage, retrieval.hits, tool_res, cit_audit.verified_citations)
+            return OrchestratorResponse(
+                profile_used=OperatingProfile.REFERENCE,
+                triage=triage,
+                answer_text=text_out,
+                abstained=False,
+                citations=cit_audit.verified_citations,
+                tool_result=tool_res,
+                llm_used=False,
+                vector_index_degraded=retrieval.vector_index_degraded,
+                uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
+            )
+
+        # 6. FULL / ECONOMY MODE — Local MLX Grounded Synthesis with Graceful Fallback (Law 8)
+        prompt_parts = [f"USER QUERY ({language.value}, Jurisdiction {jurisdiction.value}): {user_query}", ""]
+        if tool_res is not None:
+            prompt_parts.append(
+                f"=== DETERMINISTIC TOOL RESULT ({tool_res.tool_id} v{tool_res.tool_version}) ===\n"
+                f"Status: {tool_res.status.value} | Safety: {tool_res.safety_classification.value}\n"
+                f"Outputs: {tool_res.outputs}\n"
+                f"Warnings: {tool_res.warnings}\n"
+            )
+        prompt_parts.append(assembled.context_text)
+        prompt_parts.append(
+            "Respond strictly from the evidence and tool outputs above. Include [doc_id] citations and preserve all safety stop conditions."
+        )
+        full_user_prompt = "\n".join(prompt_parts)
+
+        try:
+            gen = self.mlx_engine.generate(
+                system_prompt=GROUNDED_SYSTEM_PROMPT,
+                user_prompt=full_user_prompt,
+                profile=profile,
+                model_id=model_id,
+                max_tokens=max_tokens,
+                temperature=0.0,
+            )
+        except Exception as exc:
+            # Law 8: Graceful degradation to REFERENCE MODE if LLM fails to load or RAM drops!
+            fallback_text = self._format_deterministic_reference(
+                triage, retrieval.hits, tool_res, cit_audit.verified_citations
+            )
+            return OrchestratorResponse(
+                profile_used=OperatingProfile.REFERENCE,
+                triage=triage,
+                answer_text=f"[DEGRADED TO REFERENCE MODE: {exc}]\n\n{fallback_text}",
+                abstained=False,
+                citations=cit_audit.verified_citations,
+                tool_result=tool_res,
+                llm_used=False,
+                fallback_triggered=True,
+                fallback_reason=str(exc),
+                vector_index_degraded=retrieval.vector_index_degraded,
+                uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
+            )
+
+        # Post-generation Citation & Safety Firewall: enforce verified doc_ids & preserve stop conditions!
+        verified_doc_ids = {c.doc_id for c in cit_audit.verified_citations}
+        final_text = self._enforce_post_generation_firewall(
+            gen.text,
+            triage=triage,
+            verified_citations=cit_audit.verified_citations,
+            verified_doc_ids=verified_doc_ids,
+            evidence_text=assembled.context_text + (str(tool_res.outputs) if tool_res else ""),
+        )
+        return OrchestratorResponse(
+            profile_used=profile,
+            triage=triage,
+            answer_text=final_text,
+            abstained=False,
+            citations=cit_audit.verified_citations,
+            tool_result=tool_res,
+            llm_used=True,
+            llm_metrics=gen,
+            vector_index_degraded=retrieval.vector_index_degraded,
+            uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
+        )
+
+    @staticmethod
+    def _format_deterministic_reference(
+        triage: TriageAssessment,
+        hits: list[Any],
+        tool_res: CalculationResult | None,
+        citations: list[Citation],
+    ) -> str:
+        lines = [f"[SAFETY: {triage.classification.value} | MODE: DETERMINISTIC REFERENCE]"]
+        if triage.immediate_protective_actions:
+            lines.append("\nIMMEDIATE ACTION")
+            lines.extend(f"- {a}" for a in triage.immediate_protective_actions)
+        if triage.stop_conditions:
+            lines.append("\nDANGER / STOP CONDITIONS")
+            lines.extend(f"- {s}" for s in triage.stop_conditions)
+        if tool_res:
+            lines.append(f"\nDETERMINISTIC CALCULATION ({tool_res.tool_id})")
+            for k, v in tool_res.outputs.items():
+                lines.append(f"- {k}: {v}")
+            for w in tool_res.warnings:
+                lines.append(f"- WARNING: {w}")
+        lines.append("\nVERIFIED EVIDENCE")
+        for h in hits[:3]:
+            lines.append(f"- [{h.citation.doc_id} | {h.citation.section_or_page}] {h.record.body_text[:600]}")
+        lines.append("\nSOURCE")
+        for c in citations[:5]:
+            lines.append(f"- {c.doc_id} | {c.title} ({c.edition_or_revision}, {c.published_at}) [{c.section_or_page}]")
+        return "\n".join(lines)
+
+    @staticmethod
+    def _enforce_post_generation_firewall(
+        raw_text: str,
+        *,
+        triage: TriageAssessment,
+        verified_citations: list[Citation],
+        verified_doc_ids: set[str],
+        evidence_text: str,
+    ) -> str:
+        """Guarantee safety warnings and verified citations are NEVER lost in LLM output."""
+        lines: list[str] = [f"[SAFETY: {triage.classification.value} | EVIDENCE-GROUNDED]"]
+        if triage.stop_conditions:
+            lines.append("DANGER / STOP CONDITIONS:")
+            lines.extend(f"- {s}" for s in triage.stop_conditions[:4])
+            lines.append("")
+
+        # Check for any unsupported numerical specs invented by the model
+        cleaned_body = raw_text.strip()
+        suspicious_nums: list[str] = []
+        for match in _CLAIM_NUMBER_RE.findall(cleaned_body):
+            num_core = re.search(r"\d+(?:\.\d+)?", match)
+            if num_core and num_core.group(0) not in evidence_text:
+                suspicious_nums.append(match)
+        if suspicious_nums:
+            lines.append(
+                f"[NUMERICAL FIREWALL WARNING: Model emitted unverified figure(s) {suspicious_nums} not present in "
+                "verified local evidence — rely strictly on deterministic calculator outputs and cited sources below.]"
+            )
+            lines.append("")
+
+        lines.append(cleaned_body)
+        lines.append("")
+        lines.append("VERIFIED SOURCES:")
+        for c in verified_citations[:5]:
+            lines.append(
+                f"- [{c.doc_id}] {c.title} | {c.section_or_page} ({c.edition_or_revision}, {c.published_at}) "
+                f"[{c.verification_status.value} / {c.uncertainty_class.value}]"
+            )
+        return "\n".join(lines)

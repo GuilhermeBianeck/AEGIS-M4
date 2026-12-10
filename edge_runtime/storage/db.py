@@ -31,6 +31,18 @@ TRUSTED_STATUSES = (
 )
 
 
+_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "the", "and", "for", "with", "that", "this", "from", "what", "when", "where", "which",
+        "how", "can", "could", "should", "would", "have", "has", "had", "are", "was", "were",
+        "give", "tell", "need", "want", "make", "use", "using", "about", "into", "your", "our",
+        "exact", "spec", "please", "help", "para", "como", "com", "que", "uma", "uns", "umas",
+        "dos", "das", "nos", "nas", "por", "mais", "pode", "posso", "quero", "qual", "quais",
+        "sao", "são", "este", "esta", "isso", "aqui", "onde", "sobre", "sem",
+    }
+)
+
+
 def normalize_identifier(key: str) -> str:
     return re.sub(r"[^a-zA-Z0-9]+", "", key).upper()
 
@@ -272,7 +284,8 @@ class AegisStorage:
     def search_fts(
         self, query: str, domain_id: str | None = None, limit: int = 10
     ) -> list[tuple[AtomicEvidenceRecord, float]]:
-        tokens = re.findall(r"[A-Za-zÀ-ÿ0-9_]+", query)
+        raw_tokens = re.findall(r"[A-Za-zÀ-ÿ0-9_]+", query)
+        tokens = [t for t in raw_tokens if len(t) >= 3 and t.lower() not in _STOPWORDS]
         if not tokens:
             return []
         fts_query = " OR ".join(f'"{t}"' for t in tokens[:16])

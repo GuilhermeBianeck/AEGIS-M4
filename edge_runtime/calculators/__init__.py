@@ -12,6 +12,7 @@ from edge_runtime.calculators.welding_rigging_nav import (
     RiggingLoadCalculator,
     WeldingParameterLookup,
 )
+from edge_runtime.comms.local_comms import AntennaDimensionCalculator
 
 
 def build_default_tool_registry() -> ToolRegistry:
@@ -25,6 +26,7 @@ def build_default_tool_registry() -> ToolRegistry:
     registry.register(WeldingParameterLookup())
     registry.register(RiggingLoadCalculator())
     registry.register(NavigationGeodesyCalculator())
+    registry.register(AntennaDimensionCalculator())
     return registry
 
 

@@ -1,0 +1,64 @@
+{
+  "measured_at_utc": "2026-12-10T22:08:31.359265+00:00",
+  "hardware_disclosure": "Measured on actual host Apple M5 (16.0 GB unified RAM, macOS 26.6.1). Target deployment spec is Apple M4 16 GB.",
+  "memory_budget_ceiling_gb": 12.5,
+  "battery": {
+    "battery_pct": 63,
+    "on_ac_power": true,
+    "recommended_profile": "FULL"
+  },
+  "retrieval": {
+    "exact_lookup_ms": 0.178,
+    "exact_hits": 1,
+    "hybrid_rrf_rerank_ms": 2.129,
+    "hybrid_hits": 5
+  },
+  "models": [
+    {
+      "model_id": "lfm2.5-1.2b-mlx-4bit",
+      "hf_repo_id": "LiquidAI/LFM2.5-1.2B-Instruct-MLX-4bit",
+      "profile": "ECONOMY",
+      "cold_load_ms": 582.35,
+      "cold_ttft_ms": 120.06,
+      "cold_tps": 145.65,
+      "warm_ttft_ms": 21.92,
+      "warm_tps": 146.77,
+      "ctx_2k_prompt_tokens": 2964,
+      "ctx_2k_ttft_ms": 559.27,
+      "ctx_2k_tps": 125.92,
+      "peak_rss_mb": 826.92,
+      "peak_metal_mb": 1380.14,
+      "swap_delta_mb": 0.0,
+      "within_12_5gb_budget": true,
+      "ctx_24k_prompt_tokens": 35300,
+      "ctx_24k_ttft_ms": 8855.95,
+      "ctx_24k_tps": 93.21,
+      "ctx_24k_peak_metal_mb": 1732.33,
+      "ctx_24k_swap_delta_mb": 0.0,
+      "ctx_24k_within_budget": true
+    },
+    {
+      "model_id": "qwen3.5-4b-mlx-4bit",
+      "hf_repo_id": "mlx-community/Qwen3.5-4B-4bit",
+      "profile": "FULL",
+      "cold_load_ms": 1156.17,
+      "cold_ttft_ms": 1145.03,
+      "cold_tps": 38.9,
+      "warm_ttft_ms": 89.2,
+      "warm_tps": 41.67,
+      "ctx_2k_prompt_tokens": 3030,
+      "ctx_2k_ttft_ms": 2394.26,
+      "ctx_2k_tps": 37.57,
+      "peak_rss_mb": 1594.12,
+      "peak_metal_mb": 3732.12,
+      "swap_delta_mb": 0.0,
+      "within_12_5gb_budget": true,
+      "ctx_8k_prompt_tokens": 12054,
+      "ctx_8k_ttft_ms": 9721.98,
+      "ctx_8k_tps": 34.26,
+      "ctx_8k_peak_metal_mb": 4004.68,
+      "ctx_8k_swap_delta_mb": 0.0,
+      "ctx_8k_within_budget": true
+    }
+  ]
+}

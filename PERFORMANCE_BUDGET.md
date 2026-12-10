@@ -54,4 +54,24 @@ Summed RSS alone is insufficient on Apple Silicon unified memory. Benchmarks rec
 - macOS `vm_stat` pageouts / swap delta (`sysctl vm.swapusage`)
 - Cold-start vs warm-start latency and throughput across short, retrieval-heavy, and 24K context prompts.
 
-*Measured Phase 3/6 benchmark data will be appended automatically by `make benchmark-m4`.*
+## 5. Actual Measured Apple Silicon Benchmarks (`make benchmark-m4`)
+
+> [!NOTE]
+> **Hardware Disclosure:** Measured on actual host **Apple M5 (16.0 GB unified RAM, 10-core arm64, macOS 26.6.1)** with `HF_HUB_OFFLINE=1` and zero outbound connectivity. Target deployment hardware is **Apple M4 (16 GB unified RAM)**; M4 compute latency may be slightly higher while unified-memory capacity (16 GB) is identical. `gemma-4-12b-mlx-4bit` is registered in `MLXModelRegistry` and falls back automatically to `REFERENCE` mode until provisioned offline.
+
+### Retrieval Latency (LLM-Independent)
+
+| Operation | Measured Latency | Hits |
+|---|---:|---:|
+| Exact SQLite Identifier Lookup (`PMR446`) | **0.178 ms** | 1 |
+| Hybrid Retrieval (Exact + FTS5 BM25 + 384-d Disk Vectors + RRF + Rerank) | **2.129 ms** | 5 |
+
+### Local Air-Gapped MLX 4-Bit Inference Measurements
+
+| Model ID | Profile | Cold Load | Warm TTFT | Warm Tok/s | ~3K Ctx TTFT / Tok/s | Extended Context | Peak RSS | Peak Metal | Swap Delta | ≤ 12.5 GB Budget |
+|---|---|---:|---:|---:|---|---:|---:|---:|---:|---|
+| `lfm2.5-1.2b-mlx-4bit` | `ECONOMY` | 582.4 ms | **21.9 ms** | **146.8 tok/s** | 559.3 ms / 125.9 tok/s (2,964 tok) | **35,300 tok**: 8,856 ms TTFT, **93.2 tok/s** | 826.9 MB | 1,732.3 MB | **0.0 MB** | PASS |
+| `qwen3.5-4b-mlx-4bit` | `FULL` | 1,156.2 ms | **89.2 ms** | **41.7 tok/s** | 2,394.3 ms / 37.6 tok/s (3,030 tok) | **12,054 tok**: 9,722 ms TTFT, **34.3 tok/s** | 1,594.1 MB | 4,004.7 MB | **0.0 MB** | PASS |
+
+Raw JSON artifact: [dist/benchmark_apple_silicon.json](dist/benchmark_apple_silicon.json).
+
