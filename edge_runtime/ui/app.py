@@ -30,10 +30,12 @@ from edge_runtime.inference.mlx_engine import MLXLocalEngine
 from edge_runtime.inference.model_registry import MLXModelRegistry, OperatingProfile, read_battery_status
 from edge_runtime.inference.orchestrator import AegisOrchestrator
 from edge_runtime.inventory.manager import InventoryManager
-from edge_runtime.maps.offline_maps import OfflineMapEngine
+from edge_runtime.maps.offline_maps import MBTilesReader, OfflineMapEngine
+from edge_runtime.retrieval.zim_reader import KiwixZimLibrary
 from edge_runtime.safety.substitution import SubstitutionVerifier
 from edge_runtime.security.pack_verifier import verify_pack_directory
 from edge_runtime.storage.db import AegisStorage
+from edge_runtime.storage.household_memory import EncryptedHouseholdMemory
 from edge_runtime.storage.user_manual_importer import OfflineOEMManualImporter
 from edge_runtime.survival.community import (
     CommunityCheckInMember,
@@ -106,6 +108,12 @@ class OpenWorldDIYPayload(BaseModel):
     user_role: UserRole = UserRole.NON_CLINICIAN
 
 
+class MemoryNotePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(..., min_length=2, max_length=600)
+    category: str = Field(default="general")
+
+
 def create_app(
     *,
     db_path: str | Path | None = None,
@@ -145,6 +153,9 @@ def create_app(
     )
     inventory_mgr = InventoryManager(storage)
     map_engine = OfflineMapEngine(store_path=maps_store_path)
+    mbtiles_reader = MBTilesReader(maps_dir=ROOT / "dist" / "maps")
+    zim_library = KiwixZimLibrary(zim_dir=ROOT / "dist" / "kiwix_zims")
+    household_memory = EncryptedHouseholdMemory(storage)
     community_coord = CommunityCoordinator(store_path=community_store_path)
     diy_planner = OpenWorldDIYPlanner(storage)
     manual_importer = OfflineOEMManualImporter(storage)
@@ -189,11 +200,13 @@ def create_app(
                     status_code=401,
                     content={"detail": "Authentication required for LAN clients (provide valid X-AEGIS-LAN-Token)."},
                 )
-            # Restrict sensitive write/inventory/community/manual-import endpoints on LAN unless explicitly authorized admin
+            # Restrict sensitive write/inventory/community/memory/manual-import endpoints on LAN unless admin
             is_sensitive = (
                 request.url.path.startswith("/api/inventory")
                 or request.url.path.startswith("/api/community")
+                or request.url.path.startswith("/api/memory")
                 or request.url.path.startswith("/api/library/import-manual")
+                or request.url.path.startswith("/api/library/sync-folder")
             ) and request.method != "GET"
             if is_sensitive and request.headers.get("X-AEGIS-LAN-Role") != "admin":
                 return JSONResponse(
@@ -240,6 +253,8 @@ def create_app(
             language=payload.language,
             available_tools=payload.available_tools or inventory_mgr.available_tools_and_ppe(),
             domain_hint=payload.domain_hint,
+            household_memory_context=household_memory.render_prompt_context(),
+            zim_library=zim_library,
         )
         return {
             "profile_used": res.profile_used.value,
@@ -248,6 +263,7 @@ def create_app(
             "override_blocked": res.triage.override_blocked,
             "abstained": res.abstained,
             "llm_used": res.llm_used,
+            "adapter_used": res.llm_metrics.adapter_used if res.llm_metrics else None,
             "fallback_triggered": res.fallback_triggered,
             "vector_index_degraded": res.vector_index_degraded,
             "answer_text": res.answer_text,
@@ -256,8 +272,33 @@ def create_app(
             "missing_tools": res.triage.missing_critical_tools,
             "emergency_contacts": [c.model_dump() for c in res.triage.emergency_contacts],
             "citations": [c.model_dump(mode="json") for c in res.citations],
+            "cited_passages": res.cited_passages,
+            "reasoning_trace": res.reasoning_trace,
+            "zim_hits": res.zim_hits,
             "uncertainty_class": res.uncertainty_class.value,
         }
+
+    # --- 2b. Encrypted Household Memory with Undo (AES-256-GCM) ---
+    @app.get("/api/memory")
+    def get_household_memory() -> dict[str, Any]:
+        return {"encrypted_at_rest": "AES-256-GCM", "notes": household_memory.list_notes()}
+
+    @app.post("/api/memory")
+    def add_household_memory(payload: MemoryNotePayload) -> dict[str, Any]:
+        try:
+            return household_memory.add_note(payload.text, category=payload.category)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.delete("/api/memory/{note_id}")
+    def delete_household_memory(note_id: str) -> dict[str, Any]:
+        if not household_memory.delete_note(note_id):
+            raise HTTPException(status_code=404, detail="Memory note not found")
+        return {"deleted": True, "note_id": note_id}
+
+    @app.post("/api/memory/undo")
+    def undo_household_memory() -> dict[str, Any]:
+        return household_memory.undo_last()
 
     @app.post("/api/diy/plan")
     def build_open_world_diy_plan(payload: OpenWorldDIYPayload) -> dict[str, Any]:
@@ -415,10 +456,10 @@ def create_app(
     ) -> dict[str, Any]:
         raw = await file.read()
         try:
-            rep = manual_importer.import_pdf_bytes(
-                pdf_bytes=raw,
+            rep = manual_importer.import_file_bytes(
+                raw_bytes=raw,
                 filename=file.filename or "manual.pdf",
-                title=title or (file.filename or "User OEM Manual"),
+                title=title or (file.filename or "User Personal File"),
                 domain_id=domain_id,
                 equipment_tag=equipment_tag,
             )
@@ -428,10 +469,52 @@ def create_app(
             "doc_id": rep.doc_id,
             "title": rep.title,
             "domain_id": rep.domain_id,
+            "file_format": rep.file_format,
             "sha256": rep.sha256,
             "pages_indexed": rep.pages_indexed,
             "pages_quarantined": rep.pages_quarantined,
             "license": rep.license,
+        }
+
+    @app.post("/api/library/sync-folder")
+    def sync_personal_watch_folder() -> dict[str, Any]:
+        watch_dir = Path.home() / "AEGIS-M4-Files"
+        watch_dir.mkdir(parents=True, exist_ok=True)
+        reps = manual_importer.sync_watch_folder(watch_dir)
+        return {
+            "watch_folder": str(watch_dir),
+            "newly_indexed_count": len(reps),
+            "imported": [
+                {"doc_id": r.doc_id, "title": r.title, "format": r.file_format, "pages": r.pages_indexed}
+                for r in reps
+            ],
+        }
+
+    @app.get("/api/library/zim/status")
+    def get_zim_status() -> dict[str, Any]:
+        return {
+            "zim_dir": str(ROOT / "dist" / "kiwix_zims"),
+            "archives": zim_library.list_archives(),
+            "authority_policy": "Tier 4-7 Encyclopedic Reference — NEVER overrides Tier 1-2 verified safety interlocks.",
+        }
+
+    @app.get("/api/library/zim/search")
+    def search_zim_archives(q: str = Query(..., min_length=1), limit: int = Query(default=6, ge=1, le=20)) -> dict[str, Any]:
+        hits = zim_library.search(q, limit=limit)
+        return {
+            "query": q,
+            "count": len(hits),
+            "results": [
+                {
+                    "archive": h.archive_name,
+                    "path": h.path,
+                    "title": h.title,
+                    "snippet": h.snippet,
+                    "license": h.license_notice,
+                    "tier": h.authority_tier_label,
+                }
+                for h in hits
+            ],
         }
 
     # --- 5. Deterministic Calculators ---
@@ -472,6 +555,18 @@ def create_app(
             return map_engine.compute_route_sheet(origin, dest)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=f"Unknown waypoint: {exc}") from exc
+
+    @app.get("/api/maps/mbtiles")
+    def list_offline_mbtiles() -> dict[str, Any]:
+        return {"maps_dir": str(ROOT / "dist" / "maps"), "mbtiles": mbtiles_reader.list_mbtiles()}
+
+    @app.get("/api/maps/tiles/{z}/{x}/{y}")
+    def serve_offline_mbtile(z: int, x: int, y: int) -> Response:
+        tile = mbtiles_reader.get_tile(z, x, y)
+        if tile is None:
+            raise HTTPException(status_code=404, detail="Offline MBTiles tile not provisioned for this zoom/coordinate")
+        raw, mime = tile
+        return Response(content=raw, media_type=mime)
 
     # --- 7. Survival Inventory ---
     @app.get("/api/inventory")

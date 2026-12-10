@@ -25,6 +25,10 @@ _SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
     ("radio", "pmr446", "anacom", "vhf", "uhf", "frequency", "frequencia", "antenna", "antena"),
     ("cold", "frio", "hypothermia", "hipotermia", "heat", "calor", "heatstroke", "fridge", "frigorifico"),
     ("igbt", "mosfet", "pinout", "semiconductor", "capacitor", "gate", "driver"),
+    ("potato", "batata", "batatas", "blight", "mildio", "phytophthora", "fungus", "fungo", "fungicida", "folhas", "bolor", "bordeaux", "bordalesa", "cavalinha", "horsetail", "crop", "horta"),
+    ("zoe", "renault", "ze40", "ze50", "lbc", "soh", "bms", "obd", "canze", "ddt4all", "chameleon", "ev", "eletrico", "tracao"),
+    ("fallout", "nuclear", "radiation", "radiacao", "shelter", "abrigo", "ventilation", "ventilacao"),
+    ("soap", "sabao", "lye", "soda", "potash", "cinza", "ash", "sodis", "rainwater", "chuva", "saline", "soro", "ors", "ferment", "fermentacao"),
 )
 
 _TOKEN_CANONICAL: dict[str, str] = {

@@ -91,8 +91,31 @@
         </div>
         <div id="ask-result-card" class="card" style="margin-top:16px; display:none" aria-live="polite">
           <div id="ask-badges"></div>
+          <details id="reasoning-trace-box" style="margin:10px 0">
+            <summary style="cursor:pointer; font-weight:600">Show Reasoning &amp; Multi-Hop Tool Trace</summary>
+            <pre id="ask-reasoning-trace" class="output" style="margin-top:8px"></pre>
+          </details>
           <pre id="ask-output" class="output"></pre>
           <div id="ask-citations"></div>
+          <div id="passage-highlight-box" class="card" style="margin-top:12px; display:none; background:#fffbe6">
+            <strong>Cited Passage Highlight</strong>
+            <pre id="passage-highlight-text" class="output" style="margin-top:6px"></pre>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h2>Encrypted Household Memory (AES-256-GCM — Allergies, Equipment &amp; Undo)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <select id="mem-cat" style="width:auto">
+              <option value="equipment">Equipment / Vehicle</option>
+              <option value="medical_allergy">Medical / Allergy</option>
+              <option value="water_energy">Water / Energy</option>
+              <option value="household">Household</option>
+            </select>
+            <input id="mem-text" placeholder="e.g., Renault Zoe ZE40; Daughter allergic to penicillin" style="flex:1" />
+            <button type="button" class="btn" id="mem-add-btn">Save Encrypted</button>
+            <button type="button" class="btn btn-secondary" id="mem-undo-btn">Undo Last</button>
+          </div>
+          <div id="mem-list" style="margin-top:10px"></div>
         </div>
       </section>
 
@@ -160,11 +183,11 @@
         </div>
 
         <div class="card" style="margin-top:16px">
-          <h2>Offline Personal OEM Service Manual Importer (Local-Only PDF)</h2>
-          <p>Drop in your own Renault Zoe workshop manual, solar inverter datasheet, generator or tractor PDF to index offline into FTS5 + vector search.</p>
+          <h2>Offline Personal Library Importer (PDF, DOCX, EPUB, HTML, MD, TXT + Watch Folder &amp; Kiwix ZIM)</h2>
+          <p>Drop in your own Renault Zoe workshop manual, solar inverter datasheet, medical ebook, or sync <code>~/AEGIS-M4-Files</code> offline.</p>
           <div class="grid" style="margin-top:0">
-            <div><label for="oem-title">Manual Title</label><input id="oem-title" placeholder="e.g., Renault Zoe ZE40 LBC Workshop Manual" /></div>
-            <div><label for="oem-tag">Equipment / Model Tag</label><input id="oem-tag" placeholder="e.g., Renault Zoe ZE40 LBC BMS" /></div>
+            <div><label for="oem-title">File Title</label><input id="oem-title" placeholder="e.g., Renault Zoe ZE40 LBC Workshop Manual" /></div>
+            <div><label for="oem-tag">Equipment / Topic Tag</label><input id="oem-tag" placeholder="e.g., Renault Zoe ZE40 LBC BMS" /></div>
             <div>
               <label for="oem-domain">Domain</label>
               <select id="oem-domain">
@@ -177,9 +200,12 @@
                 <option value="D07">D07 — Medical / First Aid</option>
               </select>
             </div>
-            <div><label for="oem-pdf-input">PDF File</label><input type="file" id="oem-pdf-input" accept="application/pdf" /></div>
+            <div><label for="oem-pdf-input">File (PDF/DOCX/EPUB/HTML/MD/TXT)</label><input type="file" id="oem-pdf-input" accept=".pdf,.docx,.epub,.html,.htm,.md,.txt" /></div>
           </div>
-          <button type="button" class="btn" id="oem-import-btn" style="margin-top:10px">Import &amp; Index Offline PDF</button>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="btn" id="oem-import-btn">Import &amp; Index Offline File</button>
+            <button type="button" class="btn btn-secondary" id="sync-folder-btn">Sync ~/AEGIS-M4-Files Folder</button>
+          </div>
           <pre id="oem-import-out" class="output" style="display:none; margin-top:10px"></pre>
         </div>
 

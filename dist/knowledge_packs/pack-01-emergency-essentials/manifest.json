@@ -4,19 +4,20 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:12:20Z",
+  "created_at": "2026-12-10T23:39:48Z",
   "files_sha256": {
-    "pack-01-emergency-essentials.db": "21f15fc391d22d14554bfea44b981edb570270c78202202b6301dadbd3f2c519",
-    "validation_report.json": "f7415ace433ba9e852571510cb372c0f42e118cb7a9dcc46da920441a545777b"
+    "pack-01-emergency-essentials.db": "d147736b37a117ffc9ed24b489319f3c119d05b7154f47cb555cad94f5d8ee43",
+    "validation_report.json": "f992c973fbdfde75c3bc754a15d7b2a2b1cde9e7baae591e3b1e92423cdcc3a8"
   },
-  "manifest_sha256": "0f8058abb5a04f8362554489a234ce39711e4acadb7b244d506ab036deab1e31",
-  "signature_ed25519": "jaFZ37nAICn0DMG4XMlqx6sbcMj55hBPpwNQdecIcQjYIF9Xnm+ZZPmX5bjTkKeXk+i+INoWZi5gv3Sfm7HcAQ==",
+  "manifest_sha256": "1842de0d418fc79f9eedff23da4691ae3b9e4e9151ecd2587cdae08b0bda34ac",
+  "signature_ed25519": "ALiplVt+fBI2pcu7WG8si8DpvH93TGt3NhgrSgtbZ9wA8SP/RtvAJW0Bkywm1xhFyapaEBsSpraZ2dy2myX3Ag==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ANEPC-PT-EMERG-2024",
     "FEMA-P2064-ARE-YOU-READY",
     "FEMA-READY-FLOOD-2020",
     "NOAA-NWS-HEAT-SAFETY",
+    "ORNL-NWSS-KEARNY-FALLOUT",
     "USARMY-FM21-76-PDF-PUBLIC",
     "USARMY-FM21-76-SURVIVAL",
     "WHO-CHEM-INCIDENTS-2009",
@@ -28,6 +29,7 @@
     "FEMA-P2064-ARE-YOU-READY": "U.S. Government Public Domain",
     "FEMA-READY-FLOOD-2020": "U.S. Government Public Domain",
     "NOAA-NWS-HEAT-SAFETY": "U.S. Government Public Domain",
+    "ORNL-NWSS-KEARNY-FALLOUT": "U.S. Government Public Domain",
     "USARMY-FM21-76-PDF-PUBLIC": "U.S. Government Public Domain",
     "USARMY-FM21-76-SURVIVAL": "U.S. Government Public Domain",
     "WHO-CHEM-INCIDENTS-2009": "CC BY-NC-SA 3.0 IGO",
@@ -43,10 +45,10 @@
       "D18",
       "D21"
     ],
-    "documents": 9,
-    "verified_records": 68,
-    "fts5_indexed_records": 68,
-    "vector_indexed_records": 68
+    "documents": 10,
+    "verified_records": 84,
+    "fts5_indexed_records": 84,
+    "vector_indexed_records": 84
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

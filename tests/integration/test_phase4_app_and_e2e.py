@@ -173,6 +173,20 @@ def test_maps_gpx_photo_tentative_and_concurrent_local_users(tmp_path: Path) -> 
         assert "agronomy_crop_disease_and_ipm" in diy_resp.json()["recommended_deterministic_tools"]
         assert client.get("/api/diy/gaps").status_code == 200
 
+        # Encrypted Household Memory with Undo + Kiwix ZIM + MBTiles + Reasoning Trace in /api/ask
+        m_add = client.post("/api/memory", json={"text": "Own Renault Zoe ZE40", "category": "equipment"})
+        assert m_add.status_code == 200
+        assert len(client.get("/api/memory").json()["notes"]) == 1
+        assert client.post("/api/memory/undo").json()["undone"] is True
+        assert len(client.get("/api/memory").json()["notes"]) == 0
+        assert client.get("/api/library/zim/status").status_code == 200
+        assert client.get("/api/maps/mbtiles").status_code == 200
+
+        ask_trace = client.post("/api/ask", json={"query": "Portugal PMR446 radio frequency limits", "profile": "REFERENCE"})
+        assert ask_trace.status_code == 200
+        assert len(ask_trace.json()["reasoning_trace"]) >= 2
+        assert len(ask_trace.json()["cited_passages"]) >= 1
+
         # Community check-in MUST reject consent_recorded=False (Domain 24 privacy)
         r_no_consent = client.post(
             "/api/community/members",

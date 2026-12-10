@@ -19,6 +19,7 @@
     if (sec) sec.classList.add("active");
     if (btn) btn.classList.add("active");
 
+    if (name === "ask") loadHouseholdMemory();
     if (name === "diagnostics") loadFaultTrees();
     if (name === "library") runLibrarySearch();
     if (name === "calculators") loadAllCalculators();
@@ -108,15 +109,57 @@
     $("ask-badges").innerHTML = `
       <span class="pill pill-${data.classification}">[${data.classification}]</span>
       <span class="pill" style="margin-left:6px">PROFILE: ${data.profile_used}</span>
-      <span class="pill" style="margin-left:6px">${data.llm_used ? "LOCAL MLX" : "DETERMINISTIC NO-LLM"}</span>
+      <span class="pill" style="margin-left:6px">${data.llm_used ? (data.adapter_used ? "LOCAL MLX + QLORA" : "LOCAL MLX") : "DETERMINISTIC NO-LLM"}</span>
     `;
+    $("ask-reasoning-trace").textContent = JSON.stringify(data.reasoning_trace || [], null, 2);
     $("ask-output").textContent = data.answer_text;
+    $("passage-highlight-box").style.display = "none";
+    const passages = data.cited_passages || [];
     $("ask-citations").innerHTML = (data.citations || [])
-      .map((c) => `<button type="button" class="citation-link" data-doc="${c.doc_id}">Inspect Source: ${c.doc_id} (${c.section_or_page})</button>`)
+      .map((c, idx) => `<button type="button" class="citation-link" data-doc="${c.doc_id}" data-idx="${idx}">Inspect Source: ${c.doc_id} (${c.section_or_page})</button>`)
       .join("");
     document.querySelectorAll(".citation-link").forEach((b) => {
-      b.addEventListener("click", () => inspectSource(b.dataset.doc));
+      b.addEventListener("click", () => {
+        const p = passages[parseInt(b.dataset.idx, 10)];
+        if (p) {
+          $("passage-highlight-box").style.display = "block";
+          $("passage-highlight-text").textContent = `[${p.doc_id} | ${p.section_or_page}] ${p.title}\n\n${p.full_text}`;
+        }
+        inspectSource(b.dataset.doc);
+      });
     });
+  });
+
+  async function loadHouseholdMemory() {
+    const resp = await fetch("/api/memory");
+    const data = await resp.json();
+    $("mem-list").innerHTML = (data.notes || []).map((n) => `
+      <div class="contact-chip" style="margin-bottom:6px; display:flex; justify-content:space-between; align-items:center">
+        <span><strong>[${n.category}]</strong> ${n.text}</span>
+        <button type="button" class="btn btn-secondary mem-del-btn" data-id="${n.note_id}" style="padding:2px 8px; font-size:0.8rem">Delete</button>
+      </div>
+    `).join("") || "<small>No encrypted household notes saved yet.</small>";
+    $("mem-list").querySelectorAll(".mem-del-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        await fetch(`/api/memory/${encodeURIComponent(btn.dataset.id)}`, { method: "DELETE" });
+        loadHouseholdMemory();
+      });
+    });
+  }
+  $("mem-add-btn").addEventListener("click", async () => {
+    const text = $("mem-text").value.trim();
+    if (!text) return;
+    await fetch("/api/memory", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, category: $("mem-cat").value }),
+    });
+    $("mem-text").value = "";
+    loadHouseholdMemory();
+  });
+  $("mem-undo-btn").addEventListener("click", async () => {
+    await fetch("/api/memory/undo", { method: "POST" });
+    loadHouseholdMemory();
   });
 
   $("diy-plan-btn").addEventListener("click", async () => {
@@ -282,6 +325,13 @@
     fd.append("domain_id", $("oem-domain").value);
     fd.append("equipment_tag", $("oem-tag").value.trim());
     const resp = await fetch("/api/library/import-manual", { method: "POST", body: fd });
+    const data = await resp.json();
+    $("oem-import-out").style.display = "block";
+    $("oem-import-out").textContent = JSON.stringify(data, null, 2);
+  });
+
+  $("sync-folder-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/library/sync-folder", { method: "POST" });
     const data = await resp.json();
     $("oem-import-out").style.display = "block";
     $("oem-import-out").textContent = JSON.stringify(data, null, 2);

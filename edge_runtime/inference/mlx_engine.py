@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from edge_runtime.inference.memory_profiler import MemorySnapshot, capture_memory_snapshot, release_mlx_memory
@@ -29,14 +30,17 @@ class GenerationMetrics:
     memory_before: MemorySnapshot
     memory_after: MemorySnapshot
     swap_delta_mb: float
+    adapter_used: str | None = None
 
 
 class MLXLocalEngine:
-    """Manages local MLX 4-bit model lifecycle, dynamic unloading, and air-gapped generation."""
+    """Manages local MLX 4-bit model lifecycle, optional QLoRA adapters, dynamic unloading & air-gapped generation."""
 
-    def __init__(self, registry: MLXModelRegistry | None = None) -> None:
+    def __init__(self, registry: MLXModelRegistry | None = None, adapters_root: Path | None = None) -> None:
         self.registry = registry or MLXModelRegistry()
+        self.adapters_root = adapters_root or (Path(__file__).resolve().parent.parent.parent / "dist" / "lora_adapters")
         self._loaded_spec: ModelSpec | None = None
+        self._loaded_adapter: str | None = None
         self._model: Any = None
         self._tokenizer: Any = None
 
@@ -44,15 +48,33 @@ class MLXLocalEngine:
     def loaded_model_id(self) -> str | None:
         return self._loaded_spec.model_id if self._loaded_spec else None
 
+    def resolve_adapter_path(self, model_id: str) -> Path | None:
+        """Auto-discover a locally trained MLX QLoRA adapter for model_id (zero network)."""
+        cand = self.adapters_root / model_id
+        if cand.is_dir() and (cand / "adapters.safetensors").exists() and (cand / "adapter_config.json").exists():
+            return cand
+        return None
+
     def unload(self) -> None:
         self._model = None
         self._tokenizer = None
         self._loaded_spec = None
+        self._loaded_adapter = None
         release_mlx_memory()
 
-    def load_model(self, spec: ModelSpec) -> float:
-        """Load a locally cached MLX snapshot directory from SSD (zero network)."""
-        if self._loaded_spec is not None and self._loaded_spec.model_id == spec.model_id and self._model is not None:
+    def load_model(self, spec: ModelSpec, adapter_path: Path | None = None, use_default_adapter: bool = True) -> float:
+        """Load a locally cached MLX snapshot directory (+ optional local QLoRA adapter) from SSD."""
+        resolved_adapter = adapter_path if adapter_path is not None else (
+            self.resolve_adapter_path(spec.model_id) if use_default_adapter else None
+        )
+        adapter_str = str(resolved_adapter) if resolved_adapter else None
+
+        if (
+            self._loaded_spec is not None
+            and self._loaded_spec.model_id == spec.model_id
+            and self._loaded_adapter == adapter_str
+            and self._model is not None
+        ):
             return 0.0
         if not spec.is_locally_cached or spec.local_snapshot_path is None:
             raise FileNotFoundError(
@@ -63,10 +85,14 @@ class MLXLocalEngine:
         t0 = time.perf_counter()
         from mlx_lm import load as mlx_load
 
-        model, tokenizer = mlx_load(str(spec.local_snapshot_path))
+        if adapter_str:
+            model, tokenizer = mlx_load(str(spec.local_snapshot_path), adapter_path=adapter_str)
+        else:
+            model, tokenizer = mlx_load(str(spec.local_snapshot_path))
         self._model = model
         self._tokenizer = tokenizer
         self._loaded_spec = spec
+        self._loaded_adapter = adapter_str
         return round((time.perf_counter() - t0) * 1000.0, 2)
 
     def generate(
@@ -78,6 +104,8 @@ class MLXLocalEngine:
         model_id: str | None = None,
         max_tokens: int = 256,
         temperature: float = 0.0,
+        adapter_path: Path | None = None,
+        use_default_adapter: bool = True,
     ) -> GenerationMetrics:
         """Run deterministic/low-temp grounded generation with real TTFT, tok/s & memory telemetry."""
         spec = self.registry.get_by_id(model_id) if model_id else self.registry.select_for_profile(profile)
@@ -86,7 +114,7 @@ class MLXLocalEngine:
 
         cold = self._loaded_spec is None or self._loaded_spec.model_id != spec.model_id
         mem_before = capture_memory_snapshot()
-        load_ms = self.load_model(spec)
+        load_ms = self.load_model(spec, adapter_path=adapter_path, use_default_adapter=use_default_adapter)
 
         from mlx_lm import stream_generate
         from mlx_lm.sample_utils import make_sampler
@@ -156,4 +184,5 @@ class MLXLocalEngine:
             memory_before=mem_before,
             memory_after=mem_after,
             swap_delta_mb=swap_delta,
+            adapter_used=self._loaded_adapter,
         )

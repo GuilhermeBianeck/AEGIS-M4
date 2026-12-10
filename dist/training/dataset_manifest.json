@@ -1,0 +1,8 @@
+{
+  "total_examples": 296,
+  "train": 232,
+  "valid": 35,
+  "test": 29,
+  "gemini_augmented": false,
+  "out_dir": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/training"
+}

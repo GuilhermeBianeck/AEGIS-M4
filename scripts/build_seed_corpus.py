@@ -687,6 +687,22 @@ AUTHORITATIVE_CORPUS_SOURCES: list[dict] = [
         "sample_stride": 7,
         "max_pages": 12,
     },
+    {
+        "filename": "ornl_nuclear_war_survival_skills.pdf",
+        "doc_id": "ORNL-NWSS-KEARNY-FALLOUT",
+        "title": "Oak Ridge National Laboratory: Nuclear War Survival Skills (Expedient Fallout Shelter, Ventilation & Water)",
+        "publisher": "Oak Ridge National Laboratory (U.S. DOE / Cresson Kearny)",
+        "source_url": "https://archive.org/",
+        "published_at": "1987",
+        "revision": "ORNL-5037 Rev",
+        "jurisdiction": "INTL",
+        "license": "U.S. Government Public Domain",
+        "domain_id": "D18",
+        "record_type": AtomicRecordType.EMERGENCY_ACTION,
+        "start_page": 18,
+        "sample_stride": 28,
+        "max_pages": 15,
+    },
     # --- D19: Materials, Chemistry & Low-Resource Manufacturing ---
     {
         "filename": "who_chemical_incidents_manual.pdf",

@@ -467,3 +467,85 @@ def test_agronomy_ipm_diy_survival_ev_bms_open_world_and_offline_manual_importer
         hits = storage.search_fts("PID 223204 Renault Zoe", domain_id="D12")
         assert len(hits) == 1
         assert storage.search_fts("barehanded gloves") == []
+
+
+def test_encrypted_household_memory_multiformat_watch_folder_mbtiles_and_zim(tmp_path: Path) -> None:
+    """Verify AES-256-GCM memory with Undo, DOCX/EPUB/MD watch-folder sync, MBTiles TMS flip & Kiwix ZIM reader."""
+    import io
+    import sqlite3
+    import zipfile
+
+    import docx
+
+    from edge_runtime.maps.offline_maps import MBTilesReader
+    from edge_runtime.retrieval.zim_reader import LIBZIM_AVAILABLE, KiwixZimLibrary
+    from edge_runtime.storage.household_memory import EncryptedHouseholdMemory
+    from edge_runtime.storage.user_manual_importer import OfflineOEMManualImporter
+
+    db_file = tmp_path / "supremacy.db"
+    with AegisStorage(db_file) as storage:
+        # 1. AES-256-GCM Encrypted Household Memory + Undo (plaintext MUST NOT appear in raw SQLite bytes!)
+        mem = EncryptedHouseholdMemory(storage, passphrase="test-vault-passphrase")
+        n1 = mem.add_note("Daughter has severe penicillin anaphylaxis allergy", category="medical_allergy")
+        n2 = mem.add_note("Own Renault Zoe ZE40 and 5kW off-grid LiFePO4 inverter", category="equipment")
+        assert len(mem.list_notes()) == 2
+        raw_db_bytes = db_file.read_bytes()
+        assert b"penicillin anaphylaxis" not in raw_db_bytes, "Sensitive medical note MUST be AES-256-GCM encrypted at rest!"
+
+        assert mem.delete_note(n1["note_id"]) is True
+        assert len(mem.list_notes()) == 1
+        undone = mem.undo_last()
+        assert undone["undone"] is True and undone["reverted_action"] == "DELETE"
+        assert len(mem.list_notes()) == 2
+        assert "Renault Zoe ZE40" in mem.render_prompt_context()
+
+        # 2. Multi-format Personal Watch Folder (DOCX, EPUB, MD) + SHA-256 Deduplication
+        watch = tmp_path / "AEGIS-M4-Files"
+        watch.mkdir()
+
+        # Create real DOCX
+        d = docx.Document()
+        d.add_paragraph("Honda EU22i Generator Valve Clearance Spec: Intake 0.15 mm, Exhaust 0.20 mm cold engine.")
+        d.save(watch / "honda_eu22i.docx")
+
+        # Create real EPUB
+        epub_buf = io.BytesIO()
+        with zipfile.ZipFile(epub_buf, "w") as zf:
+            zf.writestr("OEBPS/ch1.xhtml", "<html><body><h1>Solar Dehydrator Guide</h1><p>Maintain 55 to 60 C dry airflow for sliced apples and green beans.</p></body></html>")
+        (watch / "solar_dryer.epub").write_bytes(epub_buf.getvalue())
+
+        # Create Markdown personal checklist
+        (watch / "family_plan.md").write_text("# Family Rally Plan\nPrimary assembly point: Quinta do Norte water cistern, PMR446 Channel 7.", encoding="utf-8")
+
+        imp = OfflineOEMManualImporter(storage)
+        reps = imp.sync_watch_folder(watch, default_domain="D12")
+        assert len(reps) == 3
+        assert {r.file_format for r in reps} == {"docx", "epub", "md"}
+        # Second sync deduplicates by SHA-256 -> 0 new imports
+        assert imp.sync_watch_folder(watch, default_domain="D12") == []
+        assert len(storage.search_fts("EU22i Valve Clearance")) >= 1
+        assert len(storage.search_fts("Solar Dehydrator airflow")) >= 1
+
+    # 3. Offline MBTiles SQLite Reader (TMS flipped Y coordinate verification)
+    maps_dir = tmp_path / "maps"
+    maps_dir.mkdir()
+    mb = maps_dir / "portugal_sample.mbtiles"
+    conn = sqlite3.connect(str(mb))
+    conn.execute("CREATE TABLE metadata (name TEXT, value TEXT)")
+    conn.execute("CREATE TABLE tiles (zoom_level INTEGER, tile_column INTEGER, tile_row INTEGER, tile_data BLOB)")
+    conn.execute("INSERT INTO metadata VALUES ('format', 'png'), ('name', 'Portugal Offline Topo')")
+    # z=2, x=1, y_xyz=1 -> tms_y = (1<<2) - 1 - 1 = 2
+    conn.execute("INSERT INTO tiles VALUES (2, 1, 2, ?)", (b"\x89PNG\r\n\x1a\nFAKE_TILE",))
+    conn.commit()
+    conn.close()
+
+    reader = MBTilesReader(maps_dir)
+    assert len(reader.list_mbtiles()) == 1
+    tile = reader.get_tile(2, 1, 1)
+    assert tile is not None and tile[1] == "image/png" and tile[0].startswith(b"\x89PNG")
+
+    # 4. Kiwix ZIM Library Reader (libzim installed & safe graceful handling)
+    assert LIBZIM_AVAILABLE is True
+    zim_lib = KiwixZimLibrary(tmp_path / "empty_zims")
+    assert zim_lib.list_archives() == []
+    assert zim_lib.search("tourniquet") == []

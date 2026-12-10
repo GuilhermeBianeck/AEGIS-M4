@@ -193,3 +193,61 @@ class OfflineMapEngine:
             "geodesy": calc.outputs,
             "warnings": calc.warnings,
         }
+
+
+class MBTilesReader:
+    """Offline SQLite MBTiles vector/raster tile reader (zero external map CDN)."""
+
+    def __init__(self, maps_dir: Path | None = None) -> None:
+        self.maps_dir = maps_dir
+
+    def list_mbtiles(self) -> list[dict[str, Any]]:
+        if not self.maps_dir or not self.maps_dir.exists():
+            return []
+        import sqlite3
+
+        out: list[dict[str, Any]] = []
+        for p in sorted(self.maps_dir.glob("*.mbtiles")):
+            meta: dict[str, str] = {}
+            try:
+                conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+                for k, v in conn.execute("SELECT name, value FROM metadata").fetchall():
+                    meta[str(k)] = str(v)
+                conn.close()
+            except Exception:
+                pass
+            out.append({"filename": p.name, "size_mb": round(p.stat().st_size / 1e6, 2), "metadata": meta})
+        return out
+
+    def get_tile(self, z: int, x: int, y: int, filename: str | None = None) -> tuple[bytes, str] | None:
+        """Fetch raw tile bytes (PNG/JPG/WebP/PBF) using standard XYZ -> TMS Y-flip."""
+        if not self.maps_dir or not self.maps_dir.exists():
+            return None
+        import sqlite3
+
+        candidates = [self.maps_dir / filename] if filename else sorted(self.maps_dir.glob("*.mbtiles"))
+        tms_y = (1 << z) - 1 - y
+        for p in candidates:
+            if not p.exists():
+                continue
+            try:
+                conn = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+                row = conn.execute(
+                    "SELECT tile_data FROM tiles WHERE zoom_level = ? AND tile_column = ? AND tile_row = ?",
+                    (z, x, tms_y),
+                ).fetchone()
+                fmt_row = conn.execute("SELECT value FROM metadata WHERE name = 'format'").fetchone()
+                conn.close()
+                if row and row[0]:
+                    fmt = (fmt_row[0] if fmt_row else "png").lower()
+                    mime = {
+                        "png": "image/png",
+                        "jpg": "image/jpeg",
+                        "jpeg": "image/jpeg",
+                        "webp": "image/webp",
+                        "pbf": "application/x-protobuf",
+                    }.get(fmt, "application/octet-stream")
+                    return bytes(row[0]), mime
+            except Exception:
+                continue
+        return None

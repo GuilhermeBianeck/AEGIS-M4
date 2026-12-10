@@ -1,7 +1,7 @@
 {
   "seed_documents_loaded": 21,
   "seed_records_loaded": 30,
-  "real_pdf_ingestions": 46,
+  "real_pdf_ingestions": 47,
   "domains_with_ingested_pdfs": [
     "D01",
     "D02",
@@ -29,14 +29,14 @@
     "D24"
   ],
   "domains_with_ingested_pdfs_count": 24,
-  "pdf_candidates_extracted": 687,
-  "pdf_records_accepted": 656,
+  "pdf_candidates_extracted": 703,
+  "pdf_records_accepted": 672,
   "pdf_records_quarantined": 31,
-  "tables_extracted": 192,
-  "diagrams_extracted": 510,
+  "tables_extracted": 193,
+  "diagrams_extracted": 517,
   "schema_valid_rate": 1.0,
-  "fts5_indexed_records": 686,
-  "vector_indexed_records": 686,
+  "fts5_indexed_records": 702,
+  "vector_indexed_records": 702,
   "per_document": [
     {
       "doc_id": "FEMA-READY-FLOOD-2020",
@@ -516,6 +516,18 @@
       "quarantined": 3,
       "tables": 4,
       "diagrams": 0,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "ORNL-NWSS-KEARNY-FALLOUT",
+      "domain_id": "D18",
+      "license": "U.S. Government Public Domain",
+      "pages": 15,
+      "candidates": 16,
+      "accepted": 16,
+      "quarantined": 0,
+      "tables": 1,
+      "diagrams": 7,
       "schema_valid_rate": 1.0
     },
     {

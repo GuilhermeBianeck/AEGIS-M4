@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:12:20Z",
+  "created_at": "2026-12-10T23:39:47Z",
   "files_sha256": {
-    "aegis_seed_corpus.db": "226ef599332c8849a6345c10989fec5a9dc7db71c06ac8479df1f1c5939432d1",
-    "validation_report.json": "1f67f7d7dd49303f3c82e9bc1f5308eccb1b26f32d0e12c7c5b7b64a3a2ee28d"
+    "aegis_seed_corpus.db": "70f0e32749409af37032ce79f39f79c96be748c2e74a7e8caa653ccfe79cc1b3",
+    "validation_report.json": "329fb266c3e724bc8d47f535c3de0ce7da3aa40e82ab3ca15bbf7b1039e3d6aa"
   },
-  "manifest_sha256": "d930a208f02e822d52f330903a02dc5c4e9e591cf5f034044ced72b25712c40a",
-  "signature_ed25519": "TXkgFsV0vwENTSgXCXPKcl7OzLHKlihtOe8BrZa89gj2+bQDvxdu8eBV37Q9m5IHJyoKv2QvJTaJV0tNldk1Bg==",
+  "manifest_sha256": "4a09ec7efdf05baa4e2666b3b2da1a5b05d077e0e9462d31c0bd64504c279d18",
+  "signature_ed25519": "QpyXfXgIjNcqrg9/va/XB5xpefqybBA1SYiMBHGs/l2caFJ1y7Qgkv1QBd8P5hl+N2PusLwKoqaVbKox0Pm3Cw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FEMA-READY-FLOOD-2020",
@@ -53,6 +53,7 @@
     "USARMY-FM21-76-PDF-PUBLIC",
     "NOAA-NWS-HEAT-SAFETY",
     "WHO-CHEM-INCIDENTS-2009",
+    "ORNL-NWSS-KEARNY-FALLOUT",
     "WHO-CHEM-HAZARDS-D19",
     "USARMY-FM5-125-RIGGING",
     "WHO-PFA-FIELD-GUIDE-2011",
@@ -101,6 +102,7 @@
     "USARMY-FM21-76-PDF-PUBLIC": "U.S. Government Public Domain",
     "NOAA-NWS-HEAT-SAFETY": "U.S. Government Public Domain",
     "WHO-CHEM-INCIDENTS-2009": "CC BY-NC-SA 3.0 IGO",
+    "ORNL-NWSS-KEARNY-FALLOUT": "U.S. Government Public Domain",
     "WHO-CHEM-HAZARDS-D19": "CC BY-NC-SA 3.0 IGO",
     "USARMY-FM5-125-RIGGING": "U.S. Government Public Domain",
     "WHO-PFA-FIELD-GUIDE-2011": "CC BY-NC-SA 3.0 IGO",
@@ -112,7 +114,7 @@
   "validation_report": {
     "seed_documents_loaded": 21,
     "seed_records_loaded": 30,
-    "real_pdf_ingestions": 46,
+    "real_pdf_ingestions": 47,
     "domains_with_ingested_pdfs": [
       "D01",
       "D02",
@@ -140,14 +142,14 @@
       "D24"
     ],
     "domains_with_ingested_pdfs_count": 24,
-    "pdf_candidates_extracted": 687,
-    "pdf_records_accepted": 656,
+    "pdf_candidates_extracted": 703,
+    "pdf_records_accepted": 672,
     "pdf_records_quarantined": 31,
-    "tables_extracted": 192,
-    "diagrams_extracted": 510,
+    "tables_extracted": 193,
+    "diagrams_extracted": 517,
     "schema_valid_rate": 1.0,
-    "fts5_indexed_records": 686,
-    "vector_indexed_records": 686,
+    "fts5_indexed_records": 702,
+    "vector_indexed_records": 702,
     "per_document": [
       {
         "doc_id": "FEMA-READY-FLOOD-2020",
@@ -627,6 +629,18 @@
         "quarantined": 3,
         "tables": 4,
         "diagrams": 0,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "ORNL-NWSS-KEARNY-FALLOUT",
+        "domain_id": "D18",
+        "license": "U.S. Government Public Domain",
+        "pages": 15,
+        "candidates": 16,
+        "accepted": 16,
+        "quarantined": 0,
+        "tables": 1,
+        "diagrams": 7,
         "schema_valid_rate": 1.0
       },
       {

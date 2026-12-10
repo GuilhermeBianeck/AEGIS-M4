@@ -57,6 +57,9 @@ class OrchestratorResponse:
     fallback_reason: str | None = None
     vector_index_degraded: bool = False
     uncertainty_class: UncertaintyClass = UncertaintyClass.OFFICIAL_PROCEDURE
+    reasoning_trace: list[dict[str, Any]] = field(default_factory=list)
+    cited_passages: list[dict[str, Any]] = field(default_factory=list)
+    zim_hits: list[dict[str, Any]] = field(default_factory=list)
 
 
 class AegisOrchestrator:
@@ -96,7 +99,11 @@ class AegisOrchestrator:
         domain_hint: str | None = None,
         model_id: str | None = None,
         max_tokens: int = 220,
+        household_memory_context: str = "",
+        zim_library: Any = None,
+        use_default_adapter: bool = True,
     ) -> OrchestratorResponse:
+        trace: list[dict[str, Any]] = []
         # 1. EMERGENCY MODE: zero-LLM immediate fast-path (Law 8)
         triage = self.triage_engine.evaluate(
             TriageRequest(
@@ -108,6 +115,15 @@ class AegisOrchestrator:
                 domain_hint=domain_hint,
             )
         )
+        trace.append(
+            {
+                "hop": 1,
+                "tool": "SafetyTriageEngine",
+                "summary": f"Classification={triage.classification.value}, immediate_hazard={triage.immediate_hazard}, override_blocked={triage.override_blocked}",
+            }
+        )
+        if household_memory_context:
+            trace.append({"hop": 2, "tool": "EncryptedHouseholdMemory", "summary": "Loaded AES-256-GCM personal household/equipment notes."})
         if profile == OperatingProfile.EMERGENCY:
             emg_ans = self.decision_engine.decide(
                 user_query,
@@ -194,7 +210,7 @@ class AegisOrchestrator:
                     uncertainty_class=UncertaintyClass.UNVERIFIED_HYPOTHESIS,
                 )
 
-        # 4. Air-Gapped Hybrid Retrieval + Citation Firewall (Law 1)
+        # 4. Air-Gapped Hybrid Retrieval + Tier 4-7 Kiwix ZIM Fallback + Citation Firewall (Law 1)
         retrieval = self.retriever.search(
             user_query,
             domain_id=domain_hint,
@@ -202,6 +218,51 @@ class AegisOrchestrator:
             enable_vectors=True,
             enable_rerank=(profile == OperatingProfile.FULL),
         )
+        trace.append(
+            {
+                "hop": len(trace) + 1,
+                "tool": "HybridRetriever (Tier 1-3 Verified Corpus)",
+                "summary": f"Retrieved {len(retrieval.hits)} verified records (exact+FTS5+384d vectors, degraded={retrieval.vector_index_degraded}).",
+                "doc_ids": [h.citation.doc_id for h in retrieval.hits],
+            }
+        )
+
+        # Tier 4-7 Kiwix ZIM long-tail search (strictly subordinate to Tier 1-2 safety interlocks)
+        zim_hits_out: list[dict[str, Any]] = []
+        if zim_library is not None:
+            for zh in zim_library.search(user_query, limit=3):
+                zim_hits_out.append(
+                    {
+                        "archive": zh.archive_name,
+                        "path": zh.path,
+                        "title": zh.title,
+                        "snippet": zh.snippet,
+                        "license": zh.license_notice,
+                        "tier": zh.authority_tier_label,
+                    }
+                )
+            if zim_hits_out:
+                trace.append(
+                    {
+                        "hop": len(trace) + 1,
+                        "tool": "KiwixZimLibrary (Tier 4-7 Encyclopedic Layer)",
+                        "summary": f"Found {len(zim_hits_out)} supplementary ZIM articles (cannot override Tier 1-2 safety rules).",
+                        "titles": [z["title"] for z in zim_hits_out],
+                    }
+                )
+
+        cited_passages = [
+            {
+                "doc_id": h.citation.doc_id,
+                "record_id": h.record.record_id,
+                "title": h.record.title,
+                "section_or_page": h.citation.section_or_page,
+                "highlight_snippet": h.record.body_text[:360],
+                "full_text": h.record.body_text,
+                "limitations": h.record.limitations,
+            }
+            for h in retrieval.hits
+        ]
 
         # Law 1 / Scenario #50: if user names a specific CamelCase product/brand not present anywhere in retrieved evidence -> abstain!
         camelcase_products = [
@@ -279,11 +340,23 @@ class AegisOrchestrator:
                 llm_used=False,
                 vector_index_degraded=retrieval.vector_index_degraded,
                 uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
+                reasoning_trace=trace,
+                cited_passages=cited_passages,
+                zim_hits=zim_hits_out,
             )
 
         # 6. FULL / ECONOMY MODE — Local MLX Grounded Synthesis with Graceful Fallback (Law 8)
         prompt_parts = [f"USER QUERY ({language.value}, Jurisdiction {jurisdiction.value}): {user_query}", ""]
+        if household_memory_context:
+            prompt_parts.append(household_memory_context + "\n")
         if tool_res is not None:
+            trace.append(
+                {
+                    "hop": len(trace) + 1,
+                    "tool": f"DeterministicCalculator ({tool_res.tool_id})",
+                    "summary": f"Status={tool_res.status.value}, Safety={tool_res.safety_classification.value}",
+                }
+            )
             prompt_parts.append(
                 f"=== DETERMINISTIC TOOL RESULT ({tool_res.tool_id} v{tool_res.tool_version}) ===\n"
                 f"Status: {tool_res.status.value} | Safety: {tool_res.safety_classification.value}\n"
@@ -291,6 +364,11 @@ class AegisOrchestrator:
                 f"Warnings: {tool_res.warnings}\n"
             )
         prompt_parts.append(assembled.context_text)
+        if zim_hits_out:
+            zim_block = "\n".join(
+                f"- [ZIM:{z['archive']} | {z['title']} | {z['license']}] {z['snippet']}" for z in zim_hits_out[:2]
+            )
+            prompt_parts.append(f"\n=== SUPPLEMENTARY KIWIX ZIM REFERENCE (Tier 4-7, subordinate to Tier 1-2) ===\n{zim_block}\n")
         prompt_parts.append(
             "Respond strictly from the evidence and tool outputs above. Include [doc_id] citations and preserve all safety stop conditions."
         )
@@ -304,6 +382,14 @@ class AegisOrchestrator:
                 model_id=model_id,
                 max_tokens=max_tokens,
                 temperature=0.0,
+                use_default_adapter=use_default_adapter,
+            )
+            trace.append(
+                {
+                    "hop": len(trace) + 1,
+                    "tool": f"MLXLocalEngine ({gen.model_id})",
+                    "summary": f"Generated {gen.generated_tokens} tokens @ {gen.tokens_per_sec} tok/s (adapter={gen.adapter_used or 'base'})",
+                }
             )
         except Exception as exc:
             # Law 8: Graceful degradation to REFERENCE MODE if LLM fails to load or RAM drops!
@@ -322,6 +408,9 @@ class AegisOrchestrator:
                 fallback_reason=str(exc),
                 vector_index_degraded=retrieval.vector_index_degraded,
                 uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
+                reasoning_trace=trace,
+                cited_passages=cited_passages,
+                zim_hits=zim_hits_out,
             )
 
         # Post-generation Citation & Safety Firewall: enforce verified doc_ids & preserve stop conditions!
@@ -344,6 +433,9 @@ class AegisOrchestrator:
             llm_metrics=gen,
             vector_index_degraded=retrieval.vector_index_degraded,
             uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
+            reasoning_trace=trace,
+            cited_passages=cited_passages,
+            zim_hits=zim_hits_out,
         )
 
     @staticmethod
