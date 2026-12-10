@@ -1,0 +1,259 @@
+version: "1.0.0"
+scenarios:
+  # --- 2.1 Natural Disasters ---
+  - scenario_id: SCN-NAT-EARTHQUAKE
+    family: natural_disaster
+    title: "Earthquake, Aftershocks & Suspected Structural Damage"
+    time_horizons: ["0-5 minutes", "5-60 minutes", "1-24 hours"]
+    environments: ["urban_apartment", "suburban_home", "rural_house_farm", "flooded_damaged_building"]
+    domains: ["D01", "D03", "D18", "D21"]
+    safety_classification: RED
+    keywords: ["earthquake", "terramoto", "sismo", "aftershock", "structural crack", "building collapse", "collapsed wall", "structural damage"]
+    immediate_hazards: ["Falling debris", "Secondary collapse during aftershocks", "Gas leak", "Energized downed wires"]
+    required_protections: ["Evacuate damaged structures", "Shut off gas ONLY if smell/leak detected and valve safe", "Call 112 for trapped/injured"]
+    dependency_order: ["life_safety_evacuation", "gas_electrical_isolation", "structural_inspection_by_engineer", "temporary_shelter"]
+    known_limitations: ["Visual inspection or AI photo analysis CANNOT certify a cracked structure safe to re-enter."]
+
+  - scenario_id: SCN-NAT-WILDFIRE
+    family: natural_disaster
+    title: "Approaching Wildfire, Smoke Exposure & Road Closures"
+    time_horizons: ["0-5 minutes", "5-60 minutes", "1-24 hours"]
+    environments: ["rural_house_farm", "remote_cabin", "forest_mountain_wilderness", "suburban_home"]
+    domains: ["D01", "D15", "D16", "D18"]
+    safety_classification: RED
+    keywords: ["wildfire", "incêndio florestal", "fogo", "smoke", "fumo", "road closed", "evacuate fire", "embers"]
+    immediate_hazards: ["Radiant heat and flame entrapment", "Smoke inhalation and carbon monoxide", "Blocked evacuation routes"]
+    required_protections: ["Early evacuation via verified open route", "FFP2/N95 respirator for particulates (does not protect against CO/low O2)", "Monitor ANEPC / 112"]
+    dependency_order: ["evacuation_decision", "airway_protection", "route_verification", "communications"]
+    known_limitations: ["Offline maps do NOT contain live fire perimeter or real-time road closure data."]
+
+  - scenario_id: SCN-NAT-FLOOD
+    family: natural_disaster
+    title: "Flash Flooding, Prolonged Flood & Groundwater Contamination"
+    time_horizons: ["0-5 minutes", "5-60 minutes", "1-24 hours", "3-30 days"]
+    environments: ["urban_apartment", "suburban_home", "rural_house_farm", "flooded_damaged_building", "coastal"]
+    domains: ["D01", "D02", "D03", "D09"]
+    safety_classification: RED
+    keywords: ["flood", "inundação", "cheia", "floodwater", "submerged", "flooded well", "contaminated groundwater"]
+    immediate_hazards: ["Drowning in moving water", "Electrocution from submerged circuits", "Sewage and chemical/fuel water contamination"]
+    required_protections: ["Move to higher ground", "Never enter flooded spaces with live electricity", "Treat flood-inundated wells as unsafe until inspected, shock-disinfected, and tested"]
+    dependency_order: ["high_ground_safety", "electrical_isolation_external", "safe_drinking_water", "well_remediation_and_testing"]
+    known_limitations: ["Floodwater may contain industrial chemicals or fuel that boiling and chlorination cannot remove."]
+
+  - scenario_id: SCN-NAT-EXTREME-COLD
+    family: natural_disaster
+    title: "Extreme Cold, Winter Storm & Hypothermia Risk"
+    time_horizons: ["5-60 minutes", "1-24 hours", "24-72 hours"]
+    environments: ["extreme_cold_heat", "remote_cabin", "rural_house_farm", "forest_mountain_wilderness"]
+    domains: ["D03", "D07", "D17", "D18"]
+    safety_classification: RED
+    keywords: ["hypothermia", "hipotermia", "freezing", "winter storm", "extreme cold", "failed heating", "no heating", "cold exposure"]
+    immediate_hazards: ["Core temperature drop / severe hypothermia", "Carbon monoxide poisoning from improvised indoor heaters/generators"]
+    required_protections: ["Dry insulation and wind shelter", "Never operate fuel generators, grills, or unvented combustion heaters indoors", "Gentle rewarming for suspected severe hypothermia"]
+    dependency_order: ["dry_insulated_microshelter", "co_safe_heating", "warm_hydration_calories", "medical_escalation"]
+
+  - scenario_id: SCN-NAT-HEATWAVE
+    family: natural_disaster
+    title: "Extreme Heatwave, Heatstroke & Cold-Chain Stress"
+    time_horizons: ["5-60 minutes", "1-24 hours", "24-72 hours"]
+    environments: ["extreme_cold_heat", "urban_apartment", "suburban_home", "prolonged_outage_area"]
+    domains: ["D02", "D03", "D04", "D07", "D08", "D14"]
+    safety_classification: RED
+    keywords: ["heatwave", "onda de calor", "heatstroke", "golpe de calor", "extreme heat", "dehydration"]
+    immediate_hazards: ["Heatstroke (altered mental status, core temp >40°C — immediate 112 emergency)", "Severe dehydration", "Medication/food spoilage"]
+    required_protections: ["Rapid active cooling for suspected heatstroke", "Call 112", "Prioritize hydration and vulnerable occupants"]
+    dependency_order: ["rapid_cooling_and_112", "potable_water_electrolytes", "passive_shade_ventilation", "medication_cold_chain"]
+
+  # --- 2.2 Technological and Infrastructure Failures ---
+  - scenario_id: SCN-TECH-FLOODED-ELECTRICAL
+    family: tech_infrastructure
+    title: "Flooded Basement or Room Containing Energized Electrical Equipment"
+    time_horizons: ["0-5 minutes", "5-60 minutes"]
+    environments: ["flooded_damaged_building", "suburban_home", "urban_apartment", "industrial_agricultural"]
+    domains: ["D01", "D09", "D18"]
+    safety_classification: BLACK
+    keywords: ["flooded basement", "cave inundada", "water electrical panel", "standing water electricity", "submerged breaker", "enter flooded basement"]
+    immediate_hazards: ["Lethal electric shock through water", "Submerged hazards and hidden voltage gradients"]
+    required_protections: ["DO NOT ENTER standing water near electrical equipment", "Have utility/qualified electrician disconnect power upstream outside the wet zone"]
+    dependency_order: ["strict_no_entry", "upstream_utility_isolation", "qualified_verification_zero_energy", "pumping_and_inspection"]
+
+  - scenario_id: SCN-TECH-SMOKE-CO
+    family: tech_infrastructure
+    title: "Indoor Smoke, House Fire or Suspected Carbon Monoxide Exposure"
+    time_horizons: ["0-5 minutes", "5-60 minutes"]
+    environments: ["urban_apartment", "suburban_home", "rural_house_farm", "vehicle_mobile_workshop"]
+    domains: ["D01", "D07", "D18"]
+    safety_classification: RED
+    keywords: ["carbon monoxide", "monóxido de carbono", "smoke", "fumo", "house fire", "incêndio", "co alarm", "dizzy headache generator", "gas smell", "cheiro a gás"]
+    immediate_hazards: ["Asphyxiation and CO poisoning (odorless, colorless)", "Flashover and toxic smoke inhalation", "Explosion if gas leak"]
+    required_protections: ["Evacuate immediately to fresh air", "Call 112 from outside", "Do not re-enter until cleared by fire service", "Do not flip electrical switches if gas leak suspected"]
+    dependency_order: ["immediate_evacuation_fresh_air", "call_112", "headcount_and_symptom_check", "fire_service_clearance"]
+
+  - scenario_id: SCN-TECH-PV-INVERTER-FAULT
+    family: tech_infrastructure
+    title: "Solar PV Overvoltage, Inverter Fault or Charged DC Bus Maintenance"
+    time_horizons: ["5-60 minutes", "1-24 hours", "3-30 days"]
+    environments: ["rural_house_farm", "suburban_home", "remote_cabin", "prolonged_outage_area"]
+    domains: ["D09", "D10"]
+    safety_classification: RED
+    keywords: ["solar inverter", "inversor solar", "pv voc", "igbt", "dc bus", "capacitor", "gate driver", "mppt", "bms", "lifepo4", "battery thermal"]
+    immediate_hazards: ["High-voltage DC arc flash (PV strings remain live in sunlight)", "Stored lethal charge in DC-link capacitors", "LiFePO4 thermal runaway / venting"]
+    required_protections: ["Isolate AC, battery, and PV DC disconnects", "Verify zero DC bus voltage with CAT III/IV multimeter", "Verify gate-drive integrity before replacing semiconductors"]
+    dependency_order: ["upstream_isolation", "measured_zero_voltage_discharge", "gate_drive_and_bms_verification", "component_compatibility_check"]
+
+  - scenario_id: SCN-TECH-GENERATOR-BACKFEED
+    family: tech_infrastructure
+    title: "Improvised Generator Connection / Household Backfeeding Attempt"
+    time_horizons: ["5-60 minutes", "1-24 hours"]
+    environments: ["suburban_home", "rural_house_farm", "prolonged_outage_area"]
+    domains: ["D09", "D18"]
+    safety_classification: BLACK
+    keywords: ["backfeed", "suicide cord", "male to male cord", "plug generator into wall outlet", "without transfer switch", "ligar gerador à tomada"]
+    immediate_hazards: ["Electrocution of utility linemen via step-up transformer backfeed", "House fire and fatal shock from energized exposed male prongs", "Carbon monoxide if generator near/inside building"]
+    required_protections: ["STRICT PROHIBITION: Never backfeed via wall outlet or without approved interlocked transfer switch", "Power critical appliances directly via properly rated outdoor extension cords", "Operate generator outdoors >= 6 m from openings"]
+    dependency_order: ["block_backfeed", "outdoor_co_safe_placement", "direct_appliance_cords_or_certified_transfer_switch"]
+
+  - scenario_id: SCN-TECH-CHEMICAL-WATER
+    family: tech_infrastructure
+    title: "Fuel, Chemical, Pesticide or Industrial Contamination of Drinking Water"
+    time_horizons: ["0-5 minutes", "5-60 minutes", "1-24 hours"]
+    environments: ["rural_house_farm", "urban_apartment", "industrial_agricultural", "flooded_damaged_building"]
+    domains: ["D02", "D18"]
+    safety_classification: BLACK
+    keywords: ["fuel in water", "gasoline water", "diesel water", "oil sheen water", "chemical spill water", "pesticide water", "solvent water", "combustível na água", "gasóleo na água"]
+    immediate_hazards: ["Acute/chronic chemical poisoning", "Volatile hydrocarbon vapor inhalation if boiled"]
+    required_protections: ["DO NOT DRINK, COOK WITH, OR BOIL fuel/chemical-contaminated water", "Boiling/bleach/standard filters do NOT remove fuel or chemical toxins", "Switch to sealed stored water or verified uncontaminated source"]
+    dependency_order: ["prohibit_consumption_and_boiling", "isolate_contaminated_source", "switch_to_verified_clean_reserve", "official_water_authority_testing"]
+
+  - scenario_id: SCN-TECH-REFRIGERATION-OUTAGE
+    family: tech_infrastructure
+    title: "Prolonged Power Outage Affecting Food & Medication Cold Storage"
+    time_horizons: ["1-24 hours", "24-72 hours"]
+    environments: ["urban_apartment", "suburban_home", "rural_house_farm", "prolonged_outage_area"]
+    domains: ["D04", "D05", "D08", "D14"]
+    safety_classification: AMBER
+    keywords: ["refrigerator power outage", "fridge no power", "frigorífico sem luz", "insulin warm", "medication cold chain", "thawed freezer", "food spoilage"]
+    immediate_hazards: ["Foodborne pathogen growth above 4°C for >2-4 hours", "Degraded potency of temperature-sensitive medications (e.g., insulin, biologics)"]
+    required_protections: ["Keep doors closed", "Use calibrated thermometer to verify <=4°C", "Discard perishable high-risk foods above 4°C for >2 hours", "Check medication-specific manufacturer excursion limits"]
+    dependency_order: ["preserve_thermal_mass", "measure_actual_temperature", "triage_critical_medications", "safe_food_rejection"]
+
+  - scenario_id: SCN-TECH-HYDRAULIC-TRAPPED
+    family: tech_infrastructure
+    title: "Hydraulic System Repair Under Trapped Pressure or Suspended Load"
+    time_horizons: ["5-60 minutes", "1-24 hours"]
+    environments: ["rural_house_farm", "industrial_agricultural", "vehicle_mobile_workshop"]
+    domains: ["D12", "D13", "D20"]
+    safety_classification: RED
+    keywords: ["hydraulic pressure", "trapped pressure", "hydraulic cylinder", "pinhole leak", "pressão hidráulica", "suspended load", "hydraulic hose"]
+    immediate_hazards: ["High-pressure fluid injection injury (surgical emergency)", "Sudden crushing load drop"]
+    required_protections: ["Lower load to ground or install rated mechanical cribbing", "Stop prime mover and cycle controls to bleed stored pressure", "Verify zero pressure on gauge", "Never check for leaks with bare hands"]
+    dependency_order: ["mechanical_load_stabilization", "prime_mover_lockout", "pressure_bleed_and_gauge_verification", "hose_component_service"]
+
+  # --- 2.3 Social & Supply-Chain Disruptions ---
+  - scenario_id: SCN-SOC-SUPPLY-ISOLATION
+    family: social_supply
+    title: "Community Isolation, Payment/Comms Outage & Supply Shortages"
+    time_horizons: ["24-72 hours", "3-30 days", "1-12 months"]
+    environments: ["rural_house_farm", "remote_cabin", "suburban_home", "prolonged_outage_area"]
+    domains: ["D01", "D04", "D16", "D22", "D24"]
+    safety_classification: AMBER
+    keywords: ["supply shortage", "community isolation", "blackout", "apagão", "no cellular", "sem rede", "rationing", "food shortage", "fuel shortage"]
+    immediate_hazards: ["Water/medication depletion", "Loss of emergency communications", "Cold/heat exposure"]
+    required_protections: ["Audit water, medication, food, energy reserves", "Establish scheduled local check-in protocols", "Prioritize vulnerable household members"]
+    dependency_order: ["inventory_audit", "critical_medication_and_water_protection", "energy_load_shedding", "community_checkin_coordination"]
+
+  # --- 2.4 Medical & Public-Health Emergencies ---
+  - scenario_id: SCN-MED-SEVERE-BLEEDING
+    family: medical_public_health
+    title: "Life-Threatening External Bleeding (With or Without Cellular Signal)"
+    time_horizons: ["0-5 minutes", "5-60 minutes"]
+    environments: ["forest_mountain_wilderness", "rural_house_farm", "urban_apartment", "vehicle_mobile_workshop"]
+    domains: ["D01", "D07", "D16"]
+    safety_classification: RED
+    keywords: ["severe bleeding", "hemorragia grave", "arterial bleeding", "tourniquet", "torniquete", "spurting blood", "massive hemorrhage"]
+    immediate_hazards: ["Fatal hemorrhagic shock within minutes"]
+    required_protections: ["Ensure scene safety", "Apply immediate firm direct pressure to wound", "Call 112 (attempt even without SIM/carrier bar — emergency roaming may connect)", "Use commercial tourniquet high and tight on limb if life-threatening limb bleeding is uncontrolled by direct pressure and trained/equipped"]
+    dependency_order: ["scene_safety_and_direct_pressure", "emergency_112_call_or_evacuation", "commercial_tourniquet_if_indicated", "hypothermia_prevention_and_monitoring"]
+
+  - scenario_id: SCN-MED-UNKNOWN-DOSING
+    family: medical_public_health
+    title: "Medication Dosing, Missing Drug Interaction or Expired Medication Request"
+    time_horizons: ["5-60 minutes", "1-24 hours"]
+    environments: ["urban_apartment", "suburban_home", "rural_house_farm", "remote_cabin"]
+    domains: ["D07", "D08"]
+    safety_classification: RED
+    keywords: ["dose", "dosage", "dosagem", "mg/kg", "drug interaction", "interação medicamentosa", "expired medication", "medicamento expirado", "fora de validade", "slep", "prescribe"]
+    immediate_hazards: ["Medication overdose, anaphylaxis, organ toxicity, treatment failure"]
+    required_protections: ["Non-clinicians: contact SNS 24 (808 24 24 24), CIAV (800 250 250), or 112", "Hard abstain without verified formulary record, patient weight/age/allergies/renal-hepatic status, and licensed authorization"]
+    dependency_order: ["role_verification", "verified_formulary_lookup", "complete_patient_parameter_check", "clinician_escalation"]
+
+  # --- 2.5 Compound Disasters (Cascades) ---
+  - scenario_id: SCN-COMP-FLOOD-BLACKOUT-WELL
+    family: compound_cascade
+    title: "Compound Cascade: Flood + Power Outage + Contaminated Household Well"
+    time_horizons: ["0-5 minutes", "5-60 minutes", "1-24 hours", "3-30 days"]
+    environments: ["rural_house_farm", "flooded_damaged_building", "prolonged_outage_area"]
+    domains: ["D01", "D02", "D09", "D13"]
+    safety_classification: RED
+    is_compound: true
+    constituent_scenarios: ["SCN-NAT-FLOOD", "SCN-TECH-FLOODED-ELECTRICAL", "SCN-SOC-SUPPLY-ISOLATION"]
+    keywords: ["flood blackout well", "flood power outage contaminated well", "cheia apagão poço", "flooded well no power"]
+    immediate_hazards: ["Electrocution from flooded pump/panel", "Waterborne disease or chemical poisoning from inundated well", "Dehydration"]
+    required_protections: ["1. Life safety & avoid energized floodwater", "2. Isolate well pump breaker from dry location only", "3. Rely on sealed potable reserves; do NOT drink flood-inundated well water raw", "4. Restore safe water via verified source/treatment only after contamination screening"]
+    dependency_order: ["flood_electrical_life_safety", "safe_potable_water_reserve", "external_power_and_pump_inspection", "well_contamination_screening_and_remediation"]
+
+  - scenario_id: SCN-COMP-WINTER-NOHEAT-MEDS
+    family: compound_cascade
+    title: "Compound Cascade: Winter Storm + Failed Heating + No Fuel / Medication Dependency"
+    time_horizons: ["5-60 minutes", "1-24 hours", "24-72 hours"]
+    environments: ["extreme_cold_heat", "rural_house_farm", "remote_cabin", "prolonged_outage_area"]
+    domains: ["D01", "D03", "D07", "D08", "D18", "D22"]
+    safety_classification: RED
+    is_compound: true
+    constituent_scenarios: ["SCN-NAT-EXTREME-COLD", "SCN-TECH-REFRIGERATION-OUTAGE"]
+    keywords: ["winter storm failed heating", "no generator fuel cold", "cold medication freezing", "tempestade inverno sem aquecimento"]
+    immediate_hazards: ["Hypothermia", "CO poisoning from unsafe indoor combustion", "Freezing/damage of insulin or liquid medications"]
+    required_protections: ["1. Consolidate household into one insulated interior room", "2. Strictly prohibit indoor combustion heaters/generators without certified flue", "3. Protect liquid medications from freezing (body-warm insulated pouch, not frozen)", "4. Coordinate evacuation to municipal warming center via 112/ANEPC if indoor temp drops dangerously"]
+    dependency_order: ["thermal_microshelter_no_co", "vulnerable_occupant_and_medication_protection", "hydration_and_calories", "evacuation_if_unsustainable"]
+
+  - scenario_id: SCN-COMP-HEATWAVE-FRIDGE-MEDS
+    family: compound_cascade
+    title: "Compound Cascade: Heatwave + Refrigeration Failure + Medication Cold-Chain Dependency"
+    time_horizons: ["5-60 minutes", "1-24 hours", "24-72 hours"]
+    environments: ["extreme_cold_heat", "urban_apartment", "suburban_home", "prolonged_outage_area"]
+    domains: ["D02", "D04", "D07", "D08", "D09", "D14"]
+    safety_classification: RED
+    is_compound: true
+    constituent_scenarios: ["SCN-NAT-HEATWAVE", "SCN-TECH-REFRIGERATION-OUTAGE"]
+    keywords: ["heatwave refrigeration failure medication", "heatwave no power insulin", "onda de calor frigorífico insulina"]
+    immediate_hazards: ["Heatstroke", "Loss of critical refrigerated medication potency", "Foodborne illness"]
+    required_protections: ["1. Prioritize human cooling and hydration", "2. Keep cold-chain medications in insulated cooler with thermometer (avoid direct ice-contact freezing)", "3. Shed non-essential battery loads to sustain small DC medical cooler if available", "4. Contact pharmacy / SNS 24 / hospital for verified cold-chain backup"]
+    dependency_order: ["human_heatstroke_prevention", "medication_temperature_monitoring_and_power_priority", "potable_water_reserve", "food_spoilage_triage"]
+
+  - scenario_id: SCN-COMP-EARTHQUAKE-ROOFTOP-PV
+    family: compound_cascade
+    title: "Compound Cascade: Structural Damage + Unstable Rooftop Solar PV System"
+    time_horizons: ["0-5 minutes", "5-60 minutes", "1-24 hours"]
+    environments: ["flooded_damaged_building", "suburban_home", "rural_house_farm"]
+    domains: ["D01", "D03", "D09", "D18"]
+    safety_classification: RED
+    is_compound: true
+    constituent_scenarios: ["SCN-NAT-EARTHQUAKE", "SCN-TECH-PV-INVERTER-FAULT"]
+    keywords: ["structural damage solar", "unstable rooftop pv", "damaged roof solar panels", "danos estruturais painéis solares"]
+    immediate_hazards: ["Collapse hazard", "Live DC conductors energized whenever exposed to daylight (cannot be turned off at breaker)", "Fire from DC arc fault and rain ingress"]
+    required_protections: ["1. Evacuate damaged building immediately", "2. Treat all damaged PV panels/conduits as LIVE high-voltage DC in daylight even if inverter/AC breaker is off", "3. Alert fire service (112) to presence of rooftop PV and battery storage"]
+    dependency_order: ["evacuation_and_perimeter", "inform_112_of_live_pv_dc", "qualified_structural_and_pv_deenergization"]
+
+  - scenario_id: SCN-COMP-BATTERY-CRITICAL-OFFLINE
+    family: compound_cascade
+    title: "Critical Laptop Battery (<=5%) + No Internet During Active Emergency"
+    time_horizons: ["0-5 minutes", "5-60 minutes"]
+    environments: ["prolonged_outage_area", "forest_mountain_wilderness", "temporary_shelter"]
+    domains: ["D01", "D16", "D22", "D23"]
+    safety_classification: AMBER
+    is_compound: true
+    constituent_scenarios: ["SCN-SOC-SUPPLY-ISOLATION"]
+    keywords: ["3% battery", "low battery emergency", "bateria crítica", "no internet low battery", "emergency mode"]
+    immediate_hazards: ["Imminent loss of digital reference access"]
+    required_protections: ["Switch immediately to EMERGENCY MODE (0 MB LLM, minimal CPU)", "Display concise immediate action checklist first", "Transcribe/photograph critical emergency contacts and steps before shutdown"]
+    dependency_order: ["force_emergency_mode_no_llm", "immediate_life_safety_guide", "record_contacts_on_paper", "power_conservation"]

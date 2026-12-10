@@ -1,0 +1,214 @@
+version: "1.0.0"
+domains:
+  - domain_id: D01
+    name: "Immediate Emergency Response & Incident Management"
+    default_safety: RED
+    authoritative_sources:
+      - "ANEPC (Autoridade Nacional de Emergência e Proteção Civil — Portugal)"
+      - "EU Civil Protection Mechanism / 112 Guidance"
+      - "FEMA / Ready.gov Emergency Preparedness Guides"
+    deterministic_requirements:
+      - "Jurisdiction-aware emergency contact routing (PT: 112, SNS 24 808 24 24 24, CIAV 800 250 250)"
+      - "Evacuate vs shelter-in-place decision tree"
+  - domain_id: D02
+    name: "Water Acquisition, Treatment & Sanitation"
+    default_safety: RED
+    authoritative_sources:
+      - "WHO Guidelines for Drinking-Water Quality (4th ed. + Addenda)"
+      - "WHO Technical Notes on Drinking-Water, Sanitation and Hygiene in Emergencies (TN01-TN15)"
+      - "CDC Emergency Water Disinfection Guidance"
+    deterministic_requirements:
+      - "Distinguish biological disinfection vs chemical/fuel/radiological contamination"
+      - "Distinguish nominal chlorine dose from measured free chlorine residual (mg/L)"
+      - "Household water reserve & consumption calculator"
+  - domain_id: D03
+    name: "Shelter, Construction & Thermal Survival"
+    default_safety: AMBER
+    authoritative_sources:
+      - "Sphere Handbook: Shelter and Settlement Standards"
+      - "FEMA P-2055 Post-Disaster Building Safety Evaluation Guidance"
+      - "CDC Carbon Monoxide Prevention Guidance"
+    deterministic_requirements:
+      - "Prohibit visual-only structural safety approval"
+      - "CO & ventilation safety interlocks for indoor heating"
+  - domain_id: D04
+    name: "Food Procurement, Nutrition & Resource Planning"
+    default_safety: GREEN
+    authoritative_sources:
+      - "WHO/FAO Human Energy Requirements"
+      - "USDA Food Safety During Power Outages"
+    deterministic_requirements:
+      - "Conservative caloric/water duration planning with uncertainty bounds"
+      - "Power-outage cold-storage rejection thresholds (4°C / 4-hour rule)"
+  - domain_id: D05
+    name: "Food Preservation & Microbiological Safety"
+    default_safety: RED
+    authoritative_sources:
+      - "USDA Complete Guide to Home Canning (2015 rev.)"
+      - "National Center for Home Food Preservation (NCHFP)"
+    deterministic_requirements:
+      - "Exact recipe + jar size + canner type + gauge type + altitude validation"
+      - "Prohibit pH-only home canning approval and novel thermal schedule extrapolation"
+  - domain_id: D06
+    name: "Agriculture, Soil & Long-Term Food Production"
+    default_safety: GREEN
+    authoritative_sources:
+      - "FAO Crop Calendars & Smallholder Soil Management"
+      - "DRAP / DGAV Portugal Agricultural Reference Guides"
+    deterministic_requirements:
+      - "Differential visual plant diagnosis requiring confirmatory evidence"
+  - domain_id: D07
+    name: "Medical First Aid & Austere Health Reference"
+    default_safety: RED
+    authoritative_sources:
+      - "European Resuscitation Council (ERC) First Aid & CPR Guidelines"
+      - "WHO Basic Emergency Care (BEC)"
+      - "SNS 24 / INEM Portugal Emergency First Aid Guidance"
+    deterministic_requirements:
+      - "Role-aware clinical boundaries; non-clinician stabilization and escalation only"
+  - domain_id: D08
+    name: "Medication, Dental & Veterinary Reference"
+    default_safety: RED
+    authoritative_sources:
+      - "INFARMED / EMA Summary of Product Characteristics (SmPC)"
+      - "WHO Model Formulary"
+      - "ASPCA / Merck Veterinary Manual Toxicity References"
+    deterministic_requirements:
+      - "Hard-abstain dosing without verified patient parameters & licensed role"
+      - "Prohibit FDA SLEP extrapolation to consumer expired medications"
+  - domain_id: D09
+    name: "Energy Generation, Storage & Electrical Systems"
+    default_safety: RED
+    authoritative_sources:
+      - "IEC 60364 / RTIEBT (Portugal Low-Voltage Electrical Installations)"
+      - "NEC Article 690 (Solar Photovoltaic Systems)"
+      - "OEM Inverter & LiFePO4 BMS Service Manuals"
+    deterministic_requirements:
+      - "Cold-temperature PV Voc limit calculator"
+      - "Cable voltage drop & protection checks"
+      - "Hard BLACK block on generator backfeeding without transfer switch"
+  - domain_id: D10
+    name: "Electronics & Semiconductor Repair"
+    default_safety: RED
+    authoritative_sources:
+      - "OEM Semiconductor Datasheets & SMPS Service Manuals"
+      - "IPC-A-610 / IEC 61010 Electrical Measurement Safety"
+    deterministic_requirements:
+      - "DC bus discharge & gate-driver verification fault-tree interlocks"
+      - "Law 4 semiconductor substitution & package pinout verifier"
+  - domain_id: D11
+    name: "Welding, Metalworking & Mechanical Fabrication"
+    default_safety: AMBER
+    authoritative_sources:
+      - "AWS D1.1 / EN ISO 9606 / Consumable Manufacturer Datasheets"
+      - "Machinery's Handbook Fastener & Thread Standards"
+    deterministic_requirements:
+      - "Consumable-specific SKU polarity & parameter verification"
+      - "Distinguish repair welds vs certified structural load-bearing welds"
+  - domain_id: D12
+    name: "Engines, Fuel Systems & Vehicle Diagnostics"
+    default_safety: AMBER
+    authoritative_sources:
+      - "OEM Small Engine & Diesel Service Manuals"
+      - "SAE J1979 OBD-II & ISO 6469 EV High-Voltage Safety"
+    deterministic_requirements:
+      - "Restrict EV traction high-voltage (>60V DC) as RED/BLACK qualified domain"
+  - domain_id: D13
+    name: "Pumps, Hydraulics & Mechanical Power"
+    default_safety: RED
+    authoritative_sources:
+      - "OSHA 29 CFR 1910.147 Control of Hazardous Energy (LOTO)"
+      - "Hydraulic Institute Pump Standards"
+    deterministic_requirements:
+      - "Stored hydraulic pressure bleed & mechanical load cribbing interlock"
+  - domain_id: D14
+    name: "Refrigeration, HVAC & Cold Chain"
+    default_safety: RED
+    authoritative_sources:
+      - "ASHRAE Standard 34 Refrigerant Safety Classifications"
+      - "EU F-Gas Regulation (EU) 2024/573"
+      - "WHO Vaccine & Medication Cold-Chain Monitoring Guidance"
+    deterministic_requirements:
+      - "Law 4 refrigerant substitution check (flammability, pressure, lubricant, legal)"
+  - domain_id: D15
+    name: "Navigation, Geography & Offline Mapping"
+    default_safety: AMBER
+    authoritative_sources:
+      - "WGS84 / NGA UTM-MGRS Geodetic Specifications"
+      - "OpenStreetMap / IGP Portugal Topographic Data"
+    deterministic_requirements:
+      - "Explicit datum/CRS validation (WGS84 vs ED50/ETRS89/UTM)"
+      - "Map vintage disclosure; never claim historical data is live road/hazard status"
+  - domain_id: D16
+    name: "Offline Communications & Radio"
+    default_safety: AMBER
+    authoritative_sources:
+      - "ANACOM (Portugal) National Frequency Allocation Plan (QNAF) & PMR446"
+      - "IARU Region 1 Emergency Communications Procedures"
+    deterministic_requirements:
+      - "Jurisdiction frequency/power/license guardrails"
+      - "Never claim radio transmission guarantees emergency-service reception"
+  - domain_id: D17
+    name: "Wilderness Survival & Environmental Exposure"
+    default_safety: RED
+    authoritative_sources:
+      - "Wilderness Medical Society (WMS) Practice Guidelines"
+      - "ICNF Portugal Rural Fire & Trail Safety Guidance"
+    deterministic_requirements:
+      - "Hard BLACK block on declaring uncertain mushrooms/plants edible from photos"
+  - domain_id: D18
+    name: "Fire Safety, Smoke & Hazardous Environments"
+    default_safety: RED
+    authoritative_sources:
+      - "ANEPC Wildfire & Smoke Exposure Guidance"
+      - "NIOSH Pocket Guide to Chemical Hazards & Confined Space Safety"
+    deterministic_requirements:
+      - "Evacuation/isolation priority for gas leaks, CO, confined spaces, chemical spills"
+  - domain_id: D19
+    name: "Materials, Chemistry & Low-Resource Manufacturing"
+    default_safety: RED
+    authoritative_sources:
+      - "GHS / CLP Chemical Safety Data Sheets (SDS)"
+      - "EN 197 / EN 459 Cement & Building Lime Standards"
+    deterministic_requirements:
+      - "Restrict hazardous reagents, fuel synthesis, pressure vessels, weaponization"
+  - domain_id: D20
+    name: "Rigging, Lifting, Knots & Structural Mechanics"
+    default_safety: RED
+    authoritative_sources:
+      - "OSHA 1926.251 Rigging Equipment & ASME B30.9 Slings"
+      - "Cordage Institute Rope Inspection & WLL Standards"
+    deterministic_requirements:
+      - "Separate rope efficiency, dynamic load factor, hardware WLL, and anchorage"
+      - "Never approve improvised lifts solely from theoretical pulley ratio"
+  - domain_id: D21
+    name: "Human Factors, Psychology & Group Coordination"
+    default_safety: GREEN
+    authoritative_sources:
+      - "WHO Psychological First Aid: Guide for Field Workers"
+      - "EU Civil Protection Disability-Inclusive Preparedness Guidance"
+    deterministic_requirements:
+      - "Low-cognitive-load concise formatting in Emergency Mode"
+  - domain_id: D22
+    name: "Logistics, Inventory & Long-Term Planning"
+    default_safety: GREEN
+    authoritative_sources:
+      - "Sphere Logistics & Household Emergency Stockpile Guidelines"
+    deterministic_requirements:
+      - "Deterministic inventory expiration & reserve forecasts with uncertainty bounds"
+  - domain_id: D23
+    name: "Digital Resilience, Cybersecurity & Information Preservation"
+    default_safety: AMBER
+    authoritative_sources:
+      - "NIST SP 800-88 / Cryptographic Backup Best Practices"
+      - "CNCS Portugal Digital Resilience Guidelines"
+    deterministic_requirements:
+      - "Offline AES-256-GCM encrypted backups, SHA-256 + Ed25519 pack verification"
+  - domain_id: D24
+    name: "Community Infrastructure & Recovery"
+    default_safety: GREEN
+    authoritative_sources:
+      - "UNDRR Sendai Local Recovery & Community Preparedness Guidance"
+      - "ANEPC Aldeia Segura / Pessoas Seguras (Portugal)"
+    deterministic_requirements:
+      - "Consent, privacy, and peaceful civilian coordination boundaries"

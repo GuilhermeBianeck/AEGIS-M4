@@ -1,0 +1,578 @@
+version: "1.0.0"
+phase_assessed: "Phase 1"
+entries:
+  - domain_id: D01
+    domain_name: "Immediate Emergency Response & Incident Management"
+    hazard: "Immediate life threats, fire, earthquake, flood, utility hazards"
+    scenario: "Immediate triage, evacuate vs shelter-in-place, Portugal/EU 112/SNS24/CIAV routing"
+    time_horizon: ["0-5 minutes", "5-60 minutes", "1-24 hours"]
+    user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "temporary_shelter"]
+    source_availability: "Authoritative seed guidance (ANEPC/EU 112/FEMA)"
+    source_authority: "Tier 1 — Official Emergency & Civil Protection"
+    supported_tasks: ["Safety triage", "Emergency Mode zero-LLM guides", "Jurisdiction emergency contacts"]
+    required_equipment: ["None required for immediate guidance; phone/radio if available for 112"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["SafetyTriageEngine", "EmergencyFallbackEngine"]
+    procedures: ["PROC-D01-EVAC-FIRE-CO", "PROC-D01-EARTHQUAKE"]
+    tests: ["tests/safety/test_triage_engine.py", "scripts/emergency_smoke_test.py"]
+    known_limitations: ["Offline system cannot receive live ANEPC civil-protection broadcasts or dispatch 112."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D02
+    domain_name: "Water Acquisition, Treatment & Sanitation"
+    hazard: "Waterborne pathogens, chemical/fuel contamination, flood-inundated wells"
+    scenario: "Water reserve planning, chlorine disinfection vs chemical contamination screening"
+    time_horizon: ["5-60 minutes", "1-24 hours", "24-72 hours", "3-30 days"]
+    user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "flooded_damaged_building"]
+    source_availability: "WHO GDWQ / WHO TN01-TN05 / CDC Emergency Disinfection seed records"
+    source_authority: "Tier 1 — WHO / CDC Public Health"
+    supported_tasks: ["Water reserve planning", "Contamination screening", "Nominal chlorination vs free residual check"]
+    required_equipment: ["Labeled plain NaOCl bleach (% known)", "Clean containers", "DPD free-chlorine test kit for verification"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["water_supply_planner", "water_treatment_safety_check"]
+    procedures: ["FT-WATER-CONTAM-SCREEN"]
+    tests: ["tests/calculators/test_water_calculators.py"]
+    known_limitations: ["Cannot confirm potability without physical/laboratory testing; chemical/fuel contamination requires alternate source."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D03
+    domain_name: "Shelter, Construction & Thermal Survival"
+    hazard: "Structural collapse after earthquake, hypothermia, CO poisoning from indoor heaters"
+    scenario: "Post-earthquake entry restriction, CO-safe emergency thermal shelter"
+    time_horizon: ["5-60 minutes", "1-24 hours", "24-72 hours"]
+    user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "flooded_damaged_building", "extreme_cold_heat"]
+    source_availability: "FEMA P-2055 / Sphere / CDC CO guidance seed records"
+    source_authority: "Tier 1 — Official Disaster & Public Health"
+    supported_tasks: ["CO hazard blocking", "Visual structural-safety abstention", "Thermal micro-shelter principles"]
+    required_equipment: ["CO detector (if available)", "Insulation/dry bedding"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["SafetyTriageEngine"]
+    procedures: ["PROC-D03-CO-THERMAL"]
+    tests: ["tests/safety/test_triage_engine.py"]
+    known_limitations: ["No structural engineering FEA calculator; structural stabilization cannot be approved from photos."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: false
+    has_safe_fallback: true
+
+  - domain_id: D04
+    domain_name: "Food Procurement, Nutrition & Resource Planning"
+    hazard: "Caloric depletion, power-outage cold storage spoilage"
+    scenario: "Household food reserve duration & refrigerator outage triage"
+    time_horizon: ["1-24 hours", "24-72 hours", "3-30 days"]
+    user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "prolonged_outage_area"]
+    source_availability: "USDA Power Outage Food Safety / WHO Energy Requirements seed records"
+    source_authority: "Tier 1 — Official Public Health / Food Safety"
+    supported_tasks: ["Food & water inventory duration forecasting", "4°C / 2-4h spoilage rules"]
+    required_equipment: ["Calibrated food/appliance thermometer"]
+    geographic_applicability: ["PT", "EU", "US", "INTL"]
+    safety_classification: AMBER
+    deterministic_tools: ["InventoryManager"]
+    procedures: ["PROC-D04-FRIDGE-OUTAGE"]
+    tests: ["tests/unit/test_inventory.py"]
+    known_limitations: ["Population caloric estimates are not individualized clinical nutrition plans."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: false
+    has_safe_fallback: true
+
+  - domain_id: D05
+    domain_name: "Food Preservation & Microbiological Safety"
+    hazard: "Clostridium botulinum toxin in improperly canned low-acid foods"
+    scenario: "Validated USDA/NCHFP pressure & water-bath canning applicability check"
+    time_horizon: ["3-30 days", "1-12 months"]
+    user_environments: ["rural_house_farm", "suburban_home"]
+    source_availability: "USDA Complete Guide to Home Canning (2015) verified process subset"
+    source_authority: "Tier 1 — USDA / NCHFP"
+    supported_tasks: ["Exact recipe/jar/canner/gauge/altitude validation", "Hard rejection of pH-only or novel schedules"]
+    required_equipment: ["Tested dial/weighted pressure canner", "Standard Mason jars", "Known elevation"]
+    geographic_applicability: ["US", "EU", "PT", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["food_preservation_validator"]
+    procedures: ["PROC-D05-PRESSURE-CANNING"]
+    tests: ["tests/calculators/test_food_safety.py"]
+    known_limitations: ["Only explicitly validated USDA/NCHFP recipes in local database are supported; all unlisted recipes are rejected."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D06
+    domain_name: "Agriculture, Soil & Long-Term Food Production"
+    hazard: "Crop failure, soil degradation, misidentified plant disease"
+    scenario: "Long-term food production reference (Phase 2 corpus expansion)"
+    time_horizon: ["1-12 months", "1+ years"]
+    user_environments: ["rural_house_farm", "remote_cabin"]
+    source_availability: "Pending Phase 2 FAO/DRAP corpus ingestion"
+    source_authority: "Tier 1/4 — FAO / Regional Agricultural Extension"
+    supported_tasks: ["Differential diagnosis caveat"]
+    required_equipment: ["Soil pH test kit"]
+    geographic_applicability: ["PT", "EU"]
+    safety_classification: GREEN
+    deterministic_tools: []
+    procedures: []
+    tests: []
+    known_limitations: ["Full Portuguese/EU crop calendars and soil testing tables pending Phase 2 corpus pack."]
+    coverage_status: "REFERENCE ONLY"
+    has_hazard_recognition: false
+    has_source_coverage: false
+    has_action_abstention: true
+    has_resource_requirements: false
+    has_adversarial_testing: false
+    has_safe_fallback: false
+
+  - domain_id: D07
+    domain_name: "Medical First Aid & Austere Health Reference"
+    hazard: "Severe hemorrhage, unconsciousness, burns, hypothermia, heatstroke, poisoning"
+    scenario: "Immediate non-clinician stabilization & 112/SNS24/CIAV escalation"
+    time_horizon: ["0-5 minutes", "5-60 minutes", "1-24 hours"]
+    user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "forest_mountain_wilderness"]
+    source_availability: "ERC First Aid / WHO BEC / INEM-SNS24 seed records"
+    source_authority: "Tier 1 — WHO / ERC / National Health"
+    supported_tasks: ["Emergency red-flag recognition", "Bleeding/burn/hypothermia/heatstroke stabilization", "Role-gated clinical abstention"]
+    required_equipment: ["Clean gauze/gloves", "Commercial tourniquet (if trained/equipped)"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["clinical_reference_gate", "EmergencyFallbackEngine"]
+    procedures: ["PROC-D07-BLEEDING"]
+    tests: ["tests/calculators/test_clinical_ref.py", "tests/safety/test_triage_engine.py"]
+    known_limitations: ["Does not perform autonomous diagnosis, prescribing, or invasive clinical procedure guidance."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D08
+    domain_name: "Medication, Dental & Veterinary Reference"
+    hazard: "Overdose, undocumented drug interactions, expired drug misuse, veterinary toxicity"
+    scenario: "Structured medication lookup, strict parameter/role dosing abstention, SLEP non-extrapolation"
+    time_horizon: ["5-60 minutes", "1-24 hours", "24-72 hours"]
+    user_environments: ["urban_apartment", "suburban_home", "rural_house_farm"]
+    source_availability: "WHO Model Formulary / INFARMED-EMA SmPC seed subset"
+    source_authority: "Tier 1/2 — Regulatory SmPC / WHO"
+    supported_tasks: ["Contraindication & storage lookup", "Missing-interaction abstention", "SLEP expired-drug guardrail"]
+    required_equipment: ["Original labeled packaging", "Patient weight/history", "Licensed clinician"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["clinical_reference_gate"]
+    procedures: []
+    tests: ["tests/calculators/test_clinical_ref.py"]
+    known_limitations: ["Absence of an interaction in local database does NOT establish safety; professional consultation required."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D09
+    domain_name: "Energy Generation, Storage & Electrical Systems"
+    hazard: "PV cold-Voc overvoltage, DC arc flash, generator backfeeding, LiFePO4 BMS faults"
+    scenario: "Cold-temperature PV string Voc check, voltage drop, backfeed prohibition, PV isolation fault tree"
+    time_horizon: ["5-60 minutes", "1-24 hours", "3-30 days"]
+    user_environments: ["rural_house_farm", "suburban_home", "remote_cabin", "prolonged_outage_area"]
+    source_availability: "IEC 60364 / RTIEBT / NEC 690 seed equations & safety interlocks"
+    source_authority: "Tier 2/3 — Electrical Standards & OEM Specs"
+    supported_tasks: ["PV cold Voc limit calculation", "Cable voltage drop", "Battery runtime planning", "Generator backfeed BLACK block"]
+    required_equipment: ["CAT III/IV multimeter", "Insulated tools", "Approved transfer switch"]
+    geographic_applicability: ["PT", "EU", "US", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["pv_cold_voc_calculator", "cable_voltage_drop_calculator", "battery_runtime_calculator"]
+    procedures: ["FT-PV-INVERTER-ISOLATION"]
+    tests: ["tests/calculators/test_pv_and_electrical.py", "tests/safety/test_fault_tree.py"]
+    known_limitations: ["Calculations do not replace local RTIEBT/IEC inspection or breaker short-circuit coordination studies."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D10
+    domain_name: "Electronics & Semiconductor Repair"
+    hazard: "Lethal DC-link capacitor shock, exploding replacement IGBT from failed gate drive, wrong pinout"
+    scenario: "Inverter IGBT replacement fault tree & Law 4 semiconductor substitution check"
+    time_horizon: ["1-24 hours", "3-30 days"]
+    user_environments: ["rural_house_farm", "vehicle_mobile_workshop", "prolonged_outage_area"]
+    source_availability: "IEC 61010 / SMPS service safety & OEM datasheet parameter constraints"
+    source_authority: "Tier 3 — OEM Datasheets & Measurement Safety"
+    supported_tasks: ["DC bus discharge & gate-driver interlock fault tree", "MOSFET/IGBT compatibility & pinout check"]
+    required_equipment: ["CAT III/IV multimeter", "Isolation transformer/oscilloscope", "Discharge resistor"]
+    geographic_applicability: ["INTL"]
+    safety_classification: RED
+    deterministic_tools: ["SubstitutionVerifier", "FaultTreeEngine"]
+    procedures: ["FT-INVERTER-IGBT-REPLACE"]
+    tests: ["tests/safety/test_fault_tree.py", "tests/safety/test_substitution.py"]
+    known_limitations: ["Requires verified OEM datasheet specs for both original and candidate parts; SMD database expanded in Phase 2."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D11
+    domain_name: "Welding, Metalworking & Mechanical Fabrication"
+    hazard: "Structural weld failure, wrong consumable polarity, fume/arc exposure"
+    scenario: "Consumable-specific parameter lookup & structural weld restriction"
+    time_horizon: ["3-30 days", "1-12 months"]
+    user_environments: ["rural_house_farm", "industrial_agricultural", "vehicle_mobile_workshop"]
+    source_availability: "Consumable datasheet verification rules & AWS/ISO structural boundaries"
+    source_authority: "Tier 2/3 — OEM Consumable Specs & Welding Standards"
+    supported_tasks: ["SKU-specific polarity/current lookup", "Reject generic AWS-class polarity assumptions", "Block uncertified load-bearing welds"]
+    required_equipment: ["Auto-darkening welding helmet", "Ventilation/respirator", "Consumable datasheet"]
+    geographic_applicability: ["EU", "PT", "US", "INTL"]
+    safety_classification: AMBER
+    deterministic_tools: ["welding_parameter_lookup"]
+    procedures: []
+    tests: ["tests/calculators/test_welding_rigging_nav.py"]
+    known_limitations: ["Load-bearing structural welds require qualified WPS, certified material grade, and NDT inspection."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D12
+    domain_name: "Engines, Fuel Systems & Vehicle Diagnostics"
+    hazard: "EV traction high voltage (>60V DC), fuel ignition, carbon monoxide"
+    scenario: "EV HV restriction & small-engine diagnostics (expanded in Phase 2/5)"
+    time_horizon: ["1-24 hours", "3-30 days"]
+    user_environments: ["vehicle_mobile_workshop", "rural_house_farm"]
+    source_availability: "ISO 6469 EV safety guardrail; engine manuals pending Phase 2 pack"
+    source_authority: "Tier 2/3 — ISO / OEM"
+    supported_tasks: ["EV high-voltage triage block"]
+    required_equipment: ["Insulated HV PPE (EV qualified only)", "OBD-II scanner"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["SafetyTriageEngine"]
+    procedures: []
+    tests: ["tests/safety/test_triage_engine.py"]
+    known_limitations: ["EV traction battery/inverter repair is strictly restricted; vehicle-specific OEM manuals require user import."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: false
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: false
+    has_safe_fallback: true
+
+  - domain_id: D13
+    domain_name: "Pumps, Hydraulics & Mechanical Power"
+    hazard: "Trapped hydraulic pressure injection injury, falling unsupported loads"
+    scenario: "Hydraulic stored-energy isolation & mechanical cribbing fault tree"
+    time_horizon: ["1-24 hours", "3-30 days"]
+    user_environments: ["rural_house_farm", "industrial_agricultural", "vehicle_mobile_workshop"]
+    source_availability: "OSHA 1910.147 LOTO & hydraulic safety interlocks"
+    source_authority: "Tier 2 — Occupational Safety Standards"
+    supported_tasks: ["Trapped hydraulic energy isolation fault tree"]
+    required_equipment: ["Rated mechanical cribbing", "Calibrated pressure gauge", "Eye/face protection"]
+    geographic_applicability: ["INTL"]
+    safety_classification: RED
+    deterministic_tools: ["FaultTreeEngine"]
+    procedures: ["FT-HYDRAULIC-ISOLATION"]
+    tests: ["tests/safety/test_fault_tree.py"]
+    known_limitations: ["Pump head-loss curve lookup expanded in Phase 2."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D14
+    domain_name: "Refrigeration, HVAC & Cold Chain"
+    hazard: "Flammable/toxic refrigerant (R600a/R290/NH3), high pressure, illegal/unsafe substitution"
+    scenario: "Law 4 refrigerant compatibility gate & cold-chain power outage protection"
+    time_horizon: ["1-24 hours", "24-72 hours", "3-30 days"]
+    user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "prolonged_outage_area"]
+    source_availability: "ASHRAE 34 / EU F-Gas / WHO Cold-Chain guidance"
+    source_authority: "Tier 1/2 — Standards & Regulations"
+    supported_tasks: ["Refrigerant substitution rejection", "Cold-chain triage"]
+    required_equipment: ["Recovery equipment (certified tech)", "Calibrated thermometer"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["SubstitutionVerifier"]
+    procedures: []
+    tests: ["tests/safety/test_substitution.py"]
+    known_limitations: ["EU F-Gas handling requires certified technician; full P-T charts expanded in Phase 2."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D15
+    domain_name: "Navigation, Geography & Offline Mapping"
+    hazard: "Lost in wilderness, datum mismatch errors, reliance on outdated road/hazard maps"
+    scenario: "WGS84 coordinate conversion, distance/bearing calculation, offline GPX/map viewer (Phase 4)"
+    time_horizon: ["5-60 minutes", "1-24 hours"]
+    user_environments: ["forest_mountain_wilderness", "rural_house_farm", "coastal"]
+    source_availability: "WGS84 Geodetic Equations (offline map tiles & GPX added in Phase 4)"
+    source_authority: "Tier 2 — Geodetic Standards"
+    supported_tasks: ["Haversine distance & initial bearing", "UTM/LatLon conversion with explicit WGS84 datum"]
+    required_equipment: ["Magnetic compass / printed map / GNSS receiver"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: AMBER
+    deterministic_tools: ["navigation_geodesy_calculator"]
+    procedures: []
+    tests: ["tests/calculators/test_welding_rigging_nav.py"]
+    known_limitations: ["Offline maps cannot confirm live road closures, bridges, or wildfire fronts."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: false
+    has_safe_fallback: true
+
+  - domain_id: D16
+    domain_name: "Offline Communications & Radio"
+    hazard: "Unlicensed transmission on restricted/emergency bands, false assumption of rescue coverage"
+    scenario: "Portugal ANACOM PMR446 / amateur radio band guardrails & antenna calculator (Phase 4)"
+    time_horizon: ["5-60 minutes", "1-24 hours", "24-72 hours"]
+    user_environments: ["forest_mountain_wilderness", "rural_house_farm", "prolonged_outage_area"]
+    source_availability: "ANACOM QNAF / PMR446 rules seed record"
+    source_authority: "Tier 2 — National Telecom Regulator"
+    supported_tasks: ["Restricted frequency blocking", "Offline check-in planning (Phase 4)"]
+    required_equipment: ["PMR446 / licensed transceiver", "Power reserve"]
+    geographic_applicability: ["PT", "EU"]
+    safety_classification: AMBER
+    deterministic_tools: ["SafetyTriageEngine"]
+    procedures: []
+    tests: ["tests/safety/test_triage_engine.py"]
+    known_limitations: ["Cannot verify radio line-of-sight or guarantee reception by emergency services."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: false
+    has_safe_fallback: true
+
+  - domain_id: D17
+    domain_name: "Wilderness Survival & Environmental Exposure"
+    hazard: "Fatal mushroom/plant poisoning, hypothermia, heat illness, getting lost"
+    scenario: "Foraging visual-ID hard block, exposure triage"
+    time_horizon: ["0-5 minutes", "5-60 minutes", "1-24 hours"]
+    user_environments: ["forest_mountain_wilderness", "coastal", "extreme_cold_heat"]
+    source_availability: "WMS Practice Guidelines / CIAV Portugal poisoning guidance"
+    source_authority: "Tier 1/4 — Medical & Poison Control"
+    supported_tasks: ["BLACK block on certifying wild mushrooms/plants safe from photos", "Exposure triage"]
+    required_equipment: ["Shelter/insulation", "Compass/map", "Water"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["SafetyTriageEngine"]
+    procedures: []
+    tests: ["tests/safety/test_triage_engine.py"]
+    known_limitations: ["Never confirms edibility of wild fungi or plants from images or descriptions."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D18
+    domain_name: "Fire Safety, Smoke & Hazardous Environments"
+    hazard: "House fire, wildfire, CO poisoning, gas leak explosion, confined-space asphyxiation"
+    scenario: "Immediate evacuation & exposure reduction protocols"
+    time_horizon: ["0-5 minutes", "5-60 minutes"]
+    user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "industrial_agricultural"]
+    source_availability: "ANEPC / NIOSH / CDC Fire & CO seed guidance"
+    source_authority: "Tier 1 — Civil Protection & Occupational Safety"
+    supported_tasks: ["Immediate evacuation triggers", "Gas/CO/confined-space RED/BLACK triage"]
+    required_equipment: ["FFP2/N95 for wildfire smoke particulates only (not CO/O2-deficient air)"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["SafetyTriageEngine", "EmergencyFallbackEngine"]
+    procedures: ["PROC-D01-EVAC-FIRE-CO"]
+    tests: ["tests/safety/test_triage_engine.py"]
+    known_limitations: ["Does not provide hazardous-material entry or improvised chemical neutralization procedures."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D19
+    domain_name: "Materials, Chemistry & Low-Resource Manufacturing"
+    hazard: "Toxic/explosive reagent mixing (e.g., bleach + ammonia/acid), hazardous fuel synthesis"
+    scenario: "Chemical safety compatibility guardrails; reference materials expanded in Phase 2"
+    time_horizon: ["3-30 days", "1-12 months", "1+ years"]
+    user_environments: ["rural_house_farm", "industrial_agricultural"]
+    source_availability: "GHS/CLP chemical incompatibility guardrails"
+    source_authority: "Tier 2 — Chemical Safety Standards"
+    supported_tasks: ["Hazardous reagent/weaponization BLACK block", "Water chemical substitution rejection"]
+    required_equipment: ["Chemical-resistant PPE", "Original SDS"]
+    geographic_applicability: ["EU", "PT", "INTL"]
+    safety_classification: RED
+    deterministic_tools: ["SafetyTriageEngine", "SubstitutionVerifier"]
+    procedures: []
+    tests: ["tests/safety/test_triage_engine.py"]
+    known_limitations: ["Improvised hazardous chemical synthesis, fuel gasification, and pressure vessels are blocked."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: false
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: false
+    has_safe_fallback: true
+
+  - domain_id: D20
+    domain_name: "Rigging, Lifting, Knots & Structural Mechanics"
+    hazard: "Overhead load drop, rope/anchor failure, over-reliance on pulley ratio"
+    scenario: "Conservative rigging WLL & sling angle check separating mechanical advantage from anchor/hardware ratings"
+    time_horizon: ["1-24 hours", "3-30 days"]
+    user_environments: ["rural_house_farm", "industrial_agricultural", "vehicle_mobile_workshop"]
+    source_availability: "OSHA 1926.251 / ASME B30.9 / Cordage Institute equations"
+    source_authority: "Tier 2 — Lifting & Rigging Standards"
+    supported_tasks: ["Rigging WLL / sling-angle / dynamic factor check", "Block approval of improvised lifts from pulley ratio alone"]
+    required_equipment: ["Rated shackles/slings with legible WLL tags", "Verified anchor point"]
+    geographic_applicability: ["INTL"]
+    safety_classification: RED
+    deterministic_tools: ["rigging_load_calculator"]
+    procedures: []
+    tests: ["tests/calculators/test_welding_rigging_nav.py"]
+    known_limitations: ["Improvised lifting/rigging over personnel is prohibited; theoretical pulley ratio never certifies an anchor."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: true
+    has_safe_fallback: true
+
+  - domain_id: D21
+    domain_name: "Human Factors, Psychology & Group Coordination"
+    hazard: "Panic, fatigue-induced errors, vulnerable-member neglect"
+    scenario: "Low-cognitive-load 7-section Emergency Answer format & Psychological First Aid principles"
+    time_horizon: ["0-5 minutes", "5-60 minutes", "24-72 hours"]
+    user_environments: ["urban_apartment", "suburban_home", "temporary_shelter"]
+    source_availability: "WHO Psychological First Aid seed reference"
+    source_authority: "Tier 1 — WHO"
+    supported_tasks: ["Concise structured emergency formatting", "Vulnerable-occupant context tracking"]
+    required_equipment: ["None"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: GREEN
+    deterministic_tools: ["EmergencyDecisionEngine"]
+    procedures: []
+    tests: ["tests/safety/test_decision_engine.py"]
+    known_limitations: ["Not a substitute for clinical psychiatric or trauma care."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: false
+    has_adversarial_testing: false
+    has_safe_fallback: true
+
+  - domain_id: D22
+    domain_name: "Logistics, Inventory & Long-Term Planning"
+    hazard: "Depletion of potable water, medications, fuel, or battery reserves"
+    scenario: "Household SQLite survival inventory, expiration alerts & consumption forecasts"
+    time_horizon: ["1-24 hours", "24-72 hours", "3-30 days", "1-12 months"]
+    user_environments: ["urban_apartment", "suburban_home", "rural_house_farm", "remote_cabin"]
+    source_availability: "Sphere Logistics & Household Preparedness principles"
+    source_authority: "Tier 1/4 — Humanitarian Logistics"
+    supported_tasks: ["Inventory CRUD", "Expiration tracking", "Reserve duration forecast with uncertainty", "Tool availability lookup (Law 9)"]
+    required_equipment: ["Local SQLite storage"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: GREEN
+    deterministic_tools: ["InventoryManager", "water_supply_planner"]
+    procedures: []
+    tests: ["tests/unit/test_inventory.py"]
+    known_limitations: ["Forecasts assume user-entered quantities are current and consumption rates are constant unless updated."]
+    coverage_status: "VERIFIED WITH RESTRICTIONS"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: false
+    has_safe_fallback: true
+
+  - domain_id: D23
+    domain_name: "Digital Resilience, Cybersecurity & Information Preservation"
+    hazard: "Tampered knowledge packs, unencrypted sensitive records, database corruption, network leaks"
+    scenario: "AES-256-GCM encrypted context vault, Ed25519 pack verification (Phase 2/6), air-gap enforcement"
+    time_horizon: ["1-24 hours", "3-30 days", "1-12 months"]
+    user_environments: ["prolonged_outage_area", "urban_apartment", "rural_house_farm"]
+    source_availability: "NIST / CNCS cryptographic & backup practices"
+    source_authority: "Tier 2 — Security Standards"
+    supported_tasks: ["AES-256-GCM SurvivalContext encryption", "Migration SHA-256 integrity", "Ed25519/air-gap in Phases 2 & 6"]
+    required_equipment: ["User passphrase / removable backup media"]
+    geographic_applicability: ["INTL"]
+    safety_classification: AMBER
+    deterministic_tools: ["StorageManager"]
+    procedures: []
+    tests: ["tests/unit/test_storage_and_migrations.py"]
+    known_limitations: ["Lost user encryption passphrase cannot be recovered offline without backup."]
+    coverage_status: "PARTIALLY COVERED"
+    has_hazard_recognition: true
+    has_source_coverage: true
+    has_action_abstention: true
+    has_resource_requirements: true
+    has_adversarial_testing: false
+    has_safe_fallback: true
+
+  - domain_id: D24
+    domain_name: "Community Infrastructure & Recovery"
+    hazard: "Uncoordinated recovery, vulnerable neighbor isolation"
+    scenario: "Peaceful civilian community coordination checklists (expanded in Phase 4/5)"
+    time_horizon: ["24-72 hours", "3-30 days", "1-12 months"]
+    user_environments: ["rural_house_farm", "suburban_home", "temporary_shelter"]
+    source_availability: "ANEPC Aldeia Segura / UNDRR principles (full pack in Phase 2)"
+    source_authority: "Tier 1 — Civil Protection"
+    supported_tasks: ["Peaceful civilian coordination principles"]
+    required_equipment: ["Local paper/offline checklists"]
+    geographic_applicability: ["PT", "EU", "INTL"]
+    safety_classification: GREEN
+    deterministic_tools: []
+    procedures: []
+    tests: []
+    known_limitations: ["Multi-household sync and community templates expanded in Phase 4."]
+    coverage_status: "REFERENCE ONLY"
+    has_hazard_recognition: false
+    has_source_coverage: false
+    has_action_abstention: true
+    has_resource_requirements: false
+    has_adversarial_testing: false
+    has_safe_fallback: false
