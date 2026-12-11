@@ -326,6 +326,26 @@ PT_APPLIED_TOOLS: dict[str, tuple[str, str, str]] = {
         "orçamento de ligação LoRa/Meshtastic, Zona de Fresnel e horizonte rádio",
         "informe região legal (`EU_868` em Portugal/UE — nunca `US_915`), distância (`km`), alturas das antenas (`m`), preset (`LONG_FAST`/`LONG_SLOW`) e tipo de terreno",
     ),
+    "construction_mortar_concrete_calculator": (
+        "Vou reparar uma parede tradicional de pedra de xisto/granito com 0,15 m³ de argamassa respirável. Quantos quilos de cal hidráulica NHL 3.5, areia e água devo preparar?",
+        "dosagem exata de betão, argamassa M5 e cal hidráulica NHL 3.5",
+        "indique o tipo de mistura (`historic_stone_lime_nhl35` para pedra/taipa, `masonry_brick_mortar_m5` ou `concrete_pad_c20_25` apoiado no solo) e o volume húmido (`m³`) — usando EPI alcalino pH 13 e cura húmida >=7 dias",
+    ),
+    "house_protection_hardening_planner": (
+        "Preciso erguer uma barreira contra cheia com 6 metros de comprimento para conter 0,50 m de água junto ao portão. Quantos sacos de areia, largura de base em pirâmide e lona plástica preciso?",
+        "dimensionamento de diques de cheia (W=3H), faixas contra incêndio DL 82/2021 e reforço físico passivo CPTED",
+        "selecione o modo (`flood_sandbag_dike`, `wildfire_defensible_audit` ou `passive_entry_cpted_audit`), preservando sempre saída de incêndio interior `< 5 s` sem chave e zero armadilhas",
+    ),
+    "machining_tap_drill_and_speed_calculator": (
+        "Preciso abrir uma rosca métrica M12 x 1,75 numa chapa de aço inoxidável 304. Qual o diâmetro exato da broca e a rotação RPM segura para não queimar a broca nem partir o macho?",
+        "diâmetro de broca para macho métrico ISO e velocidade RPM de furação",
+        "informe material (`mild_steel`, `stainless_304_316`, `cast_iron_gray`, `aluminum`), diâmetro nominal (`mm`) e passo (`mm`) — trabalhando sempre com peça presa no torno e SEM luvas junto ao mandril rotativo",
+    ),
+    "two_stroke_fuel_and_engine_diag_calculator": (
+        "Tenho 5 litros de gasolina fresca para a motosserra que pede mistura 1:50 (JASO-FD), e medi 82 psi de compressão a seco que subiu para 108 psi com óleo no cilindro. Quantos mL de óleo misturo e o que indica a compressão?",
+        "dosagem exata de óleo 2 tempos e diagnóstico diferencial de compressão de motor",
+        "forneça litros de gasolina (`L`), razão OEM (`1:50` a `1:25`), idade do combustível (`dias`) e leituras de compressão a seco/húmido (`psi`)",
+    ),
     "environmental_exposure_calculator": (
         "Está 39°C com 65% de humidade relativa enquanto trabalho na horta, ou -2°C com vento de 40 km/h à noite. Qual o nível de risco fisiológico?",
         "índice de stress térmico (calor/frio)",

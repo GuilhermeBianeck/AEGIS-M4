@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-12-community-recovery",
   "domain_group": "Logistics, Digital Resilience & Community Recovery",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:43:13Z",
+  "created_at": "2026-12-11T15:51:23Z",
   "files_sha256": {
-    "pack-12-community-recovery.db": "009d2f89d2ffea64e5435367d71128673988a8c0d9a25917da7b1070ce922dde",
+    "pack-12-community-recovery.db": "deb94ac6927af59f768db52592378cd8f7e334162709e221bc82a52661a906f7",
     "validation_report.json": "98ddb179b951368db8ca4f1eb7f096b6236a552d4b406f2b80c0bda6e0df3ee7"
   },
-  "manifest_sha256": "a1eb3e38f3ac31d63e7708fb906e452cf3cf213bb5e399861397a7503faecbf5",
-  "signature_ed25519": "xMyb+LkfftrM40agtV9My4ASwwk4jdayWGK+ufqlmO5ztRCviF3XBt2KskNk+uKnEFSh+R//wxNIccc9JfgdDA==",
+  "manifest_sha256": "4d2b637c5ce47d141735ff1cbcf7d8e1c4b272716a273747d33f7976c06b09c3",
+  "signature_ed25519": "NHtkyMiC5xpN8GG6JXitFtOx5cE97MeZ/KNHGr04HCxWwyG/1u2F3XD5mB8rMZIzqRQwPzquY/w1K3OmNW9CCg==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ANEPC-ALDEIA-SEGURA-PT",

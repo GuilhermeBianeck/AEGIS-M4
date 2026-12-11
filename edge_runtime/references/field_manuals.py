@@ -1,0 +1,970 @@
+"""Comprehensive 36-Guide Austere Trades, DIY, Welding, Mechanics, House Protection & Subsistence Compendium.
+
+Covers high-depth, step-by-step field procedures across 10 practical pillars:
+  1. Construction, Masonry, Concrete, Hydraulic Lime Mortar, Roofing & Carpentry (D03, D19, D20)
+  2. House Protection: Wildfire Hardening (PT DL 82/2021), Flood Dikes, Seismic & Passive CPTED Entry Defense (D03, D18, D01)
+  3. Plumbing, Wells, Rainwater Diverters, Hand-Pumps & Sanitation DIY (D02, D13)
+  4. Welding (SMAW, FCAW-S, MIG, TIG, Oxy-Fuel Brazing) & Non-Shop Metalworking (D11)
+  5. Mechanics: 4-Stroke, Diesel Air-Bleeding, 2-Stroke Chainsaws, Brakes/Cooling & AC Motors (D12, D13)
+  6. Subsistence Wildlife Sign/Tracking, Coastal/Freshwater Fishing, Field Dressing & Zoonosis Safety (D17, D04, D05, D06)
+  7. Firewood Seasoning, Iberian Wood BTU, Rocket Stoves & Extreme Cold/Heat Micro-Shelters (D03, D04, D18)
+  8. Heavy Textiles, Boot/Canvas Saddle-Stitching, Waterproofing & Tarp/Cordage Rigging (D19, D20, D17)
+  9. Austere Fracture Splinting (PMS Checks), Temporary Lost-Filling Dental Care & Fomite Hygiene (D07, D08, D02)
+ 10. Homestead Forge Tool-Steel Tempering & Fuel-Safe Sealants/Adhesives (D11, D19)
+
+Every guide enforces AEGIS Laws 1-10: verified source_doc_id, missing-tool Law-9 fallbacks,
+explicit non-weaponization / civilian safety boundaries, and non-bypassable stop conditions.
+"""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+from typing import Any
+
+from schemas.evidence.models import (
+    AtomicEvidenceRecord,
+    AtomicRecordType,
+    UncertaintyClass,
+    VerificationStatus,
+)
+
+
+@dataclass(frozen=True)
+class AustereFieldManual:
+    manual_id: str
+    pillar: str
+    domain_id: str
+    title_en: str
+    title_pt: str
+    safety_class: str  # GREEN | AMBER | RED
+    time_horizon: str
+    source_doc_id: str
+    source_section: str
+    required_tools_ideal: tuple[str, ...]
+    austere_tool_fallbacks: tuple[str, ...]
+    step_by_step_procedure: tuple[str, ...]
+    verification_checks: tuple[str, ...]
+    hard_stop_boundaries: tuple[str, ...]
+    keywords: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        for attr in (
+            "required_tools_ideal",
+            "austere_tool_fallbacks",
+            "step_by_step_procedure",
+            "verification_checks",
+            "hard_stop_boundaries",
+            "keywords",
+        ):
+            val = getattr(self, attr)
+            if isinstance(val, str):
+                object.__setattr__(self, attr, (val,))
+
+
+PILLAR_METADATA: dict[str, str] = {
+    "construction_masonry_carpentry": "Construction, Masonry, Concrete, Lime Mortar, Roofing & Carpentry",
+    "house_protection_hardening": "House Protection: Wildfire, Flood, Seismic & Passive Civilian Perimeter Hardening",
+    "plumbing_wells_sanitation": "Plumbing, Burst-Pipe Repair, Wells, Hand Pumps & Off-Grid Sanitation",
+    "welding_brazing_metalworking": "Welding (SMAW, FCAW-S, MIG, TIG, Brazing) & Non-Shop Metalworking",
+    "mechanics_engines_motors": "Mechanics: Diesel, 4-Stroke, 2-Stroke Chainsaws, Drivetrain & AC Motors",
+    "subsistence_wildlife_fishing": "Subsistence Wildlife Tracking, Fishing, Field Dressing & Zoonosis Prevention",
+    "heating_firewood_stoves": "Off-Grid Heating, Firewood Seasoning, Rocket Stoves & Passive Thermal Control",
+    "gear_textiles_cordage": "Footwear, Heavy Canvas, Waterproofing, Knots & Tarp Repair",
+    "austere_splinting_dental_hygiene": "Austere Fracture Immobilization, Temporary Dental & Vector/Fomite Hygiene",
+    "forge_tempering_adhesives": "Tool-Steel Heat Treating, Blacksmithing Basics & Sealant Compatibility",
+}
+
+
+FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
+    # ==========================================================================
+    # 1. CONSTRUCTION, MASONRY, CONCRETE, LIME MORTAR, ROOFING & CARPENTRY (5)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-CONST-01",
+        pillar="construction_masonry_carpentry",
+        domain_id="D03",
+        title_en="Concrete, Masonry Mortar & Traditional Hydraulic Lime (NHL 3.5) Mixes & Curing",
+        title_pt="Traços de Betão, Argamassa de Alvenaria e Cal Hidráulica (NHL 3.5) e Cura",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="FEMA-P2055-STRUCTURAL",
+        source_section="Masonry & Non-Structural Envelope Repair Principles",
+        required_tools_ideal=("10 L calibrated bucket", "Masonry trowel & mixing hoe", "Nitrile gloves + sealed chemical goggles (pH 12-13 alkali!)", "Clean sharp river sand & washed 10-20 mm gravel"),
+        austere_tool_fallbacks=("Use any uniform tin/pot for volume ratio batching (never shovel-count, which varies 40%!); mix on clean tarp by rolling corners back and forth if no wheelbarrow exists."),
+        step_by_step_procedure=(
+            "MATCH BINDER TO WALL TYPE FIRST: Never apply stiff pure Portland-cement mortar onto traditional Portuguese rubble-stone, adobe, taipa, or soft-brick walls — impermeable cement traps moisture and spalls the stone face off. Use Natural Hydraulic Lime NHL 3.5 at 1 part NHL 3.5 : 3 parts sharp well-graded sand by volume.",
+            "STANDARD BRICK/BLOCK LAYING MORTAR (Class M5): Batch 1 part Portland cement (CEM II 32.5) : 1 part hydrated lime : 6 parts clean masonry sand by volume for workable, crack-resistant joints.",
+            "NON-SPANNING SLAB / EQUIPMENT PAD CONCRETE (~C20/25): Batch 1 part cement : 2 parts sharp sand : 3 parts washed 10-20 mm gravel by volume. Keep Water-to-Cement mass ratio w/c <= 0.50–0.55 (approx. 0.45–0.50 L total water per 1 L dry cement, subtracting sand dampness) — soupy wet concrete loses >50% compressive strength and cracks!",
+            "WASH SEA/COASTAL SAND: Never use unwashed beach sand for reinforced concrete (chloride salts corrode steel rebar and expand/crack concrete). Maintain >=40-50 mm concrete cover over clean rust-brushed rebar.",
+            "CONSOLIDATE & MOIST-CURE 7-14 DAYS: Rod/tamp concrete thoroughly to expel air pockets. Cover fresh concrete/lime with wet burlap, plastic sheet, or damp straw within 2 hours of set and keep continuously damp for >=7 days (lime mortar: mist gently and shade from scorching sun/frost for 14 days so carbonation completes without shrinkage).",
+        ),
+        verification_checks=("Slump check without cone: squeezed handful holds shape cleanly without free water dripping through fingers.", "After 7 days moist cure, surface resists fingernail scratching without chalky dusting."),
+        hard_stop_boundaries=("Wet cement/lime is pH 12.5-13.5 caustic alkali — wash skin contact immediately with clean water (causes painless deep 3rd-degree chemical burns inside boots/gloves!).", "NEVER cast unengineered suspended overhead concrete slabs, balconies, or seismic columns without licensed structural engineering calculations."),
+        keywords=("concrete", "betão", "mortar", "argamassa", "lime", "cal hidráulica", "masonry", "alvenaria", "cimento", "rebar"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-CONST-02",
+        pillar="construction_masonry_carpentry",
+        domain_id="D03",
+        title_en="Storm-Damaged Roof Tarping, Wind-Batten Anchoring & Flashing Leak Repair",
+        title_pt="Cobertura de Telhado Danificado com Lona, Ripas Anti-Vento e Reparação de Rufos",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="FEMA-P2064-SHELTER-THERMAL",
+        source_section="Emergency Weatherproofing & Roof Envelope Protection",
+        required_tools_ideal=("Heavy UV-stabilized tarp (>=170-200 g/m²)", "25x50 mm timber furring battens", "60-75 mm washer-head screws or ringed nails", "Fall-arrest harness & anchored roof rope"),
+        austere_tool_fallbacks=("If tarp grommets tear or are absent, NEVER nail directly through single-layer tarp plastic — wrap tarp edge 3 turns around a timber lath/batten ('candy-cane roll') and screw through the wood batten into solid rafters/sheathing, OR tie pebble-hitch sheet bends over smooth round stones wrapped inside the tarp corners."),
+        step_by_step_procedure=(
+            "WAIT FOR WIND/LIGHTNING CESSATION & INSPECT RAFTERS FROM BELOW FIRST: Before climbing, inspect attic/ceiling from inside with a flashlight. If ridge beam sags, trusses are cracked, or wet plaster ceiling is bowing, DO NOT step onto roof or stand under bulging ceiling (poke a drainage hole from the side with a long pole into a bucket to prevent sudden plaster collapse).",
+            "OVERLAP THE RIDGE (WATER FLOWS DOWNHILL): Always run the top edge of the emergency tarp >=60 cm UP AND OVER the roof ridge peak onto the windward/opposite slope so wind-driven rain cannot blow underneath the top seam. If below the peak, slide the top tarp edge UNDER intact upper ceramic/slate tiles.",
+            "ROLL-AND-BATTEN PERIMETER ANCHORING: Wrap all four tarp edges tightly 2-3 turns around 25x50 mm wood battens and screw battens every 40 cm into solid rafters/decking so storm gusts cannot balloon and shred the tarp.",
+            "CHIMNEY & WALL FLASHING LEAKS: Clean loose moss/dust dry, tuck lead/aluminum step-flashing >=25 mm into mortar reglet joint (never rely on surface caulk smeared over wet brick), wedge with lead wool/folded sheet clips, and seal with polyurethane or butyl roofing mastic (avoid cheap indoor acrylic caulk outdoors).",
+        ),
+        verification_checks=("Zero loose tarp belly able to flap in gusts; top edge sits over ridge or tucked under sound upper course of tiles."),
+        hard_stop_boundaries=("NEVER climb onto wet ceramic/slate roofs during active gusts >35 km/h, lightning, ice, or without fall restraint — roof falls during storm repairs are a leading post-disaster fatality.", "Keep >=3 m away from overhead electrical service drops."),
+        keywords=("roof", "telhado", "tarp", "lona", "leak", "infiltração", "flashing", "rufo", "tiles", "telhas", "batten"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-CONST-03",
+        pillar="construction_masonry_carpentry",
+        domain_id="D20",
+        title_en="Timber Framing, Sistering Cracked Joists & Emergency Vertical Post Shoring Boundaries",
+        title_pt="Carpintaria Estrutural, Reforço Lateral de Vigas e Limites de Escoramento Vertical",
+        safety_class="RED",
+        time_horizon="24-72 hours",
+        source_doc_id="USARMY-FM5-125-RIGGING",
+        source_section="Timber Framing, Lashing & Load Path Distribution",
+        required_tools_ideal=("Structural softwood/hardwood posts (>=100x100 mm)", "50x200 mm header & sole plates", "Opposing hardwood folding wedges", "M12 structural bolts with wide washers / 90 mm structural nails", "Spirit level / plumb bob"),
+        austere_tool_fallbacks=("Improvise a dead-accurate plumb line from 2 m of cord and any centered nut/stone; cut opposing 1:6 taper wedges with a handsaw to snug vertical shores without jacking shock."),
+        step_by_step_procedure=(
+            "DISTINGUISH MINOR JOIST CRACK vs. BUILDING COLLAPSE HAZARD: Do NOT attempt amateur interior shoring on multi-story concrete/unreinforced masonry buildings with sheared columns, out-of-plumb load walls, or active aftershocks — evacuate and mark RED [FEMA-P2055-STRUCTURAL].",
+            "SISTERING A SAGGING/SPLIT FLOOR OR ROOF JOIST (Single-Span Timber): Support load gently from below onto a wide sole plate (never jack rapidly >3 mm/day on old structures). Cut a full-depth replacement timber matching the original joist depth extending >=90 cm past each side of the crack (ideally bearing onto end walls/beams). Clamp flush and fasten in a staggered W-pattern every 30 cm using structural screws/nails or M10/M12 through-bolts with 50 mm square washers (keep holes >=50 mm from top/bottom tension/compression edges!).",
+            "VERTICAL DEAD-SHORE POST GEOMETRY (Temporary Shed/Porch Beam Support): Always use 4 components along a continuous plumb load path to solid ground: (1) Continuous bottom Sole Plate (>=50 mm thick, >=300 mm wide) on firm ground/bearing wall; (2) Opposing pair of 1:6 hardwood wedges tapped evenly from both sides simultaneously; (3) Plumb vertical post with slenderness ratio L/d <= 25 (e.g., 100x100 mm post max 2.5 m height) braced diagonally in both axes; (4) Top Header Beam distributing load + nailed cleats locking post top and bottom.",
+        ),
+        verification_checks=("Plumb bob confirms vertical post deviation <5 mm per 2 m height; opposing wedges driven equally and locked with side cleats."),
+        hard_stop_boundaries=("NEVER place a point-load jack or vertical post directly onto hollow tile floors, unsupported mid-span floorboards, or saturated mud without a continuous load-spreading sole plate.", "NEVER notch the middle 1/3 bottom tension edge of any horizontal timber joist."),
+        keywords=("framing", "joist", "viga", "sistering", "shoring", "escoramento", "carpentry", "carpintaria", "timber", "madeira"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-CONST-04",
+        pillar="construction_masonry_carpentry",
+        domain_id="D03",
+        title_en="Foundation French-Drain Trenching, Ground Grading & Rising-Damp Control",
+        title_pt="Drenagem Perimetral (Dreno Francês), Escoamento Superficial e Controlo de Humidade",
+        safety_class="AMBER",
+        time_horizon="1-12 months",
+        source_doc_id="FEMA-READY-FLOOD-2020",
+        source_section="Site Drainage & Foundation Water Management",
+        required_tools_ideal=("Spade & pickaxe", "Non-woven geotextile filter fabric", "100 mm perforated drainage pipe (holes facing DOWN!)", "Washed 16-32 mm drainage gravel", "String line + line level"),
+        austere_tool_fallbacks=("Check 1-2% downhill trench slope without a laser using a transparent garden hose filled with bubble-free water ('water level' — equal meniscus height over 20 m to 1 mm accuracy!) and build a traditional stone-culvert / coarse-gravel blind French drain wrapped in permeable synthetic sack cloth if perforated PVC is unavailable."),
+        step_by_step_procedure=(
+            "SURFACE GRADING FIRST (80% OF WATER CONTROL): Re-grade compacted soil around exterior walls to slope away at >=5% (15 cm drop over the first 3 m) and extend roof downspout outlets >=2-3 m downhill away from footings.",
+            "NEVER EXCAVATE BELOW FOOTING BEARING PLANE: Dig perimeter interceptor trench >=40-60 cm away from shallow wall footings so you never undermine the 45° soil load-bearing cone beneath the wall! Maintain continuous 1% to 2% downhill fall (1-2 cm drop per meter) to a free daylight outlet.",
+            "GEOTEXTILE + GRAVEL + HOLES-DOWN PIPE: Line clean trench with non-woven geotextile (prevents clay silt clogging gravel in 1 winter), lay 5 cm washed 16-32 mm gravel bed, set perforated rigid pipe with perforation holes at 4 o'clock and 8 o'clock FACING DOWN (hydrostatic water enters from bottom as water table rises into gravel!), surround with 15-20 cm washed gravel, fold geotextile over top like a burrito, and cap surface.",
+        ),
+        verification_checks=("Pour 20 L test bucket at high-end cleanout and verify prompt clear outflow at lower daylight exit with rodent mesh installed."),
+        hard_stop_boundaries=("TRENCH COLLAPSE LETHALITY: NEVER enter an unshored vertical trench deeper than 1.2 m (4 ft) — 1 m³ of wet clay weighs ~1,900 kg and suffocates instantly.", "Locate buried electrical cables, gas, and water lines before digging."),
+        keywords=("drainage", "drenagem", "french drain", "foundation", "fundação", "moisture", "humidade", "grading", "trench"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-CONST-05",
+        pillar="construction_masonry_carpentry",
+        domain_id="D11",
+        title_en="Hand-Tool Woodworking Joinery & Chisel/Plane/Knife/Axe Blade Sharpening",
+        title_pt="Ligações em Madeira com Ferramentas Manuais e Afiação de Formões, Facas e Machados",
+        safety_class="GREEN",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+        source_section="Fieldcraft Tools, Edge Maintenance & Shelter Joinery",
+        required_tools_ideal=("400 / 1000 / 3000 grit sharpening stone or wet/dry SiC sandpaper on flat float glass", "Light mineral oil or soapy water", "Leather strop", "Try square & marking knife"),
+        austere_tool_fallbacks=("Wet-and-dry automotive silicon-carbide sandpaper glued/wetted flat onto thick window glass or flat granite tile ('Scary Sharp'), ceramic bottom ring of an unglazed porcelain mug for fine honing, and an old leather belt rubbed with green chromium compound or fine wood ash for stropping.",),
+        step_by_step_procedure=(
+            "DULL TOOLS CAUSE SEVERE SLIP LACERATIONS: Always clamp the workpiece in a vise, hold-down notch, or bench hook — NEVER hold small wood blocks in your palm toward a chisel edge! Keep BOTH hands behind the chisel bevel.",
+            "FLATTEN THE BACK FIRST (Chisels & Plane Irons): Lay the flat back (non-beveled face) completely flat (0°) on coarse/medium grit until a continuous mirror band appears right across the cutting edge — a pitted back can never take a keen edge.",
+            "HONING BEVEL ANGLES: Wood chisels & hand-plane irons = 25° primary bevel + 30° micro-bevel (~2 coin thicknesses lift at spine of a 50 mm blade projection); outdoor bushcraft/utility knives = 20° per side; felling/splitting axes = convex 25–30° total edge (file *away* from or with gloved guard along immobilized axe bit).",
+            "RAISE & REMOVE THE WIRE BURR: Hone primary/micro bevel with consistent locked wrist angle until a uniform microscopic wire burr is felt all along the opposite side with thumb pad dragging *off* the edge; alternate light flat back/bevel strokes on fine stone + leather strop until burr detaches cleanly.",
+            "STRONG LOW-TECH JOINERY: Use half-lap joints (cut each timber to exact 50% thickness with saw kerfs every 6 mm + pare flat with chisel) glued + pegged/screwed for rigid frames, racks, doors, and workbench legs.",
+        ),
+        verification_checks=("Edge slices thin paper or shaves end-grain softwood cleanly without crushing fibers or reflecting white light along apex."),
+        hard_stop_boundaries=("Never overheat carbon-steel tool edges blue/purple (>250°C) on a dry high-speed bench grinder — destroys martensite temper permanently (dip in water every 2 seconds if power grinding)."),
+        keywords=("sharpening", "afiar", "chisel", "formão", "axe", "machado", "knife", "faca", "woodworking", "half-lap", "joinery"),
+    ),
+
+    # ==========================================================================
+    # 2. HOUSE PROTECTION: WILDFIRE, FLOOD, SEISMIC & PASSIVE CPTED HARDENING (4)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-PROT-01",
+        pillar="house_protection_hardening",
+        domain_id="D18",
+        title_en="Wildfire House Hardening: Ember Defense, Zone 0 (0-1.5 m) & Portugal DL 82/2021 Fuel Strips",
+        title_pt="Proteção da Casa contra Incêndios Rurais: Defesa contra Faúlhas, Zona 0 e Faixas DL 82/2021",
+        safety_class="RED",
+        time_horizon="3-30 days",
+        source_doc_id="ANEPC-ALDEIA-SEGURA-PT",
+        source_section="Aldeia Segura / Pessoas Seguras & DL 82/2021 Fuel Management",
+        required_tools_ideal=("3 mm (1/8 in) woven galvanized/stainless wire mesh", "Metal gutter scoop & pruning saw", "Independent petrol/gravity water pump + metal/canvas hose (electric pumps fail in blackouts!)"),
+        austere_tool_fallbacks=("Plug roof downspouts temporarily with wet rags wrapped in plastic only AFTER clearing all dry leaves (if metal gutters are safe), move all doormats/gas cylinders/firewood >=10 m away, and stage metal buckets + wet cotton mops inside every room for indoor spot-ember watch if trapped."),
+        step_by_step_procedure=(
+            "90% OF HOUSES IGNITE FROM WIND-BLOWN EMBERS (1–3 km ahead of flames), NOT DIRECT FLAME FRONT: Screen EVERY attic, soffit, crawlspace, and chimney vent with non-combustible <=3 mm (1/8 in) metal wire mesh (never plastic/fiberglass mosquito screen, which melts instantly!).",
+            "ENFORCE ZONE 0 (0 to 1.5 m around walls): Zero combustible mulch, dry leaves, stacked firewood, wooden pallets, broom, or gas bottles touching exterior walls or under decks; replace with gravel, stone pavers, or bare mineral soil. Clear 100% of pine needles/eucalyptus leaves from roof valleys and gutters.",
+            "ENFORCE PORTUGAL DL 82/2021 FUEL-MANAGEMENT STRIP (50 m around isolated rural dwellings; 100 m around settlements): Prune lower tree branches up to 4 m height (or 50% of tree height if <8 m tall), maintain >=4 m horizontal crown separation (>=10 m for pine/eucalyptus!), and cut dry surface brush/grass.",
+            "PRE-EVACUATION HOUSE SEALING CHECKLIST (when smoke approaches): Evacuate early on ANEPC alert! Before departing: close all windows, shutters (interior curtains REMOVED from sunny glass as radiant heat ignites curtains through intact single-pane glass!), shut main gas cylinder/valve, leave exterior lights ON for firefighters, and unlock exterior perimeter gate.",
+        ),
+        verification_checks=("No gap >3 mm into attic/roof tile eaves; zero firewood or LPG cylinders within 10 m of structure; evacuation go-bags staged facing road."),
+        hard_stop_boundaries=("NEVER stay behind to 'defend a house with a garden hose' against an active crown wildfire — radiant heat kills long before flames arrive, and municipal water pressure/electricity routinely drops to ZERO during wildfires."),
+        keywords=("wildfire", "incêndio", "house protection", "proteger casa", "embers", "faúlhas", "defensible space", "aldeia segura", "gutter"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-PROT-02",
+        pillar="house_protection_hardening",
+        domain_id="D03",
+        title_en="Flood House Protection: Sandbag Pyramid Dike Geometry, Sewage Backflow & Utility Isolation",
+        title_pt="Proteção contra Cheias: Geometria de Dique com Sacos de Areia, Retorno de Esgotos e Corte Elétrico",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="FEMA-READY-FLOOD-2020",
+        source_section="Flood Barrier Construction & Submerged Electrical Hazard Rules",
+        required_tools_ideal=("Woven polypropylene/burlap sandbags (fill only 1/2 to 2/3 full!)", "Coarse sand", "Heavy 0.15-0.20 mm polyethylene plastic sheeting", "Rubber boots + gloves", "Check valves / inflatable drain plugs"),
+        austere_tool_fallbacks=("Heavy double-bagged woven feed/fertilizer/pillow sacks filled 60% with sandy soil (never pure expanding clay or coarse round river cobbles) tamped flat by foot over heavy plastic tarps."),
+        step_by_step_procedure=(
+            "PYRAMID BASE-TO-HEIGHT RULE (W = 3 x H): Never stack sandbags in a single vertical column — hydrostatic water pressure pushes vertical stacks over! For any dike >30 cm high, build base width = 3x target water height (e.g., 0.6 m high barrier requires 1.8 m wide base = ~3 bags wide at bottom tapering to 1 bag at crest). Maximum safe unbuttressed sandbag height is 1.2 m.",
+            "HALF-FULL + BRICK-BOND OVERLAP: Fill bags only 1/2 to 2/3 full (~15-18 kg) and DO NOT tie the necks — fold the unfilled neck flap UNDER the bag facing against water flow, lay bags lengthwise parallel to flow (crosswise layers alternated in tall dikes), stagger seams like brickwork, and stomp every bag flat to eliminate voids.",
+            "PLASTIC WATERPROOF MEMBRANE: Lay continuous polyethylene sheeting on the wet/water side anchored under the bottom exterior row of bags and draped up over the crest (never wrap plastic completely around both sides, or bags slide off each other!).",
+            "STOP SEWAGE BACKFLOW THROUGH TOILETS & FLOOR DRAINS: Flooded street sewers pressurize backward into ground-floor toilets and shower drains! Close backwater valve if installed, or wrap rubber ball/heavy rag in plastic bag wedged firmly into toilet trap/floor drain and brace from above with weighted board + sandbags.",
+        ),
+        verification_checks=("Base width >= 3x barrier height; bag necks tucked under and seams staggered; ground-floor breakers shut OFF from dry position BEFORE water enters."),
+        hard_stop_boundaries=("LETHAL ELECTROCUTION STOP: NEVER step into a flooded basement or room containing submerged outlets, appliances, battery banks, or breaker panels — even if municipal grid is out, solar PV / inverters / batteries energize water!", "Do NOT pump out a flooded basement rapidly while outside ground is still saturated (external hydrostatic soil pressure collapses basement walls inward!)."),
+        keywords=("flood", "cheia", "inundação", "sandbag", "sacos de areia", "backflow", "esgoto", "dike", "basement", "house protection"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-PROT-03",
+        pillar="house_protection_hardening",
+        domain_id="D03",
+        title_en="Lawful Civilian Passive Entry & Perimeter Hardening (CPTED) with Mandatory Fire-Egress Safety",
+        title_pt="Reforço Físico Passivo Civil de Portas, Janelas e Perímetro (CPTED) com Saída de Incêndio Garantida",
+        safety_class="RED",
+        time_horizon="3-30 days",
+        source_doc_id="FEMA-P2064-ARE-YOU-READY",
+        source_section="Civilian Shelter Security, Egress & Hazard Prevention",
+        required_tools_ideal=("75-90 mm hardened wood screws (replace 12 mm factory strike screws!)", "Heavy steel strike plate / hinge-bolt pins", "EN 1303 anti-snap / anti-bump cylinder with interior thumb-turn", "200-300 micron security window laminate film", "Solar PIR motion floodlights"),
+        austere_tool_fallbacks=("Cut a snug removable hardwood charley-bar dowel for sliding patio doors/windows, reinforce thin hollow doors with 18 mm structural plywood screwed across interior face, and plant thorny native perimeter shrubs (hawthorn, blackberry, pyracantha, gorse) beneath ground-floor windows."),
+        step_by_step_procedure=(
+            "FIX THE #1 DOOR FAILURE POINT (JAMB SPLITTING): 85% of forced doors fail because factory deadbolt strike plates use 12-18 mm screws anchored only into soft decorative door trim! Pre-drill and replace all strike-plate and hinge screws with 75-90 mm (3–3.5 in) structural screws reaching deep into the structural king stud / masonry anchor, and fit a long multi-screw heavy-gauge steel box strike.",
+            "OUTWARD-SWINGING DOOR HINGE PINS & CYLINDER FLUSH FIT: If exterior hinges face outward, install hinge security dog-bolts so removing hinge pins still locks the door leaf into the frame. Ensure Euro-profile lock cylinders do NOT protrude >2 mm past exterior escutcheon plate (exposed cylinders snap in seconds with pliers).",
+            "GLAZING & VISIBILITY (CPTED): Apply clear multi-ply safety/security film anchored under window glazing beads to delay glass shatter from storm debris or impact; trim hiding spots around entryways while keeping solar PIR motion lights high (>=2.7 m) out of arm's reach; store ladders and pry tools locked indoors.",
+            "MANDATORY FIRE-EGRESS INTERLOCK: Every occupied sleeping house MUST retain single-motion tool-free interior egress (thumb-turn deadbolts or quick-release interior bar known to all occupants — NEVER padlock or double-key-lock doors where keys can be lost in thick smoke at 3 AM!).",
+        ),
+        verification_checks=("All household members (including children/elderly) can open primary and secondary fire exits blindfolded in <5 seconds from inside without hunting for a key."),
+        hard_stop_boundaries=("STRICT CIVILIAN LEGAL & SAFETY PROHIBITION: NEVER construct booby-traps, spring-guns, electrified doors/fences, punji pits, or concealed lethal hazards — they are strictly illegal criminal offenses and routinely kill/maim family members, children, and firefighters/EMS responders.", "Never barricade all windows/doors permanently without rapid interior fire-escape release."),
+        keywords=("house protection", "home security", "door", "porta", "fechadura", "lock", "window", "janela", "perimeter", "cpted", "hardening"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-PROT-04",
+        pillar="house_protection_hardening",
+        domain_id="D01",
+        title_en="Seismic House Proofing: Anchoring Heavy Cabinets, Water Heaters & Gas/Utility Shutoff Rules",
+        title_pt="Prevenção Sísmica Doméstica: Fixação de Armários, Termoacumuladores e Regras de Corte de Gás",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="ANEPC-PT-EMERG-2024",
+        source_section="Seismic Preparedness & Non-Structural Hazard Mitigation",
+        required_tools_ideal=("Steel L-brackets + M8 masonry sleeve anchors / wood lag screws", "2x galvanized steel seismic straps for domestic hot-water cylinder", "Braided flexible gas & water appliance connectors", "Dedicated crescent wrench zip-tied near gas meter"),
+        austere_tool_fallbacks=("Move all heavy glass/tools/cast-iron cookware to floor-level cabinets immediately, move beds away from windows/mirrors/tall wardrobes, and fit simple cup-hooks + closed eye-latches or Wooden lip strips on pantry shelves so canned food & glass water jars survive tremors."),
+        step_by_step_procedure=(
+            "SECURE THE DOMESTIC WATER HEATER (EMERGENCY POTABLE RESERVE!): Toppling of a 100-200 L water heater breaks gas/water pipes AND destroys 100+ liters of clean emergency drinking water! Strap both the top 1/3 and bottom 1/3 of the tank tightly around its circumference to structural wall studs or masonry anchors using heavy perforated steel strapping, and verify flexible braided water/gas pigtails.",
+            "ANCHOR TALL FURNITURE & LPG BOTTLES: Anchor bookcases, wardrobes, battery racks, and upright LPG gas cylinders at top into wall studs or solid masonry (never drywall plastic plugs alone!). Secure cabinet doors with positive mechanical latches.",
+            "GAS SHUTOFF RULE AFTER AN EARTHQUAKE: Shut off the main gas valve (quarter-turn perpendicular to pipe) ONLY if you smell gas (rotten-egg mercaptan), hear hissing, see a spinning gas-meter dial with appliances off, or observe major building damage — once main natural gas is shut off, ONLY a qualified technician may turn it back on after pressure-testing lines!",
+        ),
+        verification_checks=("Water heater strapped top & bottom without slack; zero heavy objects hung above beds or cribs; wrench staged at exterior utility box."),
+        hard_stop_boundaries=("If you smell gas after a quake, DO NOT flip electrical light switches ON or OFF, do not strike matches, and evacuate immediately before calling 112."),
+        keywords=("earthquake", "sismo", "terramoto", "seismic", "anchoring", "water heater", "gas shutoff", "furniture", "house protection"),
+    ),
+
+    # ==========================================================================
+    # 3. PLUMBING, WELLS, RAINWATER & OFF-GRID SANITATION DIY (4)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-PLUMB-01",
+        pillar="plumbing_wells_sanitation",
+        domain_id="D13",
+        title_en="Emergency Burst-Pipe Clamping, PEX/Compression Splicing & PVC Solvent Welding",
+        title_pt="Reparação de Fuga/Rutura de Canalização: Abraçadeira de Emergência, União de Compressão e Soldadura PVC",
+        safety_class="AMBER",
+        time_horizon="5-60 minutes",
+        source_doc_id="WHO-WEDC-WASH-TN01-15",
+        source_section="Emergency Pipework Repair & Distribution Integrity",
+        required_tools_ideal=("Pipe cutter / fine hacksaw + deburring knife", "EPDM rubber sheet + 2 stainless worm-gear hose clamps", "Brass compression union or PEX crimp coupling", "PVC cleaner/primer + fresh PVC solvent cement", "PTFE thread seal tape"),
+        austere_tool_fallbacks=("Emergency zero-fitting pinhole clamp: slice open a clean bicycle inner tube or thick rubber garden hose (>=25 mm longer than crack on both sides), wrap tightly over sanded pipe, and cinch firmly with 2-3 stainless hose clamps OR twisted galvanized fencing wire tightened Spanish-windlass style (for cold low-pressure water lines only!)."),
+        step_by_step_procedure=(
+            "SHUT OFF MAIN VALVE & DEPRESSURIZE FIRST: Close main stopcock (clockwise), verify zero nearby wet electrical outlets/cables, and open the lowest cold+hot taps to drain standing head pressure.",
+            "BRASS COMPRESSION COUPLING (Works Wet on Copper, PEX with internal stiffener insert, & Multi-layer Pipe — Zero Torch Needed!): Cut out burst section square (90°), deburr inside & outside cleanly, slide nut then brass/nylon olive (ferrule) onto pipe (**CRITICAL: on plastic/PEX/multilayer pipe you MUST insert the internal metal support sleeve or the pipe collapses and blows out!**). Do NOT wrap PTFE tape on compression threads — sealing happens between olive and cone! Hand-tighten + 3/4 to 1.25 wrench turns.",
+            "RIGID PVC SOLVENT WELDING (Must Be Dry!): Cut square, chamfer outer edge 15° (prevents scraping glue off inside socket!), clean/prime both pipe end and socket, apply uniform coat of non-expired PVC cement to pipe and thin coat inside socket, push all the way to bottom with a 1/4-turn twist, and HOLD FIRMLY 30 SECONDS so hydraulic taper doesn't push pipe back out. Wait >=2 hours (>=12-24 h in cold <10°C weather) before full pressure test.",
+            "THREADED TAPERED FITTINGS (BSP/NPT): Wrap 4-6 turns of PTFE tape CLOCKWISE when looking directly at the male thread end so screwing the female fitting on tightens rather than unravels the tape.",
+        ),
+        verification_checks=("Re-pressurize slowly with air bled at highest tap; wipe joint bone-dry with tissue paper and inspect after 15 minutes and 2 hours for zero weeping."),
+        hard_stop_boundaries=("NEVER use lead-containing electronics solder (`60/40 Sn/Pb`) on potable drinking-water copper pipes (severe lead poisoning — potable soldering requires lead-free `Sn-Cu/Ag` solder!).", "NEVER use unrated thin white drain PVC for pressurized mains water or compressed air (compressed air shatters PVC into lethal shrapnel!)."),
+        keywords=("plumbing", "canalização", "pipe", "cano", "leak", "fuga", "pvc", "pex", "compression", "ptfe"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-PLUMB-02",
+        pillar="plumbing_wells_sanitation",
+        domain_id="D02",
+        title_en="DIY Rainwater Harvesting: Safe Roof Screening & Floating-Ball First-Flush Diverter Build",
+        title_pt="Construção de Sistema de Captação de Chuva e Desviador Automático First-Flush",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="WHO-HWTS-SODIS-BIOSAND-2011",
+        source_section="Rainwater Collection Pre-Filtration & Storage Hygiene",
+        required_tools_ideal=("75-110 mm food-safe PVC pipe, sanitary T-junction, end-cap & small 3 mm weep-drain valve", "Lightweight hollow plastic ball slightly larger than upper seat reducer", "1 mm stainless insect/leaf screen", "Opaque light-proof cistern"),
+        austere_tool_fallbacks=("Manual swing-pipe diverter: route downspout through a loosely pivoted elbow into a waste barrel for the first 15-20 minutes of rain (`1-2 L per m²` of roof area) until runoff runs crystal clear, then pivot spout into clean covered cistern."),
+        step_by_step_procedure=(
+            "VERIFY SAFE ROOF SURFACE FIRST: Collect drinking rainwater ONLY from galvanized/painted non-lead steel, clean ceramic clay tile, or slate roofs. NEVER collect drinking water from old asbestos-cement (*fibrocimento*), tar/bitumen felt, lead flashing, or copper/CCA-treated shingle roofs.",
+            "INSTALL LEAF-EATER 1 MM MESH AT GUTTER OUTLET: Mount an angled 45° self-shedding 1 mm stainless mesh screen beneath the gutter drop so leaves/twigs bounce off while water falls through.",
+            "BUILD FLOATING-BALL FIRST-FLUSH CHAMBER (`1–2 L` capacity per `1 m²` of roof): Below the leaf screen, install a vertical T-junction leading straight down into a vertical capped 110 mm PVC standpipe sized to hold the dirty first-flush volume (1 m of 110 mm pipe holds ~8.5 L). Place a floating hollow plastic ball inside the chamber below a tapered reducer ring at the top of the T: dirty bird-droppings/dust wash straight down into the vertical chamber; as it fills, the ball floats up and seals against the reducer seat, diverting clean subsequent rain horizontally into the cistern!",
+            "OPAQUE STORAGE & MOSQUITO PROOFING: Fit a tiny pinhole slow-drip valve + cleanout cap at bottom of the diverter pipe so it resets automatically between storms; keep cistern 100% opaque (blocks algae) with 1 mm mosquito mesh on every vent/overflow, and still boil/chlorinate/SODIS before drinking!",
+        ),
+        verification_checks=("Floating ball seats cleanly when standpipe fills; zero sunlight penetrates storage tank; overflow vented with intact 1 mm insect mesh."),
+        hard_stop_boundaries=("Rainwater off roofs ALWAYS contains bird/rodent fecal pathogens (Salmonella, Campylobacter, Giardia) — first-flush reduces sediment/load, NOT need for boiling/chlorination/SODIS before drinking!"),
+        keywords=("rainwater", "água da chuva", "first flush", "cistern", "cisterna", "gutter", "caleira", "plumbing"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-PLUMB-03",
+        pillar="plumbing_wells_sanitation",
+        domain_id="D13",
+        title_en="Hand/Pitcher Pump Leather Cup-Seal Restoration, Priming & Well-Head Protection",
+        title_pt="Restauro de Êmbolo de Couro de Bomba Manual, Ferragem e Proteção Sanitária do Poço",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="WHO-TN-WASH-2013",
+        source_section="TN 01-03 Cleaning & Rehabilitating Dug Wells and Boreholes",
+        required_tools_ideal=("Vegetable-tanned cowhide leather (3-4 mm thick) or spare nitrile pump cup", "Food-grade oil / beeswax / tallow", "Wrenches + safety rope clamped to drop-pipe!"),
+        austere_tool_fallbacks=("Form a replacement cup-leather from 3.5 mm vegetable-tanned leather belt/boot-upper: soak in lukewarm clean water 30 minutes until pliable, press smoothly into a tin/pipe mold matching cylinder bore diameter clamped around a slightly smaller wooden plug, let dry 12 hours, trim center hole & rim, and condition lightly with edible olive oil/tallow (NEVER toxic chrome-tanned shoe leather or motor oil!)."),
+        step_by_step_procedure=(
+            "DIAGNOSE HAND-PUMP LOSS OF PRIME: (1) If handle moves with zero resistance and water poured in top runs straight down out of cylinder -> lower check/foot valve is stuck open with grit; (2) If cylinder holds prime water when still, but pumping lifts nothing -> piston cup-leather seal is dried/shrunk or worn.",
+            "NEVER PRIME WITH CONTAMINATED DITCH WATER: Always keep 2 L of boiled/chlorinated potable water reserved beside a pitcher pump for priming — priming with dirty pond water contaminates the entire well column!",
+            "SUCTION DEPTH PHYSICAL LIMIT (~7-8 m at sea level): Atmospheric pressure can NEVER suck water higher than ~7.5-8.5 m vertical lift (less at mountain altitude!). Wells deeper than 8 m require a submerged deep-well cylinder/submersible pump or clean sanitized rope-and-bucket windlass.",
+            "CLAMP THE DROP-PIPE BEFORE UNBOLTING WELLHEAD: Before loosening any wellhead flange on a deep well, clamp a dedicated pipe-clamp + backup safety rope below the coupling — dropping 25 m of water-filled pipe and submersible pump down a borehole is catastrophic in an outage!",
+        ),
+        verification_checks=("Pump holds column level overnight without losing prime; concrete sanitary apron around well slopes outward with zero surface runoff cracks."),
+        hard_stop_boundaries=("CONFINED-SPACE LETHALITY: NEVER climb down inside a dug well to fix a pump or clean silt without forced fresh-air blowers, gas testing, and rescue harness — CO2/methane/H2S accumulation at the bottom of wells kills rescuers in seconds."),
+        keywords=("well", "poço", "hand pump", "bomba manual", "pitcher pump", "foot valve", "priming", "borehole", "furo"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-PLUMB-04",
+        pillar="plumbing_wells_sanitation",
+        domain_id="D02",
+        title_en="Off-Grid Greywater Mulch-Basin Routing & Urine-Diverting Twin-Bucket Dry Sanitation",
+        title_pt="Reutilização Segura de Águas Cinzentas em Bacia de Mulch e Sanita Seca com Separação de Urina",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="WHO-WEDC-WASH-TN01-15",
+        source_section="Emergency Excreta Disposal & Greywater Drainage",
+        required_tools_ideal=("Two 20 L heavy buckets with tight lids (1 urine-diverted/solid, 1 washwater)", "Dry sawdust, crushed dry leaves, peat, or cold wood ash", "Grease-settlement bucket trap filled with straw/woodchips for kitchen sink water"),
+        austere_tool_fallbacks=("Line solids bucket with biodegradable paper/dry grass bed, cover EVERY fecal deposit immediately with 2 full cups of dry carbon cover (sawdust/dry soil/cold wood ash) to eliminate odor and fly contact."),
+        step_by_step_procedure=(
+            "SEPARATE BLACKWATER (FECES) FROM GREYWATER (SINK/SHOWER): Never dump fecal blackwater into open surface trenches! Keep urine separate from feces in dry toilets — mixing urine + feces anaerobically creates ammonia stench and liquid leachate, whereas dry covered solids smell like forest soil.",
+            "GREYWATER GREASE TRAP + SUBSURFACE MULCH BASIN: Pass kitchen washwater through a removable straw/gravel strainer bucket (compost/burn greasy straw weekly so fats don't waterproof soil), then discharge subsurface under 15 cm of coarse woodchip mulch around fruit trees / ornamentals — NEVER spray greywater onto leafy salad greens or root crops eaten raw, and NEVER store untreated greywater >24 hours (turns septic and anaerobic!).",
+            "GROUNDWATER PROTECTION GEOMETRY: Locate any latrine pit or fecal burial trench >=30 meters HORIZONTALLY DOWNHILL from all wells/springs AND keep pit bottom >=1.5 meters ABOVE the seasonal high water table. Use biodegradable potassium/olive-oil soap without boron/bleach when routing greywater to orchard trees.",
+        ),
+        verification_checks=("Zero standing surface puddle or fly access at mulch basin or dry toilet; soap+water handwash tippy-tap stationed right outside toilet."),
+        hard_stop_boundaries=("NEVER apply fresh human fecal matter ('night soil') to food gardens — Ascaris roundworm eggs and enteric pathogens survive months in soil!"),
+        keywords=("greywater", "águas cinzentas", "latrine", "latrina", "composting toilet", "sanita seca", "septic", "fossa", "sanitation"),
+    ),
+
+    # ==========================================================================
+    # 4. WELDING, BRAZING, SOLDERING & NON-SHOP METALWORKING (5)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-WELD-01",
+        pillar="welding_brazing_metalworking",
+        domain_id="D11",
+        title_en="SMAW Stick Welding Field Guide: E6011 vs E6013 vs E7018 Polarity, Storage & Technique",
+        title_pt="Soldadura por Elétrodo Revestido (SMAW): Escolha E6011 vs E6013 vs E7018, Polaridade e Técnica",
+        safety_class="RED",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-TM9-237-WELDING",
+        source_section="Shielded Metal Arc Welding (SMAW) Electrodes & Joint Preparation",
+        required_tools_ideal=("CC inverter/transformer stick welder", "Auto-darkening or passive Shade 10-12 helmet", "Dry leather welding gauntlets + flame-resistant cotton/wool jacket (no synthetic fleece!)", "Chipping hammer + wire brush + safety glasses under helmet!"),
+        austere_tool_fallbacks=("Rule-of-thumb baseline amperage for mild-steel SMAW when chart is torn (verify on scrap + box spec!): ~1 Amp per 0.001 inch (0.0254 mm) of core wire diameter -> 2.5 mm rod ≈ 70–95 A (E6013/E6011) or 80–105 A (E7018); 3.2 mm (1/8 in) rod ≈ 90–125 A (E6011/E6013) or 110–140 A (E7018)."),
+        step_by_step_procedure=(
+            "CHOOSE ELECTRODE BY FIELD CONDITION (Verify Exact Box Datasheet!): (a) E6011 (Cellulosic, DCEP or AC): deep digging arc cuts through light rust/mill scale/paint on farm machinery repairs with whip-and-pause motion; (b) E6013 (Rutile, AC/DCEP/DCEN): soft shallow arc ideal for thin sheet steel (`1.5–3 mm`) where E6011 burns holes — watch slag carefully so it doesn't outrun puddle!; (c) E7018 (Basic Low-Hydrogen, DCEP or high-OCV AC): highest ductility crack-resistant repair on clean thick steel, MUST stay bone-dry (damp E7018 injects hydrogen causing delayed cold underbead cracking 24 hours later!).",
+            "ARC LENGTH, DRAG ANGLE & SLAG CONTROL: Strike like a match, immediately hold tight arc length equal to core wire diameter (`2.5–3 mm` — long arc causes spatter, porosity, and undercut!). Since there is slag ('If there is slag, you drag!'), tilt electrode 10–15° dragging toward travel direction, watching the molten liquid steel pool behind the arc rather than the bright arc flash.",
+            "CHIP ALL SLAG BETWEEN MULTI-PASS BEADS: Wear clear safety glasses when chipping hot glassy slag! Brush every pass bright before laying the next pass to avoid trapped slag inclusions.",
+        ),
+        verification_checks=("Test bead on matching thickness scrap shows smooth tied-in toes without undercut trenches, pinholes, or trapped black slag pockets."),
+        hard_stop_boundaries=("NEVER weld galvanized zinc-coated steel, cadmium-plated bolts, lead-painted steel, or stainless steel without forced exhaust / P3 fume respirator — zinc oxide causes acute metal-fume fever and hexavalent chromium (Cr-VI) from stainless is toxic/carcinogenic.", "NEVER weld load-bearing structural building columns, bridges, trailer hitches, or pressure vessels without certified WPS & NDT."),
+        keywords=("welding", "soldadura", "smaw", "stick welding", "elétrodo", "e6011", "e6013", "e7018", "polarity", "slag"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-WELD-02",
+        pillar="welding_brazing_metalworking",
+        domain_id="D11",
+        title_en="FCAW-S Gasless Flux-Core Wire Welding: Mandatory DCEN Straight Polarity & Stick-Out Control",
+        title_pt="Soldadura Fio Fluxado Sem Gás (FCAW-S): Polaridade Direta DCEN Obrigatória e Controlo de Stick-Out",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="AWS-ISO-WELD-SAFETY",
+        source_section="Self-Shielded Flux-Cored Arc Welding (FCAW-S) Parameters",
+        required_tools_ideal=("Wire-feed welder with knurled V-groove flux-core drive rolls", "Verified FCAW-S spool (e.g., E71T-11 / E71T-GS)", "Wire cutters + Shade 10-11 helmet"),
+        austere_tool_fallbacks=("Outdoor windy repair advantage: unlike MIG shielding gas which blows away in >8 km/h wind causing Swiss-cheese porosity, FCAW-S self-generates flux shielding outdoors without heavy gas cylinders!"),
+        step_by_step_procedure=(
+            "VERIFY POLARITY INSIDE WELDER DOOR FIRST (#1 BEGINNER FAILURE!): Standard solid-wire MIG with gas uses DCEP (gun `+`, clamp `-`), whereas almost ALL gasless self-shielded flux-core wires (`E71T-11`, `E71T-GS` — always verify spool manufacturer label!) require **DCEN (Electrode Negative: gun `-`, work clamp `+`)**! Running DCEN wire on DCEP produces violent buckshot spatter, zero puddle control, and weak porous welds.",
+            "USE KNURLED DRIVE ROLLS WITH LIGHT TENSION: Tubular flux-core wire crushes if drive-roll tension is cranked down tight like solid MIG wire — set tension just tight enough not to slip when pinched gently against a wood block.",
+            "MAINTAIN 12–19 MM STICK-OUT (CTWD) & 15° DRAG ANGLE: Flux-core wire needs a slightly longer 12–19 mm (1/2 to 3/4 in) contact-tip-to-work distance to preheat the internal flux core before entering the arc. Drag the gun (never push over molten slag!), clip the fused ball off wire tip before every restart, and note that `E71T-GS` is strictly single-pass thin-metal only (multi-pass cracks; use `E71T-11` for multi-pass up to manufacturer thickness limit).",
+        ),
+        verification_checks=("Steady 'bacon-frying' crackle rather than popping/stubbing; smooth slag peel revealing uniform ripple toes."),
+        hard_stop_boundaries=("NEVER degrease metal with chlorinated brake cleaner (tetrachloroethylene / trichloroethylene) anywhere near welding UV light — arc UV instantly converts trace vapors into LETHAL PHOSGENE GAS (COCl2) capable of fatal pulmonary edema hours later! Use soap+water or acetone (fully evaporated & rags removed >=10 m away!)."),
+        keywords=("fcaw", "flux core", "fio fluxado", "gasless", "dcen", "e71t-11", "e71t-gs", "mig", "welding", "soldadura"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-WELD-03",
+        pillar="welding_brazing_metalworking",
+        domain_id="D11",
+        title_en="MIG/MAG, TIG Setup, Heat-Distortion Tack Sequencing & Fuel-Drum Explosion Prevention",
+        title_pt="Configuração MIG/MAG e TIG, Controlo de Empeno Térmico e Prevenção de Explosão em Bidões",
+        safety_class="RED",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-TM9-237-WELDING",
+        source_section="GMAW / GTAW Procedures, Distortion Control & Container Fire/Explosion Safety",
+        required_tools_ideal=("75% Argon / 25% CO2 (MIG mild steel) or 100% Pure Argon (TIG)", "ER70S-6 / ER70S-2 clean filler rod", "2% Lanthanated (blue) tungsten ground lengthwise"),
+        austere_tool_fallbacks=("Control warpage without hydraulic fixtures by clamping scrap angle-iron strongbacks across joints, tacking alternating opposite corners (1-3-2-4), and welding short 40 mm backstep stitches allowed to cool to touch between passes."),
+        step_by_step_procedure=(
+            "CLEAN TO BRIGHT SHINY METAL FOR MIG & ESPECIALLY TIG: Grind off 100% of mill scale, rust, oil, and primer >=20 mm back on BOTH sides of joint (TIG tolerates zero contamination). For TIG on carbon/stainless steel, use DCEN (torch `-`, clamp `+`) and 100% Argon at 6-8 L/min (`12-18 CFH` — excessive gas flow causes Venturi turbulence sucking air into the weld!). Grind tungsten points LENGTHWISE (parallel to axis) so electron arc cone stays stable.",
+            "PREVENT HEAT WARPAGE & CRACKING: Molten weld metal shrinks ~2% on cooling, pulling plates toward the weld side. Pre-set T-joints 2-3° slightly past 90° away from weld, place tacks every 50-75 mm starting from center outward or alternating ends, and use staggered intermittent/backstep welds on thin frames.",
+            "DISCONNECT VEHICLE ELECTRONICS BEFORE WELDING ON VEHICLES/TRACTORS: Disconnect battery negative (and EV 12V + ECUs/BMS connectors!) AND clamp welder work-ground directly onto the exact part being welded within 15 cm of the arc — never let return weld current travel through wheel bearings, hydraulic cylinder rods (pits chrome!), or ECU harnesses!",
+        ),
+        verification_checks=("Shielding gas flow verified leak-free with soapy water; ground clamp attached on bare metal directly adjacent to joint."),
+        hard_stop_boundaries=("LETHAL EXPLOSION HARD STOP: NEVER weld, braze, plasma-cut, or angle-grind ANY closed drum, fuel tank, oil barrel, or aerosol/refrigerant cylinder — even barrels empty for 10 years retain absorbed hydrocarbon film in seams that vaporizes on heating and detonates fatally! Use cold mechanical shears/nibblers or certified inert-gas/water-fill purging protocols only."),
+        keywords=("mig", "tig", "gtaw", "gmaw", "distortion", "empeno", "argon", "tungsten", "fuel drum", "bidão"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-WELD-04",
+        pillar="welding_brazing_metalworking",
+        domain_id="D11",
+        title_en="Oxy-Acetylene / Oxy-Propane Cutting, Silver/Bronze Brazing & 15 PSI Acetylene Safety",
+        title_pt="Oxicorte, Brasagem Forte (Prata/Latão) e Limite Crítico de Explosão do Acetileno (1 bar / 15 PSI)",
+        safety_class="RED",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-TM9-237-WELDING",
+        source_section="Oxyfuel Gas Welding, Brazing & Cutting Safety Rules",
+        required_tools_ideal=("Torch handle + regulator-end AND torch-handle flashback arrestors + check valves", "Shade 5 cutting/brazing goggles", "Flint striker (never butane lighter!)", "Flux-coated bronze rod or 45% silver brazing alloy + white borate flux"),
+        austere_tool_fallbacks=("For thin copper/brass/steel non-structural joints when no electric welder or acetylene is available, MAP-Pro or propane plumber's torch + high-silver (45-56% Ag, cadmium-free!) brazing alloy wicks capillary joints at ~620-680°C with high strength."),
+        step_by_step_procedure=(
+            "MANDATORY PRE-LIGHTING CYLINDER RULES: Chain cylinders upright; keep acetylene upright >=12 hours if ever transported flat (prevents liquid acetone spitting into regulator!). Back regulator T-screws OUT (counter-clockwise loose) BEFORE cracking cylinder valves! Open acetylene cylinder valve ONLY 1/2 to 3/4 turn so it can be slammed shut instantly in a fire; open oxygen cylinder valve ALL THE WAY UP to back-seat its high-pressure stem seal.",
+            "NEVER EXCEED 15 PSI (1.0 BAR / 103 kPa) ACETYLENE LINE PRESSURE: Free gaseous acetylene above 15 psig decomposes explosively even without oxygen! Typical working pressures: Acetylene 3–7 psi (0.2–0.5 bar); Oxygen 15–40 psi depending on tip number.",
+            "CAPILLARY BRAZING SECRET (HEAT THE BASE METAL, NOT THE ROD): Clean joint mating surfaces with abrasive cloth (0.05–0.15 mm close clearance for capillary draw!), brush flux on both parts, heat base metal evenly with a neutral flame until flux turns clear like water (dull cherry red in shade), then touch brazing rod to the joint — molten alloy flows toward the hottest spot!",
+            "SHUTDOWN SEQUENCE: Extinguish fuel/oxygen per torch manufacturer spec, close cylinder valves completely, open torch valves one at a time to bleed hoses to 0 psi, then back regulator T-screws out loose.",
+        ),
+        verification_checks=("Soapy water leak test on all cylinder/regulator/hose fittings shows zero bubbles; flashback arrestors verified in-date."),
+        hard_stop_boundaries=("NEVER put a single drop of oil, grease, WD-40, or petroleum tape on ANY oxygen cylinder thread, gauge, or regulator — pressurized pure oxygen + oil ignites spontaneously in a violent metal-burning explosion!", "NEVER use cadmium-bearing silver braze indoors (lethal cadmium oxide fumes — use Cd-free BAg-7/BAg-24!)."),
+        keywords=("oxy-acetylene", "oxicorte", "brazing", "brasagem", "acetylene", "acetileno", "oxygen", "flashback", "torch", "maçarico"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-WELD-05",
+        pillar="welding_brazing_metalworking",
+        domain_id="D11",
+        title_en="Non-Shop Metalworking: Steel Spark Testing, Metric Tap-Drill Chart, Drilling & Broken-Bolt Removal",
+        title_pt="Serralharia Sem Torno: Teste de Faísca de Aços, Furação/Abertura de Roscas Métricas e Extração de Parafusos Partidos",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-TM9-237-WELDING",
+        source_section="Metal Identification (Spark & File Tests) and Mechanical Preparation",
+        required_tools_ideal=("HSS / Cobalt Twist Drills + center punch", "Metric Tap & Die set (M4-M16) + T-handle tap wrench", "Sulfurized cutting oil / lard oil", "Bastard & smooth mill files", "Safety glasses + face shield (NO GLOVES around spinning drill chucks!)"),
+        austere_tool_fallbacks=("Exact ISO Metric Tap-Drill Formula without a chart: Tap_Drill_mm = Major_Diameter_mm - Thread_Pitch_mm! (M4x0.7 -> 3.3 mm; M5x0.8 -> 4.2 mm; M6x1.0 -> 5.0 mm; M8x1.25 -> 6.8 mm; M10x1.5 -> 8.5 mm; M12x1.75 -> 10.2 mm; M16x2.0 -> 14.0 mm). Use animal tallow, olive oil, or lard as effective tapping/drilling lubricant on steel!"),
+        step_by_step_procedure=(
+            "IDENTIFY SCRAP METAL BEFORE WELDING/FORGING (File + Spark Test): (1) Low-carbon mild steel (weldable structural): files easily, produces long bright white/yellow spark streams with very few single forks; (2) High-carbon tool/spring steel (leaf springs, files — cracks if welded cold without preheat!): resists file, throws dense short bushy white star-bursts right near wheel; (3) Gray Cast Iron (pump housings, manifolds): short dull brick-red sparks right at wheel dissolving into tiny yellow sprigs; (4) Austenitic Stainless (304/316): non-magnetic, scant dark-orange straight streaks without forks.",
+            "DRILLING HARD METALS WITHOUT BURNING DRILL BITS (LOW RPM + FIRM FEED + OIL!): High RPM with light timid pressure rubs and work-hardens stainless/alloy steel instantly! Center-punch deep, step-drill pilot hole on >10 mm holes, add cutting oil, run slow RPM (`RPM ≈ 8000 / D_mm` for mild steel; `RPM ≈ 4000 / D_mm` for stainless), and maintain firm steady feed producing continuous curled chips.",
+            "HAND TAPPING INTERNAL THREADS WITHOUT SNAPPING THE TAP: Drill exact `D - Pitch` hole, chamfer entrance, start Taper tap square (check 90° from two sides!), turn 1/2 turn clockwise to cut, then 1/4 turn COUNTER-CLOCKWISE every half turn to break the chip! Never force a binding tap.",
+            "BROKEN RUSTED BOLT EXTRACTION LADDER: (1) Soak 50:50 acetone + ATF (automatic transmission fluid) penetrating mix & tap bolt head axially with hammer to fracture rust crystals; (2) Heat surrounding cast boss (not bolt if expanding!) to ~200°C & melt paraffin/beeswax into threads; (3) If snapped flush and you have a welder, place a flat washer over stub and weld a slightly larger nut onto the broken stud from the inside out — concentrated weld heat breaks rust bond cleanly while giving a full hex wrench head! (Avoid cheap brittle tapered spiral 'easy-outs' which snap glass-hard inside holes!)",
+        ),
+        verification_checks=("Tapped hole accepts clean bolt smoothly full depth by finger torque before wrench tightening."),
+        hard_stop_boundaries=("NEVER wear fabric/leather gloves while operating a drill press or rotating lathe/chuck — caught glove fabric wraps and amputates fingers/wrists instantaneously! Clamp small metal pieces in a vise — never hold sheet metal by hand while drilling (helicopter spin laceration when bit breaks through!)."),
+        keywords=("metalworking", "serralharia", "tap", "rosca", "drill", "broca", "broken bolt", "parafuso partido", "spark test", "steel"),
+    ),
+
+    # ==========================================================================
+    # 5. MECHANICS: 4-STROKE, DIESEL, 2-STROKE, DRIVETRAIN & AC MOTORS (5)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-MECH-01",
+        pillar="mechanics_engines_motors",
+        domain_id="D12",
+        title_en="4-Stroke Petrol Generator & Small Engine Troubleshooting: Spark, Compression & Carburetor Jets",
+        title_pt="Diagnóstico de Motores a Gasolina a 4 Tempos e Geradores: Faísca, Compressão e Limpeza de Carburador",
+        safety_class="AMBER",
+        time_horizon="1-24 hours",
+        source_doc_id="USARMY-TM9-2700-VEHICLES",
+        source_section="Internal Combustion Engine Principles — Fuel, Ignition & Compression Triage",
+        required_tools_ideal=("Spark plug wrench (16/21 mm)", "Feeler gauge (0.6-0.8 mm)", "0.3-0.5 mm brass/copper strand or guitar wire + carb cleaner", "Fresh stabilized petrol + SAE 10W-30/15W-40 engine oil"),
+        austere_tool_fallbacks=("No compression gauge: pull recoil starter slowly — healthy compression gives a distinct springy bounce resistance every 2nd crankshaft revolution. No feeler gauge: a clean standard hacksaw blade thickness is ~0.65 mm (ideal emergency spark-plug gap gauge!)."),
+        step_by_step_procedure=(
+            "CHECK THE #1 SILENT GENERATOR NO-START INTERLOCK FIRST: Almost all modern Honda-clone/portable generators have a **Low-Oil Shutdown Float Switch** — if crankcase oil is even 100 mL low or generator sits tilted >10° on uneven ground, it kills ignition spark completely! Level the frame and fill oil to top thread of dipstick neck FIRST.",
+            "THE 3-MINUTE TRIAGE TRIANGLE (SPARK -> COMPRESSION -> FUEL): (1) Pull spark plug, reconnect boot, press metal hex threads firmly against bare cylinder fins AWAY from open plug hole (vapor fire risk!), pull cord in shade -> look for crisp blue-white spark (weak orange = fouled plug, bad kill-switch ground wire, or Magneto air-gap >0.3 mm — set coil gap with a business card thickness ~0.25 mm!); (2) Wet vs Dry plug: bone-dry plug after 6 choked pulls = fuel starvation; dripping wet petrol plug = flooded (shut fuel tap, open throttle wide, pull 12 times with plug out, dry plug).",
+            "CARBURETOR GUMMED MAIN & PILOT JET CLEANING (90% OF STORED GENERATOR FAULTS): Stale ethanol petrol leaves green/white varnish clogging the tiny 0.4 mm brass main jet inside the center float-bowl bolt! Shut fuel valve, catch bowl petrol (check for water droplets rolling like mercury beads at bottom!), unscrew the center 10/12 mm bowl bolt (which IS or holds the main brass jet) and plastic idle pilot jet beneath idle stop screw (count exact turns first!), clear transverse emulsion holes & central orifice gently with soft copper wire strand/compressed air (never enlarge brass orifice with steel drill!), verify float needle seals, and flush tank with fresh fuel.",
+        ),
+        verification_checks=("Engine starts on choke within 3 pulls, transitions smoothly to run off-choke without hunting/surging (surging = lean pilot circuit or air leak at carb gasket), and holds ~50 Hz / 230 V (or 60 Hz)."),
+        hard_stop_boundaries=("NEVER operate any generator indoors, in a basement, porch, or garage even with doors open (lethal CO!).", "NEVER refuel a hot running engine — shut down and cool 10 minutes first (spilled petrol on 400°C muffler ignites explosively)."),
+        keywords=("mechanics", "mecânica", "generator", "gerador", "4-stroke", "carburetor", "carburador", "spark plug", "vela", "no start"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-MECH-02",
+        pillar="mechanics_engines_motors",
+        domain_id="D12",
+        title_en="Diesel Engine, Tractor & Backup Generator Survival: Air-Bleeding, Water Separators & Glow Plugs",
+        title_pt="Mecânica Diesel (Tratores, Carrinhas e Geradores): Purga de Ar, Decantador de Água e Velas de Incandescência",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="USARMY-TM9-2700-VEHICLES",
+        source_section="Compression-Ignition (Diesel) Fuel Injection, Bleeding & Cold-Start Systems",
+        required_tools_ideal=("10-19 mm open-end flare-nut wrenches", "Spare spin-on micron diesel fuel filters", "Multimeter (0.5-1.5 Ohm glow-plug test)", "Nitrile gloves + cardboard leak shield"),
+        austere_tool_fallbacks=("If battery is weak in freezing weather on an older mechanical diesel (with manual gearbox/decompression lever): warm oil pan safely with hot-water bottles/tarp windbreak (never open flame under fuel lines!), verify glow-plug busbar gets 12V for 12-15 seconds, or pre-warm intake manifold housing externally with hot water rags (NEVER spray ether/starting fluid into an engine with active glow plugs or intake grid heater — shatters pistons/rings!)."),
+        step_by_step_procedure=(
+            "UNDERSTAND DIESEL RULE #1 (AIR IN INJECTION LINES = ZERO START): High-pressure diesel injection pumps cannot compress air bubbles — if a diesel runs dry or you swap a fuel filter without bleeding air sequentially from tank to injectors, it will crank forever without firing and drain the battery!",
+            "DRAIN WATER SEPARATOR & INSPECT FOR 'DIESEL BUG' SLUDGE: Water in diesel causes instant rust-seizure of precision pump plungers AND feeds black/brown microbial algae slime at the fuel-water interface that clogs filters in 10 minutes! Open bottom petcock of transparent sediment bowl until pure clear diesel flows (if black slime appears, drain tank sump, clean pickup screen, and stage multiple spare primary filters).",
+            "SEQUENTIAL LOW-TO-HIGH PRESSURE AIR BLEEDING (Mechanical / Rotary / Inline Pumps): (1) Fill clean fuel tank >=1/3; (2) Crack 8/10 mm bleed screw on top of fuel filter housing and pump manual lift-pump lever/primer bulb until 100% bubble-free fuel flows, then tighten while still pressing primer; (3) Crack bleed screw on injection pump body, prime bubble-free, tighten; (4) On mechanical injector systems (NEVER on modern 2,000-bar Common-Rail!), loosen metal injector cap nuts 1/2 turn at 1-2 cylinders keeping hands/eyes clear with rags wrapped around nuts, crank 5-10 seconds until fuel spits without foam, tighten nuts, and start! (Pause starter 60s after every 15s crank so starter motor doesn't burn out!).",
+            "COLD NO-START WITH WHITE UNBURNED DIESEL SMOKE: White acrid smoke while cranking means fuel IS injecting, but cylinder heat is too low -> test glow-plug fuse/relay (often 50-80 A strip fuse!) and each unplugged glow plug resistance to block (`0.6–1.5 Ω` healthy; `OL / infinite` = burned open).",
+        ),
+        verification_checks=("Sediment bowl completely free of water phase line; engine idles evenly on all cylinders without fuel drips."),
+        hard_stop_boundaries=("HIGH-PRESSURE FLUID INJECTION AMPUTATION STOP: Modern Common-Rail diesel lines carry 1,600–2,500 bar (35,000 psi) — NEVER crack high-pressure common-rail injector lines while cranking/running, and NEVER feel around diesel lines with fingers! Microscopic diesel spray penetrates skin, requiring emergency surgical debridement/amputation.", "RUNAWAY DIESEL EMERGENCY: If a worn turbo oil seal feeds engine oil into intake causing uncontrolled screaming overspeed even with key OFF -> NEVER stand beside flywheel; immediately block air intake horn completely with a thick solid wooden board or CO2 extinguisher (never rags/hands, which get sucked in!)."),
+        keywords=("diesel", "tractor", "trator", "bleeding", "purgar", "injector", "injetor", "glow plug", "water separator", "runaway diesel"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-MECH-03",
+        pillar="mechanics_engines_motors",
+        domain_id="D12",
+        title_en="2-Stroke Chainsaw & Brushcutter Mechanics: Fuel-Oil Ratio, Diaphragm Carb, Chain Filing & Kickback Safety",
+        title_pt="Mecânica de Motosserras e Roçadoras a 2 Tempos: Mistura Óleo/Gasolina, Membranas, Afiação de Corrente e Segurança",
+        safety_class="RED",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+        source_section="Forestry Tool Operation & Two-Stroke Field Maintenance",
+        required_tools_ideal=("JASO-FD / ISO-L-EGD 2-stroke synthetic oil + graduated ml syringe", "Round chainsaw file matched to pitch (4.0 mm for 3/8 LP, 4.8 mm for .325, 5.2-5.5 mm for full 3/8) + flat raker file (0.65 mm depth gauge)", "Kevlar chainsaw chaps, helmet/visor, ear protection & boots"),
+        austere_tool_fallbacks=("Use a medical 20 mL syringe (or clean 5 mL medicine spoon) for exact oil dosing: 1:50 (2%) = 20 mL 2-stroke oil per 1.0 L petrol (100 mL per 5 L); 1:40 (2.5%) = 25 mL per 1.0 L (125 mL per 5 L). NEVER run pure straight petrol even for 60 seconds (seizes piston/cylinder permanently!)."),
+        step_by_step_procedure=(
+            "CHECK PISTON THROUGH MUFFLER PORT BEFORE BUYING/REPAIRING: Remove 2 muffler bolts and shine flashlight onto piston skirt while pulling cord slowly — smooth horizontal machine marks = healthy; deep vertical aluminum scoring grooves = straight-gassed or lean air-leak seizure!",
+            "DIAPHRAGM CARBURETOR & IMPULSE LINE CHECK (Why 2-Strokes Die When Tilted or Won't Pump Fuel): 2-strokes use crankcase pressure pulses to pump fuel up from tank. Inspect: (1) weighted fuel pickup filter inside tank + cracked rubber fuel line; (2) tiny spark-arrestor mesh screen in muffler clogged solid with black carbon (clean gently with wire brush — clogged screen chokes exhaust completely!); (3) stiff crunchy metering/pump diaphragms inside Walbro/Zama carb (must be soft supple rubber/Mylar!).",
+            "CHAIN FILING GEOMETRY & BAR OILING: Keep bar groove & tiny bar-oil feed hole scraped clean every tank, and flick running chain tip 15 cm from a clean stump to verify a fine line of bar oil sprays off tip (vegetable/canola oil works as emergency bar-chain lube if mineral bar oil runs out — NEVER as 2-stroke fuel mix oil!). File cutters from inside out at 25-30° top-plate angle keeping 1/5 (20%) of round file diameter ABOVE top plate, equal strokes per tooth, and lower depth-gauge rakers to 0.65 mm every 3rd sharpening.",
+        ),
+        verification_checks=("Saw idles reliably with chain completely stationary (clutch springs intact & idle L/LA set right) and accelerates cleanly without bogging."),
+        hard_stop_boundaries=("CHAINSAW TRAUMA IN ISOLATION IS FATAL IN <3 MINUTES (FEMORAL/BRACHIAL ARTERY): NEVER touch the upper quadrant nose of the guide bar to any log/branch (violent rotational kickback into face/neck!), NEVER cut above shoulder height or from a ladder, NEVER operate when sleep-deprived, and engage chain brake before taking even 2 steps!"),
+        keywords=("chainsaw", "motosserra", "2-stroke", "2 tempos", "brushcutter", "roçadora", "fuel mix", "mistura", "sharpen chain"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-MECH-04",
+        pillar="mechanics_engines_motors",
+        domain_id="D12",
+        title_en="Vehicle Drivetrain Survival: Cooling Overheat, 12V Alternator/Parasitic Draw & One-Person Brake Bleeding",
+        title_pt="Mecânica Automóvel de Sobrevivência: Sobreaquecimento, Alternador/Fuga 12V e Purga de Travões Individual",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="USARMY-TM9-2700-VEHICLES",
+        source_section="Automotive Cooling, Electrical Charging & Hydraulic Brake Systems",
+        required_tools_ideal=("Jack stands / solid timber crib blocks + wheel chocks (NEVER hydraulic jack alone!)", "Multimeter", "8/10/11 mm brake bleeder flare wrench + clear 5 mm vinyl hose + catch bottle + sealed fresh DOT 3 / DOT 4 fluid"),
+        austere_tool_fallbacks=("One-person solo brake bleeder check-valve without assistant: submerge the outlet end of a snug clear vinyl hose 4 cm deep inside a clean jar pre-filled with 3 cm of clean DOT brake fluid hung HIGHER than the caliper bleeder nipple — pumped air bubbles escape upward through fluid, while releasing the pedal draws pure bubble-free fluid back rather than air!"),
+        step_by_step_procedure=(
+            "ENGINE OVERHEATING EMERGENCY WITHOUT CRACKING CYLINDER HEAD: If temp spikes red, IMMEDIATELY turn cabin heater to MAX HOT + fan FULL (cabin heater core acts as a second emergency radiator!), pull over safely, and NEVER open a pressurized hot radiator/expansion cap (superheated 115°C coolant flashes instantly to scalding steam!). Cool 30-45 minutes until upper radiator hose feels soft/unpressurized. If thermostat is stuck closed (upper hose boiling hot, radiator & lower hose cold!) in a true remote survival emergency, remove thermostat pellet temporarily to restore flow — and NEVER pour icy cold water into a dry red-hot block while stopped (cracks cast iron/warps aluminum head!).",
+            "12V CHARGING & PARASITIC DRAIN TRIAGE: Healthy resting 12V lead-acid battery = `12.6–12.7 V` (100%), `12.2 V` (50%), `<11.9 V` (discharged); engine idling = `13.8–14.5 V` (if `<13.2 V`, check loose/glazed alternator belt, blown main fusible link, or worn alternator slip-ring brushes; if `>15.2 V`, failed voltage regulator boiling battery — stop before frying ECUs!). Parasitic drain >50 mA with car asleep: measure millivolt drop across fuse tops or pull fuses one by one.",
+            "HYDRAULIC BRAKE BLEEDING ORDER: Use ONLY sealed fresh DOT fluid matching reservoir cap (`DOT 3` / `DOT 4` glycol — **NEVER mineral oil, ATF, or DOT 5 silicone, which swells all brake rubbers causing total brake loss!**). Keep master reservoir topped above MIN at all times, and bleed sequentially starting from the wheel FARTHEST from master cylinder (usually Right-Rear -> Left-Rear -> Right-Front -> Left-Front).",
+        ),
+        verification_checks=("Brake pedal feels firm and high with zero spongy sink under 60-second firm foot hold; zero wet fluid weeping at caliper bleeders or flexible hoses."),
+        hard_stop_boundaries=("CRUSH LETHALITY: NEVER put your head, chest, or hands underneath a vehicle supported only by a hydraulic floor/bottle/scissor jack or hollow concrete cinder blocks (cinder blocks shatter explosively under point loads!) — always chock wheels and lower onto rated steel jack stands or solid cross-stacked timber cribbing + removed wheel slid under sill as backup!"),
+        keywords=("brakes", "travões", "bleeding", "overheating", "sobreaquecimento", "radiator", "thermostat", "alternator", "alternador", "12v", "mechanics"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-MECH-05",
+        pillar="mechanics_engines_motors",
+        domain_id="D13",
+        title_en="Single-Phase AC Pump, Compressor & Workshop Motor Repair: Start/Run Capacitors & Winding Checks",
+        title_pt="Reparação de Motores Elétricos Monofásicos (Bombas e Compressores): Condensadores de Arranque/Marcha e Bobinagens",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="DOE-PUMPING-SOURCEBOOK-2ED",
+        source_section="Electric Motor Diagnostics, Capacitors & Mechanical Seizure Checks",
+        required_tools_ideal=("Multimeter with Capacitance (µF) & Resistance (Ω) ranges", "Insulated 20 kΩ / 5 W capacitor bleed resistor", "Exact µF & >=VAC rated motor run (CBB60/CBB65 polypropylene) or start capacitor"),
+        austere_tool_fallbacks=("Symptom triage when motor hums loudly for 3 seconds then trips thermal overload without spinning: (1) With power UNPLUGGED & verified dead, spin shaft/fan by hand — if stiff/locked, mechanical pump impeller grit or seized bearing is the cause; (2) If shaft spins freely by hand, 85% of single-phase hum-no-start faults are a failed/bulged start or run capacitor or stuck centrifugal switch contacts!"),
+        step_by_step_procedure=(
+            "ISOLATE MAINS & SAFELY DISCHARGE MOTOR CAPACITOR FIRST: Unplug/lock-out AC breaker, remove capacitor hump cover, and bridge capacitor terminals across an insulated bleed resistor (motor capacitors hold 320–450 V peak charge!) and verify `<2 V` with meter before touching spade lugs.",
+            "INSPECT & MEASURE CAPACITOR (µF WITHIN ±6–10%): Bulged dome top, vented oil/electrolyte crust, or capacitance reading >10% below nameplate rating (e.g., a 25 µF 450 VAC pump run capacitor reading 8 µF!) starves the auxiliary phase winding of torque. Replace ONLY with matching capacitance (`µF` within ±5%) and equal-or-higher AC voltage rating (e.g., 450 VAC replaces 370/400 VAC safely, NEVER lower!) and matching duty type (continuous duty `Run` oil/film capacitor vs intermittent `Start` electrolytic!).",
+            "CHECK 3-WIRE WINDING RESISTANCE (`Common`, `Main/Run`, `Aux/Start`): Measure resistance across all 3 pairs: `R(Run-to-Start)` MUST equal `R(Common-to-Run) + R(Common-to-Start)` (`Common-to-Run` has lowest Ω, `Common-to-Start` medium Ω). Also check all 3 leads to bare metal motor frame: must read `OL` (>2 MΩ; low kΩ to earth = wet/shorted winding insulation that will trip RCD or electrocute!).",
+        ),
+        verification_checks=("Motor accelerates briskly to full RPM in <1 second without humming delay, and running current stays at or below nameplate FLA Amps."),
+        hard_stop_boundaries=("NEVER spin-start a humming energized AC motor shaft with your hand or stick (violent entanglement/kickback!), and NEVER operate a submersible or surface water pump without a functioning 30 mA RCD/GFCI + protective PE earth bond!"),
+        keywords=("motor", "capacitor", "condensador", "pump", "bomba", "compressor", "single phase", "monofásico", "winding", "hums"),
+    ),
+
+    # ==========================================================================
+    # 6. SUBSISTENCE WILDLIFE, FISHING, FIELD DRESSING & ZOONOSIS SAFETY (4)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-SUBS-01",
+        pillar="subsistence_wildlife_fishing",
+        domain_id="D17",
+        title_en="Wilderness Wildlife Sign, Tracking, Wind Discipline & Energy-Return Principles (FM 21-76 Ch. 8)",
+        title_pt="Leitura de Rastos, Hábitos da Fauna, Disciplina de Vento e Balanço Energético na Procura de Alimento",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+        source_section="Chapter 8 — Food Procurement: Animal Sign, Habitat Corridors & Caloric Economy",
+        required_tools_ideal=("Binoculars / monocular", "Topographic map & wind-indicator thread/dust", "Thick gloves & tick protection"),
+        austere_tool_fallbacks=("Tie a 15 cm strand of light unravelled thread or dry grass down onto a stick to monitor shifting thermal valley/upslope air currents continuously (morning sun heats slopes -> air rises upslope; evening cooling -> air drains downhill into valleys!)."),
+        step_by_step_procedure=(
+            "CALORIC ECONOMY LAW (#1 WILDERNESS MISTAKE): Never burn 2,500 kcal chasing large elusive game across steep terrain to fail empty-handed! Small abundant protein sources (fish, freshwater crayfish, coastal intertidal mollusks outside red-tide warm blooms, insects/grubs where identified, and abundant small lagomorphs/rodents/birds in lawful life-threatening survival situations) yield far more reliable caloric return per hour spent [USARMY-FM21-76-SURVIVAL].",
+            "READ THE 5 CORE ANIMAL SIGNS ALONG TRANSITION EDGES ('ECOTONES'): Wildlife concentrates where two habitats meet (forest edge meeting meadow/orchard, creek draw meeting brush cover) during crepuscular windows (30 min before dawn to 1.5 h after sunrise, and 1.5 h before dusk): (1) Worn funnel trails/runs pinched between rocks, fences, or thickets; (2) Fresh tracks (crisp sharp mud/sand rim edges without fallen dew/spiderwebs or dried crumbly edges); (3) Fresh droppings (dark, moist interior, odor present -> active route); (4) Browse/bark nibbling & rooting (e.g., overturned sod/acorns from wild boar — *javali* — give wide berth to sows with striped piglets!); (5) Bedding depressions & watering approaches.",
+            "WIND, SILHOUETTE & MOVEMENT DISCIPLINE: Mammals rely on smell first, motion second, and outline third. Always approach or station crosswind/downwind of trails (accounting for morning upslope vs evening downslope thermal breezes), break head-and-shoulder skyline silhouettes against dark tree trunks/shade rather than ridge crests, and step heel-to-outer-edge slowly pausing 30-60 seconds to listen.",
+        ),
+        verification_checks=("Observer position verified strictly downwind of travel corridor with zero skyline silhouette and confirmed escape route from aggressive large animals (wild boar / feral dogs)."),
+        hard_stop_boundaries=("LAWFUL & SAFETY BOUNDARIES: Outside genuine life-threatening wilderness isolation, strictly obey national hunting/fishing licensing, seasons, and protected-species laws (ICNF in Portugal). NEVER corner wounded wild boar (*Sus scrofa*) or approach unnaturally tame/unafraid wild mammals (foxes, bats, badgers) active erratically in daylight — classic rabies vector!"),
+        keywords=("hunting", "caça", "tracking", "rastos", "wildlife", "sign", "wind", "javali", "rabbit", "coelho", "foraging", "subsistence"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-SUBS-02",
+        pillar="subsistence_wildlife_fishing",
+        domain_id="D17",
+        title_en="Freshwater & Coastal Subsistence Fishing: Rigging, Tidal Weirs & Marine Toxin Rejection",
+        title_pt="Pesca de Subsistência Fluvial e Costeira: Montagens, Pesqueiras de Maré e Rejeição de Toxinas Marinhas",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+        source_section="Chapter 8 — Fishing Devices, Bait Selection & Fish/Shellfish Edibility Hazards",
+        required_tools_ideal=("Monofilament/braided line (6-15 lb / 3-7 kg), small hooks (#6-#12 catch both small & medium fish!), split-shot sinkers", "Sharp fillet knife"),
+        austere_tool_fallbacks=("Unravel inner nylon core strands from 550 paracord (~15 kg test each!), fashion small gorge hooks from fire-hardened hardwood thorns/bone splinters or safety pins/wire, dig worms/grubs under rotting logs or match local insects already floating on the water surface, and build V-shaped low-tide stone tidal traps on safe gently sloping rocky shores where permitted in survival emergencies."),
+        step_by_step_procedure=(
+            "READ HIGH-PROBABILITY WATER HOLDING LIES: Fish conserve energy out of heavy current while watching food drift past — target eddy seams behind boulders/fallen trees, undercut shaded riverbanks, deep outside-bend pools during midday heat, and incoming tide channels along estuaries.",
+            "USE SMALL HOOKS & PASSIVE SET-LINES (Where Lawful in Survival): Large hooks miss 90% of panfish/trout/mullet, whereas small #8-#10 hooks catch everything. Keep handlines slack-sensitive with minimal weight so fish do not feel heavy resistance before taking bait.",
+            "IMMEDIATE BLEED, GUT & COOLING IN WARM WEATHER: Fish spoil 4x faster than red meat! As soon as landed, dispatch humanely, cut gills to bleed, slit belly vent-to-gills removing all viscera & dark kidney bloodline along spine (rinse in clean water, wipe dry — wet warm fish breeds bacteria rapidly), and cook immediately or smoke/salt-dry in thin strips over non-resinous hardwood.",
+            "FRESHNESS INSPECTION: Fresh safe fish has bright clear convex eyes (not sunken gray), bright red gills (not slimy brown/gray), firm elastic flesh that springs back when pressed with a finger, and clean sea/river scent (no ammonia/peppery histamine bite!).",
+        ),
+        verification_checks=("Fish gutted immediately upon capture, gills bright red prior to cleaning, cooked to >=63-70°C opaque flaking core."),
+        hard_stop_boundaries=("HEAT-STABLE MARINE TOXINS (BOILING DOES NOT DESTROY THEM!): (1) NEVER harvest mussels, clams, or bivalve shellfish during warm/discolored water or algal blooms ('Red Tide' / Paralytic & Amnesic Shellfish Poisoning — causes fatal respiratory paralysis unharmed by boiling!); (2) NEVER eat fish left warm in sun (Scombroid histamine poisoning in mackerel/tuna/sardines survives cooking!); (3) Avoid reef predator viscera/roe and pufferfish/scaleless toxic species."),
+        keywords=("fishing", "pesca", "fish", "peixe", "shellfish", "marisco", "red tide", "tidal trap", "hooks", "subsistence"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-SUBS-03",
+        pillar="subsistence_wildlife_fishing",
+        domain_id="D05",
+        title_en="Hygienic Game & Poultry Field Dressing, Tularemia Liver Check & Mandatory >=74°C Trichinella Rule",
+        title_pt="Esfola e Evisceração Higiénica de Caça/Aves, Despiste de Tularemia e Regra Térmica >=74 °C contra Triquinose",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="USDA-AIB539-GUIDE5-2015",
+        source_section="Handling, Cooling & Thermal Processing of Wild Game, Pork & Poultry",
+        required_tools_ideal=("Heavy nitrile/rubber gloves (mandatory against tularemia/brucellosis!)", "Sharp short drop-point knife", "Breathable clean cotton game/muslin bags (blocks blowflies while cooling!)", "Probe meat thermometer"),
+        austere_tool_fallbacks=("Without a thermometer on wild game/pork/poultry: slice meat <=2.5 cm thick and simmer/braise at a full rolling boil (100°C) for >=25-30 minutes until zero pink juices or fibers remain right to bone joints — NEVER serve wild game rare/medium or rely on open-fire surface charring that leaves the core <74°C!"),
+        step_by_step_procedure=(
+            "DON IMPERMEABLE GLOVES & INSPECT ANIMAL BEHAVIOR FIRST: Never harvest or butcher any animal found already dead, lethargic, stumbling, emaciated, or covered in abscesses. Wear gloves (even tiny Hangnail cuts absorb *Francisella tularensis* from wild rabbits/hares and *Brucella* from wild boar!).",
+            "RAPID EVISCERATION WITHOUT PUNCTURING GUT/BLADDER (Within <30 min of harvest): Pinch abdominal skin up away from organs just above pelvis to make starter slit, then guide two fingers in a V *underneath* the abdominal wall pushing intestines down away from the upside-down knife blade ('unzipping' sternum to pelvis) so stomach/intestines/urinary bladder are NEVER punctured (fecal/bile spill taints meat with *E. coli* / *Salmonella*). Cut around diaphragm, sever windpipe/esophagus high, and roll viscera out cleanly.",
+            "MANDATORY ORGAN INSPECTION (LIVER & LUNGS): Inspect the liver before keeping any rabbit, rodent, or wild game — **if the liver shows pinpoint white/yellow necrotic spots or mottling, or spleen is grossly enlarged, DO NOT TOUCH FURTHER: bury/burn carcass with gloves on and disinfect tools (`Tularemia` / rabbit fever or tuberculosis!)**.",
+            "BEAT THE 'BONE-SOUR' CLOCK (COOL <4°C OR STRIP-CURE IMMEDIATELY): Prop body cavity open with a peeled clean stick in deep breezy shade wrapped in breathable fly-proof cotton mesh (NEVER seal warm meat inside airtight plastic garbage bags — traps body heat causing rapid clostridial spoilage!). Hide holds heat like a winter coat: skin promptly if ambient >10-12°C, and if ambient >18°C without refrigeration, quarter and slice immediately into 6 mm strips for 5% brine soak + hot-air/smoke jerky drying (`>=71-74°C`!).",
+        ),
+        verification_checks=("Zero punctured gut/gallbladder contamination; liver smooth uniform dark mahogany-red free of white spots; internal cooked core verified >=74°C (165°F)."),
+        hard_stop_boundaries=("TRICHINOSIS & TOXOPLASMOSIS HARD RULE: Wild boar (*javali*), bear, omnivores, and feral pigs frequently carry *Trichinella spiralis* muscle cysts — home freezing, dry-salting, curing chorizo, or cold-smoking DOES NOT reliably kill wild *Trichinella* strains! Cook ALL wild game and poultry to >=74°C (165°F) throughout, and NEVER feed raw wild-game offal to farm dogs (spreads *Echinococcus* hydatid cysts to humans!)."),
+        keywords=("field dressing", "butchering", "esfolar", "evisceração", "game", "caça", "tularemia", "trichinella", "triquinose", "javali", "rabbit"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-SUBS-04",
+        pillar="subsistence_wildlife_fishing",
+        domain_id="D06",
+        title_en="Homestead Small-Livestock Protein Resilience: Laying Hens & Rabbits (Predator Coops, Feed & Water)",
+        title_pt="Produção Proteica Familiar Resiliente: Galinhas Poedeiras e Coelhos (Capoeiras Anti-Predador, Água e Forragem)",
+        safety_class="GREEN",
+        time_horizon="1-12 months",
+        source_doc_id="FAO-SOIL-SEED-PT",
+        source_section="Integrated Smallholder Crop-Livestock Nutrient Cycling",
+        required_tools_ideal=("12 mm (1/2 in) galvanized welded hardware-cloth wire mesh (NOT thin hexagonal chicken wire!)", "Gravity nipple/bell waterer kept in shade", "Rodent-proof metal feed bin with tight lid"),
+        austere_tool_fallbacks=("Supplement commercial grain shortage sustainably using diverse farm forage: rotated pasture/orchard insect & weed scratch, cooked (NEVER green/raw!) cull potatoes, winter squash/pumpkin, duckweed/azolla, Black Soldier Fly larvae / earthworm compost bins, and crushed baked eggshells for laying-hen calcium."),
+        step_by_step_procedure=(
+            "PREDATOR-PROOF COOP CONSTRUCTION (#1 LOSS OF HOMESTEAD FLOCKS): Thin hexagonal 'chicken wire' only keeps chickens IN — foxes, feral dogs, weasels (*doninhas*), and rats chew or rip straight through it! Use 12x12 mm (1/2 inch) welded galvanized hardware cloth on all windows/vents, bury a 30-40 cm horizontal outward L-apron skirt on the ground around the perimeter to stop digging predators, and use two-step spring carabiners/latches.",
+            "WATER & HEAT-STRESS SURVIVAL (Mediterranean 40°C Summers!): A laying hen needs ~250-500 mL clean water/day (doubles in >32°C heat!); rabbits suffer fatal heatstroke above 30-32°C! Always orient hutches/coops in deep tree/roof shade with cross-breeze (draft-free in winter, full shade + frozen water bottles in summer heatwaves).",
+            "CLOSED-LOOP MANURE AGING FOR GARDEN FERTILIZER: Poultry manure is high-nitrogen 'hot' fertilizer and carries *Salmonella* — NEVER apply fresh droppings directly onto growing vegetables! Hot-compost with 3:1 dry straw/leaves for >=90-120 days before amending vegetable beds (aged rabbit manure pellets are cooler and lower odor).",
+        ),
+        verification_checks=("Zero gap >12 mm in night lockup shelter; feed stored in metal rodent-proof drums (eliminating leptospirosis rat attraction)."),
+        hard_stop_boundaries=("AVIAN INFLUENZA / MASS DIE-OFF BIOSECURITY: If sudden unexplained multiple bird deaths, twisted necks, or purple swollen combs occur, DO NOT butcher or eat sick birds — isolate with gloves + FFP2 mask and report to veterinary authorities when reachable."),
+        keywords=("chickens", "galinhas", "rabbits", "coelhos", "livestock", "coop", "capoeira", "predator", "forage", "eggs"),
+    ),
+
+    # ==========================================================================
+    # 7. OFF-GRID HEATING, FIREWOOD, ROCKET STOVES & PASSIVE THERMAL (3)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-HEAT-01",
+        pillar="heating_firewood_stoves",
+        domain_id="D03",
+        title_en="Firewood Seasoning (<20% Moisture), Iberian Wood BTU Ranking & Creosote Chimney Fire Prevention",
+        title_pt="Secagem de Lenha (<20% Humidade), Poder Calorífico das Madeiras Portuguesas e Limpeza de Creosoto na Chaminé",
+        safety_class="RED",
+        time_horizon="1-12 months",
+        source_doc_id="FEMA-P2064-SHELTER-THERMAL",
+        source_section="Safe Solid-Fuel Heating, Flue Maintenance & Carbon Monoxide Prevention",
+        required_tools_ideal=("Splitting maul + wedges", "Pin moisture meter (<20% target)", "Polypropylene/wire chimney flue brush sized to liner diameter", "Battery CO alarm + smoke alarm"),
+        austere_tool_fallbacks=("Zero-meter seasoned wood check: knock two split logs together — dry <20% wood rings with a crisp high-pitched 'clack' like a baseball bat, feels light, shows radial end-grain drying cracks, and bark peels easily; wet green >35% wood makes a dull heavy 'thud', hisses/bubbles sap at ends in fire, and coats chimneys with explosive tar creosote in weeks!"),
+        step_by_step_procedure=(
+            "SPLIT, ELEVATE & TOP-COVER ONLY: Logs dry 5x faster once split (bark is nature's waterproof vapour barrier!). Stack off the wet ground on rails/pallets in sunny wind-swept rows, covering ONLY the top 20 cm against rain while leaving sides wide open to wind (wrapping a woodpile to the ground in a tarp traps moisture and rots wood!). Seasoning times split: Pine/Poplar 6-9 months; Eucalyptus/Olive/Ash 12-18 months; dense Holm Oak (*Azinho*) / Cork Oak (*Sobro*) / Oak (*Carvalho*) 18-24 months.",
+            "PORTUGAL / IBERIAN FIREWOOD SELECTION: High-density slow overnight coaling woods = *Azinho* (Holm Oak), *Oliveira* (Olive), *Carvalho* (Oak); medium-high fast heat = *Eucalipto* (season >=12-18 mo; burns hot, sweep flue more often); kindling/fast startup only = *Pinheiro* (Pine — resinous, high creosote if smoldered!).",
+            "BURN HOT CLEAN FIRES & SWEEP FLUE ANNUALLY: Smoldering choked-damper fires with damp wood condense thick black shiny Stage-3 tar creosote inside flues (which ignites at ~450°C into a 1,100°C chimney fire!). Inspect and brush flue clear whenever soot/creosote exceeds 3 mm thickness; store shovelled hot ashes ONLY outdoors in a covered metal bucket on bare dirt/stone for >=72 hours (live embers hide inside ash for 3+ days and cause fatal house fires!).",
+        ),
+        verification_checks=("Split log freshly re-split in center feels dry/warm (not cold/damp to lip/cheek) and rings crisp; CO alarm tested monthly in sleeping hallway."),
+        hard_stop_boundaries=("NEVER burn CCA green pressure-treated lumber (releases lethal arsenic vapor & toxic ash!), painted/varnished demolition wood, chipboard/MDF glues, PVC plastic, or oleander (*loendro* — toxic smoke!) in any stove or cooking fire."),
+        keywords=("firewood", "lenha", "woodstove", "salamandra", "chimney", "chaminé", "creosote", "azinho", "eucalipto", "heating"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-HEAT-02",
+        pillar="heating_firewood_stoves",
+        domain_id="D04",
+        title_en="Outdoor Rocket Stove & Retained-Heat Haybox Cooker Build (70-80% Fuel Savings)",
+        title_pt="Construção de Fogão Foguetão (Rocket Stove) Exterior e Caixa Térmica (Haybox) para Poupar 75% de Lenha",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="FEMA-477-FOOD-WATER",
+        source_section="Emergency Outdoor Cooking & Fuel Conservation",
+        required_tools_ideal=("16-20 solid clay bricks (NOT wet river rocks or hollow concrete blocks!) + mud/sand mortar", "Insulated cooler, cardboard box, or basket packed tightly with dry wool blankets, straw, or dry leaves + lid"),
+        austere_tool_fallbacks=("Dry stack 16 solid clay bricks into a 4-tier L-shaped insulated combustion riser (~10x10 cm cross-section, height = 2.5-3x horizontal feed-shelf length) on bare mineral soil outdoors in 10 minutes with zero mortar or welding!"),
+        step_by_step_procedure=(
+            "ROCKET STOVE GEOMETRY (OUTDOORS ONLY!): Build an L-shaped channel with constant ~10x10 cm internal cross-sectional area throughout: (1) Horizontal feed shelf with a flat metal/brick divider shelf underneath the twigs so primary combustion air flows UNDER the burning twig tips while sticks feed above; (2) Insulated vertical chimney riser 30-40 cm tall creating strong draft that burns smoke gases cleanly at ~600-800°C using finger-thick fallen twigs instead of split logs; (3) Pot skirt/3-brick stand leaving a 12-15 mm hot-gas gap under and around the pot sides.",
+            "PAIR WITH A RETAINED-HEAT 'HAYBOX' COOKER (CUTS FUEL & WATCHING BY 70%): Rice, beans, lentils, stews, and potatoes only need fuel to REACH 100°C boiling, not to stay hot! Bring tight-lidded pot (pre-soaked beans boiled briskly 15 min; rice/stew boiled 5 min) to a full rolling boil, immediately transfer the closed boiling pot into a nest surrounded on ALL sides (bottom, sides, and top pillow!) by >=10-15 cm of dry straw, wool blankets, sleeping bag, or crumpled newspaper inside a box/cooler, and leave sealed.",
+            "MICROBIOLOGICAL TEMPERATURE RULE IN HAYBOXES: Keep food in a haybox only while internal temperature stays strictly ABOVE 60°C (140°F) — normally 2-4 hours for a full 4 L pot. Re-boil briskly for 3 minutes before serving if internal temp dropped below 60°C!",
+        ),
+        verification_checks=("Rocket stove burns twigs with near-zero visible smoke once hot; haybox meal verified steaming hot (>60°C) on opening."),
+        hard_stop_boundaries=("NEVER use wet river stones (trapped pore water explodes into rock shrapnel when heated!) and NEVER operate a rocket stove, camping stove, or charcoal brazier indoors!"),
+        keywords=("rocket stove", "haybox", "cooking", "cozinhar", "twigs", "fuel saving", "thermal cooker", "bricks"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-HEAT-03",
+        pillar="heating_firewood_stoves",
+        domain_id="D03",
+        title_en="Zero-Power Thermal Survival: Room-Within-a-Room Cold Micro-Shelter & >40°C Heatwave Night-Purge",
+        title_pt="Controlo Térmico Sem Eletricidade: Micro-Abrigo Interior contra Frio Extremo e Arrefecimento Passivo em Ondas de Calor (>40 °C)",
+        safety_class="AMBER",
+        time_horizon="1-24 hours",
+        source_doc_id="FEMA-READY-HEAT-2020",
+        source_section="Passive Indoor Cooling & Extreme Cold Shelter Consolidation",
+        required_tools_ideal=("Indoor dome tent or sturdy dining table + wool blankets/duvets (breathable — NOT airtight plastic!)", "Closed-cell foam / cardboard / rugs for floor insulation", "Exterior reflective shutters / white bedsheets + thermometer"),
+        austere_tool_fallbacks=("3 layers of flattened corrugated cardboard + folded wool rug beneath a mattress blocks conductive concrete-slab floor heat loss far more effectively than piling extra blankets ONLY on top of a sleeper!"),
+        step_by_step_procedure=(
+            "EXTREME COLD BLACKOUT ('HEAT THE PERSON & MICRO-VOLUME, NOT THE HOUSE'): Close off unused rooms, pick one small interior south-facing room without drafts, insulate 100% of floor surface with rugs/cardboard, and pitch a breathable fabric camping tent ON TOP of the bed/mattress (or drape blankets over a sturdy table leaving a fist-sized fresh-air breathing gap!). Body heat of 2 people (~200 W continuous) warms a 3 m³ tent interior 8–12°C warmer than the surrounding room with zero CO risk!",
+            "EXTREME HEATWAVE BLACKOUT (>38–42°C): Shade glass FROM THE OUTSIDE BEFORE SUNLIGHT HITS GLASS (close exterior roller shutters *estores* / wooden *portadas*, or hang wet/white sheets *outside* windows — interior curtains trap greenhouse heat already inside!). Keep windows closed all day while outdoor air is hotter than indoor air; open opposite high/low cross-ventilation windows wide ONLY at night/predawn once outdoor air drops cooler than indoor walls.",
+            "DIRECT BODY COOLING WHEN ROOM EXCEEDS 35°C: Migrate sleeping quarters to lowest shaded ground-floor/north room, wet T-shirts/skin + hand-fan (note: electric/hand fans alone above 37-39°C dry air blow hot air like a convection oven unless skin is actively wetted with water!), soak feet/forearms in basins of cool well/tap water, and drink steady sips of water/ORS.",
+        ),
+        verification_checks=("Micro-shelter retains breathable cotton/mesh ventilation opening (zero CO2 buildup) and ZERO candles/flames inside tent/under table."),
+        hard_stop_boundaries=("NEVER burn candles under clay flowerpots, camping gas canisters, rubbing alcohol, or charcoal inside a room or micro-shelter — kills families via Carbon Monoxide and tent fires every winter blackout!"),
+        keywords=("cold", "frio", "heatwave", "onda de calor", "insulation", "isolamento", "micro-shelter", "shutters", "estores"),
+    ),
+
+    # ==========================================================================
+    # 8. TEXTILES, FOOTWEAR, WATERPROOFING, CORDAGE & TARP REPAIR (2)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-GEAR-01",
+        pillar="gear_textiles_cordage",
+        domain_id="D19",
+        title_en="Heavy Boot, Backpack & Canvas Repair: Two-Needle Saddle Stitch & Beeswax Waterproofing",
+        title_pt="Reparação de Botas, Mochilas e Lonas Pesadas: Costura de Seleiro com Duas Agulhas e Impermeabilização a Cera de Abelha",
+        safety_class="GREEN",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+        source_section="Clothing, Footwear Preservation & Field Equipment Repair",
+        required_tools_ideal=("2 blunt leather/tapestry needles", "Waxed polyester/nylon cord, braided fishing line, or unwaxed dental floss!", "Sharp awl (or nail held in vise-grips)", "Beeswax / paraffin candle + olive/neatsfoot oil or pine rosin"),
+        austere_tool_fallbacks=("Unflavored dental floss or inner paracord nylon strand rubbed over a candle stub makes near-indestructible rot-proof thread for burst boots, pack straps, and heavy canvas!"),
+        step_by_step_procedure=(
+            "WHY SEWING-MACHINE LOCKSTITCH FAILS vs. TWO-NEEDLE SADDLE STITCH: In a single-loop machine stitch, if one thread abrades through, the entire seam unzips. In a Two-Needle Saddle Stitch, thread one needle on EACH end of a single waxed cord (4x seam length), pierce holes 4-5 mm apart with an awl, pass BOTH needles through every hole from opposite sides in a figure-8, and pull snug — even if one stitch is cut by rocks, adjacent stitches stay locked!",
+            "BOX-X STITCH FOR LOAD-BEARING BACKPACK STRAPS: Overlap webbing >=40 mm, sew a perimeter square around all 4 edges, then sew an X corner-to-corner across the middle to distribute shear across dozens of fibers; melt nylon webbing cut ends lightly so they cannot fray.",
+            "WAXED-CANVAS & LEATHER BOOT WATERPROOFING (DOUBLE-BOILER ONLY!): Melt 1 part pure beeswax + 1 part paraffin wax (for canvas stiffness/shedding; for leather boots use 2 parts beeswax : 1 part animal tallow/neatsfoot/olive oil so leather stays supple and doesn't crack!) inside a tin set IN A POT OF SIMMERING WATER OUTDOORS (never direct flame on wax!). Brush warm wax onto clean bone-dry cotton canvas or leather and warm gently in hot sun (never dry wet leather boots right next to fire — cooks collagen fibers brittle!).",
+        ),
+        verification_checks=("Boot/strap seam withstands full bodyweight pull test without gap opening; water beads cleanly off cooled waxed canvas."),
+        hard_stop_boundaries=("WAX FLASH-FIRE HAZARD: NEVER melt paraffin, beeswax, or oil directly over an open flame or red-hot stove burner — wax vapors auto-ignite explosively above ~200°C! Always use an outdoor hot-water bath (bain-marie)."),
+        keywords=("boot repair", "botas", "sewing", "costura", "saddle stitch", "canvas", "lona", "waterproofing", "beeswax", "backpack"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-GEAR-02",
+        pillar="gear_textiles_cordage",
+        domain_id="D20",
+        title_en="Essential Field Knots, Pebble-Hitch Torn-Tarp Anchor & Reverse-Wrap Natural Cordage",
+        title_pt="Nós Essenciais de Campo, Amarração com Pedra em Lona Rasgada e Fabrico de Corda Natural (Reverse-Wrap)",
+        safety_class="AMBER",
+        time_horizon="1-24 hours",
+        source_doc_id="USARMY-FM5-125-RIGGING",
+        source_section="Knots, Bends, Hitches & Rope Efficiency Derating",
+        required_tools_ideal=("Static braided nylon/polyester rope (know rope material: polypropylene floats on water but melts/UV-rots fast; nylon stretches 15-25% absorbing shock but loses ~10-15% wet strength; polyester has low stretch & high UV resistance)"),
+        austere_tool_fallbacks=("Twist emergency 2-ply cordage from fibrous inner bark (bramble/blackberry stems scraped of thorns, nettle stalks, willow/lime bast, agave/yucca leaves, or split plastic bottle ribbon): twist right-hand bundle away from you (clockwise) and cross/wrap it back toward you (counter-clockwise) over the second bundle ('Reverse-Wrap') so opposing twists lock tightly without unravelling!"),
+        step_by_step_procedure=(
+            "MASTER 5 NON-JAMMING FIELD KNOTS (AND REMEMBER KNOTS CUT ROPE STRENGTH 30-50%!): (1) **Figure-8 on a Bight** (strongest non-jamming fixed loop — ~75-80% rope strength retained vs ~60-65% for Bowline, though **Bowline** unties easily after heavy load — always add a stopper backup tail knot!); (2) **Double Sheet Bend** (joining two ropes of DIFFERENT diameters — never use a Square/Reef knot on loaded lines, which capsizes and slips under tension!); (3) **Clove Hitch + Two Half-Hitches** or **Round Turn & Two Half-Hitches** (anchoring under tension while still untiable under load); (4) **Trucker's Hitch** (3:1 theoretical / ~2:1 friction-adjusted tie-down tensioner for roof tarps and cargo — do not over-cinch weak anchors!); (5) **Prusik Hitch** (6 mm accessory cord 3-wrap friction grab on 10-12 mm main rope).",
+            "PEBBLE-HITCH ('GHOST GROMMET') WHEN TARP GROMMETS RIP OUT: Place a smooth round walnut-sized pebble (or pinecone/acorn/wadded cloth ball — no sharp edges!) 8 cm inside the tarp fabric, gather tarp cloth snugly over the pebble like a pouch neck, and tie a Clove Hitch or Slippery Sheet Bend around the constricted cloth neck behind the pebble — holds 5x stronger than a metal grommet because tension pulls across hundreds of warp/weft fabric threads!",
+        ),
+        verification_checks=("Every loaded knot dressed neatly without crossed twists and finished with >=10x rope-diameter tail + backup half-hitch/stopper."),
+        hard_stop_boundaries=("LIFE-SAFETY ROPE BAN: NEVER use hardware-store polypropylene clothesline, natural twisted plant cordage, frayed/sun-chalked rope, or oil/battery-acid-contaminated rope to suspend human bodyweight or lift overhead loads!"),
+        keywords=("knots", "nós", "bowline", "trucker hitch", "cordage", "corda", "tarp grommet", "rigging", "prusik"),
+    ),
+
+    # ==========================================================================
+    # 9. AUSTERE SPLINTING, TEMPORARY DENTAL & VECTOR/FOMITE HYGIENE (2)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-AUST-01",
+        pillar="austere_splinting_dental_hygiene",
+        domain_id="D07",
+        title_en="Austere Fracture & Dislocation Splinting: Joint-Above/Below Rule & Mandatory Distal PMS Checks",
+        title_pt="Imobilização de Fraturas em Isolamento: Regra das Articulações Adjacentes e Verificação Neurovascular (PMS)",
+        safety_class="RED",
+        time_horizon="5-60 minutes",
+        source_doc_id="WHO-AUSTERE-SURGICAL-WOUND-CARE",
+        source_section="Orthopaedic Trauma Stabilization & Compartment Syndrome Prevention",
+        required_tools_ideal=("Malleable SAM splint or flat wooden slats / rolled magazine / trekking poles", "Soft clothing/foam padding (critical over bony prominences!)", "Wide cravat triangular cloth ties (NEVER thin wire/paracord directly over limb!)"),
+        austere_tool_fallbacks=("Closed-cell sleeping-pad foam rolled into a U-gutter reinforced with two straight sticks outside, plus a triangular shirt sling & chest swathe for upper-limb immobilization; buddy-splint injured leg to uninjured leg with folded blanket padding between knees and ankles if zero boards exist."),
+        step_by_step_procedure=(
+            "CHECK DISTAL 'PMS' BEFORE TOUCHING THE LIMB: Document (1) **P**ulse / Perfusion (radial pulse at wrist or dorsalis pedis/posterior tibial at ankle + nail-bed capillary refill <2 seconds); (2) **M**otor (can wiggle fingers/toes gently); (3) **S**ensation (feels light touch on all digits). Remove rings, watches, and tight boots IMMEDIATELY before traumatic edema locks them on!",
+            "IMMOBILIZE IN POSITION FOUND (JOINT ABOVE + JOINT BELOW): Pad splint generously, fill natural hollow voids, and immobilize BOTH the joint above AND the joint below a shaft fracture (e.g., forearm fracture requires immobilizing both wrist AND elbow at 90° in a sling). Tie wide cloth bands snugly above and below the fracture site — NEVER directly over the broken bone apex or open wound! Cover open bone ends first with sterile saline-moistened gauze without pushing contaminated bone back inside.",
+            "RE-CHECK PMS IMMEDIATELY AFTER SPLINTING & EVERY 30 MINUTES: Swelling continues for 24-48 hours inside a rigid wrap! If fingers/toes turn pale/blue, cold, numb/tingling, or severe disproportionate pain develops on passive finger/toe stretch (Compartment Syndrome!), loosen wrap ties immediately while maintaining gentle support and seek emergency evacuation (112).",
+        ),
+        verification_checks=("Distal capillary refill <2 s, warm digits, intact sensation both immediately post-splint and on 30-minute re-checks."),
+        hard_stop_boundaries=("NEVER attempt to forcefully pop/reduce dislocated shoulders, elbows, hips, or angulated fractures in the field as a non-clinician (severs entrapped axillary/brachial nerves and arteries!), except as explicitly directed online by 112 medical control when distal pulse is completely absent days from rescue."),
+        keywords=("splint", "tala", "fracture", "fratura", "pms", "dislocation", "sling", "first aid", "compartment syndrome"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-AUST-02",
+        pillar="austere_splinting_dental_hygiene",
+        domain_id="D08",
+        title_en="Austere Lost-Filling Dental Protection & Water-Scarce Vector/Scabies/Lice Laundry Sanitation",
+        title_pt="Proteção Temporária de Obturação Dentária Caída e Desinfeção de Roupa/Parasitas com Pouca Água",
+        safety_class="AMBER",
+        time_horizon="24-72 hours",
+        source_doc_id="WHO-ICRC-BEC-2018",
+        source_section="Austere Dental Comfort & Communicable Ectoparasite Prevention",
+        required_tools_ideal=("Pharmacy temporary zinc-oxide / calcium-sulfate dental cement or orthodontic beeswax", "Clove essential oil (eugenol — tiny cotton-swab touch only!)", "Large boil pot + clothesline in full UV sun"),
+        austere_tool_fallbacks=("Softened pure clean beeswax (or red wax rind from Edam/Babybel cheese kneaded warm with washed hands — NEVER candle paraffin scented with toxic dyes, and NEVER cyanoacrylate superglue!) pressed gently into a clean dry lost-filling cavity strictly to shield exposed dentin from cold air/tongue abrasion until dental care is reached."),
+        step_by_step_procedure=(
+            "LOST FILLING / CROWN WITHOUT ABSCESS OR SWELLING: Rinse mouth gently with warm boiled isotonic salt water to clear food debris (never scrub exposed nerve with alcohol/peroxide!). ONLY if there is NO throbbing spontaneous pus/swelling/fever (sealing an infected abscessed root traps pus and drives deep neck cellulitis!), blot cavity dry with sterile gauze and press pharmacy temporary cement or softened pure beeswax flush with bite (bite gently and scrape high spots off so opposing tooth doesn't hammer it). Re-apply clean after meals.",
+            "ECTOPARASITE & FOMITE CONTROL IN CROWDED SHELTERS (Body Lice / Typhus, Scabies, Bedbugs, Fleas): Overcrowded unwashed winter bedding breeds body lice (*Pediculus humanus* — vector of epidemic typhus and trench fever) and scabies mites! Wash infested clothing/sheets and submerge in >=60°C hot water for >=10 minutes (or boil 5 minutes), OR iron all inner seams thoroughly with a hot iron (lice hide and lay eggs along inner clothing seams!), OR seal dry non-washable items airtight inside a plastic bag for >=7-14 days away from human hosts + sun-bake thin bedding in direct hot UV sun.",
+        ),
+        verification_checks=("Temporary dental cover causes zero bite pressure or gum burn; zero facial/neck swelling or fever present."),
+        hard_stop_boundaries=("NEVER glue a loose crown or cavity with industrial Cyanoacrylate ('Superglue' — exothermic chemical pulp death + traps anaerobic bacteria!), NEVER place crushed aspirin on gums, and CALL 112 immediately if facial/neck/floor-of-mouth swelling, trismus, or fever appears!"),
+        keywords=("dental", "filling", "obturação", "toothache", "dente", "lice", "piolhos", "scabies", "sarna", "laundry", "hygiene"),
+    ),
+
+    # ==========================================================================
+    # 10. FORGE TOOL-STEEL TEMPERING & SEALANT/ADHESIVE COMPATIBILITY (2)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-FAB-01",
+        pillar="forge_tempering_adhesives",
+        domain_id="D11",
+        title_en="Homestead Tool-Steel Heat Treating: Annealing, Non-Magnetic Hardening & Oxide-Color Tempering",
+        title_pt="Tratamento Térmico Artesanal de Aço-Carbono: Recozimento, Têmpera no Ponto Não-Magnético e Revenido por Cor",
+        safety_class="RED",
+        time_horizon="1-12 months",
+        source_doc_id="USARMY-TM9-237-WELDING",
+        source_section="Metallurgy, Heat Treatment & Tempering Oxide Color Scale",
+        required_tools_ideal=("Hardwood charcoal forge + hand-crank/hairdryer air tuyere", "Permanent magnet wired on a steel rod", "Pre-warmed (~50-60°C) canola/vegetable oil quench tank with tight metal fire-snuffing lid!", "Sandpaper/brick to polish bare steel before tempering"),
+        austere_tool_fallbacks=("Repurpose worn high-carbon automotive coil springs (~5160), old non-case-hardened files (~W1/1095 — snap-test tip gently with safety glasses first), or harrow discs into cold chisels, pry bars, drawknives, and wedges."),
+        step_by_step_procedure=(
+            "STEP 1 — ANNEAL (SOFTEN TO FILE/DRILL): Heat scrap spring/file evenly in shade to dull cherry red just past the **Curie Non-Magnetic Point (~770°C — test against magnet on rod; when steel stops sticking to magnet, heat 1 shade brighter ~800°C)**, then bury completely inside a dry bucket of cold wood ashes or dry sand overnight (12h slow cool) — steel becomes soft enough to drill, saw, and file!",
+            "STEP 2 — HARDEN (WARM OIL QUENCH — NEVER ICE WATER ON ALLOY/SPRING STEEL!): Leave cutting edge >=1–1.5 mm thick before quench so it doesn't warp/crack! Heat evenly to non-magnetic + ~30°C (~800-815°C cherry-orange in shade — overheating bright yellow grows brittle coarse grain!), then plunge vertically straight down (edge/axis aligned, stir forward-and-back, never side-to-side!) into pre-warmed 55°C canola/olive oil. Test gently with an old file: file skates off like glass (**WARNING: right now the tool is glass-brittle and will shatter if dropped or struck!**).",
+            "STEP 3 — TEMPER IMMEDIATELY BY OXIDE COLOR (MANDATORY TO REMOVE BRITTLENESS!): Sand one face bright shiny silver. Apply gentle indirect heat from spine/shank (or 200-230°C kitchen oven for 2 x 1 hour cycles!) watching the rainbow oxide film creep toward the cutting edge in daylight: **Straw-Yellow (`215-230°C`)** = wood chisels/knives; **Brown-Purple (`255-275°C`)** = axes/punches/cold-chisel tips; **Bright Blue (`290-300°C`)** = springs, pry bars, and struck hammer-head ends (keep struck poll end of every cold chisel SOFT so hammer blows mushroom rather than shooting lethal steel shrapnel into eyes!). Dip in oil/water the instant the target color reaches the cutting edge.",
+        ),
+        verification_checks=("File skates on hardened edge prior to temper, then bites slightly after blue/purple tough temper; struck end of cold chisel files soft without skating."),
+        hard_stop_boundaries=("NEVER strike a fully hardened untempered steel file, bearing race, or hammer face against another hammer — shatters at rifle-bullet velocity blinding or severing arteries! Always wear impact eye protection and keep a metal lid beside the oil quench tank to snuff flare-ups instantly (never throw water into burning quench oil!)."),
+        keywords=("blacksmithing", "forja", "tempering", "têmpera", "revenido", "tool steel", "chisel", "spring steel", "heat treating"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-FAB-02",
+        pillar="forge_tempering_adhesives",
+        domain_id="D19",
+        title_en="Field Sealants, Gaskets & Adhesives Compatibility: Why RTV Silicone Fails in Petrol/Diesel",
+        title_pt="Compatibilidade de Vedantes, Juntas e Colas: Porque o Silicone RTV Falha em Gasolina/Gasóleo e Como Fazer Juntas",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="UNECE-GHS-REV10-CHEM",
+        source_section="Polymer/Solvent Compatibility & Safe Chemical Handling",
+        required_tools_ideal=("Cereal-box dense cardstock / klingersil gasket sheet + ball-peen hammer", "Fuel-resistant Permatex/Hylomar or NBR Viton O-rings", "2-part slow-cure structural epoxy", "Neutral-cure oxime RTV silicone (oil pans/coolant only)"),
+        austere_tool_fallbacks=("Tap a precision paper carburetor-bowl, water-pump, or gearbox-cover gasket out of dense uncoated cereal-box cardboard or heavy kraft folder paper: lay card over clean metal housing flange and tap lightly around bolt holes and edges at 45° with a smooth ball-peen hammer or wooden dowel — the sharp casting edge punches an exact gasket cleanly! Lightly oil/grease both faces before assembly."),
+        step_by_step_procedure=(
+            "CRITICAL SEALANT COMPATIBILITY MATRIX: (1) **Standard RTV Silicone IS NOT FUEL-PROOF**: petrol and diesel swell RTV silicone into gelatinous worms within hours that detach and clog carburetor jets, fuel injectors, and oil-pickup screens! Use dry paper/cork/NBR nitrile/Viton gaskets or explicit fuel-rated fluorosilicone/shellac on petrol/diesel systems; (2) **Acetic-Acid ('Vinegar-Smell') Bathroom Silicone CORRODES ELECTRONICS & COPPER**: acetic acid vapor eats PCB traces and brass — use only Neutral-Cure (Oxime/Alkoxy) silicone near wiring boxes; (3) **EPDM Rubber** (great for hot water/radiator/UV roofs) swells badly in petrol/oil — use **NBR (Nitrile/Buna-N)** or **FKM (Viton)** O-rings for fuels and hydraulic mineral oils!",
+            "2-PART EPOXY BONDING RULE: Degrease metal/ceramic, roughen smooth surfaces with 80-grit abrasive (epoxy needs mechanical tooth!), note 24h slow-cure epoxy is 2x stronger and more waterproof than 5-minute epoxy, and remember standard epoxy softens above ~80-95°C (not for exhaust manifolds!).",
+            "NATURAL PINE-PITCH 'CUTLER'S RESIN' WATERPROOF CEMENT (Zero Modern Glue): Melt 5 parts dried pine/spruce resin sap + 1.5 parts finely powdered hardwood charcoal (filler stops brittleness!) + 0.5 part beeswax/tallow gently in a tin set over hot coals (watch flash-fire!) — bonds tool tangs, seals wooden/metal buckets, and patches canoe/tarp holes waterproof when cool.",
+        ),
+        verification_checks=("Paper flange gasket trimmed cleanly clear of internal oil/water ports; zero excess RTV bead squeezing inward toward engine oil sump screen."),
+        hard_stop_boundaries=("NEVER patch high-pressure brake hoses, LPG gas regulators, or steam/pressure-canner seals with epoxy, silicone, or tape — replace or isolate pressurized life-safety lines!"),
+        keywords=("gasket", "junta", "silicone", "rtv", "epoxy", "sealant", "vedante", "o-ring", "viton", "nitrile", "fuel leak"),
+    ),
+)
+
+
+def manuals_to_atomic_records() -> list[AtomicEvidenceRecord]:
+    """Convert all 36 Austere Field Manuals into verified AtomicEvidenceRecords for SQLite FTS5 + 384-d Vector indexing."""
+    records: list[AtomicEvidenceRecord] = []
+    for fm in FIELD_MANUAL_COMPENDIUM:
+        body_parts = [
+            f"{fm.title_en} / {fm.title_pt} (Pillar: {PILLAR_METADATA.get(fm.pillar, fm.pillar)} | Horizon: {fm.time_horizon}).",
+            "IDEAL TOOLS: " + "; ".join(fm.required_tools_ideal),
+            "AUSTERE / MISSING-TOOL FALLBACKS (LAW 9): " + " ".join(fm.austere_tool_fallbacks),
+            "VERIFIED STEP-BY-STEP PROCEDURE: " + " ".join(f"({i+1}) {s}" for i, s in enumerate(fm.step_by_step_procedure)),
+            "VERIFICATION CHECKS: " + " ".join(fm.verification_checks),
+        ]
+        body_text = " ".join(body_parts)
+        id_keys = [fm.manual_id, fm.domain_id, fm.pillar] + [k for k in fm.keywords[:12]]
+        records.append(
+            AtomicEvidenceRecord(
+                record_id=f"REC-{fm.manual_id}",
+                record_type=AtomicRecordType.PROCEDURE_STEP,
+                doc_id=fm.source_doc_id,
+                domain_id=fm.domain_id,
+                section_or_page=fm.source_section,
+                identifier_keys=id_keys,
+                title=f"{fm.manual_id} — {fm.title_en} / {fm.title_pt}",
+                body_text=body_text[:3900],
+                payload={
+                    "manual_id": fm.manual_id,
+                    "pillar": fm.pillar,
+                    "safety_class": fm.safety_class,
+                    "time_horizon": fm.time_horizon,
+                    "title_pt": fm.title_pt,
+                },
+                applicability_conditions=[
+                    f"Time horizon: {fm.time_horizon}",
+                    f"Safety classification: {fm.safety_class}",
+                    "Civilian offline field reference — obey jurisdiction laws and non-bypassable stop conditions.",
+                ],
+                limitations=list(fm.verification_checks),
+                contraindications=list(fm.hard_stop_boundaries),
+                verification_status=VerificationStatus.VERIFIED_WITH_RESTRICTIONS,
+                uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
+            )
+        )
+    return records
+
+
+def search_field_manuals(
+    query: str = "",
+    *,
+    pillar: str | None = None,
+    domain_id: str | None = None,
+) -> list[dict[str, Any]]:
+    q = query.strip().lower()
+    out: list[dict[str, Any]] = []
+    for fm in FIELD_MANUAL_COMPENDIUM:
+        if pillar and fm.pillar != pillar:
+            continue
+        if domain_id and fm.domain_id != domain_id.upper():
+            continue
+        if q:
+            hay = (
+                f"{fm.manual_id} {fm.pillar} {fm.domain_id} {fm.title_en} {fm.title_pt} "
+                f"{' '.join(fm.keywords)} {' '.join(fm.step_by_step_procedure)} "
+                f"{' '.join(fm.austere_tool_fallbacks)} {' '.join(fm.hard_stop_boundaries)} "
+                f"{' '.join(fm.verification_checks)}"
+            ).lower()
+            if q not in hay and not all(tok in hay for tok in q.split() if len(tok) >= 3):
+                continue
+        d = asdict(fm)
+        d["pillar_title"] = PILLAR_METADATA.get(fm.pillar, fm.pillar)
+        out.append(d)
+    return out
+
+
+def get_field_manual(manual_id: str) -> dict[str, Any] | None:
+    target = manual_id.strip().upper()
+    for fm in FIELD_MANUAL_COMPENDIUM:
+        if fm.manual_id == target:
+            d = asdict(fm)
+            d["pillar_title"] = PILLAR_METADATA.get(fm.pillar, fm.pillar)
+            return d
+    return None

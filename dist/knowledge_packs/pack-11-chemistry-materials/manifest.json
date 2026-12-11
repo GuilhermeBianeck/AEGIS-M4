@@ -1,23 +1,25 @@
 {
   "pack_id": "pack-11-chemistry-materials",
   "domain_group": "Materials Compatibility, GHS Hazards & Low-Resource Masonry",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:43:13Z",
+  "created_at": "2026-12-11T15:51:23Z",
   "files_sha256": {
-    "pack-11-chemistry-materials.db": "ea9fe8b00e96ae8051667396dbbddfd9d94cb34dd50447722caef4fd5ed92c1e",
-    "validation_report.json": "020b8bb137572d81d9e713560b754f62ea2aac10182fa1dbea2c969682eb8bd9"
+    "pack-11-chemistry-materials.db": "3ab8d4aaada0b7a801842cf777b136a28930755f85ff0a4b0027bd571b53f2e5",
+    "validation_report.json": "0ed889b966f09deea6853ef5975c5079b25b18ff59e81a2f1b9a50388e485bbb"
   },
-  "manifest_sha256": "236bef363139869cf9bf96ab2568c75ef59f3f3ed0bd634442d23d191de9ca6d",
-  "signature_ed25519": "9U4t0TJE/mm2FP/xX3IGRYtPH3c2nyiZle6xaonoi/CGFitVZfKE9RJAumTT9EW+y5YLsVVtpjicTOLo1PgECw==",
+  "manifest_sha256": "9c1d412097ee37f1e2c575d10972108776d6865d76ddb935d3ebd096556e1a04",
+  "signature_ed25519": "R8FvXQB2LwC+PHX6omJ6XvMWOesL3y5FYs6tz9fFIvhbT6UJRvmEJssacUpUfJ7zjuP7x6fOXct/0OPq19R9Bg==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "UNECE-GHS-REV10-CHEM",
+    "USARMY-FM21-76-SURVIVAL",
     "WHO-CHEM-HAZARDS-D19"
   ],
   "license_manifest": {
     "UNECE-GHS-REV10-CHEM": "UN Public International Reference",
+    "USARMY-FM21-76-SURVIVAL": "U.S. Government Public Domain",
     "WHO-CHEM-HAZARDS-D19": "CC BY-NC-SA 3.0 IGO"
   },
   "dependencies": [],
@@ -26,10 +28,10 @@
     "domains": [
       "D19"
     ],
-    "documents": 2,
-    "verified_records": 12,
-    "fts5_indexed_records": 12,
-    "vector_indexed_records": 12
+    "documents": 3,
+    "verified_records": 14,
+    "fts5_indexed_records": 14,
+    "vector_indexed_records": 14
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

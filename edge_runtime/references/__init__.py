@@ -1,3 +1,11 @@
+from edge_runtime.references.field_manuals import (
+    FIELD_MANUAL_COMPENDIUM,
+    PILLAR_METADATA,
+    AustereFieldManual,
+    get_field_manual,
+    manuals_to_atomic_records,
+    search_field_manuals,
+)
 from edge_runtime.references.formulary_navigator import (
     BUILT_IN_MONOGRAPHS,
     CLINICAL_CONDITIONS_SPINE,

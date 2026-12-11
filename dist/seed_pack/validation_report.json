@@ -1,6 +1,7 @@
 {
   "seed_documents_loaded": 21,
   "seed_records_loaded": 30,
+  "austere_field_manuals_loaded": 36,
   "real_pdf_ingestions": 50,
   "domains_with_ingested_pdfs": [
     "D01",
@@ -35,8 +36,8 @@
   "tables_extracted": 207,
   "diagrams_extracted": 558,
   "schema_valid_rate": 1.0,
-  "fts5_indexed_records": 758,
-  "vector_indexed_records": 758,
+  "fts5_indexed_records": 794,
+  "vector_indexed_records": 794,
   "per_document": [
     {
       "doc_id": "FEMA-READY-FLOOD-2020",

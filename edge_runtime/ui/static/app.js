@@ -27,7 +27,7 @@
     if (name === "inventory") loadInventory();
     if (name === "plans") { loadPMR446(); loadCommunity(); }
     if (name === "health") loadHealth();
-    if (name === "workbench") { loadClinicalConditions(); loadJournalNotes(); }
+    if (name === "workbench") { loadFieldManuals(); loadClinicalConditions(); loadJournalNotes(); }
   }
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -595,7 +595,22 @@
   }
   $("refresh-health-btn").addEventListener("click", loadHealth);
 
-  // 11. Clinical Spine, Field Journal, Learning Tracks, Kiwix Catalog & Cyber Workbench
+  // 11. Austere Field Manuals, Clinical Spine, Field Journal, Learning Tracks, Kiwix Catalog & Cyber Workbench
+  async function loadFieldManuals() {
+    const pillar = $("fm-pillar-select").value;
+    const q = $("fm-search-q").value.trim();
+    const url = `/api/manuals?q=${encodeURIComponent(q)}` + (pillar ? `&pillar=${encodeURIComponent(pillar)}` : "");
+    const resp = await fetch(url);
+    const data = await resp.json();
+    $("fm-output").textContent = JSON.stringify(
+      { matched: data.matched_count, manuals: data.manuals.slice(0, 6) },
+      null,
+      2
+    );
+  }
+  $("fm-search-btn").addEventListener("click", loadFieldManuals);
+  $("fm-pillar-select").addEventListener("change", loadFieldManuals);
+
   async function loadClinicalConditions() {
     const resp = await fetch("/api/clinical/conditions");
     const data = await resp.json();

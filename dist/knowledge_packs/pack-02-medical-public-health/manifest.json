@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-02-medical-public-health",
   "domain_group": "Medical First Aid, Public Health & Medication Safety",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:43:12Z",
+  "created_at": "2026-12-11T15:51:21Z",
   "files_sha256": {
-    "pack-02-medical-public-health.db": "c27b8b759a40a312a716e6ae4bf30a5db14a385cffc905b19c78dffccb4265b6",
-    "validation_report.json": "37dee9821f2cc90ff7665ec2577d9dc286c30436b42a225e93e867c1e69e14b2"
+    "pack-02-medical-public-health.db": "7bb22826920546e4c8a89c1f2ddd9b6a50baf714cb8ac556c1834126221ebcc2",
+    "validation_report.json": "4b852585ca4026c981f5a79722c06233287e73f641cfca1768f505f8a497bfea"
   },
-  "manifest_sha256": "73061575812bd4cbc3d0cf38961b59df003e5116020ea0dbb82bbec73c26aec7",
-  "signature_ed25519": "eX/KS8OvyVdcajxu4nQAjdbWamfi3SYHALQqnsnh0qjMuwaUjV9l2q08BJnZ7FIZ2mtEDgP7Isu83+ax1LLBDw==",
+  "manifest_sha256": "90383a6ab1213761ddcfa3fa4b59e13da3404e86ee3a245bad8d21691bdc421a",
+  "signature_ed25519": "F72pBazi8P3UFsBzBfmnWZMBBEJiTAiksiW9R0EAouI8tUoAso7AIFDzMZbjOR6McdtHvZiNXBTVay0MsKgoBQ==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ERC-FIRSTAID-2021",
@@ -38,9 +38,9 @@
       "D08"
     ],
     "documents": 7,
-    "verified_records": 89,
-    "fts5_indexed_records": 89,
-    "vector_indexed_records": 89
+    "verified_records": 91,
+    "fts5_indexed_records": 91,
+    "vector_indexed_records": 91
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

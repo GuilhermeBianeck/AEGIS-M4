@@ -1,30 +1,38 @@
 {
   "pack_id": "pack-08-construction-fabrication",
   "domain_group": "Shelter, Thermal Survival, Welding & Rigging",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:43:13Z",
+  "created_at": "2026-12-11T15:51:22Z",
   "files_sha256": {
-    "pack-08-construction-fabrication.db": "70a7bd9c3dad0a283770e39c7d59de1cd14f1ab0efb847517ad8ffdc63514ffe",
-    "validation_report.json": "1651ddaddcd49c1a03c698d06061298ed259d8bdf6a7b1643d34c0229bdbf430"
+    "pack-08-construction-fabrication.db": "edea91c2868c540a163f308e6bf0462ac85c309494a5c2df3533b31065a0bb48",
+    "validation_report.json": "0fa649436ceac83ae97b68c9ed498530fc249c8334b2470c51112dd7b29ee27d"
   },
-  "manifest_sha256": "769dd913f3d4f755842f737c14565b9880e6ec10d002ee55f08c11b7c1178b49",
-  "signature_ed25519": "+FNb9bPeOkCKplYcMUmN3KYUHNWrSs2Vj7k+nBG3CKB72xnKtq6uLd/UOukft048HFjeeg1FbYDQXK0oLhIVCQ==",
+  "manifest_sha256": "834e69ee3b32d91b643fe4c966c1203d760486a6ef5c7b86c05c61faff69d620",
+  "signature_ed25519": "JmkZ3yw44pUz267BRGwAYR2o47lEtriWaTJzTQySqjGILmA6rX0S5hDeR7nue9jK/95nIImKq9q8Vq2iVn6gAA==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "AWS-ISO-WELD-SAFETY",
     "FEMA-P2055-STRUCTURAL",
+    "FEMA-P2064-ARE-YOU-READY",
     "FEMA-P2064-SHELTER-THERMAL",
+    "FEMA-READY-FLOOD-2020",
+    "FEMA-READY-HEAT-2020",
     "OSHA-1926-251-RIGGING",
+    "USARMY-FM21-76-SURVIVAL",
     "USARMY-FM5-125-RIGGING",
     "USARMY-TM9-237-WELDING"
   ],
   "license_manifest": {
     "AWS-ISO-WELD-SAFETY": "Engineering Safety Boundary Reference",
     "FEMA-P2055-STRUCTURAL": "U.S. Government Public Domain",
+    "FEMA-P2064-ARE-YOU-READY": "U.S. Government Public Domain",
     "FEMA-P2064-SHELTER-THERMAL": "U.S. Government Public Domain",
+    "FEMA-READY-FLOOD-2020": "U.S. Government Public Domain",
+    "FEMA-READY-HEAT-2020": "U.S. Government Public Domain",
     "OSHA-1926-251-RIGGING": "U.S. Government Public Domain",
+    "USARMY-FM21-76-SURVIVAL": "U.S. Government Public Domain",
     "USARMY-FM5-125-RIGGING": "U.S. Government Public Domain",
     "USARMY-TM9-237-WELDING": "U.S. Government Public Domain"
   },
@@ -36,10 +44,10 @@
       "D11",
       "D20"
     ],
-    "documents": 6,
-    "verified_records": 44,
-    "fts5_indexed_records": 44,
-    "vector_indexed_records": 44
+    "documents": 10,
+    "verified_records": 60,
+    "fts5_indexed_records": 60,
+    "vector_indexed_records": 60
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

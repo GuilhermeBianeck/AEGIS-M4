@@ -961,6 +961,9 @@ def _build_domain_subset_pack(
     report_path = output_dir / "validation_report.json"
     report_path.write_text(json.dumps(val_report, indent=2), encoding="utf-8")
 
+    for old_tar in output_dir.glob(f"{pack_id}-*.tar.gz"):
+        old_tar.unlink(missing_ok=True)
+
     manifest, _ = build_signed_knowledge_pack(
         pack_id=pack_id,
         domain_group=domain_group,
@@ -1050,6 +1053,13 @@ def main() -> int:
         if rep.accepted_records > 0:
             domains_with_pdfs.add(item["domain_id"])
 
+    # Ingest all 36 structured Austere Trade, DIY, Welding, Mechanics, House Protection & Subsistence Field Manuals
+    from edge_runtime.references.field_manuals import manuals_to_atomic_records
+
+    compendium_recs = manuals_to_atomic_records()
+    for fm_rec in compendium_recs:
+        storage.upsert_atomic_record(fm_rec)
+
     fts_count = storage.rebuild_fts_index()
     vec_count = build_embeddings_index(storage)
     storage.conn.execute("PRAGMA wal_checkpoint(TRUNCATE);")
@@ -1067,6 +1077,7 @@ def main() -> int:
     val_report = {
         "seed_documents_loaded": seed_docs,
         "seed_records_loaded": seed_recs,
+        "austere_field_manuals_loaded": len(compendium_recs),
         "real_pdf_ingestions": len(reports),
         "domains_with_ingested_pdfs": sorted(domains_with_pdfs),
         "domains_with_ingested_pdfs_count": len(domains_with_pdfs),
@@ -1090,7 +1101,7 @@ def main() -> int:
     manifest, tar_path = build_signed_knowledge_pack(
         pack_id="aegis-seed-essentials",
         domain_group="AEGIS-M4 Full 24-Domain Master Offline Corpus",
-        version="2.1.0",
+        version="2.2.0",
         security_epoch=3,
         schema_version="001_initial_schema.sql",
         payload_files={
@@ -1124,10 +1135,15 @@ def main() -> int:
             domain_group=group_name,
             domains=domains,
             output_dir=DIST_DOMAIN_PACKS_DIR / pack_id,
-            version="2.1.0",
+            version="2.2.0",
             security_epoch=3,
         )
-        print(f"  [DOMAIN PACK OK] {pid}@2.1.0 | domains={','.join(domains)} | docs={n_docs} | verified_recs={n_recs}")
+        print(f"  [DOMAIN PACK OK] {pid}@2.2.0 | domains={','.join(domains)} | docs={n_docs} | verified_recs={n_recs}")
+
+    # Refresh runtime working DB cache if present so FastAPI picks up v2.2.0 corpus cleanly
+    working_db = ROOT / "dist" / "tmp" / "aegis_runtime_working.db"
+    if working_db.exists():
+        working_db.unlink(missing_ok=True)
 
     return 0
 

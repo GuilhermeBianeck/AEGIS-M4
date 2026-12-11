@@ -37,6 +37,12 @@ from edge_runtime.calculators.thermal_food import (
     FoodRationNutritionPlanner,
     ThermalHeatLossCalculator,
 )
+from edge_runtime.calculators.trades_protection import (
+    ConstructionMortarConcreteCalculator,
+    HouseProtectionHardeningPlanner,
+    MachiningTapDrillAndSpeedCalculator,
+    TwoStrokeFuelAndEngineDiagCalculator,
+)
 from edge_runtime.calculators.water import WaterSupplyPlanner, WaterTreatmentSafetyCalculator
 from edge_runtime.calculators.welding_rigging_nav import (
     NavigationGeodesyCalculator,
@@ -76,6 +82,10 @@ def build_default_tool_registry() -> ToolRegistry:
     registry.register(MaterialMixAndCompatibilityChecker())
     registry.register(RiggingLoadCalculator())
     registry.register(WorkRestFatiguePlanner())
+    registry.register(ConstructionMortarConcreteCalculator())
+    registry.register(HouseProtectionHardeningPlanner())
+    registry.register(MachiningTapDrillAndSpeedCalculator())
+    registry.register(TwoStrokeFuelAndEngineDiagCalculator())
     return registry
 
 
@@ -88,6 +98,7 @@ __all__ = [
     "CROP_LIFECYCLE_DB",
     "CableVoltageDropCalculator",
     "ClinicalReferenceGate",
+    "ConstructionMortarConcreteCalculator",
     "DIYSoapSaponificationCalculator",
     "EVBMSSOHDiagnosticEvaluator",
     "EnvironmentalExposureCalculator",
@@ -96,7 +107,9 @@ __all__ = [
     "FoodPreservationValidator",
     "FoodRationNutritionPlanner",
     "FuelConsumptionPlanner",
+    "HouseProtectionHardeningPlanner",
     "ISO_METRIC_FASTENERS",
+    "MachiningTapDrillAndSpeedCalculator",
     "MaterialMixAndCompatibilityChecker",
     "NavigationGeodesyCalculator",
     "PORTUGAL_EU_CROP_CALENDAR",
@@ -109,6 +122,7 @@ __all__ = [
     "SolarProductionEstimator",
     "ThermalHeatLossCalculator",
     "ToolRegistry",
+    "TwoStrokeFuelAndEngineDiagCalculator",
     "UnitValidationError",
     "WaterSupplyPlanner",
     "WaterTreatmentSafetyCalculator",

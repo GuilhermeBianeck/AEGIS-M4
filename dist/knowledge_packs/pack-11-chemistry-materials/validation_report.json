@@ -3,8 +3,8 @@
   "domains": [
     "D19"
   ],
-  "documents": 2,
-  "verified_records": 12,
-  "fts5_indexed_records": 12,
-  "vector_indexed_records": 12
+  "documents": 3,
+  "verified_records": 14,
+  "fts5_indexed_records": 14,
+  "vector_indexed_records": 14
 }

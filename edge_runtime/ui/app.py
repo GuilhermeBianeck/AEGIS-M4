@@ -37,7 +37,14 @@ from edge_runtime.inference.model_registry import MLXModelRegistry, OperatingPro
 from edge_runtime.inference.orchestrator import AegisOrchestrator
 from edge_runtime.inventory.manager import InventoryManager
 from edge_runtime.maps.offline_maps import MBTilesReader, OfflineMapEngine, PMTilesReader
-from edge_runtime.references import FormularyNavigator, build_catalog_status
+from edge_runtime.references import (
+    FIELD_MANUAL_COMPENDIUM,
+    PILLAR_METADATA,
+    FormularyNavigator,
+    build_catalog_status,
+    get_field_manual,
+    search_field_manuals,
+)
 from edge_runtime.retrieval.zim_reader import KiwixZimLibrary
 from edge_runtime.safety.substitution import SubstitutionVerifier
 from edge_runtime.security.cyber_tools import (
@@ -892,6 +899,27 @@ def create_app(
     @app.get("/api/reference/fasteners")
     def get_fastener_tables() -> dict[str, Any]:
         return {"source": "ISO 898-1 Metric Coarse Thread Torque Reference", "fasteners": ISO_METRIC_FASTENERS}
+
+    @app.get("/api/manuals")
+    def list_austere_field_manuals(
+        q: str = Query(default=""),
+        pillar: str | None = Query(default=None),
+        domain: str | None = Query(default=None),
+    ) -> dict[str, Any]:
+        hits = search_field_manuals(q, pillar=pillar, domain_id=domain)
+        return {
+            "total_compendium_manuals": len(FIELD_MANUAL_COMPENDIUM),
+            "pillars": PILLAR_METADATA,
+            "matched_count": len(hits),
+            "manuals": hits,
+        }
+
+    @app.get("/api/manuals/{manual_id}")
+    def get_austere_field_manual_detail(manual_id: str) -> dict[str, Any]:
+        item = get_field_manual(manual_id)
+        if item is None:
+            raise HTTPException(status_code=404, detail=f"Field manual '{manual_id}' not found")
+        return item
 
     @app.get("/api/plans/printable", response_class=HTMLResponse)
     def printable_quick_reference(lang: str = Query(default="en")) -> HTMLResponse:

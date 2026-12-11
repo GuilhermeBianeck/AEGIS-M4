@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-07-electronics",
   "domain_group": "Electronics, Solid-State Power & Semiconductor Repair",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:43:13Z",
+  "created_at": "2026-12-11T15:51:22Z",
   "files_sha256": {
-    "pack-07-electronics.db": "8d495d1c7403b4d896651a60ddebdd0ec03ef9a4e623df71087039c645b2771f",
+    "pack-07-electronics.db": "ba6fbdac6c43121cc811b7d19a59f44f2bbe583ee2a2e7237803c004c395a100",
     "validation_report.json": "0eb904f1a5d1dc3eba61ae986f41f35c278a0d9b466e0c2f3c270efa197e126c"
   },
-  "manifest_sha256": "f2b20f2104c22c1b74765a900307b2c4304b2d88a74dc1c7f97feca6c4ac9b1b",
-  "signature_ed25519": "zfuopTi8141src792SUmwvkBGJtN02Ygj7LwmTKF3uYxrjEjlDrYl5P+BFI9Q6ZRpgVhsAmsePohVdQM6YakAg==",
+  "manifest_sha256": "4be1f5817f8d389d5cb4e10c64e084efd727c72abbf90b5b67941a3c43faffa3",
+  "signature_ed25519": "ynA8Cd2xyCGuX3uhPP1VroOny/z7FNxxx6FmHSBvACIFrTR3x0jhuo3qkyh9uAFYrctANcJiOUKZbPUtlYsyBw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "DOE-NLR-INVERTER-IGBT",

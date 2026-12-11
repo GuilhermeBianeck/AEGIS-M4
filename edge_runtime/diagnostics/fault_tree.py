@@ -1009,6 +1009,244 @@ def build_seed_fault_trees() -> list[FaultTreeDefinition]:
         ],
     )
 
+    diesel_bleed_tree = FaultTreeDefinition(
+        tree_id="FT-DIESEL-NOSTART-BLEED",
+        version="1.0.0",
+        domain_id="D12",
+        title="Diesel Engine / Tractor / Generator Water-Separator & Sequential Air-Bleeding Interlock Tree",
+        equipment_or_hazard="Compression-Ignition Diesel Fuel Starvation, Air-Lock, or Cold No-Start",
+        safety_classification=SafetyClassification.RED,
+        nodes=[
+            FaultTreeNode(
+                node_id="drain_water_separator_and_check_common_rail",
+                title="Step 1: Drain Fuel Water-Separator Bowl & Verify System Type (Mechanical vs 2000-Bar Common-Rail)",
+                instruction="Open bottom petcock of fuel water-separator bowl into glass jar until clear water-free diesel flows (inspect for black 'diesel bug' algae slime). Confirm clean diesel >=1/3 tank. Identify if engine is older mechanical/rotary pump or modern high-pressure Common-Rail (NEVER crack high-pressure Common-Rail lines!).",
+                safety_classification=SafetyClassification.RED,
+                required_tools=["clean catch jar"],
+                required_ppe=["nitrile gloves", "eye protection"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="water_free_diesel_verified",
+                        description="Fuel sample from separator drains clear without water droplets or microbial sludge.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["HIGH-PRESSURE FLUID INJECTION STOP: Never feel pressurized diesel lines with fingers or crack >1600-bar Common-Rail injector pipes!"],
+                citation_doc_id="USARMY-TM9-2700-VEHICLES",
+                citation_section="Diesel Fuel Contamination & Injection Safety",
+            ),
+            FaultTreeNode(
+                node_id="bleed_low_pressure_filter_and_pump",
+                title="Step 2: Sequentially Bleed Air at Filter Head & Injection-Pump Bleed Screw",
+                instruction="Loosen 8/10 mm air-bleed screw on top of fuel filter housing and operate manual lift-pump lever / hand primer bulb until solid foam-free diesel exits; tighten screw while still pressing primer. Repeat at low-pressure injection pump body bleed screw.",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["drain_water_separator_and_check_common_rail"],
+                required_tools=["8-12 mm wrench"],
+                required_ppe=["nitrile gloves", "eye protection"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="bubble_free_low_pressure_prime",
+                        description="Solid bubble-free diesel confirmed at filter head before cranking.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["Do not crank starter continuously >15 seconds without a 60-second cooling pause."],
+                citation_doc_id="USARMY-TM9-2700-VEHICLES",
+                citation_section="Diesel Fuel Air-Bleeding Procedure",
+            ),
+            FaultTreeNode(
+                node_id="verify_glow_plugs_and_runaway_guard",
+                title="Step 3: Check Glow-Plug Resistance (0.5-2.0 Ohm) & Stage Air-Intake Board Before Start",
+                instruction="If cold-cranking emits white unburned smoke, measure unplugged glow-plug resistance to engine block (healthy ~0.6-1.5 Ohm; infinite = open). Stage a flat solid wooden board beside air intake horn before first start after turbo/oil work to snuff potential runaway diesel.",
+                safety_classification=SafetyClassification.RED,
+                prerequisites=["bleed_low_pressure_filter_and_pump"],
+                required_tools=[],
+                required_ppe=["eye protection"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="ether_absent_with_glow_plugs",
+                        description="Confirmed NO starting-fluid ether sprayed while glow plugs or intake grid heater are active.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["NEVER spray ether into an active glow-plug/grid-heater diesel (shatters pistons/rings)!"],
+                citation_doc_id="USARMY-TM9-2700-VEHICLES",
+                citation_section="Diesel Cold-Start & Runaway Emergency Shutdown",
+            ),
+        ],
+    )
+
+    plumbing_burst_tree = FaultTreeDefinition(
+        tree_id="FT-PLUMBING-BURST-ISOLATE",
+        version="1.0.0",
+        domain_id="D13",
+        title="Burst Water Pipe Electrical-Proximity Isolation & Emergency Repair Interlock Tree",
+        equipment_or_hazard="Pressurized Domestic/Well Pipe Burst Near Building Envelope or Wiring",
+        safety_classification=SafetyClassification.RED,
+        nodes=[
+            FaultTreeNode(
+                node_id="verify_electrical_dry_before_entry",
+                title="Step 1: Verify Zero Wet Live Outlets, Breakers, or Inverters Before Stepping on Wet Floor",
+                instruction="Inspect spray path from dry threshold. If water contacts electrical outlets, extension cords, pump junctions, or basement panels, shut OFF corresponding breakers (or main breaker from dry spot) FIRST.",
+                safety_classification=SafetyClassification.RED,
+                required_tools=[],
+                required_ppe=["insulating footwear"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="wet_electrical_isolated",
+                        description="Confirmed zero energized wet wiring or circuits isolated from a dry position.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["BLACK STOP: Never enter standing water contacting energized AC mains, solar PV, or battery banks."],
+                citation_doc_id="FEMA-READY-FLOOD-2020",
+                citation_section="Submerged Electrical Shock Prevention",
+            ),
+            FaultTreeNode(
+                node_id="shut_stopcock_and_depressurize_line",
+                title="Step 2: Close Main Stopcock / Well-Pump Breaker & Open Lowest Taps to 0 Bar",
+                instruction="Turn main water valve clockwise (or switch off well pump + close pressure-tank isolation valve) and open lowest cold and hot taps to drain static head pressure.",
+                safety_classification=SafetyClassification.GREEN,
+                prerequisites=["verify_electrical_dry_before_entry"],
+                required_tools=[],
+                required_ppe=[],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="line_depressurized",
+                        description="Flow stopped completely at burst point with lowest tap open.",
+                        required_boolean=True,
+                    )
+                ],
+                stop_conditions=["Turn off electric/gas water-heater power/burner before draining hot tank below heating element!"],
+                citation_doc_id="WHO-WEDC-WASH-TN01-15",
+                citation_section="Distribution Isolation",
+            ),
+            FaultTreeNode(
+                node_id="apply_potable_safe_pipe_splice",
+                title="Step 3: Apply Compression Union (with PEX Stiffener), EPDM Hose-Clamp Splice, or Cured PVC Joint",
+                instruction="Cut square & deburr. Use brass compression union (insert internal metal sleeve on PEX/multilayer; NO PTFE tape on olive threads!), EPDM rubber wrap + 2 stainless hose clamps (emergency cold low-pressure pinhole), or dry chamfered PVC solvent weld cured >=2h (>=12h <10°C). Wipe dry & tissue-test 15 min under slow re-pressurization.",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["shut_stopcock_and_depressurize_line"],
+                required_tools=["hacksaw or pipe cutter", "wrench or screwdriver"],
+                required_ppe=["gloves"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="lead_free_potable_materials",
+                        description="Confirmed ZERO leaded 60/40 electronics solder used on drinking-water plumbing.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["NEVER use leaded electronics solder on potable water lines!"],
+                citation_doc_id="WHO-WEDC-WASH-TN01-15",
+                citation_section="Potable Pipe Repair Materials",
+            ),
+        ],
+    )
+
+    weld_setup_tree = FaultTreeDefinition(
+        tree_id="FT-WELD-SAFE-SETUP",
+        version="1.0.0",
+        domain_id="D11",
+        title="Field Welding Pre-Arc Safety Interlock Tree (Phosgene, Fuel-Drum Explosion, SKU Polarity & Vehicle ECU Guard)",
+        equipment_or_hazard="Field SMAW / FCAW-S / MIG / TIG Non-Structural Repair",
+        safety_classification=SafetyClassification.RED,
+        nodes=[
+            FaultTreeNode(
+                node_id="screen_phosgene_fuel_drums_and_coatings",
+                title="Step 1: Verify Zero Chlorinated Brake Cleaner, Zero Closed Fuel/Oil Drums & Clean Base Metal",
+                instruction="Confirm workpiece is NOT a closed/former fuel, oil, or chemical drum/tank (lethal vapor explosion even years after emptying!). Confirm ZERO chlorinated brake cleaner used anywhere near arc UV (lethal Phosgene COCl2 gas!). Grind off galvanized zinc/paint >=25 mm from joint and stage fire extinguisher/water bucket within 2 m.",
+                safety_classification=SafetyClassification.RED,
+                required_tools=["wire brush or grinder", "water bucket or fire extinguisher"],
+                required_ppe=["welding helmet shade 10-12", "dry leather gauntlets", "cotton/wool flame-resistant clothing"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="no_chlorinated_solvent_or_fuel_container",
+                        description="Confirmed zero chlorinated degreasers and workpiece is NOT an unpurged fuel/oil container.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["BLACK EXPLOSION/TOXIC STOP: Never weld/grind former fuel drums or parts cleaned with chlorinated brake cleaner!"],
+                citation_doc_id="AWS-ISO-WELD-SAFETY",
+                citation_section="Fume, Phosgene & Container Explosion Prevention",
+            ),
+            FaultTreeNode(
+                node_id="verify_sku_polarity_and_ecu_ground",
+                title="Step 2: Match Welder Polarity to Exact Spool/Box SKU & Clamp Ground <15 cm from Joint",
+                instruction="Check manufacturer label: gasless FCAW-S (E71T-11/GS) & TIG steel = DCEN (torch -, clamp +); SMAW E7018/E6010 & solid-wire MIG = DCEP (torch +, clamp -). If welding on a vehicle/tractor, disconnect 12V battery negative + ECUs and clamp ground directly onto welded part (never across bearings or hydraulic rods!).",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["screen_phosgene_fuel_drums_and_coatings"],
+                required_tools=[],
+                required_ppe=["welding helmet shade 10-12", "dry leather gauntlets"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="non_structural_repair_confirmed",
+                        description="Confirmed weld is a non-structural field repair (NOT an uncertified building column, bridge, or pressure vessel).",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["RED STOP: Load-bearing structural or pressure-vessel welds require qualified WPS, certified steel, and NDT."],
+                citation_doc_id="USARMY-TM9-237-WELDING",
+                citation_section="Polarity & Return-Current Grounding",
+            ),
+        ],
+    )
+
+    house_hardening_tree = FaultTreeDefinition(
+        tree_id="FT-HOUSE-HARDENING-TRIAGE",
+        version="1.0.0",
+        domain_id="D03",
+        title="Civilian House Protection Interlock Tree (Fire-Egress First, Wildfire/Flood/CPTED Hardening)",
+        equipment_or_hazard="Residential Wildfire Ember, Flood Dike & Passive Physical Perimeter Hardening",
+        safety_classification=SafetyClassification.RED,
+        nodes=[
+            FaultTreeNode(
+                node_id="verify_rapid_fire_egress_and_no_traps",
+                title="Step 1: Verify Single-Motion Tool-Free Interior Fire Escape (<5 s) & Zero Booby-Traps",
+                instruction="Confirm all occupied sleeping/living areas retain immediate key-free interior exit (thumb-turn locks or quick-release interior bar) and zero illegal/lethal booby-traps or electrified hazards.",
+                safety_classification=SafetyClassification.RED,
+                required_tools=[],
+                required_ppe=[],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="interior_fire_egress_unblocked",
+                        description="Every occupant can open primary and secondary exits from inside in <5 seconds without a key.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["BLACK STOP: Never padlock exits from inside requiring a loose key or install injurious traps."],
+                citation_doc_id="FEMA-P2064-ARE-YOU-READY",
+                citation_section="Residential Fire Escape & Safe Shelter Hardening",
+            ),
+            FaultTreeNode(
+                node_id="apply_hazard_specific_envelope_hardening",
+                title="Step 2: Execute Passive Envelope Defense (Wildfire 3 mm Mesh/Zone 0, Flood W=3H Dike, or 75 mm Stud Screws)",
+                instruction="Wildfire: clear Zone 0 (0-1.5 m), fit <=3 mm metal vent mesh, clear gutters, evacuate early on ANEPC alert. Flood: shut ground-floor breakers dry, plug sewage backflow drains, stack half-full sandbags with base W = 3xH over wet-side plastic. Entry CPTED: anchor strike plates & hinges with 75-90 mm screws into king studs + flush anti-snap cylinders + solar motion lights.",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["verify_rapid_fire_egress_and_no_traps"],
+                required_tools=[],
+                required_ppe=["work gloves"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="passive_hardening_completed",
+                        description="Passive structural/perimeter hardening verified without obstructing evacuation.",
+                        required_boolean=True,
+                    )
+                ],
+                stop_conditions=["Evacuate immediately when official civil-protection (ANEPC 112) wildfire or flash-flood evacuation orders issue."],
+                citation_doc_id="ANEPC-ALDEIA-SEGURA-PT",
+                citation_section="Passive House Protection Checklist",
+            ),
+        ],
+    )
+
     return [
         pv_isolate_subgraph,
         igbt_replace_tree,
@@ -1019,4 +1257,8 @@ def build_seed_fault_trees() -> list[FaultTreeDefinition]:
         ev_bms_soh_tree,
         lone_survivor_medical_tree,
         crop_blight_tree,
+        diesel_bleed_tree,
+        plumbing_burst_tree,
+        weld_setup_tree,
+        house_hardening_tree,
     ]

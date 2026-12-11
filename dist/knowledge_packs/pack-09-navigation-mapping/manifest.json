@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-09-navigation-mapping",
   "domain_group": "Offline Navigation, Topographic Maps & Geodesy",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:43:13Z",
+  "created_at": "2026-12-11T15:51:22Z",
   "files_sha256": {
-    "pack-09-navigation-mapping.db": "a7a2f860b56e81473399cccee6ca7236f4f3b7fc15330147af3d30a6722e7f38",
+    "pack-09-navigation-mapping.db": "29525d7d75e1f218fd212a36c31d7bf59ceb01b20ae6b608e03429e58f48ec0a",
     "validation_report.json": "42d5d8947d67c283dbf6d9f23ae5a590326ae98f55cc0c7853b59a3aaa44677a"
   },
-  "manifest_sha256": "313e16d0377db31e366db017a90983b3ed6aa008588506dae1fcea4b56e63a03",
-  "signature_ed25519": "r0pgxM65yoFclOmt5Oc/bPd2s8j53OrOc9VYeZD8qtw30Lv84JQcW4/cJLrCbLJr2+cdZ7h7MP7hNOVyZ6WTCg==",
+  "manifest_sha256": "6b8e028991ee397d829889cf928382d9b9c21a4deb027f2575eeb1789a23d079",
+  "signature_ed25519": "6T9Lfw84PnTsq63MFE3dB8GNnl276iSZclwezntVU2GtepNH8gagn2YxV+jpN6S8iiqLIfCmcLJd8rl//JEQCA==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "USARMY-FM3-25-26-LANDNAV",
