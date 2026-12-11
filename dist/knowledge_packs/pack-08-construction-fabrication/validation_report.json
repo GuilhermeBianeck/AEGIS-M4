@@ -5,8 +5,8 @@
     "D11",
     "D20"
   ],
-  "documents": 10,
-  "verified_records": 60,
-  "fts5_indexed_records": 60,
-  "vector_indexed_records": 60
+  "documents": 16,
+  "verified_records": 531,
+  "fts5_indexed_records": 531,
+  "vector_indexed_records": 531
 }

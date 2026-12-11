@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-07-electronics",
   "domain_group": "Electronics, Solid-State Power & Semiconductor Repair",
-  "version": "2.2.0",
-  "security_epoch": 3,
+  "version": "2.3.0",
+  "security_epoch": 4,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T15:51:22Z",
+  "created_at": "2026-12-11T16:20:27Z",
   "files_sha256": {
-    "pack-07-electronics.db": "ba6fbdac6c43121cc811b7d19a59f44f2bbe583ee2a2e7237803c004c395a100",
-    "validation_report.json": "0eb904f1a5d1dc3eba61ae986f41f35c278a0d9b466e0c2f3c270efa197e126c"
+    "pack-07-electronics.db": "084304b9f2b1b23546ad819d582b9a93d54ae2089a1305debe57238687945d1e",
+    "validation_report.json": "40974a5ece1107d09c35af141c5e8cb1c3e3628fbf8d17b0806f54fbb423fed1"
   },
-  "manifest_sha256": "4be1f5817f8d389d5cb4e10c64e084efd727c72abbf90b5b67941a3c43faffa3",
-  "signature_ed25519": "ynA8Cd2xyCGuX3uhPP1VroOny/z7FNxxx6FmHSBvACIFrTR3x0jhuo3qkyh9uAFYrctANcJiOUKZbPUtlYsyBw==",
+  "manifest_sha256": "b2335a67cb305a7178bdda39f3ad0060cf1579df904482fd82931340125f09c2",
+  "signature_ed25519": "3wx0jR7fN3UupNsa9rJItJXz85jpvwoKD8yUNM0KrWzpv5oapzvyi0I66A1yCwNNEOob5jlnDWlsnJNa1M4/BQ==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "DOE-NLR-INVERTER-IGBT",
@@ -29,9 +29,9 @@
       "D10"
     ],
     "documents": 3,
-    "verified_records": 36,
-    "fts5_indexed_records": 36,
-    "vector_indexed_records": 36
+    "verified_records": 119,
+    "fts5_indexed_records": 119,
+    "vector_indexed_records": 119
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

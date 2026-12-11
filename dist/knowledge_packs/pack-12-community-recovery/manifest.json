@@ -1,20 +1,21 @@
 {
   "pack_id": "pack-12-community-recovery",
   "domain_group": "Logistics, Digital Resilience & Community Recovery",
-  "version": "2.2.0",
-  "security_epoch": 3,
+  "version": "2.3.0",
+  "security_epoch": 4,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T15:51:23Z",
+  "created_at": "2026-12-11T16:20:28Z",
   "files_sha256": {
-    "pack-12-community-recovery.db": "deb94ac6927af59f768db52592378cd8f7e334162709e221bc82a52661a906f7",
-    "validation_report.json": "98ddb179b951368db8ca4f1eb7f096b6236a552d4b406f2b80c0bda6e0df3ee7"
+    "pack-12-community-recovery.db": "5d5b3afb5d82938a0f7c386f1c11d33f30b4bada3fbfbac41ee758c6d6187b31",
+    "validation_report.json": "fbc8f9ea036b02b8c75e97429846067d394247cfa11fedc5420dba9ac6f9df71"
   },
-  "manifest_sha256": "4d2b637c5ce47d141735ff1cbcf7d8e1c4b272716a273747d33f7976c06b09c3",
-  "signature_ed25519": "NHtkyMiC5xpN8GG6JXitFtOx5cE97MeZ/KNHGr04HCxWwyG/1u2F3XD5mB8rMZIzqRQwPzquY/w1K3OmNW9CCg==",
+  "manifest_sha256": "883f595814c609a8c07d52bc10964270cc37d80e80f304513af8bf8bb0b62bfd",
+  "signature_ed25519": "6dEs8Xb9vEp3t3ruS14qROWAhbQYfD1OMRu+ehUAsuh7R9jXZ3TcQSO6K+b21rCz0d5iffehJJJHtyTEvrVnBw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ANEPC-ALDEIA-SEGURA-PT",
     "FEMA-477-LOGISTICS-STOCKPILE",
+    "FEMA-P2064-KIT-LOGISTICS",
     "FEMA-READY-CHECKLIST-2021",
     "NIST-SP800-184-CYBER",
     "NIST-SP800-184-RECOVERY",
@@ -23,6 +24,7 @@
   "license_manifest": {
     "ANEPC-ALDEIA-SEGURA-PT": "Public Official Civil Protection Guidance (PT)",
     "FEMA-477-LOGISTICS-STOCKPILE": "U.S. Government Public Domain",
+    "FEMA-P2064-KIT-LOGISTICS": "U.S. Government Public Domain",
     "FEMA-READY-CHECKLIST-2021": "U.S. Government Public Domain",
     "NIST-SP800-184-CYBER": "U.S. Government Public Domain",
     "NIST-SP800-184-RECOVERY": "U.S. Government Public Domain",
@@ -36,10 +38,10 @@
       "D23",
       "D24"
     ],
-    "documents": 6,
-    "verified_records": 48,
-    "fts5_indexed_records": 48,
-    "vector_indexed_records": 48
+    "documents": 7,
+    "verified_records": 152,
+    "fts5_indexed_records": 152,
+    "vector_indexed_records": 152
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

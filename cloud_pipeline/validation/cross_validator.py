@@ -15,6 +15,52 @@ _AMBIGUOUS_NUMERIC_RE = re.compile(
     re.I,
 )
 _NUMBER_TOKEN_RE = re.compile(r"\b\d+(?:\.\d+)?\b")
+_DOT_LEADER_RE = re.compile(r"(?:\.\s*){4,}\s*[A-Za-z0-9\-]+")
+_TOC_OR_INDEX_HEADING_RE = re.compile(
+    r"(?:^|\n)\s*(?:table\s+of\s+contents|contents|index|list\s+of\s+figures|list\s+of\s+tables)\s*(?:\n|$)",
+    re.I,
+)
+_PAGE_REF_END_RE = re.compile(r"(?:[A-Z]{1,3}\s*-\s*\d+|\b\d{1,3})\s*$", re.M)
+_SINGLE_CHAR_RUN_RE = re.compile(r"(?:\b[A-Za-z]\s+){7,}[A-Za-z]\b")
+_INTERLEAVED_BANNER_RE = re.compile(
+    r"\b(?:RYEOPUA|RREEDA|DFOY|BAER\s+EP|rleofcual|hploarni|anudt|taihees)\b",
+    re.I,
+)
+_INTENTIONALLY_BLANK_RE = re.compile(r"\bthis\s+page\s+(?:is\s+)?intentionally\s+left\s+blank\b", re.I)
+_FRONTMATTER_BOILERPLATE_RE = re.compile(
+    r"\b(?:distribution\s+statement\s+[a-f]|destruction\s+notice|by\s+order\s+of\s+the\s+secretary)\b",
+    re.I,
+)
+
+
+def detect_literature_noise(body_text: str, *, is_pdf_page_record: bool = False) -> list[str]:
+    """Detect non-actionable PDF front-matter, TOC/Index dot-leaders, empty headers, or interleaved OCR noise."""
+    reasons: list[str] = []
+    stripped = body_text.strip()
+    if not stripped:
+        return ["EMPTY_BODY_TEXT"]
+
+    if _INTENTIONALLY_BLANK_RE.search(stripped):
+        reasons.append("NON_CONTENT_BLANK_PAGE: intentionally blank separator page.")
+
+    if "<EMPTY>" in stripped:
+        reasons.append("MALFORMED_TABLE_EMPTY_HEADER: table contains <EMPTY> column header.")
+
+    if len(_DOT_LEADER_RE.findall(stripped)) >= 3:
+        reasons.append("NON_CONTENT_TOC_DOT_LEADERS: Table of Contents or List of Figures page.")
+    elif _TOC_OR_INDEX_HEADING_RE.search(stripped) and len(_PAGE_REF_END_RE.findall(stripped)) >= 6:
+        reasons.append("NON_CONTENT_TOC_OR_INDEX: Index or Contents directory page.")
+
+    if _SINGLE_CHAR_RUN_RE.search(stripped) or _INTERLEAVED_BANNER_RE.search(stripped):
+        reasons.append("INTERLEAVED_OR_GARBLED_TEXT: overlapping PDF layer or garbled OCR token sequence.")
+
+    if is_pdf_page_record:
+        if len(stripped) < 160 and not re.search(r"[.:;!?]", stripped):
+            reasons.append("NON_CONTENT_TITLE_OR_COVER_PAGE: short title-only cover/divider page.")
+        elif len(stripped) < 280 and _FRONTMATTER_BOILERPLATE_RE.search(stripped):
+            reasons.append("NON_CONTENT_DISTRIBUTION_FRONTMATTER: administrative distribution notice page.")
+
+    return reasons
 
 # Plausibility bounds for safety-critical numeric payload fields
 _PLAUSIBILITY_BOUNDS: dict[str, tuple[float, float]] = {
@@ -68,6 +114,13 @@ class CrossValidator:
             issues.append(
                 f"LOW_OCR_CONFIDENCE: {record.ocr_confidence:.3f} < threshold {self.min_ocr_confidence:.2f}"
             )
+            hard_quarantine = True
+
+        # Step 2b: Literature quality filter (quarantines TOCs, Indices, Title covers, <EMPTY> headers & interleaved OCR)
+        is_pdf_page = "page_num" in record.payload and record.table_or_figure_id is None
+        noise_reasons = detect_literature_noise(record.body_text, is_pdf_page_record=is_pdf_page)
+        if noise_reasons:
+            issues.extend(noise_reasons)
             hard_quarantine = True
 
         # Step 3: Missing table headers

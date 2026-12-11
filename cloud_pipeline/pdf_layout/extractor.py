@@ -17,6 +17,24 @@ _WARNING_RE = re.compile(
     re.I,
 )
 _FOOTNOTE_RE = re.compile(r"^(\*{1,3}|†|‡|\d+\)|Note:|Footnote:)\s+.+", re.I)
+_CTRL_SPACE_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\xa0]+")
+_PUA_BULLET_RE = re.compile(r"[\uf000-\uf8ff]+")
+_INWORD_REPL_RE = re.compile(r"(?<=[A-Za-z0-9–—,\-])\ufffd+(?=[A-Za-z0-9°])")
+_NUMERIC_OR_UNIT_HEADER_RE = re.compile(
+    r"^[\d.,%+\-–—/\s]+(?:ft|feet|in|inch|mm|cm|m|km|min|minutes|hr|hrs|sec|lb|lbs|psi|bar|kpa|g|kg|ml|l|v|a|w|kw|°[cf])?$",
+    re.I,
+)
+
+
+def _clean_extracted_text(text: str) -> str:
+    """Normalize InDesign custom control-space glyphs (\\x18 / \\ufffd) and Private-Use bullets."""
+    if not text:
+        return ""
+    cleaned = _CTRL_SPACE_RE.sub(" ", text)
+    cleaned = _PUA_BULLET_RE.sub("• ", cleaned)
+    cleaned = _INWORD_REPL_RE.sub(" ", cleaned)
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return cleaned.strip()
 
 
 @dataclass
@@ -176,148 +194,166 @@ def extract_pdf_layout(
 ) -> ExtractedPDFDocument:
     """Layout-aware PDF extraction preserving reading order, tables, footnotes, bboxes & diagrams."""
     pages_out: list[ExtractedPage] = []
+    plumber_doc = None
+    try:
+        with pymupdf.open(str(pdf_path)) as doc:
+            total_pages = len(doc)
+            start_idx = max(0, start_page - 1)
+            stride = max(1, sample_stride)
+            indices = list(range(start_idx, total_pages, stride))
+            if max_pages is not None:
+                indices = indices[:max_pages]
 
-    with pymupdf.open(str(pdf_path)) as doc, pdfplumber.open(str(pdf_path)) as plumber_doc:
-        total_pages = len(doc)
-        start_idx = max(0, start_page - 1)
-        stride = max(1, sample_stride)
-        indices = list(range(start_idx, total_pages, stride))
-        if max_pages is not None:
-            indices = indices[:max_pages]
+            for idx in indices:
+                page = doc[idx]
+                page_num = idx + 1
+                rect = page.rect
+                p_width, p_height = float(rect.width), float(rect.height)
 
-        for idx in indices:
-            page = doc[idx]
-            page_num = idx + 1
-            rect = page.rect
-            p_width, p_height = float(rect.width), float(rect.height)
+                raw_blocks: list[tuple[float, float, float, float, str]] = []
+                for blk in page.get_text("blocks"):
+                    if blk[6] == 0:  # text block
+                        txt = _clean_extracted_text(str(blk[4]))
+                        if txt:
+                            raw_blocks.append((float(blk[0]), float(blk[1]), float(blk[2]), float(blk[3]), txt))
 
-            raw_blocks: list[tuple[float, float, float, float, str]] = []
-            for blk in page.get_text("blocks"):
-                if blk[6] == 0:  # text block
-                    txt = str(blk[4]).strip()
-                    if txt:
-                        raw_blocks.append((float(blk[0]), float(blk[1]), float(blk[2]), float(blk[3]), txt))
+                ocr_used = False
+                is_multi, sorted_blocks = _sort_multicolumn_blocks(raw_blocks, p_width)
 
-            ocr_used = False
-            is_multi, sorted_blocks = _sort_multicolumn_blocks(raw_blocks, p_width)
+                blocks: list[ExtractedBlock] = []
+                footnotes: list[str] = []
+                warnings: list[str] = []
 
-            blocks: list[ExtractedBlock] = []
-            footnotes: list[str] = []
-            warnings: list[str] = []
-
-            for col_idx, bbox, txt in sorted_blocks:
-                is_fn = bbox[1] >= p_height * 0.80 or bool(_FOOTNOTE_RE.match(txt))
-                is_warn = bool(_WARNING_RE.search(txt))
-                blocks.append(
-                    ExtractedBlock(
-                        page_num=page_num,
-                        column_index=col_idx,
-                        bbox=bbox,
-                        text=txt,
-                        is_warning=is_warn,
-                        is_footnote=is_fn,
+                for col_idx, bbox, txt in sorted_blocks:
+                    is_fn = bbox[1] >= p_height * 0.80 or bool(_FOOTNOTE_RE.match(txt))
+                    is_warn = bool(_WARNING_RE.search(txt))
+                    blocks.append(
+                        ExtractedBlock(
+                            page_num=page_num,
+                            column_index=col_idx,
+                            bbox=bbox,
+                            text=txt,
+                            is_warning=is_warn,
+                            is_footnote=is_fn,
+                        )
                     )
-                )
-                if is_fn:
-                    footnotes.append(txt)
-                if is_warn:
-                    warnings.append(txt)
+                    if is_fn:
+                        footnotes.append(txt)
+                    if is_warn:
+                        warnings.append(txt)
 
-            reading_text = "\n\n".join(b.text for b in blocks)
-            if len(reading_text.strip()) < 25 and enable_ocr_fallback:
-                ocr_txt, ocr_conf = _run_tesseract_ocr(pdf_path, idx, pdf_path.parent / ".ocr_tmp")
-                if ocr_txt:
-                    ocr_used = True
-                    reading_text = ocr_txt
-                    confidence = ocr_conf
+                images = page.get_images(full=True)
+                reading_text = "\n\n".join(b.text for b in blocks)
+                if len(reading_text.strip()) < 25 and enable_ocr_fallback and len(images) >= 1:
+                    ocr_txt, ocr_conf = _run_tesseract_ocr(pdf_path, idx, pdf_path.parent / ".ocr_tmp")
+                    ocr_txt = _clean_extracted_text(ocr_txt)
+                    if ocr_txt:
+                        ocr_used = True
+                        reading_text = ocr_txt
+                        confidence = ocr_conf
+                    else:
+                        confidence = 0.0
                 else:
-                    confidence = 0.0
-            else:
-                confidence = _estimate_text_ocr_confidence(reading_text, ocr_used=False)
+                    confidence = _estimate_text_ocr_confidence(reading_text, ocr_used=False)
 
-            # Table extraction via pdfplumber (preserves row/column alignment & flags missing headers)
-            tables_out: list[ExtractedTable] = []
-            p_page = plumber_doc.pages[idx]
-            found_tables = p_page.find_tables()
-            for t_idx, tbl in enumerate(found_tables):
-                raw_rows = tbl.extract() or []
-                cleaned_rows = [
-                    [str(cell).replace("\n", " ").strip() if cell is not None else "" for cell in row]
-                    for row in raw_rows
-                    if any(cell is not None and str(cell).strip() for cell in row)
-                ]
-                if not cleaned_rows:
-                    continue
-                headers = cleaned_rows[0]
-                body_rows = cleaned_rows[1:]
-                # Detect missing/numeric-only headers
-                non_empty_headers = [h for h in headers if h]
-                numeric_headers = [h for h in non_empty_headers if re.fullmatch(r"[\d.,%+\-]+", h)]
-                has_missing_headers = (
-                    len(non_empty_headers) == 0
-                    or len(non_empty_headers) < max(1, len(headers) // 2)
-                    or (len(non_empty_headers) > 0 and len(numeric_headers) == len(non_empty_headers))
-                )
-                tables_out.append(
-                    ExtractedTable(
-                        page_num=page_num,
-                        table_index=t_idx + 1,
-                        bbox=tuple(float(v) for v in tbl.bbox) if tbl.bbox else None,
-                        headers=headers,
-                        rows=body_rows,
-                        has_missing_headers=has_missing_headers,
-                        raw_footnotes=list(footnotes),
-                    )
-                )
+                # Table extraction via pdfplumber ONLY on pages containing vector rulings/boxes (>=2 drawings)
+                tables_out: list[ExtractedTable] = []
+                if len(page.get_drawings()) >= 2:
+                    if plumber_doc is None:
+                        plumber_doc = pdfplumber.open(str(pdf_path))
+                    p_page = plumber_doc.pages[idx]
+                    found_tables = p_page.find_tables()
+                else:
+                    found_tables = []
 
-            # Diagram / figure metadata extraction
-            diagrams_out: list[ExtractedDiagram] = []
-            images = page.get_images(full=True)
-            for img_i, img_info in enumerate(images, 1):
-                xref = img_info[0]
-                w_px, h_px = int(img_info[2]), int(img_info[3])
-                if w_px < 40 or h_px < 40:
-                    continue  # ignore tiny spacer/icon sprites
-                img_rects = page.get_image_rects(xref)
-                bbox_t = (
-                    (float(img_rects[0].x0), float(img_rects[0].y0), float(img_rects[0].x1), float(img_rects[0].y1))
-                    if img_rects
-                    else None
-                )
-                caption = ""
-                if bbox_t:
-                    nearby = [
-                        b.text
-                        for b in blocks
-                        if abs(b.bbox[1] - bbox_t[3]) <= 45.0 or abs(bbox_t[1] - b.bbox[3]) <= 35.0
+                for t_idx, tbl in enumerate(found_tables):
+                    raw_rows = tbl.extract() or []
+                    cleaned_rows = [
+                        [
+                            _clean_extracted_text(str(cell).replace("\n", " ")) if cell is not None else ""
+                            for cell in row
+                        ]
+                        for row in raw_rows
+                        if any(cell is not None and str(cell).strip() for cell in row)
                     ]
-                    caption = " ".join(nearby)[:240]
-                diagrams_out.append(
-                    ExtractedDiagram(
+                    if not cleaned_rows:
+                        continue
+                    headers = cleaned_rows[0]
+                    body_rows = cleaned_rows[1:]
+                    # Detect missing, single-column callout, empty-cell, or numeric/unit-only headers
+                    non_empty_headers = [h for h in headers if h]
+                    numeric_headers = [
+                        h for h in non_empty_headers if _NUMERIC_OR_UNIT_HEADER_RE.fullmatch(h)
+                    ]
+                    has_empty_cell_header = any(h == "" for h in headers)
+                    has_missing_headers = (
+                        len(headers) < 2
+                        or len(non_empty_headers) == 0
+                        or has_empty_cell_header
+                        or (len(non_empty_headers) > 0 and len(numeric_headers) == len(non_empty_headers))
+                    )
+                    tables_out.append(
+                        ExtractedTable(
+                            page_num=page_num,
+                            table_index=t_idx + 1,
+                            bbox=tuple(float(v) for v in tbl.bbox) if tbl.bbox else None,
+                            headers=headers,
+                            rows=body_rows,
+                            has_missing_headers=has_missing_headers,
+                            raw_footnotes=list(footnotes),
+                        )
+                    )
+
+                # Diagram / figure metadata extraction
+                diagrams_out: list[ExtractedDiagram] = []
+                for img_i, img_info in enumerate(images, 1):
+                    xref = img_info[0]
+                    w_px, h_px = int(img_info[2]), int(img_info[3])
+                    if w_px < 40 or h_px < 40:
+                        continue  # ignore tiny spacer/icon sprites
+                    img_rects = page.get_image_rects(xref)
+                    bbox_t = (
+                        (float(img_rects[0].x0), float(img_rects[0].y0), float(img_rects[0].x1), float(img_rects[0].y1))
+                        if img_rects
+                        else None
+                    )
+                    caption = ""
+                    if bbox_t:
+                        nearby = [
+                            b.text
+                            for b in blocks
+                            if abs(b.bbox[1] - bbox_t[3]) <= 45.0 or abs(bbox_t[1] - b.bbox[3]) <= 35.0
+                        ]
+                        caption = " ".join(nearby)[:240]
+                    diagrams_out.append(
+                        ExtractedDiagram(
+                            page_num=page_num,
+                            figure_id=f"P{page_num}-FIG{img_i}",
+                            width=w_px,
+                            height=h_px,
+                            bbox=bbox_t,
+                            nearby_caption=caption,
+                        )
+                    )
+
+                pages_out.append(
+                    ExtractedPage(
                         page_num=page_num,
-                        figure_id=f"P{page_num}-FIG{img_i}",
-                        width=w_px,
-                        height=h_px,
-                        bbox=bbox_t,
-                        nearby_caption=caption,
+                        width=p_width,
+                        height=p_height,
+                        is_multi_column=is_multi,
+                        reading_order_text=reading_text,
+                        blocks=blocks,
+                        tables=tables_out,
+                        diagrams=diagrams_out,
+                        footnotes=footnotes,
+                        warnings=warnings,
+                        ocr_used=ocr_used,
+                        ocr_confidence=confidence,
                     )
                 )
-
-            pages_out.append(
-                ExtractedPage(
-                    page_num=page_num,
-                    width=p_width,
-                    height=p_height,
-                    is_multi_column=is_multi,
-                    reading_order_text=reading_text,
-                    blocks=blocks,
-                    tables=tables_out,
-                    diagrams=diagrams_out,
-                    footnotes=footnotes,
-                    warnings=warnings,
-                    ocr_used=ocr_used,
-                    ocr_confidence=confidence,
-                )
-            )
+    finally:
+        if plumber_doc is not None:
+            plumber_doc.close()
 
     return ExtractedPDFDocument(source_path=pdf_path, page_count=len(pages_out), pages=pages_out)

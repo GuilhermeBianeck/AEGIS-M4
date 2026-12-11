@@ -1,39 +1,51 @@
 {
   "pack_id": "pack-08-construction-fabrication",
   "domain_group": "Shelter, Thermal Survival, Welding & Rigging",
-  "version": "2.2.0",
-  "security_epoch": 3,
+  "version": "2.3.0",
+  "security_epoch": 4,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T15:51:22Z",
+  "created_at": "2026-12-11T16:20:27Z",
   "files_sha256": {
-    "pack-08-construction-fabrication.db": "edea91c2868c540a163f308e6bf0462ac85c309494a5c2df3533b31065a0bb48",
-    "validation_report.json": "0fa649436ceac83ae97b68c9ed498530fc249c8334b2470c51112dd7b29ee27d"
+    "pack-08-construction-fabrication.db": "80b1d0aafd34bbfcd346bb8643cfd6620e29c95585b7d5266038cf6583c06ebb",
+    "validation_report.json": "a2060243d229614a1dd148ec2ce633307a7b68c7cb75c98236a372283c9af6ff"
   },
-  "manifest_sha256": "834e69ee3b32d91b643fe4c966c1203d760486a6ef5c7b86c05c61faff69d620",
-  "signature_ed25519": "JmkZ3yw44pUz267BRGwAYR2o47lEtriWaTJzTQySqjGILmA6rX0S5hDeR7nue9jK/95nIImKq9q8Vq2iVn6gAA==",
+  "manifest_sha256": "a9111aadcbf2c9ddf99cabeda4c404f00177e1b6bdcddd8e94a37b2ea8b96daa",
+  "signature_ed25519": "q8+lz/jxiXQSOsa6sklJOefbyBFLFl9aKxGJ0UUPXaUDkSHA7svaBRTcReJfHDUVObLENJh7/7Ljk+sQ6T/VDg==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "AWS-ISO-WELD-SAFETY",
+    "FEMA-FLOOD-MOLD-RECOVERY",
     "FEMA-P2055-STRUCTURAL",
     "FEMA-P2064-ARE-YOU-READY",
     "FEMA-P2064-SHELTER-THERMAL",
+    "FEMA-P737-WILDFIRE-HOME-ENVELOPE",
     "FEMA-READY-FLOOD-2020",
     "FEMA-READY-HEAT-2020",
     "OSHA-1926-251-RIGGING",
     "USARMY-FM21-76-SURVIVAL",
     "USARMY-FM5-125-RIGGING",
+    "USARMY-FM5-426-CARPENTRY",
+    "USARMY-FM5-426-TIMBER-SHORING",
+    "USARMY-FM5-428-CONCRETE-MASONRY",
+    "USARMY-TC9-524-MACHINE-TOOLS",
     "USARMY-TM9-237-WELDING"
   ],
   "license_manifest": {
     "AWS-ISO-WELD-SAFETY": "Engineering Safety Boundary Reference",
+    "FEMA-FLOOD-MOLD-RECOVERY": "U.S. Government Public Domain",
     "FEMA-P2055-STRUCTURAL": "U.S. Government Public Domain",
     "FEMA-P2064-ARE-YOU-READY": "U.S. Government Public Domain",
     "FEMA-P2064-SHELTER-THERMAL": "U.S. Government Public Domain",
+    "FEMA-P737-WILDFIRE-HOME-ENVELOPE": "U.S. Government Public Domain",
     "FEMA-READY-FLOOD-2020": "U.S. Government Public Domain",
     "FEMA-READY-HEAT-2020": "U.S. Government Public Domain",
     "OSHA-1926-251-RIGGING": "U.S. Government Public Domain",
     "USARMY-FM21-76-SURVIVAL": "U.S. Government Public Domain",
     "USARMY-FM5-125-RIGGING": "U.S. Government Public Domain",
+    "USARMY-FM5-426-CARPENTRY": "U.S. Government Public Domain",
+    "USARMY-FM5-426-TIMBER-SHORING": "U.S. Government Public Domain",
+    "USARMY-FM5-428-CONCRETE-MASONRY": "U.S. Government Public Domain",
+    "USARMY-TC9-524-MACHINE-TOOLS": "U.S. Government Public Domain",
     "USARMY-TM9-237-WELDING": "U.S. Government Public Domain"
   },
   "dependencies": [],
@@ -44,10 +56,10 @@
       "D11",
       "D20"
     ],
-    "documents": 10,
-    "verified_records": 60,
-    "fts5_indexed_records": 60,
-    "vector_indexed_records": 60
+    "documents": 16,
+    "verified_records": 531,
+    "fts5_indexed_records": 531,
+    "vector_indexed_records": 531
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

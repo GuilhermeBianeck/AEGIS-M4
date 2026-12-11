@@ -1,0 +1,368 @@
+{
+  "passed": true,
+  "db_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/seed_pack/aegis_seed_corpus.db",
+  "db_size_mb": 31.26,
+  "verified_source_documents": 85,
+  "total_verified_records": 2705,
+  "total_verified_prose_and_table_chars": 4922395,
+  "noise_violations_count": 0,
+  "control_glyph_violations_count": 0,
+  "domain_record_counts": {
+    "D01": 34,
+    "D02": 154,
+    "D03": 258,
+    "D04": 56,
+    "D05": 165,
+    "D06": 147,
+    "D07": 185,
+    "D08": 87,
+    "D09": 129,
+    "D10": 119,
+    "D11": 182,
+    "D12": 178,
+    "D13": 140,
+    "D14": 89,
+    "D15": 76,
+    "D16": 86,
+    "D17": 105,
+    "D18": 128,
+    "D19": 90,
+    "D20": 91,
+    "D21": 54,
+    "D22": 43,
+    "D23": 43,
+    "D24": 66
+  },
+  "field_manuals_count": 36,
+  "total_engineering_spec_table_rows": 111,
+  "avg_manual_dossier_chars": 4118.0,
+  "min_manual_dossier_chars": 3486,
+  "min_verbatim_passages_per_manual": 6,
+  "per_manual": [
+    {
+      "manual_id": "FM-CONST-01",
+      "domain_id": "D03",
+      "spec_table_rows": 4,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4148,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-CONST-02",
+      "domain_id": "D03",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3628,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-CONST-03",
+      "domain_id": "D20",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3908,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-CONST-04",
+      "domain_id": "D03",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3486,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-CONST-05",
+      "domain_id": "D11",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3630,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-PROT-01",
+      "domain_id": "D18",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4021,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-PROT-02",
+      "domain_id": "D03",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3852,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-PROT-03",
+      "domain_id": "D03",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4295,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-PROT-04",
+      "domain_id": "D01",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3809,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-PLUMB-01",
+      "domain_id": "D13",
+      "spec_table_rows": 4,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4624,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-PLUMB-02",
+      "domain_id": "D02",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3851,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-PLUMB-03",
+      "domain_id": "D13",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3785,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-PLUMB-04",
+      "domain_id": "D02",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3572,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-WELD-01",
+      "domain_id": "D11",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3741,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-WELD-02",
+      "domain_id": "D11",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3581,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-WELD-03",
+      "domain_id": "D11",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3666,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-WELD-04",
+      "domain_id": "D11",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3876,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-WELD-05",
+      "domain_id": "D11",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4479,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-MECH-01",
+      "domain_id": "D12",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4286,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-MECH-02",
+      "domain_id": "D12",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5077,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-MECH-03",
+      "domain_id": "D12",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4366,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-MECH-04",
+      "domain_id": "D12",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4568,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-MECH-05",
+      "domain_id": "D13",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4322,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-SUBS-01",
+      "domain_id": "D17",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4629,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-SUBS-02",
+      "domain_id": "D17",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4519,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-SUBS-03",
+      "domain_id": "D05",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4883,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-SUBS-04",
+      "domain_id": "D06",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3977,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-HEAT-01",
+      "domain_id": "D03",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3994,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-HEAT-02",
+      "domain_id": "D04",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4065,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-HEAT-03",
+      "domain_id": "D03",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4144,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-GEAR-01",
+      "domain_id": "D19",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 3920,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-GEAR-02",
+      "domain_id": "D20",
+      "spec_table_rows": 4,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4318,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-AUST-01",
+      "domain_id": "D07",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4297,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-AUST-02",
+      "domain_id": "D08",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4147,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-FAB-01",
+      "domain_id": "D11",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4352,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 2
+    },
+    {
+      "manual_id": "FM-FAB-02",
+      "domain_id": "D19",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4431,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    }
+  ],
+  "failures": []
+}

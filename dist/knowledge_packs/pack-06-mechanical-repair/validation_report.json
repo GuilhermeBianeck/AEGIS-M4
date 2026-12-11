@@ -5,8 +5,8 @@
     "D13",
     "D14"
   ],
-  "documents": 12,
-  "verified_records": 94,
-  "fts5_indexed_records": 94,
-  "vector_indexed_records": 94
+  "documents": 14,
+  "verified_records": 407,
+  "fts5_indexed_records": 407,
+  "vector_indexed_records": 407
 }

@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-09-navigation-mapping",
   "domain_group": "Offline Navigation, Topographic Maps & Geodesy",
-  "version": "2.2.0",
-  "security_epoch": 3,
+  "version": "2.3.0",
+  "security_epoch": 4,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T15:51:22Z",
+  "created_at": "2026-12-11T16:20:28Z",
   "files_sha256": {
-    "pack-09-navigation-mapping.db": "29525d7d75e1f218fd212a36c31d7bf59ceb01b20ae6b608e03429e58f48ec0a",
-    "validation_report.json": "42d5d8947d67c283dbf6d9f23ae5a590326ae98f55cc0c7853b59a3aaa44677a"
+    "pack-09-navigation-mapping.db": "a1a4fe35e55c7a019a13b129ac2dcd7f29f8ba6fca7a49b1f93fd8d91b28a443",
+    "validation_report.json": "103e12aeb5fc1ea2c4b8fffc774f5851141eb76ddc14a3832f5e5d0252101731"
   },
-  "manifest_sha256": "6b8e028991ee397d829889cf928382d9b9c21a4deb027f2575eeb1789a23d079",
-  "signature_ed25519": "6T9Lfw84PnTsq63MFE3dB8GNnl276iSZclwezntVU2GtepNH8gagn2YxV+jpN6S8iiqLIfCmcLJd8rl//JEQCA==",
+  "manifest_sha256": "6bc839856623d0263466acee04868cdc25406dfa6053a177bdd3e292d27bc6d0",
+  "signature_ed25519": "PmDaSWx90ZaIz97sIG+OpGGTHYVXsrrC8We0/umc9O9euUEXI2xja8lVqWiKY6tFOw/HpiP7z5WUlZfWsZtcAg==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "USARMY-FM3-25-26-LANDNAV",
@@ -27,9 +27,9 @@
       "D15"
     ],
     "documents": 2,
-    "verified_records": 22,
-    "fts5_indexed_records": 22,
-    "vector_indexed_records": 22
+    "verified_records": 76,
+    "fts5_indexed_records": 76,
+    "vector_indexed_records": 76
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

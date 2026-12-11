@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-04-food-agriculture",
   "domain_group": "Food Nutrition, USDA Preservation & Long-Term Agriculture",
-  "version": "2.2.0",
-  "security_epoch": 3,
+  "version": "2.3.0",
+  "security_epoch": 4,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T15:51:22Z",
+  "created_at": "2026-12-11T16:20:26Z",
   "files_sha256": {
-    "pack-04-food-agriculture.db": "546506307b6fbf7e5b6504bd41b180b01bba407fd7650ae04e1d1b68cdbf5ad2",
-    "validation_report.json": "b7a2d07d327f956d14d594107cadf029dade1d931bfb8334c7e435c6a4d4a15c"
+    "pack-04-food-agriculture.db": "3c5fe4261f9858bc277047ecfa885e504049820a32b6d56e1396a6ee320e5fa0",
+    "validation_report.json": "6ab8625d5aa79f62ac15689522e251212ad8ae8e4b8e6e592f40cd4d6f9a5131"
   },
-  "manifest_sha256": "07050bc305dfdadb1e42dc43652a8cbc67a438895a21344e319e43a40561960a",
-  "signature_ed25519": "PO4Lhi0VhP38Rt/O/Qyb/YfR6jlsQSIiEVbl9EfnZCXHDtsNRK+a5SN5WfL0+5RDL4tUF6KOANwxxRABCCbUAw==",
+  "manifest_sha256": "2cd167415f8bc663d3508b0d4c8a5be94308349e57d8769ab0eb92cfb4fd3a41",
+  "signature_ed25519": "+ieDYxirEEXTlm/nX4V3S+CSXQGk10Se/GCDNGuPN1GQxvSCbKmidbytlyEPrSjsezNtzNPxESEF9CAI0ACABw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FAO-COMPOSTING-2003",
@@ -20,6 +20,7 @@
     "FAO-SOIL-SEED-PT",
     "FEMA-477-FOOD-WATER",
     "FEMA-READY-FOOD-SUPPLY",
+    "USARMY-FM21-76-CH8-FOOD-PROCUREMENT",
     "USDA-AIB539-GUIDE1-2015",
     "USDA-AIB539-GUIDE2-2015",
     "USDA-AIB539-GUIDE3-2015",
@@ -28,6 +29,7 @@
     "USDA-AIB539-GUIDE6-2015",
     "USDA-AIB539-GUIDE7-2015",
     "USDA-CANNING-2015",
+    "USDA-EXT-MEAT-CURING",
     "USDA-POWER-OUTAGE-FOOD"
   ],
   "license_manifest": {
@@ -38,6 +40,7 @@
     "FAO-SOIL-SEED-PT": "CC BY-NC-SA 3.0 IGO",
     "FEMA-477-FOOD-WATER": "U.S. Government Public Domain",
     "FEMA-READY-FOOD-SUPPLY": "U.S. Government Public Domain",
+    "USARMY-FM21-76-CH8-FOOD-PROCUREMENT": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE1-2015": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE2-2015": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE3-2015": "U.S. Government Public Domain",
@@ -46,6 +49,7 @@
     "USDA-AIB539-GUIDE6-2015": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE7-2015": "U.S. Government Public Domain",
     "USDA-CANNING-2015": "U.S. Government Public Domain",
+    "USDA-EXT-MEAT-CURING": "U.S. Government Public Domain",
     "USDA-POWER-OUTAGE-FOOD": "U.S. Government Public Domain"
   },
   "dependencies": [],
@@ -56,10 +60,10 @@
       "D05",
       "D06"
     ],
-    "documents": 16,
-    "verified_records": 222,
-    "fts5_indexed_records": 222,
-    "vector_indexed_records": 222
+    "documents": 18,
+    "verified_records": 368,
+    "fts5_indexed_records": 368,
+    "vector_indexed_records": 368
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

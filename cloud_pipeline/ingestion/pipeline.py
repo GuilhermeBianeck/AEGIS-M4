@@ -64,11 +64,12 @@ def _extract_identifier_keys(text: str, domain_id: str) -> list[str]:
     for token in re.findall(
         r"\b(?:USDA|FEMA|EPA|WHO|FAO|NIST|CISA|NIFOG|USGS|NOAA|NREL|ANEPC|ANACOM|OSHA|IEC|NEC|ISO|GHS|"
         r"PMR446|EU868|LoRa|WGS84|UTM|MGRS|NaOCl|IGBT|MOSFET|SMPS|BMS|MPPT|LiFePO4|TO-247|UC3842|IRFP460|"
-        r"OBD-II|P0\d{3}|R\d{2,4}[a-zA-Z]?|E\d{2}T-\w+|E[678]0\d{2}|FM\s*21-76|FM\s*5-125|TM\s*9-237)\b",
+        r"OBD-II|P0\d{3}|R\d{2,4}[a-zA-Z]?|E\d{2}T-\w+|E[678]0\d{2}|SMAW|GMAW|GTAW|FCAW|NHL\s*3\.5|CEM\s*II|"
+        r"FM\s*21-76|FM\s*5-125|FM\s*5-426|FM\s*5-428|TM\s*9-237|TC\s*9-524|TM\s*5-810-5|EN\s*511[12]|P-737)\b",
         text,
     ):
         keys.add(token)
-    for m in re.findall(r"\b\d+(?:\.\d+)?\s*(?:psi|bar|kPa|minutes|min|ft|feet|mg/L|NTU|°F|°C|MHz|kHz|V|A|W|kW|kWh|%)\b", text, re.I):
+    for m in re.findall(r"\b\d+(?:\.\d+)?\s*(?:psi|bar|kPa|MPa|minutes|min|ft|feet|mm|cm|mg/L|NTU|°F|°C|MHz|kHz|V|A|W|kW|kWh|%)\b", text, re.I):
         keys.add(m.strip())
     keys.add(domain_id)
     return sorted(keys)[:16]

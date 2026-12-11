@@ -3,6 +3,7 @@ from edge_runtime.references.field_manuals import (
     PILLAR_METADATA,
     AustereFieldManual,
     get_field_manual,
+    get_field_manual_with_literature,
     manuals_to_atomic_records,
     search_field_manuals,
 )

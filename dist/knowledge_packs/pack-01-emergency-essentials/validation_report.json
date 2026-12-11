@@ -6,8 +6,8 @@
     "D18",
     "D21"
   ],
-  "documents": 11,
-  "verified_records": 88,
-  "fts5_indexed_records": 88,
-  "vector_indexed_records": 88
+  "documents": 12,
+  "verified_records": 321,
+  "fts5_indexed_records": 321,
+  "vector_indexed_records": 321
 }

@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-05-electrical-solar",
   "domain_group": "Off-Grid Solar PV, Energy Storage & Electrical Protection",
-  "version": "2.2.0",
-  "security_epoch": 3,
+  "version": "2.3.0",
+  "security_epoch": 4,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T15:51:22Z",
+  "created_at": "2026-12-11T16:20:26Z",
   "files_sha256": {
-    "pack-05-electrical-solar.db": "4f869e7ac3d4689799423358e5db66c41844fde4012f4671b7dba1d135f91213",
-    "validation_report.json": "b47bffbdce7c6211a98d9a798069bf529145a314c811e9994b48f92814094eeb"
+    "pack-05-electrical-solar.db": "4231443ee457f556066606dda836880fb00bd462db3a9c52e0fe05cab71a4916",
+    "validation_report.json": "b90bbdb05abd160ed3630b4df90c6c82f502b5a4f662ddb7db1a92173d09bc77"
   },
-  "manifest_sha256": "e61f979d78ff7f25832f1cef4e0fbea11a2463485faf2df545f83bea07363460",
-  "signature_ed25519": "cyOC3dSCXwKcu713hF6pazKxOxtyYdZlDdkj+J2XhBL0sGvvwmP/3L/LaiX8NVd4m2wBccZ3xD0OY9J3SXrtAg==",
+  "manifest_sha256": "25b3340e9fdf94d276fbb077a262f246632c0f8fdd61518546ae524c58c820ce",
+  "signature_ed25519": "2r670QuNPg2Vp+vxOjoKmofH45MfQySaN/QqK/FzLVOzVhkMEgf4C74xgrHJ/t2yzaRxZRAA4wzPZIzEeRMlAw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FEMA-READY-OUTAGE-2020",
@@ -31,9 +31,9 @@
       "D09"
     ],
     "documents": 4,
-    "verified_records": 47,
-    "fts5_indexed_records": 47,
-    "vector_indexed_records": 47
+    "verified_records": 129,
+    "fts5_indexed_records": 129,
+    "vector_indexed_records": 129
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

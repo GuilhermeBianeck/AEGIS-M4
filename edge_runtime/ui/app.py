@@ -43,6 +43,7 @@ from edge_runtime.references import (
     FormularyNavigator,
     build_catalog_status,
     get_field_manual,
+    get_field_manual_with_literature,
     search_field_manuals,
 )
 from edge_runtime.retrieval.zim_reader import KiwixZimLibrary
@@ -915,8 +916,11 @@ def create_app(
         }
 
     @app.get("/api/manuals/{manual_id}")
-    def get_austere_field_manual_detail(manual_id: str) -> dict[str, Any]:
-        item = get_field_manual(manual_id)
+    def get_austere_field_manual_detail(
+        manual_id: str,
+        max_passages: int = Query(default=6, ge=1, le=15),
+    ) -> dict[str, Any]:
+        item = get_field_manual_with_literature(storage, manual_id, max_passages=max_passages)
         if item is None:
             raise HTTPException(status_code=404, detail=f"Field manual '{manual_id}' not found")
         return item

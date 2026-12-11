@@ -596,17 +596,96 @@
   $("refresh-health-btn").addEventListener("click", loadHealth);
 
   // 11. Austere Field Manuals, Clinical Spine, Field Journal, Learning Tracks, Kiwix Catalog & Cyber Workbench
+  function escHtml(val) {
+    return String(val == null ? "" : val)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function openFieldManualDetail(manualId) {
+    const reader = $("fm-detail-reader");
+    reader.style.display = "block";
+    reader.innerHTML = "<p>Loading full engineering dossier &amp; verbatim primary textbook chapters...</p>";
+    const resp = await fetch(`/api/manuals/${encodeURIComponent(manualId)}?max_passages=6`);
+    if (!resp.ok) {
+      reader.innerHTML = "<p>Failed to load manual.</p>";
+      return;
+    }
+    const m = await resp.json();
+    const specRows = m.reference_specs_table || [];
+    let tableHtml = "";
+    if (specRows.length > 0) {
+      const cols = Object.keys(specRows[0]);
+      const ths = cols.map((c) => `<th style="text-align:left;padding:6px;border-bottom:2px solid #ccc">${escHtml(c.replace(/_/g, " ").toUpperCase())}</th>`).join("");
+      const trs = specRows
+        .map(
+          (row) =>
+            `<tr>${cols.map((c) => `<td style="padding:6px;border-bottom:1px solid #e5e5ea;vertical-align:top">${escHtml(row[c])}</td>`).join("")}</tr>`
+        )
+        .join("");
+      tableHtml = `<h4>Quantitative Engineering Reference Table</h4><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+    }
+
+    const stepsHtml = (m.step_by_step_procedure || []).map((s) => `<li style="margin-bottom:6px">${escHtml(s)}</li>`).join("");
+    const ptNotesHtml = (m.portugal_eu_adaptation_notes || []).map((n) => `<li style="margin-bottom:4px">${escHtml(n)}</li>`).join("");
+    const stopsHtml = (m.hard_stop_boundaries || []).map((s) => `<li style="color:#b71c1c;font-weight:600;margin-bottom:4px">STOP: ${escHtml(s)}</li>`).join("");
+    const passagesHtml = (m.verbatim_literature_passages || [])
+      .map(
+        (p) =>
+          `<div style="border:1px solid #d2d2d7;border-radius:8px;padding:10px;margin-top:8px;background:#fafafa">` +
+          `<div style="font-weight:700;font-size:13px">[${escHtml(p.doc_id)}] ${escHtml(p.document_title)} — ${escHtml(p.section_or_page)}</div>` +
+          `<div style="font-size:12px;color:#515154;margin-bottom:6px">Publisher: ${escHtml(p.publisher)} (${escHtml(p.published_at)}) | License: ${escHtml(p.license)}</div>` +
+          `<pre class="output" style="margin:0;max-height:220px;overflow-y:auto;white-space:pre-wrap">${escHtml(p.verbatim_excerpt)}</pre>` +
+          `</div>`
+      )
+      .join("");
+
+    reader.innerHTML =
+      `<div style="border:2px solid #0071e3;border-radius:10px;padding:14px;background:#fff">` +
+      `<div style="font-size:12px;font-weight:700;color:#0071e3">${escHtml(m.manual_id)} | Domain ${escHtml(m.domain_id)} | Safety: ${escHtml(m.safety_class)} | Horizon: ${escHtml(m.time_horizon)}</div>` +
+      `<h3 style="margin:4px 0">${escHtml(m.title_en)}</h3>` +
+      `<div style="color:#515154;font-weight:600;margin-bottom:10px">${escHtml(m.title_pt)}</div>` +
+      `<p><strong>Ideal Tools:</strong> ${escHtml((m.required_tools_ideal || []).join("; "))}</p>` +
+      `<p><strong>Missing-Tool Austere Fallback (Law 9):</strong> ${escHtml((m.austere_tool_fallbacks || []).join(" "))}</p>` +
+      `<h4>Step-by-Step Verified Procedure</h4><ol>${stepsHtml}</ol>` +
+      tableHtml +
+      `<h4>Portugal &amp; EU Metric / Regulatory Adaptation</h4><ul>${ptNotesHtml}</ul>` +
+      `<h4>Non-Bypassable Safety Stop Boundaries (Law 2)</h4><ul>${stopsHtml}</ul>` +
+      `<h4>Attached Verbatim Primary-Literature Chapters &amp; Tables (${escHtml(m.literature_passages_count)} excerpts from ${escHtml(m.literature_sources_count)} published books)</h4>` +
+      passagesHtml +
+      `</div>`;
+  }
+
   async function loadFieldManuals() {
     const pillar = $("fm-pillar-select").value;
     const q = $("fm-search-q").value.trim();
     const url = `/api/manuals?q=${encodeURIComponent(q)}` + (pillar ? `&pillar=${encodeURIComponent(pillar)}` : "");
     const resp = await fetch(url);
     const data = await resp.json();
-    $("fm-output").textContent = JSON.stringify(
-      { matched: data.matched_count, manuals: data.manuals.slice(0, 6) },
-      null,
-      2
-    );
+    const out = $("fm-output");
+    if (!data.manuals || data.manuals.length === 0) {
+      out.innerHTML = "<p>No matching field manuals.</p>";
+      return;
+    }
+    out.innerHTML =
+      `<div style="font-size:13px;font-weight:600;margin-bottom:8px">Showing ${data.matched_count} of ${data.total_compendium_manuals} Engineering Dossiers (click any manual to inspect specs &amp; verbatim primary textbooks):</div>` +
+      `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px">` +
+      data.manuals
+        .map(
+          (m) =>
+            `<button type="button" class="btn btn-secondary fm-open-btn" data-mid="${escHtml(m.manual_id)}" style="text-align:left;padding:10px">` +
+            `<strong>[${escHtml(m.manual_id)}]</strong> (${escHtml(m.domain_id)} · ${escHtml(m.safety_class)})<br/>` +
+            `<span>${escHtml(m.title_pt)}</span><br/>` +
+            `<small style="opacity:0.8">${escHtml(m.title_en)}</small>` +
+            `</button>`
+        )
+        .join("") +
+      `</div>`;
+    out.querySelectorAll(".fm-open-btn").forEach((btn) => {
+      btn.addEventListener("click", () => openFieldManualDetail(btn.getAttribute("data-mid")));
+    });
   }
   $("fm-search-btn").addEventListener("click", loadFieldManuals);
   $("fm-pillar-select").addEventListener("change", loadFieldManuals);

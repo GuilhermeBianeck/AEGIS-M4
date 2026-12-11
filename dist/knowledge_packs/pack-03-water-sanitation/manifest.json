@@ -1,25 +1,27 @@
 {
   "pack_id": "pack-03-water-sanitation",
   "domain_group": "Water Acquisition, Treatment & Emergency Sanitation",
-  "version": "2.2.0",
-  "security_epoch": 3,
+  "version": "2.3.0",
+  "security_epoch": 4,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T15:51:22Z",
+  "created_at": "2026-12-11T16:20:25Z",
   "files_sha256": {
-    "pack-03-water-sanitation.db": "f9216ee02945953da5840711b7ed320f94e3f47c25b7272400d245a0409816e3",
-    "validation_report.json": "2f12a04fd7fe9a449b1e2dcc843a51c40145f1fff5d1201bad719fb94e8d6005"
+    "pack-03-water-sanitation.db": "27ee0291ddccca2b20b2a85412186cfd9d2a8c991d56ce448de9a012a2754fa5",
+    "validation_report.json": "079e4541e5d91e4b56b24d9fc367774172f4eb4f96d86b068614b8f1931ae27a"
   },
-  "manifest_sha256": "f119d961ab002f5d7e416afd41097368bef10e0fa676b09658021476a34572b1",
-  "signature_ed25519": "ttqrHWO54izoue4bCy0yK0DTkodkn9j9VezC2sLFKpOzbCNDBEki85RmzOCoxhncue6GcBNhIk/ybgHHQEtuCQ==",
+  "manifest_sha256": "4fbdcb8143709680199c31a5bf454a9e4ee3d0e00e8bbaa17c760463ccc78b56",
+  "signature_ed25519": "edU79vGD9/OLxc28zSDChJsmco6+9vb3UMT+XGpmux5/XWCnnMtzD+403wgZ8YLFDIU7MN6SWDG0Hf/h+oZ6Dw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "EPA-816-F-15-003-WATER",
+    "USARMY-EN5112-WASTE-SANITATION",
     "WHO-HWTS-SODIS-BIOSAND-2011",
     "WHO-TN-WASH-2013",
     "WHO-WEDC-WASH-TN01-15"
   ],
   "license_manifest": {
     "EPA-816-F-15-003-WATER": "U.S. Government Public Domain",
+    "USARMY-EN5112-WASTE-SANITATION": "U.S. Government Public Domain",
     "WHO-HWTS-SODIS-BIOSAND-2011": "CC BY-NC-SA 3.0 IGO",
     "WHO-TN-WASH-2013": "WHO Public Health Reference (CC BY-NC-SA 3.0 IGO)",
     "WHO-WEDC-WASH-TN01-15": "CC BY-NC-SA 3.0 IGO"
@@ -30,10 +32,10 @@
     "domains": [
       "D02"
     ],
-    "documents": 4,
-    "verified_records": 48,
-    "fts5_indexed_records": 48,
-    "vector_indexed_records": 48
+    "documents": 5,
+    "verified_records": 154,
+    "fts5_indexed_records": 154,
+    "vector_indexed_records": 154
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

@@ -1,16 +1,16 @@
 {
   "pack_id": "pack-06-mechanical-repair",
   "domain_group": "Engines, Pumps, Hydraulics & Refrigeration Cold-Chain",
-  "version": "2.2.0",
-  "security_epoch": 3,
+  "version": "2.3.0",
+  "security_epoch": 4,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T15:51:22Z",
+  "created_at": "2026-12-11T16:20:26Z",
   "files_sha256": {
-    "pack-06-mechanical-repair.db": "91ac510046024063d8b2918a61eec50052be5267d7da48b7ebf94484e77423ab",
-    "validation_report.json": "c4fef33be0dbf52118f8012cd83e94a4cf1dfadf659aef65b5b6f1ef12923f2a"
+    "pack-06-mechanical-repair.db": "5f7abd43153653fdf747c39a05ab4a08b1964d70c09c7babc7b90715e35762eb",
+    "validation_report.json": "0ff3c0e9f259ac709ca584c264b78266d225b05e4cdb79187a40d8eff2f1fdd9"
   },
-  "manifest_sha256": "132bf2f3431bade95048e4a332ddf6f1c21f73fdb19a3a61d142889aaedae286",
-  "signature_ed25519": "IRaEQaTh3jDr49MunoKWdBFzDCQgaUnkXd7yrhblBnDxQ9ZwXwkBeu+qYOfamEXggEfQqzUWiZHJKmVya/0xBA==",
+  "manifest_sha256": "5726282671c51a941a4171d59faacc574b02b7b4af72e23bfebb4db981ab4098",
+  "signature_ed25519": "g0AQXgVD0xFqeqZhgKKiK9ChxIkNlnjm4yoap8L+U3ITWFeOaYuHuo/aaJ6rm3pD4xP/462mm7TnzXqEupUnDA==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ASHRAE34-EU-FGAS-2024",
@@ -20,7 +20,9 @@
     "LBNL-REFRIGERATION-TECH",
     "OSHA-1910-147-HYDRAULIC",
     "SAE-J1979-OBD2-ISO6469",
+    "USARMY-EN5111-WATER-PLUMBING",
     "USARMY-FM21-76-SURVIVAL",
+    "USARMY-TM5-810-5-PLUMBING",
     "USARMY-TM9-2700-VEHICLES",
     "WHO-TN-WASH-2013",
     "WHO-VMH-COLDCHAIN-TEMP",
@@ -34,7 +36,9 @@
     "LBNL-REFRIGERATION-TECH": "U.S. Government Public Domain",
     "OSHA-1910-147-HYDRAULIC": "U.S. Government Public Domain",
     "SAE-J1979-OBD2-ISO6469": "Engineering Safety Reference (No Copyrighted Normative Text Redistributed)",
+    "USARMY-EN5111-WATER-PLUMBING": "U.S. Government Public Domain",
     "USARMY-FM21-76-SURVIVAL": "U.S. Government Public Domain",
+    "USARMY-TM5-810-5-PLUMBING": "U.S. Government Public Domain",
     "USARMY-TM9-2700-VEHICLES": "U.S. Government Public Domain",
     "WHO-TN-WASH-2013": "WHO Public Health Reference (CC BY-NC-SA 3.0 IGO)",
     "WHO-VMH-COLDCHAIN-TEMP": "CC BY-NC-SA 3.0 IGO",
@@ -48,10 +52,10 @@
       "D13",
       "D14"
     ],
-    "documents": 12,
-    "verified_records": 94,
-    "fts5_indexed_records": 94,
-    "vector_indexed_records": 94
+    "documents": 14,
+    "verified_records": 407,
+    "fts5_indexed_records": 407,
+    "vector_indexed_records": 407
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

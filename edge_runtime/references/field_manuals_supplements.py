@@ -1,0 +1,1195 @@
+"""Quantitative Engineering Specification Tables, Portugal/EU Metric & Code Adaptations, and Primary Textbook Links for all 36 Field Manuals."""
+
+from __future__ import annotations
+
+from typing import Any
+
+FIELD_MANUAL_LITERATURE_SUPPLEMENTS: dict[str, dict[str, Any]] = {
+    # ==========================================================================
+    # 1. CONSTRUCTION, MASONRY, CONCRETE, LIME MORTAR, ROOFING & CARPENTRY (5)
+    # ==========================================================================
+    "FM-CONST-01": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM5-428-CONCRETE-MASONRY",
+            "USARMY-FM5-428-MORTAR-MATERIALS",
+            "FEMA-P2055-STRUCTURAL",
+        ),
+        "literature_search_query": "concrete mix water cement ratio mortar masonry curing sand aggregate",
+        "reference_specs_table": (
+            {
+                "application": "Traditional Rubble Stone / Taipa / Soft Brick Repointing",
+                "volumetric_ratio": "1 NHL 3.5 Hydraulic Lime : 3 Sharp Sand (0-4 mm)",
+                "w_c_or_consistence": "Stiff plastic (no bleed water); mist cure 14 d",
+                "target_strength_class": "EN 998-2 M2.5–M3.5 (breathable vapor-open)",
+            },
+            {
+                "application": "Clay Brick & Concrete Block Laying Mortar",
+                "volumetric_ratio": "1 CEM II 32.5N : 1 Hydrated Lime : 6 Masonry Sand",
+                "w_c_or_consistence": "Workable trowel bead; 10–12 mm bed joint",
+                "target_strength_class": "EN 998-2 Class M5 (ASTM Type N equivalent)",
+            },
+            {
+                "application": "Non-Spanning Slab / Generator Pad / Footing Concrete",
+                "volumetric_ratio": "1 CEM II 32.5/42.5 : 2 Sharp Sand : 3 Gravel (10-20 mm)",
+                "w_c_or_consistence": "w/c mass ratio <= 0.50–0.55 (~25–35 mm hand slump)",
+                "target_strength_class": "EN 206 C20/25 (~25 MPa @ 28 d; >=45 mm rebar cover)",
+            },
+            {
+                "application": "Fence Post / Non-Structural Blinding Concrete",
+                "volumetric_ratio": "1 CEM II 32.5N : 3 Sand : 5 Gravel",
+                "w_c_or_consistence": "w/c <= 0.60; tamped in 150 mm lifts",
+                "target_strength_class": "EN 206 C12/15 (~15 MPa @ 28 d)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "FM 5-428 specifies US ASTM Type I/II Portland cement and Type N/S masonry mortars in cubic feet/gallons; in Portugal/EU use EN 197-1 CEM II/B-L 32.5N (limestone Portland) for general masonry/pads and EN 459-1 NHL 3.5 (Cal Hidráulica Natural) on pre-1950 granite/schist/limestone/taipa walls.",
+            "Coastal Portugal (Atlantic salt spray <5 km inland) corresponds to Eurocode 2 Exposure Class XS1: require >=45–50 mm concrete cover over B500NR steel rebar and wash marine chlorides out of sand completely.",
+        ),
+    },
+    "FM-CONST-02": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM5-426-CARPENTRY",
+            "FEMA-P2064-SHELTER-THERMAL",
+            "FEMA-P737-WILDFIRE-HOME-ENVELOPE",
+        ),
+        "literature_search_query": "roof framing rafters sheathing flashing tarping ridge weatherproofing",
+        "reference_specs_table": (
+            {
+                "component": "Emergency Roof Tarp Sheet",
+                "specification": "HDPE/PVC woven >= 170–220 g/m² UV-stabilized",
+                "overlap_or_spacing": ">= 600 mm overlap UP AND OVER roof ridge peak",
+                "fastening_rule": "Never nail bare tarp; wrap 3 turns around wood batten",
+            },
+            {
+                "component": "Perimeter & Slope Wind Battens (Ripas)",
+                "specification": "25 x 50 mm treated pine furring strips",
+                "overlap_or_spacing": "Vertical battens every 600–900 mm aligned over rafters",
+                "fastening_rule": "60–75 mm washer-head screws every 400 mm into rafters",
+            },
+            {
+                "component": "Masonry Chimney / Parapet Step Flashing (Rufo)",
+                "specification": "Lead (Code 4, 1.8 mm) or 0.7 mm zinc/aluminum",
+                "overlap_or_spacing": ">= 25 mm mortar reglet chase depth; >= 100 mm headlap",
+                "fastening_rule": "Lead wedges + neutral polyurethane/butyl roofing sealant",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Portuguese pitched roofs predominantly use curved ceramic Lusa/Marselha/Canudo clay tiles over discontinuous timber/precast concrete *ripas* rather than US plywood shingle decks (FM 5-426): slide upper tarp edge under sound upper ceramic tiles or anchor battens into *varas* (rafters), never into brittle hollow clay *abobadilha* blocks alone.",
+            "Maintain >= 3.0 m clearance from E-REDES 230/400 V overhead LV drop cables (*baixadas aéreas*) before stepping onto any roof.",
+        ),
+    },
+    "FM-CONST-03": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM5-426-CARPENTRY",
+            "USARMY-FM5-426-TIMBER-SHORING",
+            "USARMY-FM5-125-RIGGING",
+        ),
+        "literature_search_query": "joist framing beam post bracing splice header sole plate load",
+        "reference_specs_table": (
+            {
+                "structural_element": "Joist Sistering Splice (Reforço Lateral de Viga)",
+                "minimum_dimension": "Match full original joist depth (e.g. 50x180 or 75x200 mm)",
+                "geometric_limit": "Overlap >= 900 mm past each side of crack (full span ideal)",
+                "fastener_schedule": "Staggered W-pattern M10/M12 bolts or 90 mm structural screws @ 300 mm",
+            },
+            {
+                "structural_element": "Vertical Dead-Shore Post (Prumo de Escoramento)",
+                "minimum_dimension": "100 x 100 mm solid timber (up to 2.5 m) or 150 x 150 mm (up to 3.7 m)",
+                "geometric_limit": "Slenderness L/d <= 25; plumb deviation < 5 mm per 2.0 m",
+                "fastener_schedule": "2-axis diagonal 25x150 mm sway braces + top/bottom nailed cleats",
+            },
+            {
+                "structural_element": "Sole Plate & Opposing Folding Wedges",
+                "minimum_dimension": ">= 50 mm thick x 300 mm wide continuous timber sole plate",
+                "geometric_limit": "Hardwood wedges cut at 1:6 taper driven simultaneously from both sides",
+                "fastener_schedule": "Lock wedges with side keeper blocks once snug (max lift <= 3 mm/day)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Convert FM 5-426 US nominal lumber ('2x8', '4x4' = 38x184 mm, 89x89 mm) to European metric structural sawn softwood (*Pinho Bravo* C18/C24 per Eurocode 5 EN 1995-1-1: 50x150, 75x200, 100x100 mm).",
+            "In older Portuguese buildings with hollow ceramic-pot slab floors (*lajes aligeiradas de vigotas e abobadilhas*), NEVER rest a vertical shore post between precast concrete *vigotas* — span a heavy timber sole plate perpendicular across >= 3 *vigotas* or down to ground bearing.",
+        ),
+    },
+    "FM-CONST-04": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM5-428-CONCRETE-MASONRY",
+            "FEMA-FLOOD-MOLD-RECOVERY",
+            "FEMA-READY-FLOOD-2020",
+        ),
+        "literature_search_query": "drainage foundation footing moisture grading water table",
+        "reference_specs_table": (
+            {
+                "zone": "Exterior Soil Surface Apron",
+                "slope_or_offset": ">= 5% outward fall (150 mm drop over first 3.0 m)",
+                "material_spec": "Compacted low-permeability soil or ventilated stone apron",
+                "critical_constraint": "Keep finished grade >= 150 mm below interior floor / wood sill",
+            },
+            {
+                "zone": "Perimeter French-Drain Trench Offset",
+                "slope_or_offset": ">= 400–600 mm horizontally outside shallow wall footing edge",
+                "material_spec": "1–2% longitudinal downhill fall (10–20 mm drop per meter)",
+                "critical_constraint": "NEVER undercut the 45° footing load-distribution plane; max depth <= 1.2 m unshored",
+            },
+            {
+                "zone": "Filter Envelope & Perforated Pipe",
+                "slope_or_offset": "Holes oriented at 4 o'clock & 8 o'clock FACING DOWN",
+                "material_spec": "Non-woven geotextile (120–150 g/m²) + washed 16–32 mm gravel + DN100 rigid pipe",
+                "critical_constraint": "Wrap geotextile fully over gravel ('burrito') so clay silt cannot blind voids",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Traditional Portuguese granite/limestone farmhouses (*casas de pedra sem fundação profunda*) often lack damp-proof courses: never seal rising-damp walls with plastic paint or cement render; dig a ventilated exterior pebble drain (*caixa de ar / dreno perimetral*) so wall bases evaporate freely.",
+            "Under Portuguese/EU trench safety rules (DL 50/2005), unshored vertical trenches deeper than 1.20 m are strictly prohibited due to instant fatal cave-in risk in winter-saturated clays.",
+        ),
+    },
+    "FM-CONST-05": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM5-426-CARPENTRY",
+            "USARMY-TC9-524-MACHINE-TOOLS",
+            "USARMY-FM21-76-PDF-PUBLIC",
+        ),
+        "literature_search_query": "chisel plane saw sharpening bevel angle wood joint half lap",
+        "reference_specs_table": (
+            {
+                "edge_tool": "Bench Chisel & Hand-Plane Iron (Formão / Plaina)",
+                "primary_bevel_deg": "25° primary grind (back flattened to 0° mirror first)",
+                "micro_bevel_deg": "30° honed micro-bevel (~2.5:1 bevel-length-to-thickness)",
+                "abrasive_progression": "400 grit -> 1000 grit -> 3000 grit / leather strop",
+            },
+            {
+                "edge_tool": "Bushcraft / Field Utility Knife",
+                "primary_bevel_deg": "20° per side (40° inclusive; Scandi ~11–14° per side)",
+                "micro_bevel_deg": "Light 22° ceramic/strop deburr",
+                "abrasive_progression": "400/800 stone -> unglazed ceramic mug rim -> leather belt",
+            },
+            {
+                "edge_tool": "Felling / Limbing Axe & Hatchet (Machado)",
+                "primary_bevel_deg": "Convex 25–30° total inclusive wedge (cheeks thinned smooth)",
+                "micro_bevel_deg": "Deburred convex apex (no fragile hollow grind!)",
+                "abrasive_progression": "Single-cut bastard mill file + dual-grit puck stone",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Dense dry Iberian hardwoods (*Azinho*, *Sobro*, *Oliveira*, seasoned *Eucalipto*) chip 20° softwood chisel bevels: hone a 30–32° micro-bevel when mortising Portuguese hardwoods vs 25° for *Pinho*.",
+            "Float glass (6–10 mm) + automotive waterproof silicon-carbide paper (*lixa de água* P400/P1000/P2500 available at any hardware/*drogaria*) delivers 0.01 mm reference flatness without expensive imported waterstones.",
+        ),
+    },
+    # ==========================================================================
+    # 2. HOUSE PROTECTION: WILDFIRE, FLOOD, SEISMIC & PASSIVE CPTED HARDENING (4)
+    # ==========================================================================
+    "FM-PROT-01": {
+        "primary_literature_doc_ids": (
+            "FEMA-P737-WILDFIRE-HOME-ENVELOPE",
+            "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE",
+            "ANEPC-ALDEIA-SEGURA-PT",
+        ),
+        "literature_search_query": "wildfire embers vents mesh roof eaves gutters defensible space",
+        "reference_specs_table": (
+            {
+                "defense_ring": "Envelope & Attic/Eave Vents (FEMA P-737)",
+                "distance_or_opening": "<= 3.0 mm (1/8 inch) galvanized or stainless metal wire mesh",
+                "mandatory_action": "Screen 100% of attic, soffit, ridge, crawlspace & chimney vents; mortar open clay-tile birdstops",
+                "rationale": "90% of WUI house losses start from wind-borne embers entering >3 mm gaps",
+            },
+            {
+                "defense_ring": "Zone 0 Immediate Ignition-Free Apron",
+                "distance_or_opening": "0 to 1.5 m around all exterior walls & decks",
+                "mandatory_action": "Bare mineral gravel/stone pavers only; zero mulch, dry leaves, firewood, brooms, or gas bottles",
+                "rationale": "Prevents smoldering ember beds from igniting siding, shutters, or window frames",
+            },
+            {
+                "defense_ring": "Portugal Legal Rural Fuel Strip (DL 82/2021 SGIFR)",
+                "distance_or_opening": ">= 50 m around isolated rural houses; >= 100 m around villages (*aglomerados*)",
+                "mandatory_action": "Prune tree limbs up 4 m (or 50% height if <8 m); >= 10 m crown gap for pine/eucalyptus (>= 4 m other species)",
+                "rationale": "Drops approaching crown fire to lower-intensity surface fire & protects evacuation/firefighter access",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Portugal Decreto-Lei n.º 82/2021 (SGIFR) legally mandates 50 m / 100 m fuel-management strips (*faixas de gestão de combustível*) with specific 10 m crown spacing for *Pinheiro-bravo* and *Eucalipto* (stricter than generic US FEMA P-737 30 ft Zone 1 rules!).",
+            "Follow ANEPC *Aldeia Segura, Pessoas Seguras* evacuation orders early via 112 / civil-protection SMS; pull interior fabric curtains back from single-pane windows before evacuating so radiant heat through glass cannot ignite curtains.",
+        ),
+    },
+    "FM-PROT-02": {
+        "primary_literature_doc_ids": (
+            "FEMA-READY-FLOOD-2020",
+            "FEMA-FLOOD-MOLD-RECOVERY",
+            "USARMY-EN5112-WASTE-SANITATION",
+        ),
+        "literature_search_query": "flood sandbag barrier backflow water electrical drying mold",
+        "reference_specs_table": (
+            {
+                "dike_height_m": "0.30 m (Doorway Threshold Splash Barrier)",
+                "required_base_width_m": "0.90 m (W = 3 x H pyramid)",
+                "filled_bag_mass_kg": "15–18 kg (1/2 to 2/3 full coarse sand; neck folded under, untied)",
+                "approx_bags_per_linear_m": "~18–22 bags per linear meter",
+            },
+            {
+                "dike_height_m": "0.60 m (Ground-Floor Flood Dike)",
+                "required_base_width_m": "1.80 m (3 bags wide at base tapering to 1 at crest)",
+                "filled_bag_mass_kg": "15–18 kg tamped flat in staggered brick-bond courses",
+                "approx_bags_per_linear_m": "~60–70 bags per linear meter + 0.15 mm poly sheet on wet face",
+            },
+            {
+                "dike_height_m": "1.00 m (High-Water Perimeter Dike; max 1.2 m unbuttressed)",
+                "required_base_width_m": "3.00 m (alternating lengthwise & crosswise courses)",
+                "filled_bag_mass_kg": "15–18 kg; key bottom trench 100 mm into firm soil if possible",
+                "approx_bags_per_linear_m": "~165–180 bags per linear meter",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In Portuguese masonry dwellings with ground-floor *quadro elétrico* / solar hybrid inverters, isolate BOTH the E-REDES main breaker AND PV DC isolator / LiFePO4 BMS disconnect from dry footing before water reaches floor level.",
+            "After flood recession (FEMA Mold Recovery), open interior cavities within 24–48 h in humid Atlantic winters to prevent toxic *Stachybotrys*/*Aspergillus* growth, and never run petrol dewatering pumps inside basements (fatal CO).",
+        ),
+    },
+    "FM-PROT-03": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM5-426-CARPENTRY",
+            "FEMA-P2064-ARE-YOU-READY",
+            "FEMA-P2064-SHELTER-THERMAL",
+        ),
+        "literature_search_query": "door frame jamb hardware hinges window glazing shelter egress",
+        "reference_specs_table": (
+            {
+                "entry_point": "Exterior Door Strike Plate & Hinges",
+                "vulnerability_fixed": "12–18 mm factory trim screws ripping out of soft jamb",
+                "hardening_spec": "75–90 mm x 4.5/5.0 mm hardened structural screws into king stud / M8 masonry anchors + heavy box strike",
+                "fire_egress_constraint": "Zero effect on single-motion interior opening",
+            },
+            {
+                "entry_point": "Euro-Profile Lock Cylinder (Canhão Europeu)",
+                "vulnerability_fixed": "Cylinder snapping with pliers when protruding >3 mm",
+                "hardening_spec": "EN 1303 anti-snap/anti-drill cylinder flush <= 2 mm with armored steel escutcheon (*espelho blindado*)",
+                "fire_egress_constraint": "MANDATORY interior thumb-turn (*borboleta interior*) — never key-locked inside while occupied!",
+            },
+            {
+                "entry_point": "Ground-Floor Glazing & Sliding Doors",
+                "vulnerability_fixed": "Glass shatter & sliding track lift-out",
+                "hardening_spec": "200–300 µm EN 356 P2A security laminate film under beading + snug hardwood track dowel + upper track anti-lift screws",
+                "fire_egress_constraint": "Bedroom fire-escape shutter/dowel lifts tool-free from inside in <5 seconds",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "European exterior doors overwhelmingly use Euro-profile DIN 18252 / EN 1303 cylinders (unlike US cylindrical deadbolts in FM 5-426): ensure cylinder length matches door thickness + armor escutcheon flush (<= 2 mm projection) with an interior thumb-turn for smoke egress.",
+            "Under Portuguese Penal Code (Código Penal), any lethal/injurious booby-trap, electrified fence/door, or concealed hazard constitutes severe criminal liability and endangers family members and INEM/Bombeiros.",
+        ),
+    },
+    "FM-PROT-04": {
+        "primary_literature_doc_ids": (
+            "FEMA-P2064-ARE-YOU-READY",
+            "USARMY-FM5-426-CARPENTRY",
+            "ANEPC-PT-EMERG-2024",
+        ),
+        "literature_search_query": "earthquake water heater gas shutoff anchor furniture nonstructural",
+        "reference_specs_table": (
+            {
+                "household_asset": "100–200 L Domestic Hot-Water Cylinder (Termoacumulador)",
+                "anchor_geometry": "2x galvanized 1.2 mm steel straps wrapping full circumference at top 1/3 and bottom 1/3",
+                "fastener_spec": "M8x75 mm lag bolts into studs or M8/M10 expansion/chemical anchors into solid masonry",
+                "secondary_requirement": "Braided flexible water/gas connectors (>= 300 mm slack loop)",
+            },
+            {
+                "household_asset": "Tall Bookcases, Wardrobes & LiFePO4 Battery Racks",
+                "anchor_geometry": "2x steel L-brackets at top framing rail into structural wall (never gypsum plasterboard plugs!)",
+                "fastener_spec": "M6/M8 structural anchors; heavy items stored strictly on bottom shelf",
+                "secondary_requirement": "Positive mechanical latches or 40 mm wooden lip cleats on pantry jar shelves",
+            },
+            {
+                "household_asset": "Natural Gas / Bottled Butane-Propane (GPL) Supply",
+                "anchor_geometry": "Chain GPL cylinders upright; stage dedicated wrench at exterior gas shutoff cock",
+                "fastener_spec": "Quarter-turn ball valve (handle perpendicular to pipe = OFF)",
+                "secondary_requirement": "Shut main gas ONLY if odor, hiss, spinning meter, or structural damage — tech reset required",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Lower Tagus Valley / Lisbon, Algarve, and Azores sit in high Eurocode 8 seismic zones (1755/1909/1980 fault systems); older Portuguese hollow-brick (*tijolo furado*) interior partitions require wide toggle/chemical sleeve anchors or through-bolting rather than plastic wall plugs.",
+            "Portuguese bottled gas (*botijas de butano 13 kg / propano 11–45 kg*) has a clip-on/screw regulator shutoff lever: flip regulator lever OFF and chain spare bottles outdoors in ventilated shade (GPL is heavier than air and pools explosively in basements!).",
+        ),
+    },
+    # ==========================================================================
+    # 3. PLUMBING, WELLS, RAINWATER & OFF-GRID SANITATION DIY (4)
+    # ==========================================================================
+    "FM-PLUMB-01": {
+        "primary_literature_doc_ids": (
+            "USARMY-EN5111-WATER-PLUMBING",
+            "USARMY-TM5-810-5-PLUMBING",
+            "WHO-WEDC-WASH-TN01-15",
+        ),
+        "literature_search_query": "pipe repair compression coupling pvc solvent cement joint valve leak",
+        "reference_specs_table": (
+            {
+                "joint_method": "Emergency EPDM Rubber + Dual Hose-Clamp Patch",
+                "compatible_pipes": "Cold low-pressure Copper, Galvanized Steel, rigid PVC, PE (pinhole/hairline split)",
+                "assembly_parameter": "3 mm EPDM rubber extending >= 25 mm past crack ends + 2–3 stainless worm clamps",
+                "cure_or_pressure_limit": "Immediate restart; temporary <= 3–4 bar cold water only",
+            },
+            {
+                "joint_method": "Brass Compression Coupling (União Bicone)",
+                "compatible_pipes": "Copper, Multilayer (*Multicamada*), PEX (MANDATORY internal brass stiffener sleeve!)",
+                "assembly_parameter": "Zero PTFE tape on nut threads! Hand-tight + 3/4 to 1.25 wrench turns on olive",
+                "cure_or_pressure_limit": "Works on wet lines immediately; rated up to 10–16 bar",
+            },
+            {
+                "joint_method": "Rigid PVC-U Solvent-Weld Socket",
+                "compatible_pipes": "Dry matching PVC-U pressure pipe & socket ONLY (never PP/PE/PEX!)",
+                "assembly_parameter": "Square cut + 15° chamfer + cleaner + cement + 1/4-turn push & hold 30 s",
+                "cure_or_pressure_limit": ">= 2 h cure @ 20 °C (>= 12–24 h below 10 °C) before full mains pressure",
+            },
+            {
+                "joint_method": "Tapered Threaded Brass/Galvanized (BSP / EN 10226)",
+                "compatible_pipes": "1/2\", 3/4\", 1\" BSP male-to-female threaded fittings",
+                "assembly_parameter": "4–6 clockwise wraps PTFE tape (or flax hemp + potable joint paste)",
+                "cure_or_pressure_limit": "Immediate pressure test; do not over-torque split female brass bosses",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "US manuals (TM 5-810-5 / EN 5111) specify NPT 60° threads and inch copper (`1/2 in OD = 5/8 in`); Portugal/EU uses metric copper (`15, 18, 22, 28 mm`), Multilayer (`16x2.0, 20x2.0 mm`), HDPE (`PEAD PN10/16 20/25/32 mm`), and BSP/ISO 7-1 55° threads (1/2\", 3/4\") — NEVER cross-thread NPT onto BSP above 1/2\"!",
+            "Flax hemp (*linho de canalizador*) + potable sealing paste remains standard across Portugal on brass/galvanized BSP threads because it allows slight micro-alignment back-turning without leaking (unlike PTFE tape).",
+        ),
+    },
+    "FM-PLUMB-02": {
+        "primary_literature_doc_ids": (
+            "WHO-WEDC-WASH-TN01-15",
+            "WHO-HWTS-SODIS-BIOSAND-2011",
+            "USARMY-TM5-810-5-PLUMBING",
+        ),
+        "literature_search_query": "rainwater harvesting roof storage tank filtration disinfection turbidity",
+        "reference_specs_table": (
+            {
+                "roof_catchment_m2": "50 m² Cottage / Shed Roof",
+                "first_flush_divert_liters": "50–100 L dirty first-flush diverted (1–2 L per m²)",
+                "dn110_pipe_chamber_length": "1 vertical DN110 pipe = ~8.5 L/m (use 60–100 L food-safe drum with ball seat)",
+                "yield_per_10mm_rain": "~425 L net clean harvest per 10 mm rainfall (at 0.85 runoff efficiency)",
+            },
+            {
+                "roof_catchment_m2": "120 m² Family House Roof",
+                "first_flush_divert_liters": "120–240 L dirty first-flush diverted after dry summer dust",
+                "dn110_pipe_chamber_length": "200 L food-grade HDPE barrel diverter + 2 mm slow reset drip valve",
+                "yield_per_10mm_rain": "~1,020 L net harvest per 10 mm rainfall",
+            },
+            {
+                "roof_catchment_m2": "Storage & Bio-Barrier Spec",
+                "first_flush_divert_liters": "1.0 mm 304/316 stainless mesh on gutter inlet & tank overflow",
+                "dn110_pipe_chamber_length": "100% opaque tank (blocks photosynthetic algae)",
+                "yield_per_10mm_rain": "Mandatory boil (1 min) or chlorine (0.5 mg/L free Cl2 @ 30 min) before drinking",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Mediterranean Portugal experiences 3–4 dry summer months accumulating Saharan dust, bird guano, and pollen on clay tiles: divert >= 2 L/m² on the first autumn storm (*primeiras chuvas de setembro/outubro*).",
+            "Many pre-1990 Portuguese agricultural outbuildings used corrugated *fibrocimento* (asbestos-cement, Lusalite) sheets: NEVER harvest potable drinking rainwater from weathered asbestos-cement roofs.",
+        ),
+    },
+    "FM-PLUMB-03": {
+        "primary_literature_doc_ids": (
+            "WHO-WEDC-WASH-TN01-15",
+            "DOE-PUMPING-SOURCEBOOK-2ED",
+            "USARMY-EN5111-WATER-PLUMBING",
+        ),
+        "literature_search_query": "well borehole hand pump suction head foot valve priming disinfection",
+        "reference_specs_table": (
+            {
+                "site_elevation": "Sea Level (0 m — Coastal Portugal)",
+                "atmospheric_pressure_kpa": "101.3 kPa (10.33 m theoretical vacuum column)",
+                "max_practical_suction_lift": "7.0–7.5 m max vertical water-table-to-pump lift (NPSH + pipe friction)",
+                "deeper_well_requirement": "If water >7.5 m deep: must use submerged cylinder, deep-well jet, or submersible pump",
+            },
+            {
+                "site_elevation": "1,000 m Mountain (Serra da Estrela / Montemuro)",
+                "atmospheric_pressure_kpa": "89.9 kPa (9.16 m theoretical vacuum column)",
+                "max_practical_suction_lift": "6.0–6.5 m max practical suction lift",
+                "deeper_well_requirement": "Pitcher pumps lose 1 m of suction lift per ~1,000 m altitude gain",
+            },
+            {
+                "site_elevation": "Cup-Leather Piston Seal Molding",
+                "atmospheric_pressure_kpa": "3.5–4.0 mm vegetable-tanned cowhide soaked 30 min warm water",
+                "max_practical_suction_lift": "Wet-formed 12 h in cylinder-sized die; dressed with edible olive oil/tallow",
+                "deeper_well_requirement": "NEVER use chrome-tanned shoe leather or petroleum motor oil in drinking wells",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Traditional Portuguese shallow dug wells (*poços de anéis de betão ou alvenaria de pedra*) must have a raised >= 0.5 m parapet, sealed cover slab, and >= 1.5 m outward-sloping concrete apron (*laje sanitária*) per WHO WEDC TN 01 before shock-chlorination dewatering.",
+            "Never descend into a Portuguese *poço* or *mina de água* gallery to clear a foot valve — hypoxic CO2 / radon / H2S pockets (*ar viciado*) cause immediate unconsciousness.",
+        ),
+    },
+    "FM-PLUMB-04": {
+        "primary_literature_doc_ids": (
+            "WHO-WEDC-WASH-TN01-15",
+            "USARMY-EN5112-WASTE-SANITATION",
+            "FAO-COMPOSTING-2003",
+        ),
+        "literature_search_query": "sanitation latrine excreta septic trap distance groundwater drainage",
+        "reference_specs_table": (
+            {
+                "sanitation_element": "Pit Latrine / Fecal Burial Setback to Well or Spring",
+                "minimum_dimension": ">= 30 m horizontal distance strictly DOWNHILL of water source",
+                "vertical_water_table_gap": ">= 1.5 m unsaturated soil above seasonal high groundwater table",
+                "pathogen_control": "Prevent bacterial/nitrate plume reaching drinking aquifer (WHO TN 05/13)",
+            },
+            {
+                "sanitation_element": "Urine-Diverting Twin-Bucket Dry Toilet",
+                "minimum_dimension": "20 L food-grade HDPE bucket + tight lid + separate urine funnel",
+                "vertical_water_table_gap": "500 mL (2 cups) dry sawdust/peat/crushed leaves over EVERY fecal deposit",
+                "pathogen_control": "Eliminates anaerobic ammonia stench, fly vector contact & liquid leachate",
+            },
+            {
+                "sanitation_element": "Kitchen/Shower Greywater Mulch Basin",
+                "minimum_dimension": "Straw/gravel grease trap -> subsurface discharge under >= 150 mm woodchip mulch",
+                "vertical_water_table_gap": "Zero storage > 24 h (greywater turns septic/anaerobic after 24 h!)",
+                "pathogen_control": "Irrigate fruit trees/ornamentals ONLY; NEVER touch raw salad greens or root crops",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In fractured granite/schist or karst limestone terrains common in Central/Northern Portugal and Algarve/Aire, fissured rock conducts contamination >30 m rapidly without sand filtration — use sealed twin-bucket dry containment rather than unlined pits near boreholes (*furos*).",
+            "Use traditional Portuguese biodegradable potassium/olive-oil soap (*sabão azul e branco* without bleach/borax) when routing wash greywater to orchard mulch basins.",
+        ),
+    },
+    # ==========================================================================
+    # 4. WELDING, BRAZING, SOLDERING & NON-SHOP METALWORKING (5)
+    # ==========================================================================
+    "FM-WELD-01": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-237-WELDING",
+            "AWS-ISO-WELD-SAFETY",
+        ),
+        "literature_search_query": "shielded metal arc welding electrode polarity amperage slag E6011 E6013 E7018",
+        "reference_specs_table": (
+            {
+                "electrode_class": "AWS E6011 (Cellulosic Deep-Penetration)",
+                "polarity": "DCEP (Reverse: Holder +) or AC",
+                "amps_2_5mm_rod": "60–90 A",
+                "amps_3_2mm_rod": "85–125 A (cuts through light rust/mill scale; whip-and-pause)",
+            },
+            {
+                "electrode_class": "AWS E6013 / ISO E 38 0 R (Rutile Sheet/General)",
+                "polarity": "AC, DCEN (thin sheet <2.5 mm), or DCEP",
+                "amps_2_5mm_rod": "60–95 A",
+                "amps_3_2mm_rod": "90–130 A (soft shallow arc; keep tight arc so slag doesn't flood toe)",
+            },
+            {
+                "electrode_class": "AWS E7018 / ISO E 42 4 B (Basic Low-Hydrogen)",
+                "polarity": "DCEP (Holder +) or high-OCV AC (>= 70–80 V OCV)",
+                "amps_2_5mm_rod": "75–105 A",
+                "amps_3_2mm_rod": "110–150 A (MUST keep dry/rebaked 300–350 °C; steady drag, never whip!)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In Portuguese/EU shops, electrodes carry EN ISO 2560-A codes alongside AWS: E6013 = `E 38 0 R 12` (the ubiquitous hardware-store *elétrodo rutilo 2.5 mm*) and E7018 = `E 42 4 B 42 H5` (*elétrodo básico*).",
+            "A portable 230 V / 16 A Schuko domestic circuit in Portugal (`3.68 kVA` breaker limit) comfortably runs 2.5 mm rods at 75–95 A on a modern IGBT inverter welder, whereas 3.2 mm rods at >135 A may trip a 16 A B-curve breaker unless fed from a 20–32 A CEE blue workshop socket.",
+        ),
+    },
+    "FM-WELD-02": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-237-WELDING",
+            "AWS-ISO-WELD-SAFETY",
+        ),
+        "literature_search_query": "flux cored arc welding polarity wire feed contact tip voltage spatter",
+        "reference_specs_table": (
+            {
+                "wire_classification": "AWS E71T-GS (0.8 mm / .030 in Gasless Self-Shielded)",
+                "mandatory_polarity": "DCEN (Straight: Gun -, Work Clamp +) — verify spool label!",
+                "voltage_and_ctwd": "14.5–17.5 V | Stick-out (CTWD) = 12–16 mm | Knurled V-roll light tension",
+                "pass_limit": "STRICTLY SINGLE-PASS ONLY on thin mild steel (1.2–4.8 mm); multi-pass cracks!",
+            },
+            {
+                "wire_classification": "AWS E71T-11 (0.8 mm / 0.9 mm Gasless Self-Shielded)",
+                "mandatory_polarity": "DCEN (Gun -, Work Clamp +)",
+                "voltage_and_ctwd": "15.5–19.5 V | Stick-out (CTWD) = 13–19 mm | 10–15° drag angle",
+                "pass_limit": "Multi-pass permitted up to ~9.5–12.7 mm plate (chip all slag between passes!)",
+            },
+            {
+                "wire_classification": "Degreaser Safety Interlock",
+                "mandatory_polarity": "ZERO chlorinated brake cleaner within 15 m of welding arc UV",
+                "voltage_and_ctwd": "Arc UV + trichloroethylene/perchloroethylene -> lethal Phosgene (COCl2) gas",
+                "pass_limit": "Clean exclusively with grinding, soap/water, or fully evaporated acetone",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "European 0.8 mm / 0.9 mm gasless flux-core spools (*fio fluxado sem gás*) sold for 230 V compact MIG/MAG machines require swapping the internal brass busbar jumpers inside the wire-feeder cabinet from MIG (`+` torch) to FCAW-S (`-` torch) before welding.",
+            "Ideal for windy Atlantic coastal/farm repairs in Portugal where bottled Argon/CO2 is depleted or blown away by >8 km/h wind.",
+        ),
+    },
+    "FM-WELD-03": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-237-WELDING",
+            "AWS-ISO-WELD-SAFETY",
+        ),
+        "literature_search_query": "gas metal tungsten arc welding distortion tacking shielding argon container explosion",
+        "reference_specs_table": (
+            {
+                "process": "GMAW / MAG Mild Steel (ER70S-6 / G3Si1, 0.8 mm wire)",
+                "shielding_gas_and_flow": "75–82% Argon / 18–25% CO2 (EN ISO 14175 M21) @ 10–14 L/min",
+                "polarity_and_angle": "DCEP (Gun +, Clamp -) | 10° push angle | 8–12 mm stick-out",
+                "base_prep": "Mill scale/rust ground bright; indoors/windscreened (<5 km/h draft)",
+            },
+            {
+                "process": "GTAW / TIG Carbon & Stainless Steel (ER70S-2 / ER308L)",
+                "shielding_gas_and_flow": "100% Pure Argon (ISO 14175 I1) @ 6–9 L/min (#6–#8 cup)",
+                "polarity_and_angle": "DCEN (Torch -, Clamp +) | 2% Lanthanated (blue) tungsten ground lengthwise",
+                "base_prep": "Surgical acetone wipe + stainless-only brush; zero oil/paint/oxide",
+            },
+            {
+                "process": "Closed Drum / Fuel Tank Hard Interlock",
+                "shielding_gas_and_flow": "PROHIBITED — NEVER weld, braze, plasma-cut, or grind empty fuel/oil drums",
+                "polarity_and_angle": "Residual seam hydrocarbons vaporize and detonate fatally even years later",
+                "base_prep": "Use cold mechanical shears/chisels or certified water-fill + N2/CO2 purge only",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In EU cylinder color coding (EN 1089-3), pure Argon has a **dark green** shoulder and Argon/CO2 M21 mix has a **bright green** shoulder — always read the neck collar label rather than body paint alone.",
+            "Before welding on 12 V / 24 V tractors or vehicles, disconnect battery negative AND clamp work return directly onto the welded component within 150 mm of the joint.",
+        ),
+    },
+    "FM-WELD-04": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-237-WELDING",
+            "USARMY-EN5111-WATER-PLUMBING",
+        ),
+        "literature_search_query": "oxyacetylene brazing cutting flame pressure regulator flashback oxygen",
+        "reference_specs_table": (
+            {
+                "operation": "Acetylene Free-Gas Absolute Safety Ceiling",
+                "fuel_pressure": "NEVER EXCEED 1.0 bar / 15 psig (103 kPa) line pressure!",
+                "oxygen_pressure": "N/A (Acetylene >1.0 bar decomposes explosively without oxygen)",
+                "flame_or_clearance": "Store cylinder upright >= 12 h before opening valve 1/2 to 3/4 turn max",
+            },
+            {
+                "operation": "Oxy-Acetylene Mild-Steel Cutting (6–12 mm plate)",
+                "fuel_pressure": "0.25–0.45 bar (4–7 psig) Acetylene",
+                "oxygen_pressure": "1.7–2.8 bar (25–40 psig) Oxygen (back-seat cylinder valve fully open)",
+                "flame_or_clearance": "Neutral preheat cones to bright cherry-orange (~870 °C) before squeezing O2 jet",
+            },
+            {
+                "operation": "Capillary Silver Brazing (Cd-Free BAg-7 / ISO Ag 156, 56% Ag)",
+                "fuel_pressure": "Oxy-fuel or MAP-Pro/Propane air-fuel torch",
+                "oxygen_pressure": "Joint clearance = 0.05–0.13 mm (capillary wick zone)",
+                "flame_or_clearance": "Flow temp ~620–650 °C (flux turns clear water-like; heat base metal, not rod!)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Under EN 1089-3 (Portugal/EU), Oxygen cylinder shoulders are **white** (right-hand thread) and Acetylene cylinder shoulders are **maroon/chestnut brown** (left-hand notched nut / stirrup) — fit EN 730-1 flashback arrestors (*válvulas anti-retorno corta-chamas*) at regulators.",
+            "Use exclusively Cadmium-free silver brazing rods (`ISO 17672 Ag 145 / Ag 155`) and zero oil/grease anywhere near oxygen fittings.",
+        ),
+    },
+    "FM-WELD-05": {
+        "primary_literature_doc_ids": (
+            "USARMY-TC9-524-MACHINE-TOOLS",
+            "USARMY-TM9-237-WELDING",
+        ),
+        "literature_search_query": "twist drill tap thread pitch cutting speed file hacksaw spark test",
+        "reference_specs_table": (
+            {
+                "metric_thread": "M5 x 0.8 / M6 x 1.0 (ISO Coarse)",
+                "tap_drill_mm": "4.2 mm (M5) | 5.0 mm (M6)  [Formula: D - Pitch]",
+                "hss_rpm_mild_steel": "~1,600 RPM (5 mm) | cutting oil + steady chip feed",
+                "hss_rpm_stainless_304": "~800 RPM (5 mm) — firm feed so bit never rubs/work-hardens!",
+            },
+            {
+                "metric_thread": "M8 x 1.25 / M10 x 1.5 (ISO Coarse)",
+                "tap_drill_mm": "6.8 mm (M8) | 8.5 mm (M10)",
+                "hss_rpm_mild_steel": "~1,150 RPM (6.8 mm) | ~940 RPM (8.5 mm)",
+                "hss_rpm_stainless_304": "~550 RPM (6.8 mm) | ~450 RPM (8.5 mm)",
+            },
+            {
+                "metric_thread": "M12 x 1.75 / M16 x 2.0 (ISO Coarse)",
+                "tap_drill_mm": "10.2 mm (M12) | 14.0 mm (M16)  [Step-drill 5 mm pilot first!]",
+                "hss_rpm_mild_steel": "~780 RPM (10.2 mm) | ~570 RPM (14.0 mm)",
+                "hss_rpm_stainless_304": "~380 RPM (10.2 mm) | ~280 RPM (14.0 mm)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "TC 9-524 lists UNC/UNF fractional inch tap drills (#7, 5/16\", 27/64\"); in Portugal/EU 99% of machinery uses ISO Metric Coarse (`M = D - Pitch`), with occasional M10x1.25 / M12x1.25 fine pitch on Japanese/European automotive suspension & brake banjos (measure thread pitch before tapping!).",
+            "Olive oil or animal tallow/lard (*banha de porco sem sal*) is a superb extreme-pressure boundary lubricant for hand-tapping and slow HSS drilling in steel when commercial cutting fluid is unavailable.",
+        ),
+    },
+    # ==========================================================================
+    # 5. MECHANICS: 4-STROKE, DIESEL, 2-STROKE, DRIVETRAIN & AC MOTORS (5)
+    # ==========================================================================
+    "FM-MECH-01": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-2700-VEHICLES",
+            "DOE-NLR-MICROGRID-GEN",
+        ),
+        "literature_search_query": "four stroke engine spark plug carburetor float jet compression ignition",
+        "reference_specs_table": (
+            {
+                "checkpoint": "Crankcase Oil Level & Low-Oil Sensor",
+                "nominal_spec": "SAE 10W-30 / 15W-40 API SJ+ to top of filler neck threads on level ground",
+                "fault_symptom": "Zero spark when cranking despite healthy coil (sensor grounds ignition <10° tilt)",
+                "austere_gauge_fallback": "Level frame horizontally with water-filled bottle before pulling cord",
+            },
+            {
+                "checkpoint": "Spark Plug Gap & Ignition Coil Air-Gap",
+                "nominal_spec": "Plug gap = 0.70–0.80 mm | Flywheel magneto coil air-gap = 0.25–0.35 mm",
+                "fault_symptom": "Weak orange spark or misfire under load",
+                "austere_gauge_fallback": "Standard hacksaw blade = ~0.65–0.70 mm (plug); business card = ~0.25 mm (coil)",
+            },
+            {
+                "checkpoint": "OHV Valve Lash (Cold TDC Compression, Honda GX / Clones)",
+                "nominal_spec": "Intake = 0.15 mm | Exhaust = 0.20 mm (cold @ TDC compression stroke)",
+                "fault_symptom": "Hard kickback on pull cord (exhaust lash too wide disables auto-decompressor) or zero compression (tight)",
+                "austere_gauge_fallback": "Aluminium beverage can wall = ~0.10–0.11 mm feeler strip",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Portuguese/EU portable generators regulate to **230 V / 50 Hz** (`3,000 RPM` mechanical governor on 2-pole alternators, vs 3,600 RPM / 60 Hz in US manuals): verify unloaded governor speed ~51.5–52.0 Hz settling to 49.5–50.5 Hz under load.",
+            "European E5/E10 unleaded petrol (*Gasolina Simples 95*) absorbs moisture and phase-separates in 60–90 days: always drain carburetor float bowl via its bottom 10 mm drain screw before storing any generator >30 days.",
+        ),
+    },
+    "FM-MECH-02": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-2700-VEHICLES",
+            "DOE-NLR-MICROGRID-GEN",
+        ),
+        "literature_search_query": "diesel fuel injection pump filter bleeding air water separator glow",
+        "reference_specs_table": (
+            {
+                "subsystem": "Water Separator & Micron Fuel Filters",
+                "healthy_spec": "Zero free-water layer or black *Hormoconis* microbial sludge in bowl",
+                "failure_signature": "Power loss under load, filter clogged slimy brown/black, pump plunger rust seizure",
+                "field_action": "Drain bowl sump daily on stored diesel; carry >= 3 spare primary/secondary cartridges",
+            },
+            {
+                "subsystem": "Low-Pressure & Mechanical Injection Air Bleeding",
+                "healthy_spec": "100% bubble-free diesel stream from Tank -> Filter Bleed -> Pump Body -> Mechanical Injectors",
+                "failure_signature": "Cranks briskly with zero firing after running tank dry or filter change",
+                "field_action": "Bleed low-to-high sequentially; NEVER crack 1,600–2,500 bar Common-Rail high-pressure lines!",
+            },
+            {
+                "subsystem": "12 V Diesel Glow Plugs (Velas de Incandescência)",
+                "healthy_spec": "0.6–1.5 Ω per unplugged glow plug to cylinder head (~10–18 A initial draw each)",
+                "failure_signature": "Cold cranking emits thick white acrid unburned diesel vapor without catching",
+                "field_action": "Check 50–80 A strip fuse, glow relay 12 V output, and individual plug Ω (`OL` = open dead plug)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "European road/agricultural diesel (*Gasóleo Rodoviário B7 / Gasóleo Agrícola Colorido*) contains up to 7% FAME biodiesel methyl-esters, which accelerates hygroscopic water absorption and microbial 'diesel bug' (*bactérias/fungos do gasóleo*) during >6-month storage — store tanks 98% full to minimize condensation headspace and drain water traps monthly.",
+            "Keep a solid flat plywood/plank board beside older mechanical turbo-diesels to smother the air intake horn instantly in case of turbo-seal oil runaway.",
+        ),
+    },
+    "FM-MECH-03": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-2700-VEHICLES",
+            "USARMY-TC9-524-MACHINE-TOOLS",
+            "USARMY-FM21-76-PDF-PUBLIC",
+        ),
+        "literature_search_query": "two stroke engine lubrication fuel oil mixture carburetor exhaust port",
+        "reference_specs_table": (
+            {
+                "parameter": "2-Stroke Fuel-to-Oil Mix (JASO-FD / ISO-L-EGD Synthetic)",
+                "spec_1_to_50_modern": "1:50 (2.0%) = 20 mL oil per 1 L petrol | 100 mL per 5 L jerrycan",
+                "spec_1_to_40_heavy_or_older": "1:40 (2.5%) = 25 mL oil per 1 L petrol | 125 mL per 5 L jerrycan",
+                "critical_note": "NEVER use 4-stroke motor oil or straight petrol (piston seizes in <60 s!)",
+            },
+            {
+                "parameter": "Saw Chain Round-File Diameter by Chain Pitch",
+                "spec_1_to_50_modern": "3/8\" Low-Profile (Picco) -> 4.0 mm (5/32\") | .325\" Pitch -> 4.8 mm (3/16\")",
+                "spec_1_to_40_heavy_or_older": "Full 3/8\" Forestry Pitch -> 5.2 mm (Stihl 13/64\") or 5.5 mm (7/32\")",
+                "critical_note": "Hold 20% (1/5) of file diameter above top plate @ 25–30°; raker depth = 0.65 mm",
+            },
+            {
+                "parameter": "Walbro / Zama Diaphragm Carburetor Baseline Needles",
+                "spec_1_to_50_modern": "Typical factory baseline (verify OEM!): L = 1 to 1.25 turns out, H = 1 to 1.25 turns out",
+                "spec_1_to_40_heavy_or_older": "Idle LA set so chain stays 100% stationary at warm idle; H rich enough to 4-stroke unloaded",
+                "critical_note": "Over-leaning H screw causes catastrophic high-RPM overheating piston seizure!",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In Portugal, *motosserras* and *roçadoras* (brushcutters) are critical for mandatory DL 82/2021 spring fuel-strip clearing: NEVER operate steel brushcutter blades or chainsaws on dry rocky terrain during IPMA/ANEPC *Perigo de Incêndio Rural Muito Elevado / Máximo* days (stone-strike sparks ignite wildfires; law restricts machinery hours/use!).",
+            "Rapeseed/sunflower cooking oil works cleanly as an emergency biodegradable *óleo de corrente* (bar-and-chain lube), though clean it before multi-month storage so it does not gum the oil pump.",
+        ),
+    },
+    "FM-MECH-04": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-2700-VEHICLES",
+            "DOE-OSTI-BESS-BMS-SOH",
+        ),
+        "literature_search_query": "cooling radiator thermostat alternator battery voltage hydraulic brake bleeding",
+        "reference_specs_table": (
+            {
+                "vehicle_system": "12 V Lead-Acid / AGM Battery & Alternator Voltage",
+                "normal_reading": "Resting (2 h off): 12.6–12.7 V (100%), 12.2 V (50%) | Running: 13.8–14.5 V",
+                "danger_or_fault": "<13.2 V running = no charge (belt/brushes/fuse) | >15.2 V = overcharge boiling battery/ECU!",
+                "field_remedy": "Parasitic draw asleep must be <50 mA; isolate battery negative clamp when parked >5 days",
+            },
+            {
+                "vehicle_system": "Pressurized Cooling System (50/50 Glycol-Water, ~1.1–1.4 bar cap)",
+                "normal_reading": "88–98 °C normal operating temp; boiling point ~124 °C when pressurized",
+                "danger_or_fault": "Opening hot cap drops pressure to 0 bar -> 115 °C coolant explodes into scalding steam!",
+                "field_remedy": "Cabin heater MAX HOT immediately; cool 45 min until upper hose squeezes soft zero-pressure",
+            },
+            {
+                "vehicle_system": "Hydraulic Disc/Drum Brake Fluid & Bleeding Sequence",
+                "normal_reading": "Fresh sealed glycol DOT 3 / DOT 4 / DOT 5.1 ONLY (per reservoir cap)",
+                "danger_or_fault": "Mineral oil / LHM / ATF / power-steering fluid destroys EPDM caliper seals -> total brake failure!",
+                "field_remedy": "Bleed RR -> LR -> RF -> LF keeping master reservoir strictly above MIN",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Note for legacy Citroën hydro-pneumatic vehicles occasionally found in rural Portugal: green LHM mineral fluid systems must NEVER receive DOT glycol fluid, and standard DOT vehicles must NEVER receive LHM/mineral oil — always read reservoir cap embossing!",
+            "Always chock wheels and place rated steel jack stands (*preguiças*) + removed road wheel under sill before working beneath any vehicle.",
+        ),
+    },
+    "FM-MECH-05": {
+        "primary_literature_doc_ids": (
+            "DOE-PUMPING-SOURCEBOOK-2ED",
+            "USNAVY-NEETS-MOD07-SOLIDSTATE",
+            "USARMY-EN5111-WATER-PLUMBING",
+        ),
+        "literature_search_query": "single phase induction motor capacitor winding pump resistance overload",
+        "reference_specs_table": (
+            {
+                "component": "Permanent Split-Capacitor (PSC) Run Capacitor (CBB60/CBB65)",
+                "healthy_measurement": "Measured µF within ±5–6% of label (e.g., 16, 20, 25, 30 µF); Voltage >= 450 VAC",
+                "fault_indication": "Bulged top, <90% rated µF, or open -> motor hums loudly and trips thermal cutout in 3–5 s",
+                "replacement_rule": "Match exact µF (±5%); >= 450 VAC film run cap (NEVER use intermittent plastic electrolytic start cap as run cap!)",
+            },
+            {
+                "component": "Single-Phase 3-Lead Stator Windings (Common C, Run R, Start S)",
+                "healthy_measurement": "R(C-to-R) = lowest Ω (e.g. 2–6 Ω); R(C-to-S) = higher Ω (6–18 Ω); R(R-to-S) = R(C-R) + R(C-S)",
+                "fault_indication": "OL (open winding) or shorted turn (near 0 Ω + instant breaker trip)",
+                "replacement_rule": "Verify thermal cutout switch in Common lead isn't simply hot/open before condemning motor",
+            },
+            {
+                "component": "Frame Earth Insulation & Mechanical Shaft Free-Spin",
+                "healthy_measurement": "All leads to bare steel frame = OL (>2 MΩ on DMM; >=1 MΩ @ 500 V megger); shaft turns smoothly by hand",
+                "fault_indication": "Low kΩ to frame trips 30 mA RCD (water ingress in submersible seal / terminal box)",
+                "replacement_rule": "Dry wet surface motor stator at 60–75 °C gentle airflow 12 h & re-test insulation before energizing via 30 mA RCD",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Portuguese 230 V / 50 Hz borehole and surface centrifugal pumps (*bombas submersíveis e de superfície*) overwhelmingly use cylindrical white polypropylene `450 VAC 50/60 Hz` CBB60 run capacitors (`12.5 µF` to `40 µF` inside the control box or top terminal hood): keeping one spare matched capacitor for your well pump costs <€10 and prevents 80% of outage water losses!",
+            "RTIEBT mandatory safety: every water pump circuit in Portugal MUST be protected by a working `30 mA` residual-current device (*diferencial 30 mA*) and green/yellow PE earth conductor.",
+        ),
+    },
+    # ==========================================================================
+    # 6. SUBSISTENCE WILDLIFE, FISHING, FIELD DRESSING & ZOONOSIS SAFETY (4)
+    # ==========================================================================
+    "FM-SUBS-01": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM21-76-CH8-FOOD-PROCUREMENT",
+            "USARMY-FM21-76-PDF-PUBLIC",
+        ),
+        "literature_search_query": "food procurement animal signs tracks trails snares habitats wind",
+        "reference_specs_table": (
+            {
+                "field_factor": "Diurnal Thermal Wind Shift (Mountain/Valley Terrain)",
+                "morning_condition": "Sunrise +1 h through afternoon: solar heating drives air UPSLOPE (approach from above/crosswind)",
+                "evening_condition": "Sunset cooling through predawn: dense cool air drains DOWNSLOPE into valleys (approach from below/crosswind)",
+                "survival_application": "Test micro-breeze every 15 min with light thread tied on stick",
+            },
+            {
+                "field_factor": "Track & Dropping Age Assessment",
+                "morning_condition": "<2–4 h Fresh: sharp damp soil grain edges, zero dew/cobwebs inside print, warm/moist aromatic scat",
+                "evening_condition": ">24 h Old: rounded wind-crumbled print rims, leaf litter/rain pockmarks inside, dry crusted scat",
+                "survival_application": "Focus effort exclusively on active ecotones showing fresh daily trails & water runs",
+            },
+            {
+                "field_factor": "Caloric Return Priority (FM 21-76 Ch. 8)",
+                "morning_condition": "Tier 1 Highest Net Return: Passive river/estuary fishing, crayfish, safe-season rocky shore gastropods",
+                "evening_condition": "Tier 2 Small Game Corridors vs Tier 3 Exhausting Large-Game Pursuit (high injury/energy deficit risk)",
+                "survival_application": "Never expend more kcal in pursuit than reliable expected edible yield",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In Portugal, strictly comply with ICNF (*Instituto da Conservação da Natureza e das Florestas*) hunting/fishing regulations during peacetime; in genuine life-threatening isolation, prioritize abundant non-protected river/coastal resources and watch out for aggressive wild boar (*javali — Sus scrofa*) sows with piglets in oak/chestnut *montado* and corn edges.",
+            "Wear tick protection (*carraças* carry Mediterranean Spotted Fever — *febre escaro-nodular* / *Rickettsia conorii* — in Portuguese brushland; inspect skin and remove ticks straight upward with fine tweezers without crushing!).",
+        ),
+    },
+    "FM-SUBS-02": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM21-76-CH8-FOOD-PROCUREMENT",
+            "USARMY-FM21-76-PDF-PUBLIC",
+            "USDA-AIB539-GUIDE5-2015",
+        ),
+        "literature_search_query": "fish fishing hooks bait traps gill gutting shellfish poison",
+        "reference_specs_table": (
+            {
+                "target_zone": "Iberian Streams, Reservoirs & Estuaries",
+                "tackle_spec": "Small hooks #8–#12 on 3–6 kg line (catches barbel, trout, carp, mullet, bream; big hooks miss small fish!)",
+                "natural_baits": "Earthworms, overturning streamside stones for caddis/nymphs, grasshoppers, shrimp/limpet flesh on coast",
+                "handling_rule": "Bleed gills & gut immediately; cook >= 63–70 °C or split-brine & hot-smoke same hour",
+            },
+            {
+                "target_zone": "Freshness Organoleptic Pass/Reject Gate",
+                "tackle_spec": "SAFE: Clear convex eyes, bright red gills, firm elastic flesh, clean water scent",
+                "natural_baits": "REJECT: Sunken cloudy gray eyes, slimy brown gills, finger dent stays sunken, ammonia/peppery odor",
+                "handling_rule": "Scombroid histamine in warm-spoiled mackerel/sardines/tuna is HEAT-STABLE (boiling will NOT detoxify!)",
+            },
+            {
+                "target_zone": "Coastal Bivalve Biotoxin Interlock (PSP / DSP / ASP)",
+                "tackle_spec": "Mussels (*mexilhão*), clams (*amêijoa*), cockles (*berbigão*) filter-concentrate dinoflagellate neurotoxins",
+                "natural_baits": "HARD ABSTAIN during warm water, discolored water, or without IPMA biotoxin clearance",
+                "handling_rule": "Saxitoxin / Domoic acid survive 100 °C boiling and pressure canning completely!",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Along the Portuguese Atlantic coast, IPMA (*Instituto Português do Mar e da Atmosfera*) routinely closes bivalve harvesting months each year due to DSP/PSP phytoplankton toxins even when water looks clear to the naked eye — without active IPMA bulletin verification in an outage, rely on finfish (sargo, robalo, tainha, cavala freshly iced/cooked) and avoid filter-feeding bivalves.",
+            "Beware venomous lesser weever fish (*peixe-aranha — Echiichthys vipera*) buried in shallow Portuguese sandy surf: if stung, immerse foot/hand in hot water (`40–45 °C`, tested on healthy skin first so it does not scald!) for 30–90 min to denature heat-labile venom protein, and seek medical care.",
+        ),
+    },
+    "FM-SUBS-03": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM21-76-CH8-FOOD-PROCUREMENT",
+            "USDA-AIB539-GUIDE5-2015",
+            "USDA-EXT-MEAT-CURING",
+        ),
+        "literature_search_query": "meat game poultry cleaning dressing cooling smoking drying curing",
+        "reference_specs_table": (
+            {
+                "meat_category": "Wild Boar (*Javali*), Feral Pork, Carnivores/Omnivores & All Poultry",
+                "mandatory_core_temp": ">= 74 °C (165 °F) throughout thickest muscle & bone joint",
+                "target_pathogens_killed": "*Trichinella spiralis* cysts, *Toxoplasma*, *Salmonella*, *Brucella*, *Campylobacter*",
+                "preservation_warning": "Home freezing (-18 °C), dry-salting, or cold-smoking DOES NOT reliably kill wild *Trichinella*!",
+            },
+            {
+                "meat_category": "Wild Rabbit / Hare (*Coelho-bravo / Lebre*) Organ Screen",
+                "mandatory_core_temp": "Gloves mandatory during skinning; cook >= 74 °C",
+                "target_pathogens_killed": "*Francisella tularensis* (Tularemia) & *Myxoma/RHD* check",
+                "preservation_warning": "HARD REJECT & BURY carcass if liver has pinpoint white/yellow spots or enlarged spleen!",
+            },
+            {
+                "meat_category": "Austere Jerky / Hot-Smoked Meat Strips (USDA Lethality Step)",
+                "mandatory_core_temp": "Pre-heat strips in >= 71–74 °C (160–165 °F) moist marinade/steam BEFORE low-temp dehydration",
+                "target_pathogens_killed": "Prevents heat-adapted *E. coli* O157:H7 & *Salmonella* surviving dry 55 °C dehydration!",
+                "preservation_warning": "Trim 100% of fat (rancidity), slice <= 6 mm, 5% salt soak, dry until brittle-pliable without moisture beads",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Wild boar (*javali*) across Portugal and Spain carries documented *Trichinella* and *Tuberculose bovina/suína* risk (DGAV warnings): never prepare raw/cold-smoked homemade *chouriço de javali* without official veterinary trichinoscopy — always cook all wild boar dishes to >= 74–77 °C internal temperature.",
+            "In warm Portuguese >18 °C weather without working refrigeration, carcass 'bone sour' starts within 4–6 hours if hide is left on: skin, quarter, hang in fly-proof breathable cotton sacks (*sacos de pano*) in shaded wind, and process immediately.",
+        ),
+    },
+    "FM-SUBS-04": {
+        "primary_literature_doc_ids": (
+            "FAO-COMPOSTING-2003",
+            "FAO-SEED-GRAIN-STORAGE",
+            "FAO-POTATO-CULTIVATION-IPM-2008",
+        ),
+        "literature_search_query": "compost manure grain storage feed potato pest soil organic",
+        "reference_specs_table": (
+            {
+                "species": "Laying Hens (*Galinhas Poedeiras*)",
+                "daily_water_and_feed": "250–500 mL clean water/day (doubles >32 °C!) | ~110–130 g balanced ration + grit + calcium",
+                "housing_and_mesh": ">= 0.25–0.35 m² indoor roost + predator run with 12x12 mm welded galvanized hardware cloth",
+                "thermal_limit": "Productive 5–28 °C; provide deep shade & cool water >32 °C",
+            },
+            {
+                "species": "Meat / Breeding Rabbits (*Coelhos*)",
+                "daily_water_and_feed": "250–600 mL water/day (lactating doe up to 1.5 L/day!) | hay/forage + greens + pellets",
+                "housing_and_mesh": "Draft-free shaded hutch elevated >= 0.7 m off damp ground with 12 mm predator mesh",
+                "thermal_limit": "HIGH HEATSTROKE MORTALITY > 30–32 °C! Must have deep shade, breeze & frozen bottles/wet tiles in Alentejo/interior summers",
+            },
+            {
+                "species": "Poultry / Rabbit Manure Composting Cycle",
+                "daily_water_and_feed": "C:N ~25–30:1 -> mix 1 part fresh droppings : 3 parts dry straw/leaves + damp sponge moisture",
+                "housing_and_mesh": "Thermophilic core 55–65 °C for >= 15 days + cure >= 90–120 days total before vegetable beds",
+                "thermal_limit": "Kills *Salmonella*, *E. coli* & weed seeds while preventing root ammonia burn",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Common Portuguese rural predators include red fox (*raposa*), beech marten (*fuinha*), weasel (*doninha*), genet (*gineta*), feral dogs, and rats: standard thin hexagonal *rede capoeira* twists open under fox/dog bite — use `12x12 mm` or `13x13 mm` *rede eletrossoldada galvanizada* (>= 1.0–1.2 mm wire) with a 35 cm buried outward anti-dig apron.",
+            "Never feed raw green/sprouted potato peels to chickens or rabbits (solanine glycoalkaloid toxicity — boil non-green cull potatoes thoroughly first!).",
+        ),
+    },
+    # ==========================================================================
+    # 7. OFF-GRID HEATING, FIREWOOD, ROCKET STOVES & PASSIVE THERMAL (3)
+    # ==========================================================================
+    "FM-HEAT-01": {
+        "primary_literature_doc_ids": (
+            "FEMA-P2064-SHELTER-THERMAL",
+            "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE",
+            "USARMY-FM21-76-PDF-PUBLIC",
+        ),
+        "literature_search_query": "heating wood fire chimney ventilation carbon monoxide smoke",
+        "reference_specs_table": (
+            {
+                "iberian_wood_species": "Azinho / Sobro (Holm / Cork Oak) & Oliveira (Olive)",
+                "air_dry_density_kg_m3": "850–980 kg/m³ (@ <20% moisture)",
+                "seasoning_time_split": "18–24 months split & top-covered in wind",
+                "burn_character": "~4.1–4.3 kWh/kg; ultra-long overnight glowing coal bed, low spark, minimal creosote when dry",
+            },
+            {
+                "iberian_wood_species": "Carvalho / Castanho / Freixo (Oak / Chestnut / Ash)",
+                "air_dry_density_kg_m3": "650–760 kg/m³",
+                "seasoning_time_split": "12–18 months (Ash 9–12 mo; Chestnut pops sparks — use closed stove glass/screen!)",
+                "burn_character": "~4.1 kWh/kg; steady clean heat",
+            },
+            {
+                "iberian_wood_species": "Eucalipto (*Eucalyptus globulus*) & Pinheiro-Bravo (Maritime Pine)",
+                "air_dry_density_kg_m3": "Eucalyptus 700–800 kg/m³ | Pine 480–550 kg/m³",
+                "seasoning_time_split": "Eucalyptus 12–18 mo (split green while soft!) | Pine 6–9 mo",
+                "burn_character": "Pine is resinous fast kindling ONLY (heavy tar creosote if smoldered!); Eucalyptus burns very hot — sweep flue >=1–2x/yr",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "NEVER burn poisonous Mediterranean Oleander (*Loendro / Cevadilha — Nerium oleander*, common along southern Portuguese dry streams and highway medians) or CCA green treated vineyard posts — smoke and ash cause severe cardiac glycoside / arsenic poisoning!",
+            "Traditional open Portuguese *lareiras* are only 10–15% efficient (sucking warm house air up the chimney) vs 70–80% in a closed glass-door *recuperador de calor* or *salamandra* with battery EN 50291 Carbon Monoxide alarm installed.",
+        ),
+    },
+    "FM-HEAT-02": {
+        "primary_literature_doc_ids": (
+            "FEMA-477-FOOD-WATER",
+            "USARMY-FM5-428-CONCRETE-MASONRY",
+            "WHO-TREATMENT-DIARRHOEA-ORS",
+        ),
+        "literature_search_query": "cooking emergency fuel brick boiling food temperature safety",
+        "reference_specs_table": (
+            {
+                "device_zone": "16-Brick L-Tube Rocket Stove Core (Outdoor Only)",
+                "geometry_spec": "100 x 100 mm constant internal cross-section; insulated riser height = 300–400 mm (3x feed tunnel)",
+                "operating_regime": "Primary air shelf under twig tips; ~650–800 °C draft combustion burning 70% less wood than open 3-stone fire",
+                "safety_boundary": "Use solid fired clay bricks (*tijolo maciço/refratário*) — NEVER wet river stones or hollow concrete blocks!",
+            },
+            {
+                "device_zone": "Retained-Heat Haybox Cooker (*Caixa Térmica de Cozedura*)",
+                "geometry_spec": ">= 100–150 mm dry wool/straw/closed-cell insulation on ALL 6 sides around tight-lidded boiling pot",
+                "operating_regime": "Rice: 5 min boil -> 45 min haybox | Pre-soaked beans/chickpeas: 15 min rolling boil -> 2.5–3.5 h haybox",
+                "safety_boundary": "Internal food temperature MUST stay >= 60 °C (140 °F) throughout holding window!",
+            },
+            {
+                "device_zone": "Kidney Bean Phytohaemagglutinin Lectin Rule",
+                "geometry_spec": "Dry red/white beans (*feijão*) contain toxic lectin destroyed ONLY at 100 °C",
+                "operating_regime": "Boil vigorously at full 100 °C for >= 10–15 full minutes BEFORE transferring pot into haybox",
+                "safety_boundary": "Slow 75–80 °C simmering without prior 10 min 100 °C boil increases lectin toxicity 5-fold!",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Dry *tijolo burro maciço* (solid Portuguese clay brick) dry-stacked outdoors with earth-sand mortar creates an instant smokeless twig rocket stove using pruned olive/vine/pine twigs without consuming winter stove logs.",
+            "During Portuguese summer fire-ban periods, never light open outdoor twig stoves near forest/brush edges — use enclosed outdoor masonry courtyards cleared >= 3 m to mineral paving with water bucket at hand.",
+        ),
+    },
+    "FM-HEAT-03": {
+        "primary_literature_doc_ids": (
+            "FEMA-READY-HEAT-2020",
+            "NOAA-NWS-HEAT-SAFETY",
+            "FEMA-P2064-SHELTER-THERMAL",
+        ),
+        "literature_search_query": "extreme heat cold hypothermia heatstroke shelter ventilation insulation",
+        "reference_specs_table": (
+            {
+                "scenario": "Winter Blackout Indoor Micro-Shelter ('Room-Within-a-Room')",
+                "setup_parameters": "2-person breathable fabric dome tent pitched on mattress over 3x cardboard + wool rug floor barrier",
+                "thermal_effect": "~180–200 W metabolic heat raises 3 m³ tent 8–12 °C above unheated 60 m³ masonry room",
+                "safety_rule": "Keep mesh vent slot cracked open for O2/CO2 exchange; ZERO candles, alcohol, or gas flames!",
+            },
+            {
+                "scenario": "Iberian >40 °C Heatwave Solar Blocking & Night Purge",
+                "setup_parameters": "Close exterior *estores* / *portadas* before 08:30; keep windows shut all day while T_out > T_in",
+                "thermal_effect": "Exterior shading blocks ~80% solar gain vs ~35% for indoor curtains",
+                "safety_rule": "Open opposite high/low windows ONLY once outdoor night air drops below indoor wall temperature",
+            },
+            {
+                "scenario": "Evaporative Body Cooling Above 37 °C Dry Air",
+                "setup_parameters": "Wet cotton shirt/skin + forearm/foot cool-water basin immersion + airflow + WHO ORS sips",
+                "thermal_effect": "Water evaporation absorbs 2,420 kJ per liter evaporated off skin",
+                "safety_rule": "Dry electric/hand fanning above 38–39 °C WITHOUT wetting skin accelerates convective heat gain!",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Many Portuguese dwellings built 1960–2000 have uninsulated reinforced-concrete slabs and thermal bridges that drop to 8–11 °C indoors in winter while soaring >36 °C on top floors in Alentejo/Douro/Ribatejo August heatwaves: use exterior *estores* properly (slats closed daytime, vented night-purge) and floor conduction barriers in winter.",
+            "Remember WHO Oral Rehydration Solution exact ratio for heat exhaustion / profuse sweating: `1.0 L safe water + 6 level teaspoons sugar (25 g) + 1/2 level teaspoon table salt (2.5–3 g)`.",
+        ),
+    },
+    # ==========================================================================
+    # 8. TEXTILES, FOOTWEAR, WATERPROOFING, CORDAGE & TARP REPAIR (2)
+    # ==========================================================================
+    "FM-GEAR-01": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM21-76-PDF-PUBLIC",
+            "USARMY-FM5-125-RIGGING",
+        ),
+        "literature_search_query": "clothing repair sewing leather boots canvas rope cord",
+        "reference_specs_table": (
+            {
+                "repair_task": "Two-Needle Harness / Boot Saddle Stitch",
+                "thread_and_needle": "0.8–1.0 mm waxed polyester/nylon (or waxed dental floss / paracord core) + 2 blunt harness needles",
+                "stitch_geometry": "Awl holes 4–5 mm spacing, >= 4 mm from torn edge; figure-8 opposing pass through every hole; back-stitch 3 holes",
+                "advantage": "Independent locked loops — cutting 1 stitch will NEVER unzip seam (unlike machine lockstitch)",
+            },
+            {
+                "repair_task": "Load-Bearing Webbing Strap Box-X Stitch",
+                "thread_and_needle": "Bonded nylon #69 / braided PE fishing line / paracord inner strand",
+                "stitch_geometry": ">= 40 mm strap overlap; perimeter square + diagonal X; heat-sear cut nylon ends",
+                "advantage": "Distributes shear load evenly across full webbing width without tearing edge fibers",
+            },
+            {
+                "repair_task": "Bain-Marie Waterproofing Wax Formulas",
+                "thread_and_needle": "Cotton Canvas: 50% Beeswax + 50% Paraffin | Leather Boots: 65% Beeswax + 35% Olive/Neatsfoot Oil or Tallow",
+                "stitch_geometry": "Melt strictly in tin inside simmering water bath OUTDOORS (<95 °C water bath)",
+                "advantage": "Paraffin stiffens/sheds rain on tarps; oil plasticizer keeps boot leather supple without cracking",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Pure local Portuguese beeswax (*cera de abelha pura de apicultor*) + virgin olive oil (*azeite*) or unsalted tallow (*sebo*) creates lifetime boot waterproofing without synthetic fluorocarbons; never dry soaked leather boots on top of a hot *salamandra* (shrinks and cracks collagen >50 °C — stuff with dry newspaper at room temperature!).",
+            "Never heat wax tins directly on gas/wood burners — wax vapor flash-point is ~200–220 °C.",
+        ),
+    },
+    "FM-GEAR-02": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM5-125-RIGGING",
+            "USARMY-FM21-76-PDF-PUBLIC",
+        ),
+        "literature_search_query": "knots bowline figure eight sheet bend clove hitch rope efficiency strength",
+        "reference_specs_table": (
+            {
+                "knot_name": "Figure-8 on a Bight (Oito Duplo / Azelha em Oito)",
+                "primary_use": "High-strength fixed end loop",
+                "retained_rope_efficiency": "~75–80% of straight-line breaking strength",
+                "critical_caveat": "Stronger than Bowline; dress parallel strands cleanly & leave >= 10d tail",
+            },
+            {
+                "knot_name": "Bowline + Backup Stopper (Lais de Guia com Nó de Segurança)",
+                "primary_use": "Fixed loop around post/ring that unties easily after heavy load",
+                "retained_rope_efficiency": "~60–65% retained strength",
+                "critical_caveat": "Can shake loose in stiff synthetic rope when unloaded — ALWAYS tie double-overhand stopper on working tail!",
+            },
+            {
+                "knot_name": "Double Sheet Bend (Escota Duplo)",
+                "primary_use": "Joining two ropes of UNEQUAL diameter (or wet/slippery tarps + pebble hitch)",
+                "retained_rope_efficiency": "~55–60% retained strength",
+                "critical_caveat": "Thinner line MUST form the double wrap; NEVER use a Square/Reef knot on loaded lines!",
+            },
+            {
+                "knot_name": "Trucker's Hitch + Two Half-Hitches (Nó de Camionista)",
+                "primary_use": "Tensioning ridge lines, roof tarps & vehicle cargo",
+                "retained_rope_efficiency": "~2:1 real friction-adjusted mechanical pull (3:1 theoretical); ~55% rope strength at bend",
+                "critical_caveat": "Use directional figure-8/alpine loop (not slipknot) for upper pulley eye; avoid crushing fragile anchors",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "FM 5-125 safe Working Load Limit (WLL) rule: apply >= 5:1 safety factor for general material rigging (and >= 10:1 certified EN 1891 kernmantle static rope ONLY for human life-safety) AFTER derating 40–50% for knot bend loss and 15% for wet nylon!",
+            "Common blue/orange twisted polypropylene hardware cord (*corda de polipropileno*) degrades rapidly in strong Portuguese UV sunlight — inspect for chalky brittle fibers before tensioning.",
+        ),
+    },
+    # ==========================================================================
+    # 9. AUSTERE SPLINTING, TEMPORARY DENTAL & VECTOR/FOMITE HYGIENE (2)
+    # ==========================================================================
+    "FM-AUST-01": {
+        "primary_literature_doc_ids": (
+            "WHO-AUSTERE-SURGICAL-WOUND-CARE",
+            "WHO-ICRC-BEC-2018",
+        ),
+        "literature_search_query": "fracture splint immobilization limb circulation pulse compartment syndrome",
+        "reference_specs_table": (
+            {
+                "injury_region": "Forearm / Wrist Shaft Fracture (Radius / Ulna)",
+                "joints_immobilized": "Wrist + Elbow at 90° flexion + Collar-and-Cuff / Triangular Sling",
+                "padding_and_position": "Pad bony ulnar styloid & olecranon; thumb pointing UP ('handshake' neutral position) + soft roll in palm",
+                "pms_recheck_schedule": "Radial pulse, capillary refill <2 s, finger wiggle & median/ulnar touch pre-splint, post-splint & every 30 min",
+            },
+            {
+                "injury_region": "Lower Leg / Ankle Fracture (Tibia / Fibula / Malleoli)",
+                "joints_immobilized": "Ankle at 90° + Knee (3-sided padded U-stirrup + posterior gutter or padded buddy-leg splint)",
+                "padding_and_position": "Pad malleoli, heel (prevent pressure necrosis!) & fibular neck below lateral knee (common peroneal nerve!)",
+                "pms_recheck_schedule": "Dorsalis pedis + posterior tibial pulse, toe warmth/refill <2 s & dorsiflexion every 30 min",
+            },
+            {
+                "injury_region": "Compartment Syndrome Red-Flag Emergency",
+                "joints_immobilized": "Pain out of proportion on passive digit stretch, tight wood-hard calf/forearm, paresthesia, pallor/pulselessness",
+                "padding_and_position": "IMMEDIATELY split/loosen ALL constrictive wraps down to skin while keeping limb supported neutral at heart level",
+                "pms_recheck_schedule": "Urgent 112 surgical evacuation (irreversible muscle/nerve ischemia begins within 4–6 hours!)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In Portugal, dial **112** (works via ANY available mobile operator tower even without SIM balance if any carrier has signal) or **SNS 24 (`808 24 24 24`)** for non-critical triage; share exact WGS84 decimal degrees (`Lat, Lon`) if stranded in remote mountain terrain.",
+            "Remove all finger rings, bracelets, watches, and laced boots within the first 5 minutes after limb trauma before swelling makes removal impossible without ring cutters.",
+        ),
+    },
+    "FM-AUST-02": {
+        "primary_literature_doc_ids": (
+            "WHO-ICRC-BEC-2018",
+            "WHO-WEDC-WASH-TN01-15",
+            "WHO-AUSTERE-SURGICAL-WOUND-CARE",
+        ),
+        "literature_search_query": "infection hygiene abscess dental fever disinfection water washing",
+        "reference_specs_table": (
+            {
+                "condition_or_vector": "Uncomplicated Lost Filling / Exposed Dentin (NO swelling/pus/fever)",
+                "safe_austere_protocol": "Warm boiled isotonic saline rinse (4.5 g salt / 500 mL) -> blot dry -> ZnO temporary cement or pure softened beeswax",
+                "contraindication_gate": "DO NOT SEAL if spontaneous throbbing pain, gum boil/pus, facial swelling, or fever exists (traps abscess!)",
+                "escalation_sign": "Floor-of-mouth swelling, difficulty swallowing/breathing (Ludwig's angina), trismus, fever -> IMMEDIATE 112!",
+            },
+            {
+                "condition_or_vector": "Body/Head Lice (*Pediculus*) & Scabies Mites (*Sarcoptes scabiei*) on Bedding/Clothes",
+                "safe_austere_protocol": "Submerge laundry in >= 60 °C water for >= 10 min (or rolling boil 5 min) + hot-iron all inner seams",
+                "contraindication_gate": "For non-washable wool/coats: seal airtight in plastic bag >= 10–14 days away from human contact",
+                "escalation_sign": "Prevents epidemic louse-borne typhus & secondary streptococcal skin pyoderma in crowded shelters",
+            },
+            {
+                "condition_or_vector": "Water-Scarce Handwashing ('Tippy-Tap' Foot-Lever Jug)",
+                "safe_austere_protocol": "40–50 mL running trickle per soap handwash (vs 500+ mL open tap) -> 20x water conservation",
+                "contraindication_gate": "NEVER use shared stagnant hand-dipping bowls (spreads Shigella/Norovirus across entire household!)",
+                "escalation_sign": "Station outside toilet & food-prep area with soap + gravel soakaway",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Portuguese pharmacies (*farmácias*) stock inexpensive OTC zinc-oxide/calcium-sulfate temporary filling paste (*cimento dentário provisório*) — include a sealed tube in household first-aid kits; for poisoning exposures in Portugal call **CIAV (`800 250 250`)**.",
+            "Never apply industrial cyanoacrylate ('Supercola 3'), battery acid, aspirin tablets, or household bleach inside the mouth.",
+        ),
+    },
+    # ==========================================================================
+    # 10. FORGE TOOL-STEEL TEMPERING & SEALANT/ADHESIVE COMPATIBILITY (2)
+    # ==========================================================================
+    "FM-FAB-01": {
+        "primary_literature_doc_ids": (
+            "USARMY-TC9-524-MACHINE-TOOLS",
+            "USARMY-TM9-237-WELDING",
+        ),
+        "literature_search_query": "heat treatment hardening annealing tempering carbon steel quench color",
+        "reference_specs_table": (
+            {
+                "oxide_color_in_daylight": "Pale Straw to Medium Straw-Yellow",
+                "temperature_c": "210–230 °C (410–450 °F)",
+                "approx_hardness_hrc": "~58–61 HRC (on W1/1095/O1 high-carbon steel)",
+                "target_tools": "Wood chisels, hand-plane irons, carving knives, scraper blades (high edge retention, low impact)",
+            },
+            {
+                "oxide_color_in_daylight": "Brown-Bronze to Peacock Purple",
+                "temperature_c": "255–275 °C (490–530 °F)",
+                "approx_hardness_hrc": "~53–56 HRC",
+                "target_tools": "Cold-chisel cutting tips, center punches, drift pins, axes, machetes (impact-tough cutting edge)",
+            },
+            {
+                "oxide_color_in_daylight": "Bright Dark Blue to Pale Blue",
+                "temperature_c": "290–310 °C (555–590 °F)",
+                "approx_hardness_hrc": "~46–51 HRC (springy shock-absorbing)",
+                "target_tools": "Pry bars, screwdrivers, flat springs; keep struck hammer-poll ends of chisels unquenched/soft (<40 HRC)!",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Automotive coil/leaf springs (*molas de suspensão* — typically 5160 / 55Cr3 spring steel) and worn agricultural harrow discs (*discos de grade*) across rural Portugal quench safely in pre-warmed `55 °C` canola/sunflower/olive oil — NEVER quench 5160 alloy spring steel in cold water (micro-cracks and shatters!).",
+            "Always test non-magnetic Curie transformation (`~770 °C`) in shaded forge light using a magnet wired on a steel rod so bright Mediterranean sunlight doesn't fool your eye into overheating steel yellow-white (`>1,000 °C` grain-growth embrittlement!).",
+        ),
+    },
+    "FM-FAB-02": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-2700-VEHICLES",
+            "WHO-CHEM-HAZARDS-D19",
+            "USARMY-EN5111-WATER-PLUMBING",
+        ),
+        "literature_search_query": "gasket seal rubber oil fuel solvent corrosion chemical compatibility",
+        "reference_specs_table": (
+            {
+                "material_or_sealant": "NBR (Nitrile / Buna-N) & FKM (Viton) O-Rings / Cork-Nitrile Sheet",
+                "petrol_diesel_mineral_oil": "EXCELLENT (FKM handles E10 ethanol petrol + up to 200 °C; NBR up to 100 °C)",
+                "hot_water_glycol_uv": "Good (NBR ages faster in ozone/UV than EPDM)",
+                "critical_restriction": "Standard choice for carburetors, diesel filters, injectors & hydraulic oil",
+            },
+            {
+                "material_or_sealant": "EPDM Rubber (Automotive Hose / Plumbing Washer / Roof Membrane)",
+                "petrol_diesel_mineral_oil": "FAILS CATASTROPHICALLY — swells 100%+ and turns mushy in petrol, diesel, or grease!",
+                "hot_water_glycol_uv": "EXCELLENT (potable water, radiator coolant, glycol brake fluid DOT 3/4, solar UV)",
+                "critical_restriction": "NEVER lubricate EPDM brake seals or potable O-rings with petroleum grease (use silicone grease / brake fluid)",
+            },
+            {
+                "material_or_sealant": "Standard RTV Silicone (Oxime Neutral vs Acetic Bathroom)",
+                "petrol_diesel_mineral_oil": "FAILS IN IMMERSED PETROL/DIESEL — swells into jelly worms clogging jets & oil pickups!",
+                "hot_water_glycol_uv": "Neutral-Cure Oxime RTV good for oil-pan flanges & thermostat housings; Acetic corrodes copper/PCBs!",
+                "critical_restriction": "Use tapped dry dense cardstock/gasket paper on carburetor bowls; never acetic silicone on electronics",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "European E5/E10 ethanol-blended *Gasolina 95* attacks older natural rubber and cheap neoprene rapidly — select FKM (Viton, brown/green or marked FKM) or genuine fuel-hose stamped `SAE J30R7 / R9` or `DIN 73379` at auto-parts stores.",
+            "Natural Portuguese Maritime Pine (*Pinheiro-bravo*) resin + finely crushed hardwood charcoal (`5 : 1.5 : 0.5 beeswax`) melted gently over coals yields waterproof traditional pitch cement (*breu*) for tool handles, buckets, and outdoor patches.",
+        ),
+    },
+}

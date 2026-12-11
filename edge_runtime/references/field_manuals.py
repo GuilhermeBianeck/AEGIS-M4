@@ -18,15 +18,19 @@ explicit non-weaponization / civilian safety boundaries, and non-bypassable stop
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
-from typing import Any
+from dataclasses import asdict, dataclass, replace
+from typing import TYPE_CHECKING, Any
 
+from edge_runtime.references.field_manuals_supplements import FIELD_MANUAL_LITERATURE_SUPPLEMENTS
 from schemas.evidence.models import (
     AtomicEvidenceRecord,
     AtomicRecordType,
     UncertaintyClass,
     VerificationStatus,
 )
+
+if TYPE_CHECKING:
+    from edge_runtime.storage.db import AegisStorage
 
 
 @dataclass(frozen=True)
@@ -46,6 +50,10 @@ class AustereFieldManual:
     verification_checks: tuple[str, ...]
     hard_stop_boundaries: tuple[str, ...]
     keywords: tuple[str, ...]
+    reference_specs_table: tuple[dict[str, str], ...] = ()
+    portugal_eu_adaptation_notes: tuple[str, ...] = ()
+    primary_literature_doc_ids: tuple[str, ...] = ()
+    literature_search_query: str = ""
 
     def __post_init__(self) -> None:
         for attr in (
@@ -55,6 +63,8 @@ class AustereFieldManual:
             "verification_checks",
             "hard_stop_boundaries",
             "keywords",
+            "portugal_eu_adaptation_notes",
+            "primary_literature_doc_ids",
         ):
             val = getattr(self, attr)
             if isinstance(val, str):
@@ -75,7 +85,7 @@ PILLAR_METADATA: dict[str, str] = {
 }
 
 
-FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
+_RAW_FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
     # ==========================================================================
     # 1. CONSTRUCTION, MASONRY, CONCRETE, LIME MORTAR, ROOFING & CARPENTRY (5)
     # ==========================================================================
@@ -888,19 +898,52 @@ FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
 )
 
 
+def _hydrate_manual_supplements(raw_manuals: tuple[AustereFieldManual, ...]) -> tuple[AustereFieldManual, ...]:
+    hydrated: list[AustereFieldManual] = []
+    for fm in raw_manuals:
+        sup = FIELD_MANUAL_LITERATURE_SUPPLEMENTS.get(fm.manual_id, {})
+        hydrated.append(
+            replace(
+                fm,
+                reference_specs_table=tuple(sup.get("reference_specs_table", ())),
+                portugal_eu_adaptation_notes=tuple(sup.get("portugal_eu_adaptation_notes", ())),
+                primary_literature_doc_ids=tuple(sup.get("primary_literature_doc_ids", (fm.source_doc_id,))),
+                literature_search_query=str(sup.get("literature_search_query", " ".join(fm.keywords[:5]))),
+            )
+        )
+    return tuple(hydrated)
+
+
+FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = _hydrate_manual_supplements(_RAW_FIELD_MANUAL_COMPENDIUM)
+
+
+def _format_specs_table_text(rows: tuple[dict[str, str], ...]) -> str:
+    if not rows:
+        return ""
+    formatted_rows: list[str] = []
+    for row in rows:
+        cells = [f"{k}: {v}" for k, v in row.items()]
+        formatted_rows.append("[" + " | ".join(cells) + "]")
+    return " ".join(formatted_rows)
+
+
 def manuals_to_atomic_records() -> list[AtomicEvidenceRecord]:
     """Convert all 36 Austere Field Manuals into verified AtomicEvidenceRecords for SQLite FTS5 + 384-d Vector indexing."""
     records: list[AtomicEvidenceRecord] = []
     for fm in FIELD_MANUAL_COMPENDIUM:
+        specs_txt = _format_specs_table_text(fm.reference_specs_table)
+        pt_txt = " ".join(fm.portugal_eu_adaptation_notes)
         body_parts = [
             f"{fm.title_en} / {fm.title_pt} (Pillar: {PILLAR_METADATA.get(fm.pillar, fm.pillar)} | Horizon: {fm.time_horizon}).",
             "IDEAL TOOLS: " + "; ".join(fm.required_tools_ideal),
             "AUSTERE / MISSING-TOOL FALLBACKS (LAW 9): " + " ".join(fm.austere_tool_fallbacks),
             "VERIFIED STEP-BY-STEP PROCEDURE: " + " ".join(f"({i+1}) {s}" for i, s in enumerate(fm.step_by_step_procedure)),
+            "QUANTITATIVE ENGINEERING REFERENCE TABLE: " + specs_txt,
+            "PORTUGAL & EU METRIC / REGULATORY ADAPTATION: " + pt_txt,
             "VERIFICATION CHECKS: " + " ".join(fm.verification_checks),
         ]
-        body_text = " ".join(body_parts)
-        id_keys = [fm.manual_id, fm.domain_id, fm.pillar] + [k for k in fm.keywords[:12]]
+        body_text = " ".join(p for p in body_parts if p)
+        id_keys = [fm.manual_id, fm.domain_id, fm.pillar] + list(fm.primary_literature_doc_ids[:3]) + [k for k in fm.keywords[:10]]
         records.append(
             AtomicEvidenceRecord(
                 record_id=f"REC-{fm.manual_id}",
@@ -908,21 +951,23 @@ def manuals_to_atomic_records() -> list[AtomicEvidenceRecord]:
                 doc_id=fm.source_doc_id,
                 domain_id=fm.domain_id,
                 section_or_page=fm.source_section,
-                identifier_keys=id_keys,
+                identifier_keys=id_keys[:16],
                 title=f"{fm.manual_id} — {fm.title_en} / {fm.title_pt}",
-                body_text=body_text[:3900],
+                body_text=body_text[:4800],
                 payload={
                     "manual_id": fm.manual_id,
                     "pillar": fm.pillar,
                     "safety_class": fm.safety_class,
                     "time_horizon": fm.time_horizon,
                     "title_pt": fm.title_pt,
+                    "primary_literature_doc_ids": list(fm.primary_literature_doc_ids),
+                    "reference_specs_rows": len(fm.reference_specs_table),
                 },
                 applicability_conditions=[
                     f"Time horizon: {fm.time_horizon}",
                     f"Safety classification: {fm.safety_class}",
                     "Civilian offline field reference — obey jurisdiction laws and non-bypassable stop conditions.",
-                ],
+                ] + list(fm.portugal_eu_adaptation_notes[:2]),
                 limitations=list(fm.verification_checks),
                 contraindications=list(fm.hard_stop_boundaries),
                 verification_status=VerificationStatus.VERIFIED_WITH_RESTRICTIONS,
@@ -946,11 +991,13 @@ def search_field_manuals(
         if domain_id and fm.domain_id != domain_id.upper():
             continue
         if q:
+            specs_txt = _format_specs_table_text(fm.reference_specs_table)
             hay = (
                 f"{fm.manual_id} {fm.pillar} {fm.domain_id} {fm.title_en} {fm.title_pt} "
                 f"{' '.join(fm.keywords)} {' '.join(fm.step_by_step_procedure)} "
                 f"{' '.join(fm.austere_tool_fallbacks)} {' '.join(fm.hard_stop_boundaries)} "
-                f"{' '.join(fm.verification_checks)}"
+                f"{' '.join(fm.verification_checks)} {' '.join(fm.portugal_eu_adaptation_notes)} "
+                f"{' '.join(fm.primary_literature_doc_ids)} {specs_txt}"
             ).lower()
             if q not in hay and not all(tok in hay for tok in q.split() if len(tok) >= 3):
                 continue
@@ -968,3 +1015,115 @@ def get_field_manual(manual_id: str) -> dict[str, Any] | None:
             d["pillar_title"] = PILLAR_METADATA.get(fm.pillar, fm.pillar)
             return d
     return None
+
+
+def get_field_manual_with_literature(
+    storage: AegisStorage,
+    manual_id: str,
+    *,
+    max_passages: int = 6,
+) -> dict[str, Any] | None:
+    """Return the complete Field Manual dossier enriched with verbatim extracted pages & tables from published textbooks."""
+    item = get_field_manual(manual_id)
+    if item is None:
+        return None
+
+    doc_ids: list[str] = list(item.get("primary_literature_doc_ids") or ())
+    q_terms = [
+        tok
+        for tok in str(item.get("literature_search_query", "")).lower().split()
+        if len(tok) >= 3 and tok.isalnum()
+    ]
+
+    seen_rids: set[str] = set()
+    passages: list[dict[str, Any]] = []
+
+    def _append_row(row: Any, match_tier: str) -> None:
+        rid = str(row["record_id"])
+        if rid in seen_rids or rid.startswith("REC-FM-") or len(passages) >= max_passages:
+            return
+        seen_rids.add(rid)
+        passages.append(
+            {
+                "record_id": rid,
+                "doc_id": str(row["doc_id"]),
+                "document_title": str(row["doc_title"]),
+                "publisher": str(row["publisher"]),
+                "published_at": str(row["published_at"]),
+                "license": str(row["license"]),
+                "section_or_page": str(row["section_or_page"]),
+                "table_or_figure_id": row["table_or_figure_id"],
+                "passage_title": str(row["title"]),
+                "verbatim_excerpt": str(row["body_text"]),
+                "match_tier": match_tier,
+            }
+        )
+
+    # 1. Primary Textbook Exact-Doc + Keyword Scored Passages (highest precision!)
+    if doc_ids:
+        placeholders = ",".join("?" for _ in doc_ids)
+        rows = storage.conn.execute(
+            f"""
+            SELECT ae.record_id, ae.doc_id, ae.section_or_page, ae.table_or_figure_id,
+                   ae.title, ae.body_text,
+                   sd.title AS doc_title, sd.publisher, sd.published_at, sd.license
+            FROM atomic_evidence ae
+            JOIN source_documents sd ON sd.doc_id = ae.doc_id
+            WHERE ae.doc_id IN ({placeholders})
+              AND ae.is_test_fixture = 0
+              AND ae.verification_status IN ('VERIFIED', 'VERIFIED_WITH_RESTRICTIONS')
+              AND ae.record_id NOT LIKE 'REC-FM-%'
+            """,
+            tuple(doc_ids),
+        ).fetchall()
+
+        scored: list[tuple[float, Any]] = []
+        for r in rows:
+            txt_l = f"{r['title']} {r['body_text']}".lower()
+            kw_hits = sum(1 for tok in q_terms if tok in txt_l)
+            # Prefer substantive multi-paragraph textbook pages & multi-row tables matching the manual's topic
+            len_bonus = min(len(str(r["body_text"])) / 1200.0, 1.5)
+            doc_rank = max(0, 3 - doc_ids.index(str(r["doc_id"]))) * 0.4
+            scored.append((kw_hits * 2.0 + len_bonus + doc_rank, r))
+
+        scored.sort(key=lambda pair: pair[0], reverse=True)
+        # Ensure diversity across linked primary textbooks first, then top score
+        picked_docs: set[str] = set()
+        for score, r in scored:
+            if score >= 2.0 and str(r["doc_id"]) not in picked_docs:
+                picked_docs.add(str(r["doc_id"]))
+                _append_row(r, "primary_textbook_direct")
+        for _, r in scored:
+            if len(passages) >= max_passages:
+                break
+            _append_row(r, "primary_textbook_direct")
+
+    # 2. Fallback / Supplemental FTS5 Search Across All Verified Primary Literature in the Domain
+    if len(passages) < max_passages and q_terms:
+        fts_hits = storage.search_fts(" ".join(q_terms[:6]), domain_id=str(item["domain_id"]), limit=max_passages * 2)
+        for rec, _ in fts_hits:
+            if rec.record_id.startswith("REC-FM-") or rec.record_id in seen_rids:
+                continue
+            sd_row = storage.conn.execute(
+                "SELECT title AS doc_title, publisher, published_at, license FROM source_documents WHERE doc_id = ?",
+                (rec.doc_id,),
+            ).fetchone()
+            if sd_row is not None:
+                pseudo = {
+                    "record_id": rec.record_id,
+                    "doc_id": rec.doc_id,
+                    "section_or_page": rec.section_or_page,
+                    "table_or_figure_id": rec.table_or_figure_id,
+                    "title": rec.title,
+                    "body_text": rec.body_text,
+                    "doc_title": sd_row["doc_title"],
+                    "publisher": sd_row["publisher"],
+                    "published_at": sd_row["published_at"],
+                    "license": sd_row["license"],
+                }
+                _append_row(pseudo, "domain_literature_fts")
+
+    item["verbatim_literature_passages"] = passages
+    item["literature_passages_count"] = len(passages)
+    item["literature_sources_count"] = len({p["doc_id"] for p in passages})
+    return item
