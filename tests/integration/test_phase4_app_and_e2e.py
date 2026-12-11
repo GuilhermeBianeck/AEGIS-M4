@@ -316,10 +316,39 @@ def test_playwright_e2e_offline_ui_accessibility_fault_tree_and_zero_external_re
             page.click("#nav-health")
             expect(page.locator("#health-json")).to_contain_text("seed_pack_integrity")
 
-            # 6. Responsive mobile layout check (390x844)
+            # 6. Quick-Jump Omnibar ('/'), Dynamic 31-Calculator Form, DIY Tier Cards, Route Plot & Night Mode
+            page.keyboard.press("/")
+            page.fill("#global-quick-search", "mortar")
+            page.wait_for_selector("#omnibar-results .omnibar-item", state="visible")
+            expect(page.locator("#omnibar-results")).to_contain_text("FM-CONST-01")
+            page.click("#omnibar-results .omnibar-item >> nth=0")
+            page.wait_for_selector("#fm-detail-reader .dossier-box", state="visible")
+            expect(page.locator("#fm-detail-reader")).to_contain_text("NHL 3.5")
+
+            # Clinical sub-tab & Drug Comparison renders structured HTML table (zero raw JSON dump)
+            page.click("[data-wbpanel='wb-clinical']")
+            page.click("#clin-compare-btn")
+            expect(page.locator("#clin-output table.data-table")).to_contain_text("Paracetamol")
+
+            # Dynamic Calculator Form syncs inputs to JSON and renders KPI tiles
+            page.click("#nav-calculators")
+            page.select_option("#calc-all-select", "two_stroke_fuel_and_engine_diag_calculator")
+            page.fill("#dyn-calc-fuel_volume", "10")
+            page.click("#run-generic-calc-btn")
+            expect(page.locator("#calc-output")).to_contain_text("200")
+
+            # Night mode toggle & desktop horizontal-overflow check
+            page.click("#toggle-dark-btn")
+            assert "dark-mode" in (page.get_attribute("body", "class") or "")
+            desktop_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+            assert desktop_overflow <= 2, f"Desktop horizontal overflow detected: {desktop_overflow}px"
+
+            # 7. Responsive mobile layout & zero horizontal overflow check (390x844)
             page.set_viewport_size({"width": 390, "height": 844})
             page.click("#nav-emergency")
             page.wait_for_selector("#sec-emergency.active")
+            mobile_overflow = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+            assert mobile_overflow <= 2, f"Mobile horizontal overflow detected: {mobile_overflow}px"
 
             browser.close()
     finally:

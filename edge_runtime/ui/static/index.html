@@ -3,66 +3,141 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AEGIS-M4 — Offline Survival Intelligence System</title>
+  <title>AEGIS-M4 — Offline Survival &amp; Engineering Intelligence Workstation</title>
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
   <header class="topbar" role="banner">
     <div class="brand">
       <span aria-hidden="true">🛡️</span>
-      <span>AEGIS-M4</span>
-      <span class="pill pill-offline" id="offline-pill">AIR-GAPPED OFFLINE</span>
+      <div>
+        <div>AEGIS-M4 <span class="pill pill-offline" id="offline-pill">AIR-GAPPED OFFLINE</span></div>
+        <div class="brand-sub" id="brand-subtitle">2,705 Verified Textbook Records · 36 Field Manuals · 31 Deterministic Tools</div>
+      </div>
     </div>
+
+    <div class="omnibar-wrap" role="search">
+      <input
+        id="global-quick-search"
+        class="omnibar-input"
+        type="search"
+        placeholder="Quick Jump (press /): search manuals, calculators, fault trees, emergencies..."
+        aria-label="Global Quick Jump Search"
+        autocomplete="off"
+      />
+      <div id="omnibar-results" class="omnibar-results" style="display:none" role="listbox"></div>
+    </div>
+
     <div class="controls" role="region" aria-label="Accessibility and Language Controls">
       <select id="lang-select" aria-label="Language" style="width:auto">
         <option value="en">English (EN)</option>
         <option value="pt-PT">Português (PT-PT)</option>
         <option value="pt-BR">Português (PT-BR)</option>
       </select>
-      <button type="button" class="btn btn-secondary" id="toggle-text-btn" aria-pressed="false">A+ Large Text</button>
-      <button type="button" class="btn btn-secondary" id="toggle-contrast-btn" aria-pressed="false">◐ High Contrast</button>
-      <a class="btn btn-secondary" href="/api/plans/printable" target="_blank" rel="noopener">🖨️ Printable Sheet</a>
+      <button type="button" class="btn btn-secondary btn-sm" id="toggle-dark-btn" aria-pressed="false" title="Battery-Saving Dark Theme">☾ Night</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="toggle-text-btn" aria-pressed="false">A+ Large Text</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="toggle-contrast-btn" aria-pressed="false">◐ High Contrast</button>
+      <a class="btn btn-secondary btn-sm" id="printable-sheet-link" href="/api/plans/printable" target="_blank" rel="noopener">🖨️ Printable Sheet</a>
     </div>
   </header>
 
   <div class="shell">
     <nav class="sidebar" role="navigation" aria-label="AEGIS-M4 Sections">
-      <button class="nav-btn emergency-nav active" data-section="emergency" id="nav-emergency">1. Emergency</button>
-      <button class="nav-btn" data-section="ask" id="nav-ask">2. Ask AEGIS</button>
-      <button class="nav-btn" data-section="diagnostics" id="nav-diagnostics">3. Diagnostics</button>
-      <button class="nav-btn" data-section="library" id="nav-library">4. Technical Library</button>
-      <button class="nav-btn" data-section="calculators" id="nav-calculators">5. Calculators</button>
-      <button class="nav-btn" data-section="maps" id="nav-maps">6. Offline Maps</button>
-      <button class="nav-btn" data-section="inventory" id="nav-inventory">7. Survival Inventory</button>
-      <button class="nav-btn" data-section="equipment" id="nav-equipment">8. Equipment (Law 4)</button>
-      <button class="nav-btn" data-section="plans" id="nav-plans">9. Plans &amp; Comms</button>
-      <button class="nav-btn" data-section="health" id="nav-health">10. System Health</button>
-      <button class="nav-btn" data-section="workbench" id="nav-workbench">11. Clinical, Journal &amp; Cyber</button>
+      <div class="nav-group-label" data-i18n="grp_crisis">Immediate Triage &amp; AI</div>
+      <button class="nav-btn emergency-nav active" data-section="emergency" id="nav-emergency">
+        <span data-i18n="nav_1">1. Emergency</span><span class="kbd-hint">⌥1</span>
+      </button>
+      <button class="nav-btn" data-section="ask" id="nav-ask">
+        <span data-i18n="nav_2">2. Ask AEGIS</span><span class="kbd-hint">⌥2</span>
+      </button>
+
+      <div class="nav-group-label" data-i18n="grp_eng">Engineering &amp; Reference</div>
+      <button class="nav-btn" data-section="diagnostics" id="nav-diagnostics">
+        <span data-i18n="nav_3">3. Diagnostics</span><span class="kbd-hint">⌥3</span>
+      </button>
+      <button class="nav-btn" data-section="library" id="nav-library">
+        <span data-i18n="nav_4">4. Technical Library</span><span class="kbd-hint">⌥4</span>
+      </button>
+      <button class="nav-btn" data-section="calculators" id="nav-calculators">
+        <span data-i18n="nav_5">5. Calculators (31)</span><span class="kbd-hint">⌥5</span>
+      </button>
+
+      <div class="nav-group-label" data-i18n="grp_ops">Field Ops &amp; Logistics</div>
+      <button class="nav-btn" data-section="maps" id="nav-maps">
+        <span data-i18n="nav_6">6. Offline Maps</span><span class="kbd-hint">⌥6</span>
+      </button>
+      <button class="nav-btn" data-section="inventory" id="nav-inventory">
+        <span data-i18n="nav_7">7. Survival Inventory</span><span class="kbd-hint">⌥7</span>
+      </button>
+      <button class="nav-btn" data-section="equipment" id="nav-equipment">
+        <span data-i18n="nav_8">8. Part Substitution</span><span class="kbd-hint">⌥8</span>
+      </button>
+      <button class="nav-btn" data-section="plans" id="nav-plans">
+        <span data-i18n="nav_9">9. Radio &amp; Community</span><span class="kbd-hint">⌥9</span>
+      </button>
+
+      <div class="nav-group-label" data-i18n="grp_manuals">Manuals, Clinical &amp; System</div>
+      <button class="nav-btn" data-section="health" id="nav-health">
+        <span data-i18n="nav_10">10. System Health</span>
+      </button>
+      <button class="nav-btn" data-section="workbench" id="nav-workbench">
+        <span data-i18n="nav_11">11. Field Manuals &amp; Clinical</span>
+      </button>
     </nav>
 
     <main class="main" role="main">
       <!-- 1. EMERGENCY DASHBOARD (ZERO-LLM) -->
       <section id="sec-emergency" class="section active" aria-labelledby="h-emergency">
-        <h1 id="h-emergency">Emergency Dashboard (Zero-LLM Fallback Ready)</h1>
-        <p>Operates independently of AI models, internet, or vector search. Prioritize life safety first.</p>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px">
+          <div>
+            <h1 id="h-emergency" data-i18n="h_emergency">Emergency Dashboard (Zero-LLM Fallback Ready)</h1>
+            <p class="section-subtitle" data-i18n="sub_emergency">Instant deterministic life-safety protocols — operates with zero AI models, zero internet, and minimal battery.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="btn" id="emerg-jump-ask-btn">Describe Situation to AEGIS →</button>
+            <button type="button" class="btn btn-secondary" id="emerg-jump-manuals-btn">36 Engineering Field Manuals</button>
+          </div>
+        </div>
+
         <div id="emergency-contacts" class="contact-banner" aria-label="Emergency Contacts"></div>
+
+        <div class="chip-bar" id="emergency-filter-bar" role="toolbar" aria-label="Filter Emergency Protocols">
+          <button type="button" class="chip-btn active" data-efilter="all">All Critical Protocols</button>
+          <button type="button" class="chip-btn" data-efilter="bleed">Medical / Bleeding</button>
+          <button type="button" class="chip-btn" data-efilter="fire">Fire / Smoke / CO</button>
+          <button type="button" class="chip-btn" data-efilter="flood">Flood / Electrical</button>
+          <button type="button" class="chip-btn" data-efilter="water">Unsafe Water / Chemical</button>
+          <button type="button" class="chip-btn" data-efilter="earthquake">Structural / Quake</button>
+        </div>
+
         <div id="emergency-guides-grid" class="grid"></div>
       </section>
 
       <!-- 2. ASK AEGIS -->
       <section id="sec-ask" class="section" aria-labelledby="h-ask">
-        <h1 id="h-ask">Ask AEGIS — Evidence-Grounded Decision Support</h1>
+        <h1 id="h-ask" data-i18n="h_ask">Ask AEGIS — Evidence-Grounded Decision Support</h1>
+        <p class="section-subtitle">Every response passes through the Law 2 Safety Triage Engine, deterministic tool checks, and verified local textbook citations.</p>
+
         <div class="card">
-          <label for="ask-query">Describe hazard, equipment fault, or technical question (EN / PT)</label>
+          <label for="ask-query" style="margin-top:0">Describe hazard, repair task, crop symptom, or technical question (EN / PT)</label>
+          <div class="chip-bar" id="ask-quick-chips" aria-label="Sample Survival Scenarios">
+            <button type="button" class="chip-btn" data-prompt="What are Portugal ANACOM PMR446 radio frequency limits?">📻 PMR446 Portugal Limits</button>
+            <button type="button" class="chip-btn" data-prompt="Floodwater entered our household dug well — how do we rehabilitate and chlorinate safely?">💧 Flooded Well Rehab</button>
+            <button type="button" class="chip-btn" data-prompt="10 solar panels Voc 49.5V beta -0.30%/C at -10C on a 500V inverter — is it safe to connect?">☀️ Solar Cold Voc Check</button>
+            <button type="button" class="chip-btn" data-prompt="Batata com manchas castanhas de míldio sem fungicida comercial disponível — alternativas DIY?">🥔 Batata Míldio DIY</button>
+            <button type="button" class="chip-btn" data-prompt="Diesel tractor ran dry and cranks without starting after refueling — step-by-step air bleeding?">🚜 Diesel Air-Bleeding</button>
+            <button type="button" class="chip-btn" data-prompt="How do I mix breathable hydraulic lime mortar NHL 3.5 for an old stone wall?">🧱 Hydraulic Lime Mortar</button>
+          </div>
           <textarea id="ask-query" rows="3" placeholder="e.g., What are Portugal ANACOM PMR446 radio frequency limits?"></textarea>
+
           <div class="grid" style="margin-top:8px">
             <div>
               <label for="ask-profile">Operating Profile</label>
               <select id="ask-profile">
-                <option value="REFERENCE">REFERENCE (Zero-LLM Deterministic)</option>
-                <option value="EMERGENCY">EMERGENCY (Minimal Immediate Guide)</option>
+                <option value="REFERENCE">REFERENCE (Zero-LLM Deterministic — Instant)</option>
+                <option value="EMERGENCY">EMERGENCY (Minimal Life-Safety Guide)</option>
                 <option value="ECONOMY">ECONOMY (Compact Local MLX 4-bit)</option>
-                <option value="FULL">FULL (Local MLX 4-bit + Rerank)</option>
+                <option value="FULL">FULL (Local MLX 4-bit + Hybrid Rerank)</option>
               </select>
             </div>
             <div>
@@ -84,35 +159,46 @@
               </select>
             </div>
           </div>
+
           <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center">
             <button type="button" class="btn" id="ask-submit-btn">Run Safety Triage &amp; Evidence Lookup</button>
             <button type="button" class="btn btn-secondary" id="diy-plan-btn">Build 4-Tier Austere DIY Fallback Ladder</button>
-            <label style="margin:0; font-size:0.9rem"><input type="checkbox" id="austere-mode-chk" checked style="width:auto;margin-right:6px" /> Lone Survivor / No External Help Mode</label>
+            <label style="margin:0; font-size:0.88rem; display:inline-flex; align-items:center; gap:6px">
+              <input type="checkbox" id="austere-mode-chk" checked style="width:auto" /> Lone Survivor / No External Help Mode
+            </label>
           </div>
         </div>
+
         <div id="ask-result-card" class="card" style="margin-top:16px; display:none" aria-live="polite">
-          <div id="ask-badges"></div>
+          <div id="ask-badges" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center"></div>
+
           <details id="reasoning-trace-box" style="margin:10px 0">
-            <summary style="cursor:pointer; font-weight:600">Show Reasoning &amp; Multi-Hop Tool Trace</summary>
-            <pre id="ask-reasoning-trace" class="output" style="margin-top:8px"></pre>
+            <summary style="cursor:pointer; font-weight:600; font-size:0.9rem">Inspect Safety Triage &amp; Multi-Hop Evidence Trace</summary>
+            <div id="ask-reasoning-visual" style="margin-top:8px"></div>
+            <pre id="ask-reasoning-trace" class="output" style="display:none"></pre>
           </details>
+
+          <div id="ask-diy-structured" style="display:none; margin-top:10px"></div>
           <pre id="ask-output" class="output"></pre>
-          <div id="ask-citations"></div>
-          <div id="passage-highlight-box" class="card" style="margin-top:12px; display:none; background:#fffbe6">
-            <strong>Cited Passage Highlight</strong>
+
+          <div id="ask-citations" style="margin-top:10px"></div>
+          <div id="passage-highlight-box" class="callout callout-warn" style="margin-top:12px; display:none">
+            <strong>Verbatim Cited Source Excerpt</strong>
             <pre id="passage-highlight-text" class="output" style="margin-top:6px"></pre>
           </div>
         </div>
+
         <div class="card" style="margin-top:16px">
-          <h2>Encrypted Household Memory (AES-256-GCM — Allergies, Equipment &amp; Undo)</h2>
+          <h2>Encrypted Household Context Memory (AES-256-GCM Local Vault)</h2>
+          <p class="section-subtitle" style="margin-bottom:10px">Store equipment models, medication allergies, or well depth locally with AES-256-GCM authenticated encryption.</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap">
-            <select id="mem-cat" style="width:auto">
+            <select id="mem-cat" style="width:auto" aria-label="Memory Category">
               <option value="equipment">Equipment / Vehicle</option>
               <option value="medical_allergy">Medical / Allergy</option>
               <option value="water_energy">Water / Energy</option>
               <option value="household">Household</option>
             </select>
-            <input id="mem-text" placeholder="e.g., Renault Zoe ZE40; Daughter allergic to penicillin" style="flex:1" />
+            <input id="mem-text" placeholder="e.g., Renault Zoe ZE40; Daughter allergic to penicillin; 18m dug well" style="flex:1" />
             <button type="button" class="btn" id="mem-add-btn">Save Encrypted</button>
             <button type="button" class="btn btn-secondary" id="mem-undo-btn">Undo Last</button>
           </div>
@@ -122,11 +208,22 @@
 
       <!-- 3. DIAGNOSTICS WORKBENCH -->
       <section id="sec-diagnostics" class="section" aria-labelledby="h-diag">
-        <h1 id="h-diag">Equipment Diagnostics Workbench (Law 5 Interlocks)</h1>
+        <h1 id="h-diag">Equipment Diagnostics Workbench (Law 5 Safety Interlocks)</h1>
+        <p class="section-subtitle">Directed acyclic fault-tree state machine — hazardous downstream steps remain hardware-locked until prerequisite measurements pass.</p>
         <div class="card">
-          <label for="diag-tree-select">Select Verified Fault-Tree Procedure</label>
+          <label for="diag-tree-select" style="margin-top:0">1. Select Verified Fault-Tree Procedure (12 Safety-Critical Workflows)</label>
           <select id="diag-tree-select"></select>
-          <label for="diag-tools-input">Declared Available Tools (comma-separated — Law 9)</label>
+
+          <label for="diag-tools-input">2. Confirm Available Tools &amp; Safety Gear (Law 9 Missing-Tool Check — click chips to toggle)</label>
+          <div class="chip-bar" id="diag-tool-chips" style="margin:6px 0 8px 0">
+            <button type="button" class="chip-btn active" data-tool="multimeter">Multimeter</button>
+            <button type="button" class="chip-btn active" data-tool="discharge resistor">Discharge Resistor</button>
+            <button type="button" class="chip-btn active" data-tool="cribbing">Timber Cribbing / Stands</button>
+            <button type="button" class="chip-btn active" data-tool="pressure gauge">Pressure Gauge</button>
+            <button type="button" class="chip-btn active" data-tool="clean container">Clean Container</button>
+            <button type="button" class="chip-btn" data-tool="insulated gloves">Insulated Gloves</button>
+            <button type="button" class="chip-btn" data-tool="flare wrench">Flare Wrench</button>
+          </div>
           <input id="diag-tools-input" value="multimeter, discharge resistor, cribbing, pressure gauge, clean container" />
           <div style="margin-top:12px">
             <button type="button" class="btn" id="diag-start-btn">Start Persistent Diagnostic Session</button>
@@ -137,160 +234,225 @@
 
       <!-- 4. TECHNICAL LIBRARY & SCHEMATIC VIEWER -->
       <section id="sec-library" class="section" aria-labelledby="h-lib">
-        <h1 id="h-lib">Technical Library &amp; Multimodal Schematic Viewer</h1>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px">
+          <div>
+            <h1 id="h-lib">Technical Library &amp; Multimodal Schematic Viewer</h1>
+            <p class="section-subtitle">2,705 cross-validated textbook pages &amp; tables across 85 official sources (FM 5-426, FM 5-428, TM 9-237, TC 9-524, TM 9-2700, USDA, WHO, FAO, FEMA).</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="lib-open-manuals-btn">Open 36 Engineering Field Manuals →</button>
+        </div>
+
+        <div id="source-modal" class="card callout-info" style="margin-bottom:16px; display:none">
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <h2 style="margin:0">Verified Source Provenance Certificate</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="close-source-modal-btn">✕ Close</button>
+          </div>
+          <div id="source-modal-visual" style="margin-top:10px"></div>
+          <pre id="source-modal-content" class="output" style="margin-top:8px"></pre>
+        </div>
+
         <div class="card">
-          <label for="lib-search-input">Search Verified Offline Corpus (FTS5 + Exact Part Numbers + Vectors)</label>
-          <div style="display:flex; gap:8px">
-            <input id="lib-search-input" placeholder="e.g., PMR446, chlorine residual, green beans pressure, IGBT" />
-            <button type="button" class="btn" id="lib-search-btn">Search</button>
+          <label for="lib-search-input" style="margin-top:0">Search Verified Offline Corpus (BM25 FTS5 + Exact Part/Standard IDs + 384-d Semantic Vectors)</label>
+          <div class="chip-bar" id="lib-topic-chips">
+            <button type="button" class="chip-btn" data-libq="">All Top Records</button>
+            <button type="button" class="chip-btn" data-libq="concrete mortar masonry formwork">Concrete &amp; Masonry (FM 5-428)</button>
+            <button type="button" class="chip-btn" data-libq="roof framing rafters joist carpentry">Carpentry &amp; Framing (FM 5-426)</button>
+            <button type="button" class="chip-btn" data-libq="arc welding electrode brazing">Welding &amp; Brazing (TM 9-237)</button>
+            <button type="button" class="chip-btn" data-libq="drill tap thread lathe heat treatment">Machining &amp; Tempering (TC 9-524)</button>
+            <button type="button" class="chip-btn" data-libq="plumbing pipe valve septic">Plumbing &amp; Wells (EN 5111/5112)</button>
+            <button type="button" class="chip-btn" data-libq="pressure canner pints minutes">USDA Home Canning</button>
+            <button type="button" class="chip-btn" data-libq="chlorine residual turbidity disinfection">WHO Water &amp; WASH</button>
+            <button type="button" class="chip-btn" data-libq="PMR446">ANACOM PMR446</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <input id="lib-search-input" placeholder="e.g., PMR446, chlorine residual, green beans pressure, IGBT, diesel bleeding..." style="flex:1" />
+            <button type="button" class="btn" id="lib-search-btn">Search Library</button>
           </div>
           <div id="lib-results" style="margin-top:14px"></div>
         </div>
 
-        <div class="card" style="margin-top:16px">
-          <h2>Interactive Offline Inverter &amp; TO-247 IGBT Pinout Schematic</h2>
-          <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap">
-            <button type="button" class="btn btn-secondary" id="zoom-in-btn">+ Zoom In</button>
-            <button type="button" class="btn btn-secondary" id="zoom-out-btn">− Zoom Out</button>
-            <button type="button" class="btn btn-secondary" id="toggle-pinout-btn">Toggle Pinout Overlay</button>
-          </div>
-          <div class="schematic-viewport" id="schematic-viewport" aria-label="Inverter Power Stage Schematic">
-            <svg id="schematic-svg" viewBox="0 0 700 280" width="100%" height="100%">
-              <g id="schematic-group" transform="scale(1)">
-                <rect x="20" y="30" width="130" height="80" rx="8" fill="#fdecea" stroke="#c62828" stroke-width="2" />
-                <text x="85" y="65" text-anchor="middle" font-size="13" font-weight="bold">PV DC INPUT</text>
-                <text x="85" y="85" text-anchor="middle" font-size="11">LIVE IN DAYLIGHT</text>
-                <line x1="150" y1="70" x2="220" y2="70" stroke="#1d1d1f" stroke-width="2" />
-                <rect x="220" y="30" width="140" height="80" rx="8" fill="#fff4e5" stroke="#b26a00" stroke-width="2" />
-                <text x="290" y="62" text-anchor="middle" font-size="13" font-weight="bold">DC-LINK BUS</text>
-                <text x="290" y="82" text-anchor="middle" font-size="11">VERIFY &lt; 15 V DC</text>
-                <line x1="360" y1="70" x2="430" y2="70" stroke="#1d1d1f" stroke-width="2" />
-                <rect x="430" y="30" width="180" height="100" rx="8" fill="#eaf6ee" stroke="#1b6e35" stroke-width="2" />
-                <text x="520" y="60" text-anchor="middle" font-size="13" font-weight="bold">IGBT STAGE (TO-247)</text>
-                <text x="520" y="80" text-anchor="middle" font-size="11">CHECK GATE DRIVE FIRST</text>
-                <g id="pinout-overlay">
-                  <circle cx="465" cy="112" r="10" fill="#0071e3" /><text x="465" y="116" text-anchor="middle" fill="#fff" font-size="10">G</text>
-                  <circle cx="520" cy="112" r="10" fill="#c62828" /><text x="520" y="116" text-anchor="middle" fill="#fff" font-size="10">C</text>
-                  <circle cx="575" cy="112" r="10" fill="#1d1d1f" /><text x="575" y="116" text-anchor="middle" fill="#fff" font-size="10">E</text>
-                  <text x="520" y="155" text-anchor="middle" font-size="11" fill="#c62828" font-weight="bold">Pinout G-C-E MUST match OEM datasheet (Law 4)</text>
-                </g>
-                <text x="20" y="245" font-size="11" fill="#515154">Source: IEC-61010-SMPS-SAFETY Section 3.2 — Offline Local SVG Vector Diagram</text>
-              </g>
-            </svg>
-          </div>
-          <label for="photo-upload-input" style="margin-top:14px">Local Camera Photo Inspection (Outputs marked TENTATIVE)</label>
-          <input type="file" id="photo-upload-input" accept="image/*" />
-          <pre id="photo-inspect-out" class="output" style="display:none"></pre>
-        </div>
-
-        <div class="card" style="margin-top:16px">
-          <h2>Offline Personal Library Importer (PDF, DOCX, EPUB, HTML, MD, TXT + Watch Folder &amp; Kiwix ZIM)</h2>
-          <p>Drop in your own Renault Zoe workshop manual, solar inverter datasheet, medical ebook, or sync <code>~/AEGIS-M4-Files</code> offline.</p>
-          <div class="grid" style="margin-top:0">
-            <div><label for="oem-title">File Title</label><input id="oem-title" placeholder="e.g., Renault Zoe ZE40 LBC Workshop Manual" /></div>
-            <div><label for="oem-tag">Equipment / Topic Tag</label><input id="oem-tag" placeholder="e.g., Renault Zoe ZE40 LBC BMS" /></div>
-            <div>
-              <label for="oem-domain">Domain</label>
-              <select id="oem-domain">
-                <option value="D12">D12 — Vehicles / EV / Engines</option>
-                <option value="D09">D09 — Solar PV / Batteries / Electrical</option>
-                <option value="D10">D10 — Electronics / Inverters</option>
-                <option value="D06">D06 — Agriculture / Crops</option>
-                <option value="D13">D13 — Pumps / Hydraulics</option>
-                <option value="D14">D14 — Refrigeration / Cold Chain</option>
-                <option value="D07">D07 — Medical / First Aid</option>
-              </select>
+        <div class="grid">
+          <div class="card">
+            <h2>Interactive Offline Inverter &amp; TO-247 IGBT Pinout Schematic</h2>
+            <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap">
+              <button type="button" class="btn btn-secondary btn-sm" id="zoom-in-btn">+ Zoom In</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="zoom-out-btn">− Zoom Out</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="zoom-reset-btn">100% Reset</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-pinout-btn">Toggle Pinout Overlay</button>
             </div>
-            <div><label for="oem-pdf-input">File (PDF/DOCX/EPUB/HTML/MD/TXT)</label><input type="file" id="oem-pdf-input" accept=".pdf,.docx,.epub,.html,.htm,.md,.txt" /></div>
+            <div class="schematic-viewport" id="schematic-viewport" aria-label="Inverter Power Stage Schematic">
+              <svg id="schematic-svg" viewBox="0 0 700 280" width="100%" height="100%">
+                <g id="schematic-group" transform="scale(1)">
+                  <rect x="20" y="30" width="130" height="80" rx="8" fill="#fdecea" stroke="#c62828" stroke-width="2" />
+                  <text x="85" y="65" text-anchor="middle" font-size="13" font-weight="bold">PV DC INPUT</text>
+                  <text x="85" y="85" text-anchor="middle" font-size="11">LIVE IN DAYLIGHT</text>
+                  <line x1="150" y1="70" x2="220" y2="70" stroke="#1d1d1f" stroke-width="2" />
+                  <rect x="220" y="30" width="140" height="80" rx="8" fill="#fff4e5" stroke="#b26a00" stroke-width="2" />
+                  <text x="290" y="62" text-anchor="middle" font-size="13" font-weight="bold">DC-LINK BUS</text>
+                  <text x="290" y="82" text-anchor="middle" font-size="11">VERIFY &lt; 15 V DC</text>
+                  <line x1="360" y1="70" x2="430" y2="70" stroke="#1d1d1f" stroke-width="2" />
+                  <rect x="430" y="30" width="180" height="100" rx="8" fill="#eaf6ee" stroke="#1b6e35" stroke-width="2" />
+                  <text x="520" y="60" text-anchor="middle" font-size="13" font-weight="bold">IGBT STAGE (TO-247)</text>
+                  <text x="520" y="80" text-anchor="middle" font-size="11">CHECK GATE DRIVE FIRST</text>
+                  <g id="pinout-overlay">
+                    <circle cx="465" cy="112" r="10" fill="#0071e3" /><text x="465" y="116" text-anchor="middle" fill="#fff" font-size="10">G</text>
+                    <circle cx="520" cy="112" r="10" fill="#c62828" /><text x="520" y="116" text-anchor="middle" fill="#fff" font-size="10">C</text>
+                    <circle cx="575" cy="112" r="10" fill="#1d1d1f" /><text x="575" y="116" text-anchor="middle" fill="#fff" font-size="10">E</text>
+                    <text x="520" y="155" text-anchor="middle" font-size="11" fill="#c62828" font-weight="bold">Pinout G-C-E MUST match OEM datasheet (Law 4)</text>
+                  </g>
+                  <text x="20" y="245" font-size="11" fill="#515154">Source: IEC-61010-SMPS-SAFETY Section 3.2 — Offline Local SVG Vector Diagram</text>
+                </g>
+              </svg>
+            </div>
+            <label for="photo-upload-input" style="margin-top:14px">Local Camera / Equipment Photo Inspection (Marked TENTATIVE — Law 10)</label>
+            <input type="file" id="photo-upload-input" accept="image/*" />
+            <div id="photo-inspect-out" class="callout callout-warn" style="display:none"></div>
           </div>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
-            <button type="button" class="btn" id="oem-import-btn">Import &amp; Index Offline File</button>
-            <button type="button" class="btn btn-secondary" id="sync-folder-btn">Sync ~/AEGIS-M4-Files Folder</button>
-          </div>
-          <pre id="oem-import-out" class="output" style="display:none; margin-top:10px"></pre>
-        </div>
 
-        <div id="source-modal" class="card" style="margin-top:16px; display:none">
-          <h2>Source Document Provenance Inspector</h2>
-          <pre id="source-modal-content" class="output"></pre>
+          <div class="card">
+            <h2>Personal Manual &amp; Ebook Importer (PDF, DOCX, EPUB, HTML, MD, TXT)</h2>
+            <p class="section-subtitle">Index your own vehicle workshop manual, solar inverter datasheet, or local folder <code>~/AEGIS-M4-Files</code> offline.</p>
+            <label for="oem-title" style="margin-top:0">Document Title</label>
+            <input id="oem-title" placeholder="e.g., Renault Zoe ZE40 LBC Workshop Manual" />
+            <label for="oem-tag">Collection / Equipment Tag</label>
+            <input id="oem-tag" placeholder="e.g., Renault Zoe ZE40 LBC BMS" />
+            <label for="oem-domain">Knowledge Domain</label>
+            <select id="oem-domain">
+              <option value="D12">D12 — Vehicles / EV / Engines</option>
+              <option value="D09">D09 — Solar PV / Batteries / Electrical</option>
+              <option value="D10">D10 — Electronics / Inverters</option>
+              <option value="D03">D03 — Shelter / Construction / Carpentry</option>
+              <option value="D11">D11 — Welding / Metalworking</option>
+              <option value="D06">D06 — Agriculture / Crops</option>
+              <option value="D13">D13 — Pumps / Plumbing / Hydraulics</option>
+              <option value="D14">D14 — Refrigeration / Cold Chain</option>
+              <option value="D07">D07 — Medical / First Aid</option>
+            </select>
+            <label for="oem-pdf-input">Select Local File</label>
+            <input type="file" id="oem-pdf-input" accept=".pdf,.docx,.epub,.html,.htm,.md,.txt" />
+            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+              <button type="button" class="btn" id="oem-import-btn">Import &amp; Index Offline File</button>
+              <button type="button" class="btn btn-secondary" id="sync-folder-btn">Sync ~/AEGIS-M4-Files</button>
+            </div>
+            <div id="oem-import-out" class="callout callout-info" style="display:none; margin-top:10px"></div>
+          </div>
         </div>
       </section>
 
       <!-- 5. DETERMINISTIC CALCULATORS -->
       <section id="sec-calculators" class="section" aria-labelledby="h-calc">
-        <h1 id="h-calc">Deterministic Engineering &amp; Survival Calculators (Law 3)</h1>
-        <div class="grid">
+        <h1 id="h-calc">Deterministic Engineering &amp; Survival Calculators (31 Tools — Law 3)</h1>
+        <p class="section-subtitle">Zero LLM mental arithmetic: every safety-critical calculation runs through unit-checked Decimal/Pydantic physics engines.</p>
+
+        <div class="grid" style="margin-top:0">
           <div class="card">
-            <h2>PV Cold-Temperature Voc Checker</h2>
-            <label for="pv-ns">Modules in Series</label><input id="pv-ns" type="number" value="10" />
-            <label for="pv-voc">Module Voc STC (V)</label><input id="pv-voc" type="number" step="0.1" value="49.5" />
-            <label for="pv-beta">Temp Coeff beta (%/degC, negative)</label><input id="pv-beta" type="number" step="0.01" value="-0.30" />
-            <label for="pv-tmin">Record Low Temp (°C)</label><input id="pv-tmin" type="number" step="1" value="-10" />
-            <label for="pv-vmax">Inverter Max DC Input (V)</label><input id="pv-vmax" type="number" step="1" value="500" />
-            <button type="button" class="btn" id="run-pv-btn" style="margin-top:12px">Calculate Cold Voc</button>
+            <h2>⚡ Quick Check: PV Cold-Temperature Voc</h2>
+            <div class="grid" style="margin-top:0; grid-template-columns:1fr 1fr">
+              <div><label for="pv-ns">Modules in Series</label><input id="pv-ns" type="number" value="10" /></div>
+              <div><label for="pv-voc">Module Voc STC (V)</label><input id="pv-voc" type="number" step="0.1" value="49.5" /></div>
+              <div><label for="pv-beta">Temp Coeff β (%/°C)</label><input id="pv-beta" type="number" step="0.01" value="-0.30" /></div>
+              <div><label for="pv-tmin">Record Low Temp (°C)</label><input id="pv-tmin" type="number" step="1" value="-10" /></div>
+            </div>
+            <label for="pv-vmax">Inverter Absolute Max DC Input (V)</label>
+            <input id="pv-vmax" type="number" step="1" value="500" />
+            <button type="button" class="btn" id="run-pv-btn" style="margin-top:12px; width:100%">Calculate Cold Voc Limit</button>
           </div>
 
           <div class="card">
-            <h2>Water Chlorination Safety Gate (WHO TN05)</h2>
-            <label for="w-vol">Water Volume (Liters)</label><input id="w-vol" type="number" value="20" />
-            <label for="w-pct">Known Plain NaOCl Bleach (%)</label><input id="w-pct" type="number" step="0.05" value="5.0" />
+            <h2>💧 Quick Check: Water Chlorination Gate (WHO TN05)</h2>
+            <div class="grid" style="margin-top:0; grid-template-columns:1fr 1fr">
+              <div><label for="w-vol">Water Volume (Liters)</label><input id="w-vol" type="number" value="20" /></div>
+              <div><label for="w-pct">Plain NaOCl Bleach (%)</label><input id="w-pct" type="number" step="0.05" value="5.0" /></div>
+            </div>
             <label for="w-clarity">Water Clarity</label>
             <select id="w-clarity">
               <option value="clear">Clear (&lt;5 NTU)</option>
-              <option value="filtered_clear">Settled &amp; Filtered Clear</option>
-              <option value="cloudy">Cloudy / Muddy</option>
+              <option value="filtered_clear">Settled &amp; Cloth/Sand Filtered Clear</option>
+              <option value="cloudy">Cloudy / Turbid (Requires Pre-Filtration)</option>
             </select>
-            <label for="w-chem">Suspected Fuel / Chemical Contamination?</label>
+            <label for="w-chem">Suspected Fuel / Oil / Chemical Contamination?</label>
             <select id="w-chem">
-              <option value="no">No — Biological Risk Only</option>
-              <option value="yes">Yes — Fuel / Oil / Chemical Suspected</option>
+              <option value="no">No — Biological / Fecal Risk Only</option>
+              <option value="yes">Yes — Fuel, Pesticide, or Industrial Spill Suspected</option>
             </select>
-            <button type="button" class="btn" id="run-water-btn" style="margin-top:12px">Validate Disinfection</button>
+            <button type="button" class="btn" id="run-water-btn" style="margin-top:12px; width:100%">Validate Water Disinfection</button>
           </div>
         </div>
+
         <div class="card" style="margin-top:16px">
-          <h2>All 26 Deterministic Calculators &amp; DIY Survival Tools (D02–D21)</h2>
-          <label for="calc-all-select">Select Verified Deterministic Tool</label>
-          <select id="calc-all-select"></select>
-          <label for="calc-json-input" style="margin-top:8px">Typed Inputs with Explicit Units (JSON — Law 3)</label>
-          <textarea id="calc-json-input" rows="5"></textarea>
-          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap">
-            <button type="button" class="btn" id="run-generic-calc-btn">Execute Selected Calculator</button>
-            <button type="button" class="btn btn-secondary" id="load-crops-ref-btn">Portugal Crop Calendar</button>
-            <button type="button" class="btn btn-secondary" id="load-ipm-ref-btn">Crop Diseases &amp; DIY IPM</button>
-            <button type="button" class="btn btn-secondary" id="load-refrig-ref-btn">NIST Refrigerant P-T Table</button>
-            <button type="button" class="btn btn-secondary" id="load-fasteners-ref-btn">ISO 898-1 Fastener Torque</button>
+          <h2>All 31 Deterministic Engineering, Trade, Agronomy &amp; Survival Calculators</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end">
+            <div style="flex:1 1 340px">
+              <label for="calc-all-select" style="margin-top:0">Select Verified Calculator Tool</label>
+              <select id="calc-all-select"></select>
+            </div>
+            <button type="button" class="btn" id="run-generic-calc-btn">Run Selected Calculator</button>
+          </div>
+
+          <div id="calc-dynamic-form" class="grid" style="margin-top:12px"></div>
+
+          <details style="margin-top:10px">
+            <summary style="cursor:pointer; font-size:0.85rem; color:var(--muted); font-weight:600">Advanced: Inspect / Edit Typed Unit Payload (JSON)</summary>
+            <textarea id="calc-json-input" rows="4" style="margin-top:6px; font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:0.84rem"></textarea>
+          </details>
+
+          <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border-subtle); display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+            <span style="font-size:0.84rem; font-weight:600; color:var(--muted)">Reference Databases:</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="load-crops-ref-btn">🌱 Portugal Crop Calendar</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="load-ipm-ref-btn">🍄 Crop Diseases &amp; DIY IPM</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="load-refrig-ref-btn">❄️ NIST Refrigerant P-T Table</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="load-fasteners-ref-btn">🔩 ISO 898-1 Fastener Torque</button>
           </div>
         </div>
-        <pre id="calc-output" class="output" style="margin-top:16px">Select a calculator and press calculate to inspect deterministic outputs, equations, and warnings.</pre>
+
+        <div id="calc-output" class="structured-output" style="margin-top:16px" aria-live="polite">
+          Select any calculator above and press calculate to inspect deterministic engineering outputs, safety classifications, equations, and warnings.
+        </div>
       </section>
 
       <!-- 6. OFFLINE MAPS -->
       <section id="sec-maps" class="section" aria-labelledby="h-maps">
-        <h1 id="h-maps">Offline Navigation &amp; Portugal WGS84 Waypoints</h1>
+        <h1 id="h-maps">Offline Navigation, Route Estimator &amp; Portugal WGS84 Waypoints</h1>
         <div id="map-vintage-banner" class="contact-banner" style="background:var(--amber-soft); border-color:var(--amber-bg)"></div>
         <div class="grid">
           <div class="card">
-            <h2>Local Offline Waypoint Plot (Zero Map CDN)</h2>
-            <svg id="offline-map-svg" viewBox="0 0 400 440" width="100%" style="background:#eef5f9;border-radius:10px;border:1px solid var(--border)"></svg>
-            <div style="margin-top:10px; display:flex; gap:8px">
-              <a class="btn btn-secondary" href="/api/maps/gpx" download="aegis_waypoints.gpx">Export GPX 1.1</a>
+            <h2>Portugal Offline WGS84 Vector Plot (Zero External Map Tiles)</h2>
+            <svg id="offline-map-svg" viewBox="0 0 400 460" width="100%" style="border-radius:10px;border:1px solid var(--border)"></svg>
+            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+              <a class="btn btn-secondary btn-sm" href="/api/maps/gpx" download="aegis_waypoints.gpx">⬇ Export GPX 1.1</a>
+              <label for="gpx-import-input" class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer">⬆ Import GPX File</label>
+              <input type="file" id="gpx-import-input" accept=".gpx,.xml" style="display:none" />
+              <span id="gpx-import-msg" style="font-size:0.83rem; color:var(--muted)"></span>
+            </div>
+
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-subtle)">
+              <h3>Point-to-Point Geodesic Distance, Bearing &amp; Naismith March Time</h3>
+              <div class="grid" style="margin-top:6px; grid-template-columns:1fr 1fr">
+                <div><label for="route-origin-sel" style="margin-top:0">Origin Waypoint</label><select id="route-origin-sel"></select></div>
+                <div><label for="route-dest-sel" style="margin-top:0">Destination Waypoint</label><select id="route-dest-sel"></select></div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="calc-route-btn" style="margin-top:8px">Plot Bearing &amp; Estimate Travel Time</button>
+              <div id="route-output" style="margin-top:8px"></div>
             </div>
           </div>
+
           <div class="card">
-            <h2>Add Offline Waypoint (WGS84)</h2>
-            <label for="wp-name">Name</label><input id="wp-name" placeholder="Spring Water Source" />
+            <h2>Add &amp; Manage Offline Waypoints (WGS84 / UTM)</h2>
+            <label for="wp-name" style="margin-top:0">Waypoint Label</label>
+            <input id="wp-name" placeholder="e.g., Gravity Spring Water Source" />
             <label for="wp-cat">Category</label>
             <select id="wp-cat">
-              <option value="water">Water Source</option>
-              <option value="shelter">Shelter</option>
-              <option value="medical">Medical</option>
-              <option value="rally_point">Rally Point</option>
-              <option value="hazard">Known Hazard</option>
+              <option value="water">💧 Water Source</option>
+              <option value="shelter">🏠 Safe Shelter</option>
+              <option value="medical">⚕️ Medical / Hospital</option>
+              <option value="rally_point">📍 Family Rally Point</option>
+              <option value="hazard">⚠️ Known Hazard</option>
             </select>
-            <label for="wp-lat">Latitude (WGS84)</label><input id="wp-lat" type="number" step="0.0001" value="39.5000" />
-            <label for="wp-lon">Longitude (WGS84)</label><input id="wp-lon" type="number" step="0.0001" value="-8.8000" />
-            <button type="button" class="btn" id="add-wp-btn" style="margin-top:12px">Save Waypoint</button>
+            <div class="grid" style="margin-top:0; grid-template-columns:1fr 1fr">
+              <div><label for="wp-lat">Latitude (WGS84)</label><input id="wp-lat" type="number" step="0.0001" value="39.5000" /></div>
+              <div><label for="wp-lon">Longitude (WGS84)</label><input id="wp-lon" type="number" step="0.0001" value="-8.8000" /></div>
+            </div>
+            <button type="button" class="btn" id="add-wp-btn" style="margin-top:12px; width:100%">Save Offline Waypoint</button>
             <div id="wp-list" style="margin-top:14px"></div>
           </div>
         </div>
@@ -298,20 +460,25 @@
 
       <!-- 7. SURVIVAL INVENTORY -->
       <section id="sec-inventory" class="section" aria-labelledby="h-inv">
-        <h1 id="h-inv">Household Survival Inventory &amp; Reserve Forecasts</h1>
+        <h1 id="h-inv">Household Survival Inventory &amp; Autonomy Runway</h1>
+        <p class="section-subtitle">Track water, food, fuel, batteries, tools, and expiration dates with automatic days-remaining burn-rate forecasts.</p>
+
+        <div id="inv-kpi-summary" class="grid-kpi" style="margin-bottom:14px"></div>
+
         <div class="card">
+          <h2 style="margin-bottom:6px">Log or Update Household Reserve Item</h2>
           <div class="grid" style="margin-top:0">
             <div><label for="inv-name">Item Name</label><input id="inv-name" placeholder="Potable Water Jerrycan" /></div>
             <div>
               <label for="inv-cat">Category</label>
               <select id="inv-cat">
-                <option value="water">Water</option>
-                <option value="food">Food</option>
-                <option value="fuel">Fuel</option>
-                <option value="battery">Battery</option>
-                <option value="tool">Tool</option>
-                <option value="ppe">PPE</option>
-                <option value="medication">Medication</option>
+                <option value="water">💧 Water</option>
+                <option value="food">🥫 Food</option>
+                <option value="fuel">⛽ Fuel</option>
+                <option value="battery">🔋 Battery / Energy</option>
+                <option value="tool">🔧 Tool / Spare</option>
+                <option value="ppe">🥽 PPE / Safety</option>
+                <option value="medication">💊 Medication</option>
               </select>
             </div>
             <div><label for="inv-qty">Quantity</label><input id="inv-qty" type="number" step="0.1" value="60" /></div>
@@ -327,28 +494,63 @@
       <!-- 8. EQUIPMENT SUBSTITUTION GATE (LAW 4) -->
       <section id="sec-equipment" class="section" aria-labelledby="h-equip">
         <h1 id="h-equip">Equipment &amp; Technical Substitution Verifier (Law 4)</h1>
+        <p class="section-subtitle">Never assume parts, semiconductors, refrigerants, or battery chemistries are interchangeable without constraint verification.</p>
         <div class="card">
-          <p>Verify semiconductor pinout/gate-drive or refrigerant compatibility before substituting parts.</p>
-          <button type="button" class="btn" id="test-igbt-pinout-btn">Check TO-247 IGBT Pinout Mismatch (G-C-E vs C-G-E)</button>
-          <button type="button" class="btn btn-secondary" id="test-refrig-btn" style="margin-left:8px">Check R134a → R600a Substitution</button>
-          <pre id="equip-sub-out" class="output" style="margin-top:12px">Run a compatibility check to inspect Law 4 verification constraints.</pre>
+          <h2>1-Click Safety Benchmark Checks</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="btn" id="test-igbt-pinout-btn">Verify TO-247 IGBT Pinout Mismatch (G-C-E vs C-G-E)</button>
+            <button type="button" class="btn btn-secondary" id="test-refrig-btn">Verify R134a → R600a Flammable Refrigerant Swap</button>
+          </div>
+
+          <div style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-subtle)">
+            <h3>Custom Component / Material Compatibility Audit</h3>
+            <div class="grid" style="margin-top:4px">
+              <div>
+                <label for="sub-cat">Component Category</label>
+                <select id="sub-cat">
+                  <option value="SEMICONDUCTOR">Semiconductor (IGBT / MOSFET)</option>
+                  <option value="REFRIGERANT">Refrigerant &amp; Compressor Oil</option>
+                  <option value="BATTERY">Battery Chemistry &amp; Voltage</option>
+                </select>
+              </div>
+              <div><label for="sub-orig">Original OEM Part / Spec</label><input id="sub-orig" value="IRFP460 (TO-247 G-D-S 500V 20A)" /></div>
+              <div><label for="sub-cand">Candidate Replacement</label><input id="sub-cand" value="IRFP460A (TO-247 G-D-S 500V 20A)" /></div>
+            </div>
+            <div class="grid" style="margin-top:4px" id="sub-spec-fields">
+              <div><label for="sub-pin-orig">Original Pinout / Lubricant / Chemistry</label><input id="sub-pin-orig" value="G-D-S" /></div>
+              <div><label for="sub-pin-cand">Candidate Pinout / Lubricant / Chemistry</label><input id="sub-pin-cand" value="G-D-S" /></div>
+              <div><label for="sub-v-cand">Candidate Max Voltage (V, Semiconductors)</label><input id="sub-v-cand" type="number" value="500" /></div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="run-custom-sub-btn" style="margin-top:10px">Run Law 4 Compatibility Check</button>
+          </div>
+
+          <div id="equip-sub-out" class="structured-output" style="margin-top:14px">Run a compatibility check above to inspect Law 4 safety constraints.</div>
         </div>
       </section>
 
       <!-- 9. PLANS, COMMS & COMMUNITY RECOVERY -->
       <section id="sec-plans" class="section" aria-labelledby="h-plans">
-        <h1 id="h-plans">Emergency Plans, Portugal ANACOM PMR446 &amp; Community Recovery (D24)</h1>
+        <h1 id="h-plans">Emergency Radio (Portugal ANACOM PMR446 / LoRa) &amp; Community Recovery</h1>
         <div class="card">
-          <h2>ANACOM Portugal PMR446 License-Exempt Channels (Max 0.5 W ERP)</h2>
+          <h2>ANACOM Portugal PMR446 License-Exempt Channels (Max 0.5 W ERP, Fixed Antenna)</h2>
           <div id="pmr446-table"></div>
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border-subtle); display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end">
+            <div style="flex:1 1 200px">
+              <label for="freq-check-input" style="margin-top:0">Verify Portugal ANACOM Frequency Authorization (MHz)</label>
+              <input id="freq-check-input" type="number" step="0.00025" value="446.08125" />
+            </div>
+            <button type="button" class="btn btn-secondary" id="freq-check-btn">Check Frequency Legality</button>
+          </div>
+          <div id="freq-check-out" style="margin-top:8px"></div>
         </div>
+
         <div class="card" style="margin-top:16px">
-          <h2>ANEPC Aldeia Segura — Consent-Gated Community Check-In &amp; Power Priorities</h2>
+          <h2>ANEPC Aldeia Segura — Consent-Gated Community Check-In &amp; Power Triage (D24)</h2>
           <div id="community-tiers" class="grid"></div>
           <div class="grid" style="margin-top:12px">
-            <div><label for="comm-name">Resident Display Name</label><input id="comm-name" placeholder="Neighbor / Household" /></div>
+            <div><label for="comm-name">Resident / Household Name</label><input id="comm-name" placeholder="e.g., Dona Maria (Casa 4)" /></div>
             <div>
-              <label for="comm-status">Status</label>
+              <label for="comm-status">Welfare Status</label>
               <select id="comm-status">
                 <option value="SAFE">SAFE</option>
                 <option value="NEEDS_ASSISTANCE">NEEDS ASSISTANCE</option>
@@ -356,12 +558,12 @@
                 <option value="UNKNOWN">UNKNOWN</option>
               </select>
             </div>
-            <div><label for="comm-ch">PMR446 Channel (1-16)</label><input id="comm-ch" type="number" min="1" max="16" value="7" /></div>
+            <div><label for="comm-ch">PMR446 Standby Channel (1–16)</label><input id="comm-ch" type="number" min="1" max="16" value="7" /></div>
           </div>
           <div style="margin-top:10px; display:flex; gap:16px; flex-wrap:wrap">
-            <label><input type="checkbox" id="comm-consent" style="width:auto;margin-right:6px" /> Explicit resident consent recorded (Mandatory — Domain 24)</label>
-            <label><input type="checkbox" id="comm-medpower" style="width:auto;margin-right:6px" /> Tier-1 medical power dependency (O2 / insulin cooler)</label>
-            <label><input type="checkbox" id="comm-evac" style="width:auto;margin-right:6px" /> Needs evacuation mobility assistance</label>
+            <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="comm-consent" style="width:auto" /> Explicit resident consent recorded (Mandatory — Domain 24)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="comm-medpower" style="width:auto" /> Tier-1 medical power dependency (O2 / insulin cooler)</label>
+            <label style="display:inline-flex;align-items:center;gap:6px"><input type="checkbox" id="comm-evac" style="width:auto" /> Needs evacuation mobility assistance</label>
           </div>
           <button type="button" class="btn" id="comm-add-btn" style="margin-top:12px">Register Consent-Gated Check-In</button>
           <div id="comm-msg" style="margin-top:8px; font-weight:600"></div>
@@ -371,95 +573,130 @@
 
       <!-- 10. SYSTEM HEALTH -->
       <section id="sec-health" class="section" aria-labelledby="h-health">
-        <h1 id="h-health">System Health, Unified Memory &amp; Ed25519 Integrity</h1>
-        <div class="card">
-          <button type="button" class="btn btn-secondary" id="refresh-health-btn">Refresh Telemetry</button>
-          <pre id="health-json" class="output" style="margin-top:12px">Loading...</pre>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+          <div>
+            <h1 id="h-health">System Health, Unified Memory &amp; Ed25519 Cryptographic Integrity</h1>
+            <p class="section-subtitle">Real-time hardware footprint, air-gap socket guard status, and SHA-256 + Ed25519 signature verification across all 13 knowledge packs.</p>
+          </div>
+          <button type="button" class="btn btn-secondary" id="refresh-health-btn">↻ Refresh Telemetry</button>
         </div>
+
+        <div id="health-visual-dashboard" style="margin-top:10px"></div>
+
+        <details style="margin-top:14px">
+          <summary style="cursor:pointer; font-weight:600; font-size:0.9rem">Inspect Raw Diagnostic Telemetry JSON</summary>
+          <pre id="health-json" class="output" style="margin-top:8px">Loading...</pre>
+        </details>
       </section>
 
-      <!-- 11. CLINICAL SPINE, KIWIX 6-CAT CATALOG, FIELD JOURNAL, LEARNING & CYBER TOOLS -->
+      <!-- 11. FIELD MANUALS, CLINICAL SPINE, KIWIX 45-ZIM CATALOG, FIELD JOURNAL, LEARNING & CYBER TOOLS -->
       <section id="sec-workbench" class="section" aria-labelledby="h-workbench">
-        <h1 id="h-workbench">Clinical &amp; Drug Reference, Field Journal, Offline Courses &amp; Cyber Tools</h1>
+        <h1 id="h-workbench">Engineering Field Manuals, Austere Clinical Reference, Courses &amp; Cyber Vault</h1>
+        <div class="chip-bar" id="wb-subnav" role="tablist" aria-label="Workbench Modules">
+          <button type="button" class="chip-btn active" data-wbpanel="all">Show All Modules</button>
+          <button type="button" class="chip-btn" data-wbpanel="wb-manuals">📘 36 Engineering Field Manuals</button>
+          <button type="button" class="chip-btn" data-wbpanel="wb-clinical">⚕️ Clinical &amp; Drug Comparator</button>
+          <button type="button" class="chip-btn" data-wbpanel="wb-courses">🎓 Courses, 45-ZIM Kiwix &amp; LoRa</button>
+          <button type="button" class="chip-btn" data-wbpanel="wb-journal">📓 Offline Field Journal</button>
+          <button type="button" class="chip-btn" data-wbpanel="wb-cyber">🔐 Cyber &amp; AES-256 Vault</button>
+        </div>
 
-        <div class="card">
+        <div class="card wb-panel" id="wb-manuals">
           <h2>36-Guide Engineering, Trades, Welding, Mechanics, House Protection &amp; Primary Literature Reader</h2>
-          <p>Each dossier combines step-by-step procedures, quantitative engineering specification tables, Portugal/EU metric &amp; legal adaptations, Law 9 tool fallbacks, and verbatim chapters from published primary textbooks (FM 5-426, FM 5-428, TM 9-237, TC 9-524, TM 9-2700, TM 5-810-5, EN 5111/5112, FEMA P-737, FM 21-76, USDA, WHO, FAO).</p>
+          <p class="section-subtitle">Each dossier pairs field-ready SOPs, quantitative engineering specification tables, Portugal/EU metric &amp; code adaptations, Law 9 tool fallbacks, and 6 verbatim primary-textbook chapters.</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
             <select id="fm-pillar-select" style="width:auto" aria-label="Filter Trade Pillar">
               <option value="">All 10 Practical Pillars (36 Field Manuals)</option>
-              <option value="construction_masonry_carpentry">Construction, Concrete, Lime Mortar &amp; Carpentry</option>
-              <option value="house_protection_hardening">House Protection (Wildfire, Flood, Seismic, CPTED)</option>
-              <option value="plumbing_wells_sanitation">Plumbing, Burst Pipes, Wells &amp; Sanitation</option>
-              <option value="welding_brazing_metalworking">Welding (SMAW/FCAW/MIG/TIG/Brazing) &amp; Metalworking</option>
-              <option value="mechanics_engines_motors">Mechanics (4-Stroke, Diesel, 2-Stroke, Brakes, Motors)</option>
-              <option value="subsistence_wildlife_fishing">Subsistence Tracking, Fishing, Field Dressing &amp; Zoonosis</option>
-              <option value="heating_firewood_stoves">Firewood, Rocket Stoves &amp; Zero-Power Thermal</option>
-              <option value="gear_textiles_cordage">Boots, Heavy Canvas, Waterproofing &amp; Knots</option>
-              <option value="austere_splinting_dental_hygiene">Austere Splinting (PMS), Lost-Filling Dental &amp; Hygiene</option>
-              <option value="forge_tempering_adhesives">Tool-Steel Forge Tempering &amp; Fuel-Safe Sealants</option>
+              <option value="construction_masonry_carpentry">1. Construction, Concrete, Lime Mortar &amp; Carpentry</option>
+              <option value="house_protection_hardening">2. House Protection (Wildfire, Flood, Seismic, CPTED)</option>
+              <option value="plumbing_wells_sanitation">3. Plumbing, Burst Pipes, Wells &amp; Sanitation</option>
+              <option value="welding_brazing_metalworking">4. Welding (SMAW/FCAW/MIG/TIG/Brazing) &amp; Metalworking</option>
+              <option value="mechanics_engines_motors">5. Mechanics (4-Stroke, Diesel, 2-Stroke, Brakes, Motors)</option>
+              <option value="subsistence_wildlife_fishing">6. Subsistence Tracking, Fishing, Field Dressing &amp; Zoonosis</option>
+              <option value="heating_firewood_stoves">7. Firewood, Rocket Stoves &amp; Zero-Power Thermal</option>
+              <option value="gear_textiles_cordage">8. Boots, Heavy Canvas, Waterproofing &amp; Knots</option>
+              <option value="austere_splinting_dental_hygiene">9. Austere Splinting (PMS), Lost-Filling Dental &amp; Hygiene</option>
+              <option value="forge_tempering_adhesives">10. Tool-Steel Forge Tempering &amp; Fuel-Safe Sealants</option>
             </select>
-            <input id="fm-search-q" placeholder="Search welding, diesel, mortar, sandbag, trichinella..." style="flex:1" />
-            <button type="button" class="btn" id="fm-search-btn">Search Field Manuals</button>
+            <input id="fm-search-q" placeholder="Search welding, diesel, mortar, sandbag, trichinella, tap drill..." style="flex:1" />
+            <button type="button" class="btn" id="fm-search-btn">Filter Manuals</button>
           </div>
-          <div id="fm-output" style="margin-top:12px">Browse step-by-step trade, repair, house hardening, and subsistence field guides.</div>
           <div id="fm-detail-reader" style="margin-top:14px; display:none"></div>
+          <div id="fm-output" style="margin-top:12px">Browse step-by-step trade, repair, house hardening, and subsistence field guides.</div>
         </div>
 
-        <div class="card" style="margin-top:16px">
+        <div class="card wb-panel" id="wb-clinical" style="margin-top:16px">
           <h2>Clinical Condition Spine &amp; Side-by-Side Drug Safety Comparator (Domains 07–08)</h2>
-          <p>Recognized non-drug first aid, 112 / SNS 24 red flags, and WHO EML / INFARMED monographs (autonomous non-clinician dosing blocked).</p>
+          <p class="section-subtitle">WHO/ICRC Basic Emergency Care first aid, 112 / SNS 24 red flags, and WHO 23rd EML / INFARMED monographs (autonomous non-clinician dosing disabled).</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
             <select id="clin-cond-select" style="flex:1" aria-label="Select Clinical Condition"></select>
             <button type="button" class="btn" id="clin-cond-btn">Inspect Condition &amp; First Aid</button>
             <button type="button" class="btn btn-secondary" id="clin-compare-btn">Compare Paracetamol vs Ibuprofen vs Aspirin</button>
           </div>
-          <pre id="clin-output" class="output" style="margin-top:10px">Select a condition or run a side-by-side medication comparison.</pre>
+          <div id="clin-output" class="structured-output" style="margin-top:12px">Select a clinical condition or run a side-by-side medication safety comparison.</div>
         </div>
 
-        <div class="card" style="margin-top:16px">
-          <h2>Markdown Field Journal (Offline Notes &amp; Export)</h2>
-          <div class="grid">
-            <div><label for="jrn-title">Note Title</label><input id="jrn-title" placeholder="e.g., Well Chlorination &amp; Solar Check" /></div>
-            <div><label for="jrn-tags">Tags (comma-separated)</label><input id="jrn-tags" placeholder="water, solar, garden" /></div>
+        <div class="card wb-panel" id="wb-courses" style="margin-top:16px">
+          <h2>Interactive Survival Courses, 45-ZIM Kiwix Catalog &amp; EU868 Meshtastic Profiles</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <button type="button" class="btn" id="load-tracks-btn">🎓 Interactive Survival Courses &amp; Quizzes (6)</button>
+            <button type="button" class="btn btn-secondary" id="load-kiwix-cat-btn">📚 6-Category × 3-Tier Kiwix ZIM Catalog (45)</button>
+            <button type="button" class="btn btn-secondary" id="load-meshtastic-btn">📡 EU868 ANACOM Meshtastic &amp; LoRa Profiles</button>
           </div>
-          <label for="jrn-body" style="margin-top:8px">Markdown Observation / Log</label>
-          <textarea id="jrn-body" rows="3" placeholder="Record measurements, crop rotation notes, or radio check-in logs..."></textarea>
+          <div id="tracks-kiwix-out" class="structured-output" style="margin-top:12px">Choose an interactive module above to study self-paced tracks, audit offline ZIM bundles, or view LoRa radio templates.</div>
+        </div>
+
+        <div class="card wb-panel" id="wb-journal" style="margin-top:16px">
+          <h2>Markdown Field Journal (Offline Notes &amp; Export)</h2>
+          <div class="grid" style="margin-top:0">
+            <div><label for="jrn-title" style="margin-top:0">Entry Title</label><input id="jrn-title" placeholder="e.g., Well Shock-Chlorination &amp; Battery Check" /></div>
+            <div><label for="jrn-tags" style="margin-top:0">Tags (comma-separated)</label><input id="jrn-tags" placeholder="water, solar, garden" /></div>
+          </div>
+          <label for="jrn-body" style="margin-top:8px">Observation / Measurement Log</label>
+          <textarea id="jrn-body" rows="3" placeholder="Record measurements, repair timestamps, crop observations, or radio sitreps..."></textarea>
           <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap">
-            <button type="button" class="btn" id="jrn-save-btn">Save Journal Note</button>
-            <a class="btn btn-secondary" href="/api/journal/export.md" target="_blank" rel="noopener">Export All (.md)</a>
+            <button type="button" class="btn" id="jrn-save-btn">Save Journal Entry</button>
+            <a class="btn btn-secondary" href="/api/journal/export.md" target="_blank" rel="noopener">⬇ Export Journal (.md)</a>
           </div>
           <div id="jrn-list" style="margin-top:12px"></div>
         </div>
 
-        <div class="card" style="margin-top:16px">
-          <h2>Offline Self-Paced Survival Learning Tracks &amp; Curated 45-ZIM Kiwix Catalog</h2>
-          <div style="display:flex; gap:10px; flex-wrap:wrap">
-            <button type="button" class="btn btn-secondary" id="load-tracks-btn">View 6 Survival Learning Tracks</button>
-            <button type="button" class="btn btn-secondary" id="load-kiwix-cat-btn">View 6-Category x 3-Tier Kiwix Catalog</button>
-            <button type="button" class="btn btn-secondary" id="load-meshtastic-btn">View EU868 Meshtastic &amp; LoRa Profiles</button>
-          </div>
-          <pre id="tracks-kiwix-out" class="output" style="margin-top:10px">Click above to inspect offline courses, 45 curated Kiwix archives, or EU868 LoRa profiles.</pre>
-        </div>
+        <div class="card wb-panel" id="wb-cyber" style="margin-top:16px">
+          <h2>Air-Gapped Cyber, Hashing, AES-256-GCM Text Vault &amp; IPv4 Subnet Workbench (Domain 23)</h2>
+          <div class="grid" style="margin-top:0">
+            <div>
+              <h3>Cryptographic Digest &amp; Encoding</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap">
+                <select id="cyber-op" style="width:auto" aria-label="Cyber Operation">
+                  <option value="sha256">SHA-256 Digest</option>
+                  <option value="sha512">SHA-512 Digest</option>
+                  <option value="blake2b">BLAKE2b-256 Digest</option>
+                  <option value="base64_encode">Base64 Encode</option>
+                  <option value="base64_decode">Base64 Decode</option>
+                  <option value="hex_encode">Hex Encode</option>
+                  <option value="hex_decode">Hex Decode</option>
+                  <option value="gzip_base64_compress">Gzip + Base64 Compress</option>
+                  <option value="gzip_base64_decompress">Gzip + Base64 Decompress</option>
+                </select>
+                <input id="cyber-input" placeholder="Text or checksum payload..." style="flex:1" />
+                <button type="button" class="btn" id="cyber-run-btn">Transform</button>
+              </div>
+            </div>
 
-        <div class="card" style="margin-top:16px">
-          <h2>Air-Gapped Cyber, Hashing, AES-256-GCM &amp; Subnet Workbench (Domain 23)</h2>
-          <div style="display:flex; gap:8px; flex-wrap:wrap">
-            <select id="cyber-op" style="width:auto" aria-label="Cyber Operation">
-              <option value="sha256">SHA-256 Digest</option>
-              <option value="sha512">SHA-512 Digest</option>
-              <option value="blake2b">BLAKE2b-256 Digest</option>
-              <option value="base64_encode">Base64 Encode</option>
-              <option value="base64_decode">Base64 Decode</option>
-              <option value="hex_encode">Hex Encode</option>
-              <option value="hex_decode">Hex Decode</option>
-              <option value="gzip_base64_compress">Gzip + Base64 Compress</option>
-              <option value="gzip_base64_decompress">Gzip + Base64 Decompress</option>
-            </select>
-            <input id="cyber-input" placeholder="Text or payload to hash / encode..." style="flex:1" />
-            <button type="button" class="btn" id="cyber-run-btn">Run Transform</button>
+            <div>
+              <h3>PBKDF2 (600k) + AES-256-GCM Offline Vault &amp; CIDR Subnet</h3>
+              <div style="display:flex; gap:8px; flex-wrap:wrap">
+                <input id="aes-passphrase" type="password" placeholder="Vault Passphrase (>=8 chars)" style="flex:1" />
+                <button type="button" class="btn btn-secondary btn-sm" id="aes-encrypt-btn">🔒 Encrypt Input</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="aes-decrypt-btn">🔓 Decrypt Envelope</button>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px">
+                <input id="subnet-cidr" value="192.168.10.0/24" placeholder="CIDR e.g. 10.42.0.0/24" style="flex:1" />
+                <button type="button" class="btn btn-secondary btn-sm" id="subnet-run-btn">Calculate Offline LAN Subnet</button>
+              </div>
+            </div>
           </div>
-          <pre id="cyber-out" class="output" style="margin-top:10px">Zero-network cryptographic &amp; encoding output.</pre>
+          <div id="cyber-out" class="structured-output" style="margin-top:12px">Zero-network cryptographic, AES-256-GCM vault, and LAN subnet output.</div>
         </div>
       </section>
     </main>
