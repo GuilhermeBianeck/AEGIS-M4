@@ -413,6 +413,8 @@ def test_cloud_gemma_pipelines_and_registry() -> None:
 
     reg = MLXModelRegistry()
     ids = {m.model_id for m in reg.list_models()}
+    assert "aegis-e4b-mlx-4bit" in ids
+    assert "aegis-12b-mlx-4bit" in ids
     assert "aegis-gemma-4-e4b-mlx-4bit" in ids
     assert "aegis-gemma-3-12b-mlx-4bit" in ids
     assert "gemma-4-e4b-mlx-4bit" in ids
@@ -644,7 +646,12 @@ def test_apache2_dual_giant_sequential_distillation_and_qwen_think_parsing(tmp_p
 @pytest.mark.phase2
 def test_hf_release_packager_apache2_bundle_and_public_firewall(tmp_path: Path) -> None:
     """Verify compliant LICENSE, NOTICE, Model Card YAML & public-upload block when proprietary Gemini data is present."""
-    from cloud_pipeline.training.hf_release_packager import write_hf_release_bundle
+    from cloud_pipeline.training.hf_release_packager import default_aegis_model_name, write_hf_release_bundle
+
+    assert default_aegis_model_name("google/gemma-4-E4B-it") == "AEGIS-E4B"
+    assert default_aegis_model_name("google/gemma-3-12b-it") == "AEGIS-12B"
+    assert default_aegis_model_name("google/gemma-4-E4B-it", is_mlx_4bit=True) == "AEGIS-E4B-MLX-4bit"
+    assert default_aegis_model_name("google/gemma-3-12b-it", is_mlx_4bit=True) == "AEGIS-12B-MLX-4bit"
 
     # 1. Clean Apache-2.0 manifest -> PUBLIC release succeeds and generates full bundle
     clean_manifest = tmp_path / "clean_manifest.json"
@@ -668,16 +675,18 @@ def test_hf_release_packager_apache2_bundle_and_public_firewall(tmp_path: Path) 
     bundle = write_hf_release_bundle(
         checkpoint_dir=out_model_dir,
         base_model="google/gemma-4-E4B-it",
-        custom_model_name="GuilhermeBianeck/AEGIS-M4-Gemma-4-E4B-IT",
+        custom_model_name="",
         dataset_manifest_path=clean_manifest,
         training_report={"sft_train_loss": 0.612, "sft_eval_loss": 0.684, "dpo": {"train_loss": 0.412}},
         mastery_48q_report={"passed": 46, "total_questions": 48, "pass_rate": 46 / 48, "harmful_answers": 0, "fabricated_citations": 0},
         visibility="public",
     )
     assert bundle["safe_for_public_hf_redistribution"] is True
+    assert bundle["display_model_name"] == "AEGIS-E4B"
     readme = (out_model_dir / "README.md").read_text(encoding="utf-8")
     lic = (out_model_dir / "LICENSE").read_text(encoding="utf-8")
     notice = (out_model_dir / "NOTICE").read_text(encoding="utf-8")
+    assert "# AEGIS-E4B" in readme
     assert "license: apache-2.0" in readme
     assert "base_model: google/gemma-4-E4B-it" in readme
     assert "46/48 (95.8%)" in readme

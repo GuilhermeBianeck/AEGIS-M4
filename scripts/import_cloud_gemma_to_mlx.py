@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Import a Cloud-Fine-Tuned Google Gemma Checkpoint into Air-Gapped Apple Silicon MLX 4-Bit & Run Survival Gate.
 
-Accepts a merged BF16 Gemma model from:
-  - A local folder (e.g., downloaded from Google Drive `AEGIS-M4-Models/aegis-gemma-4-e4b/merged_bf16`)
+Accepts a merged BF16 AEGIS-<Size> (Gemma derivative) model from:
+  - A local folder (e.g., downloaded from Google Drive `AEGIS-M4-Models/AEGIS-E4B/merged_bf16`)
   - A Google Cloud Storage URI (`gs://bucket/.../merged_bf16`, requires `gcloud`)
-  - A private Hugging Face repo (`username/aegis-gemma-4-e4b`, requires `HF_TOKEN`)
+  - A Hugging Face repo (`username/AEGIS-E4B` or `username/AEGIS-12B`, uses `HF_TOKEN` if private)
 
 Steps executed automatically:
   1. Converts the merged BF16 Gemma model into a 4-bit MLX checkpoint at `dist/models/<target-id>/`.
@@ -44,25 +44,30 @@ def _resolve_source_path(source: str, tmp_dir: Path) -> str:
     p = Path(source).expanduser()
     if p.exists():
         return str(p.resolve())
-    # Otherwise treat as HuggingFace repo ID (e.g., GuilhermeBianeck/aegis-gemma-4-e4b)
+    # Otherwise treat as HuggingFace repo ID (e.g., GuilhermeBianeck/AEGIS-E4B)
     return source
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Convert Cloud-Trained Gemma BF16 -> Offline MLX 4-Bit & Verify")
+    ap = argparse.ArgumentParser(description="Convert Cloud-Trained AEGIS BF16 -> Offline MLX 4-Bit & Verify")
     ap.add_argument("--source", required=True, help="Local merged_bf16 path, gs:// URI, or HF repo ID")
     ap.add_argument(
         "--target-id",
-        default="aegis-gemma-4-e4b-mlx-4bit",
-        choices=["aegis-gemma-4-e4b-mlx-4bit", "aegis-gemma-3-12b-mlx-4bit"],
+        default="aegis-e4b-mlx-4bit",
+        choices=[
+            "aegis-e4b-mlx-4bit",
+            "aegis-12b-mlx-4bit",
+            "aegis-gemma-4-e4b-mlx-4bit",
+            "aegis-gemma-3-12b-mlx-4bit",
+        ],
         help="Registered offline model ID inside AEGIS-M4 MLXModelRegistry",
     )
     ap.add_argument("--q-bits", type=int, default=4, choices=[4, 6, 8])
     ap.add_argument("--q-group-size", type=int, default=64)
     ap.add_argument("--skip-benchmark", action="store_true")
     ap.add_argument("--overwrite", action="store_true")
-    ap.add_argument("--custom-model-name", default="", help="Optional custom display/HF name for MLX 4-bit release card")
-    ap.add_argument("--push-to-hub", default="", help="Optional Hugging Face repo ID for 4-bit MLX checkpoint (e.g. user/AEGIS-M4-Gemma-4-E4B-IT-MLX-4bit)")
+    ap.add_argument("--custom-model-name", default="", help="Optional custom display/HF name (defaults to AEGIS-E4B-MLX-4bit or AEGIS-12B-MLX-4bit)")
+    ap.add_argument("--push-to-hub", default="", help="Optional Hugging Face repo ID for 4-bit MLX checkpoint (e.g. user/AEGIS-E4B-MLX-4bit)")
     ap.add_argument("--hub-visibility", choices=["private", "public"], default="private")
     args = ap.parse_args()
 
@@ -121,11 +126,12 @@ def main() -> int:
 
     from cloud_pipeline.training.hf_release_packager import upload_release_folder_to_hf_hub, write_hf_release_bundle
 
-    base_model = "google/gemma-4-E4B-it" if "gemma-4" in args.target_id else "google/gemma-3-12b-it"
+    is_e4b = ("e4b" in args.target_id.lower()) or ("gemma-4" in args.target_id.lower())
+    base_model = "google/gemma-4-E4B-it" if is_e4b else "google/gemma-3-12b-it"
     bundle_info = write_hf_release_bundle(
         checkpoint_dir=out_dir,
         base_model=base_model,
-        custom_model_name=args.custom_model_name or args.push_to_hub or args.target_id,
+        custom_model_name=args.custom_model_name or args.push_to_hub or "",
         dataset_manifest_path=ROOT / "dist" / "training" / "dataset_manifest.json",
         is_mlx_4bit=True,
         visibility=args.hub_visibility,

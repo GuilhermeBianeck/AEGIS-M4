@@ -49,40 +49,64 @@ def _resolve_local_hf_snapshot(hf_repo_id: str) -> Path | None:
     return candidates[0] if candidates else None
 
 
-def _resolve_local_dist_model(model_dir_name: str) -> Path | None:
+def _resolve_local_dist_model(*model_dir_names: str) -> Path | None:
     """Resolve a locally imported cloud-fine-tuned MLX model under dist/models/<name> (ZERO network)."""
-    dist_models = Path(__file__).resolve().parent.parent.parent / "dist" / "models" / model_dir_name
-    if dist_models.is_dir() and (dist_models / "config.json").exists():
-        return dist_models
+    base_dist = Path(__file__).resolve().parent.parent.parent / "dist" / "models"
+    for name in model_dir_names:
+        candidate = base_dist / name
+        if candidate.is_dir() and (candidate / "config.json").exists():
+            return candidate
     return None
 
 
 class MLXModelRegistry:
-    """Local-only model registry supporting Cloud-Fine-Tuned Gemma 4 / Gemma 3 + verified cached MLX 4-bit checkpoints."""
+    """Local-only model registry supporting Cloud-Fine-Tuned AEGIS-<Size> (Gemma 4 / Gemma 3) + cached MLX 4-bit checkpoints."""
 
     def __init__(self) -> None:
         self._specs: list[ModelSpec] = [
             ModelSpec(
-                model_id="aegis-gemma-3-12b-mlx-4bit",
-                hf_repo_id="local/aegis-gemma-3-12b-it-4bit",
+                model_id="aegis-12b-mlx-4bit",
+                hf_repo_id="local/AEGIS-12B-MLX-4bit",
                 profile=OperatingProfile.FULL,
                 quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
                 estimated_weights_gb=7.5,
                 max_context_tokens=24576,
                 supports_vision=True,
-                notes="AEGIS-M4 custom Gemma 3 12B fine-tuned on A100/Vertex AI & quantized to 4-bit MLX.",
-                local_snapshot_path=_resolve_local_dist_model("aegis-gemma-3-12b-mlx-4bit"),
+                notes="AEGIS-12B (Gemma 3 12B derivative) fine-tuned via SFT+DPO & quantized to 4-bit MLX.",
+                local_snapshot_path=_resolve_local_dist_model("aegis-12b-mlx-4bit", "aegis-gemma-3-12b-mlx-4bit"),
             ),
             ModelSpec(
-                model_id="aegis-gemma-4-e4b-mlx-4bit",
-                hf_repo_id="local/aegis-gemma-4-E4B-it-4bit",
+                model_id="aegis-e4b-mlx-4bit",
+                hf_repo_id="local/AEGIS-E4B-MLX-4bit",
                 profile=OperatingProfile.FULL,
                 quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
                 estimated_weights_gb=5.0,
                 max_context_tokens=24576,
                 supports_vision=True,
-                notes="AEGIS-M4 custom Gemma 4 E4B (multimodal text/vision/audio) fine-tuned on A100 & quantized to 4-bit MLX.",
-                local_snapshot_path=_resolve_local_dist_model("aegis-gemma-4-e4b-mlx-4bit"),
+                notes="AEGIS-E4B (Gemma 4 E4B multimodal derivative) fine-tuned via SFT+DPO & quantized to 4-bit MLX.",
+                local_snapshot_path=_resolve_local_dist_model("aegis-e4b-mlx-4bit", "aegis-gemma-4-e4b-mlx-4bit"),
+            ),
+            ModelSpec(
+                model_id="aegis-gemma-3-12b-mlx-4bit",
+                hf_repo_id="local/AEGIS-12B-MLX-4bit",
+                profile=OperatingProfile.FULL,
+                quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
+                estimated_weights_gb=7.5,
+                max_context_tokens=24576,
+                supports_vision=True,
+                notes="Legacy alias for AEGIS-12B (Gemma 3 12B SFT+DPO 4-bit MLX).",
+                local_snapshot_path=_resolve_local_dist_model("aegis-gemma-3-12b-mlx-4bit", "aegis-12b-mlx-4bit"),
+            ),
+            ModelSpec(
+                model_id="aegis-gemma-4-e4b-mlx-4bit",
+                hf_repo_id="local/AEGIS-E4B-MLX-4bit",
+                profile=OperatingProfile.FULL,
+                quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
+                estimated_weights_gb=5.0,
+                max_context_tokens=24576,
+                supports_vision=True,
+                notes="Legacy alias for AEGIS-E4B (Gemma 4 E4B SFT+DPO 4-bit MLX).",
+                local_snapshot_path=_resolve_local_dist_model("aegis-gemma-4-e4b-mlx-4bit", "aegis-e4b-mlx-4bit"),
             ),
             ModelSpec(
                 model_id="gemma-4-e4b-mlx-4bit",

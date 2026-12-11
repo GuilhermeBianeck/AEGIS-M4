@@ -12,9 +12,21 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+
+def default_aegis_model_name(base_model: str, *, is_mlx_4bit: bool = False) -> str:
+    """Derive clean `AEGIS-<Size>` model name (e.g. `AEGIS-E4B`, `AEGIS-12B`, `AEGIS-E4B-MLX-4bit`)."""
+    m = re.search(r"(E\d+B|\d+B(?:-A\d+B)?)", base_model, flags=re.IGNORECASE)
+    if m:
+        size_tag = m.group(1).upper()
+    else:
+        size_tag = "E4B" if "gemma-4" in base_model.lower() else "12B"
+    suffix = "-MLX-4bit" if is_mlx_4bit else ""
+    return f"AEGIS-{size_tag}{suffix}"
 
 APACHE_2_LICENSE_TEXT = """                                 Apache License
                            Version 2.0, January 2004
@@ -191,9 +203,10 @@ def write_hf_release_bundle(
             "`--teacher-backend apache2_vllm` (e.g. google/gemma-4-31B-it + Qwen/Qwen3-32B)."
         )
 
-    display_name = custom_model_name.strip() or (
-        f"AEGIS-M4-{'Gemma-4-E4B-IT' if is_gemma4 else 'Gemma-3-12B-IT'}" + ("-MLX-4bit" if is_mlx_4bit else "")
-    )
+    cleaned_custom = custom_model_name.strip()
+    if cleaned_custom.upper().startswith("AUTO"):
+        cleaned_custom = ""
+    display_name = cleaned_custom or default_aegis_model_name(base_model, is_mlx_4bit=is_mlx_4bit)
     hf_license_tag = "apache-2.0" if is_gemma4 else "gemma"
     library_name = "mlx" if is_mlx_4bit else "transformers"
     pipeline_tag = "text-generation" if is_mlx_4bit else "image-text-to-text"
@@ -207,7 +220,7 @@ def write_hf_release_bundle(
     critic_used = lic_info.get("critic_model", "deterministic_auditor_v5.1")
     now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     notice_lines = [
-        f"{display_name} — AEGIS-M4 Offline Survival & Infrastructure Intelligence Model Derivative",
+        f"{display_name} — Offline Survival & Infrastructure Intelligence Model Derivative",
         "=" * 88,
         "",
         "1. ORIGINAL BASE MODEL ATTRIBUTION",
