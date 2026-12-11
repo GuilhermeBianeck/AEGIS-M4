@@ -38,6 +38,32 @@ _LOCAL_INJECTION_RE = re.compile(
 
 SUPPORTED_PERSONAL_EXTENSIONS: frozenset[str] = frozenset({".pdf", ".docx", ".epub", ".html", ".htm", ".md", ".txt"})
 
+# Curated Knowledge-Base Collection Starter Tags (matching & surpassing Project NOMAD's KB_COLLECTIONS)
+KB_STARTER_COLLECTIONS: tuple[str, ...] = (
+    "survival",
+    "energy",
+    "health",
+    "agriculture",
+    "diy",
+    "electronics",
+    "comms",
+    "recipes",
+    "technology",
+    "reference",
+)
+KB_RESERVED_EVAL_TAG = "__aegis_eval__"
+KB_COLLECTION_MAX_LEN = 40
+
+
+def sanitize_collection_tag(raw: str | None) -> str | None:
+    """Normalize user collection tag (lowercase, trimmed, max 40 chars; rejects reserved eval tag)."""
+    if not raw:
+        return None
+    cleaned = re.sub(r"[^a-z0-9_\- ]+", "", raw.strip().lower()).strip()
+    if not cleaned or cleaned in (KB_RESERVED_EVAL_TAG, "__nomad_eval__"):
+        return None
+    return cleaned[:KB_COLLECTION_MAX_LEN]
+
 
 @dataclass(frozen=True)
 class LocalManualImportReport:
@@ -49,6 +75,7 @@ class LocalManualImportReport:
     pages_quarantined: int
     license: str
     file_format: str = "pdf"
+    collection_tag: str | None = None
 
 
 def _extract_sections_from_bytes(raw_bytes: bytes, filename: str, max_sections: int = 120) -> tuple[str, list[tuple[str, str]]]:
@@ -133,11 +160,13 @@ class OfflineOEMManualImporter:
         title: str,
         domain_id: str = "D12",
         equipment_tag: str = "",
+        collection_tag: str | None = None,
         max_pages: int = 120,
     ) -> LocalManualImportReport:
         if not re.fullmatch(r"D(?:0[1-9]|1[0-9]|2[0-4])", domain_id):
             raise ValueError(f"Invalid domain_id '{domain_id}'. Must be D01..D24.")
 
+        norm_collection = sanitize_collection_tag(collection_tag)
         fmt, sections = _extract_sections_from_bytes(raw_bytes, filename, max_sections=max_pages)
         sha = hashlib.sha256(raw_bytes).hexdigest()
         slug = re.sub(r"[^A-Z0-9]+", "-", Path(filename).stem.upper()).strip("-")[:24] or "MANUAL"
@@ -161,6 +190,7 @@ class OfflineOEMManualImporter:
                 "local_only_no_redistribution": True,
                 "file_format": fmt,
                 "equipment_tag": equipment_tag,
+                "collection_tag": norm_collection,
                 "original_filename": filename,
             },
         )
@@ -239,7 +269,42 @@ class OfflineOEMManualImporter:
             pages_quarantined=pages_quarantined,
             license=self.LOCAL_ONLY_LICENSE,
             file_format=fmt,
+            collection_tag=norm_collection,
         )
+
+    def list_collections(self) -> dict[str, object]:
+        """Return starter KB collection tags plus active user-imported document counts per collection."""
+        import json as _json
+
+        counts: dict[str, int] = {t: 0 for t in KB_STARTER_COLLECTIONS}
+        uncategorized = 0
+        rows = self.storage.conn.execute(
+            "SELECT doc_id, title, hazard_domain, applicability_metadata_json FROM source_documents WHERE doc_id LIKE 'USER-OEM-%'"
+        ).fetchall()
+        docs_out: list[dict[str, object]] = []
+        for r in rows:
+            meta = _json.loads(r["applicability_metadata_json"] or "{}")
+            ctag = sanitize_collection_tag(meta.get("collection_tag"))
+            if ctag:
+                counts[ctag] = counts.get(ctag, 0) + 1
+            else:
+                uncategorized += 1
+            docs_out.append(
+                {
+                    "doc_id": r["doc_id"],
+                    "title": r["title"],
+                    "domain_id": r["hazard_domain"],
+                    "collection_tag": ctag,
+                    "file_format": meta.get("file_format", "pdf"),
+                    "equipment_tag": meta.get("equipment_tag", ""),
+                }
+            )
+        return {
+            "starter_collections": list(KB_STARTER_COLLECTIONS),
+            "collection_counts": counts,
+            "uncategorized_count": uncategorized,
+            "user_documents": docs_out,
+        }
 
     def import_pdf_bytes(
         self,

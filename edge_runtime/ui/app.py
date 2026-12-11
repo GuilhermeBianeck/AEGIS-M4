@@ -22,7 +22,13 @@ from edge_runtime.calculators import (
     REFRIGERANT_PT_TABLES,
     build_default_tool_registry,
 )
-from edge_runtime.comms.local_comms import PMR446_CHANNELS, check_portugal_frequency_compliance
+from edge_runtime.comms.local_comms import (
+    EMERGENCY_MESH_TEMPLATES,
+    MESHTASTIC_MODEM_PRESETS,
+    MESHTASTIC_REGION_PROFILES,
+    PMR446_CHANNELS,
+    check_portugal_frequency_compliance,
+)
 from edge_runtime.diagnostics.fault_tree import FaultTreeEngine, build_seed_fault_trees
 from edge_runtime.emergency_fallback.engine import EmergencyFallbackEngine
 from edge_runtime.inference.memory_profiler import capture_memory_snapshot
@@ -30,9 +36,17 @@ from edge_runtime.inference.mlx_engine import MLXLocalEngine
 from edge_runtime.inference.model_registry import MLXModelRegistry, OperatingProfile, read_battery_status
 from edge_runtime.inference.orchestrator import AegisOrchestrator
 from edge_runtime.inventory.manager import InventoryManager
-from edge_runtime.maps.offline_maps import MBTilesReader, OfflineMapEngine
+from edge_runtime.maps.offline_maps import MBTilesReader, OfflineMapEngine, PMTilesReader
+from edge_runtime.references import FormularyNavigator, build_catalog_status
 from edge_runtime.retrieval.zim_reader import KiwixZimLibrary
 from edge_runtime.safety.substitution import SubstitutionVerifier
+from edge_runtime.security.cyber_tools import (
+    SUPPORTED_CYBER_OPS,
+    calculate_ipv4_subnet,
+    decrypt_offline_payload,
+    encrypt_offline_payload,
+    transform_data,
+)
 from edge_runtime.security.pack_verifier import verify_pack_directory
 from edge_runtime.storage.db import AegisStorage
 from edge_runtime.storage.household_memory import EncryptedHouseholdMemory
@@ -43,12 +57,14 @@ from edge_runtime.survival.community import (
     InfrastructureDamageLog,
 )
 from edge_runtime.survival.coverage import load_coverage_matrix
+from edge_runtime.survival.field_journal import FieldJournalAndLearningEngine
 from edge_runtime.survival.open_world_diy import OpenWorldDIYPlanner
 from edge_runtime.survival.scenarios import ScenarioRegistry
 from schemas.diagnostics.models import MeasurementRecord
 from schemas.geospatial.models import OfflineWaypoint
 from schemas.safety.models import Jurisdiction, LanguageCode, SubstitutionCheckRequest, UserRole
 from schemas.survival.models import InventoryItem
+from scripts.fetch_offline_maps import MAP_REGIONS_CATALOG
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -114,6 +130,44 @@ class MemoryNotePayload(BaseModel):
     category: str = Field(default="general")
 
 
+class DrugComparePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    drug_ids: list[str] = Field(..., min_length=2, max_length=4)
+
+
+class CyberTransformPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    operation: str = Field(..., min_length=2)
+    text: str = Field(default="")
+    key: str = Field(default="")
+
+
+class CyberEncryptPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    plaintext: str = Field(..., min_length=1, max_length=64000)
+    passphrase: str = Field(..., min_length=8)
+
+
+class CyberDecryptPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    serialized_envelope: str = Field(..., min_length=10)
+    passphrase: str = Field(..., min_length=8)
+
+
+class JournalNotePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    note_id: str | None = None
+    title: str = Field(..., min_length=1, max_length=160)
+    body_markdown: str = Field(default="", max_length=24000)
+    tags: list[str] = Field(default_factory=list)
+    pinned: bool = False
+
+
+class QuizSubmissionPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    answers: dict[str, int] = Field(default_factory=dict)
+
+
 def create_app(
     *,
     db_path: str | Path | None = None,
@@ -121,10 +175,20 @@ def create_app(
     lan_token: str | None = None,
     disable_llm: bool = False,
     maps_store_path: Path | None = None,
+    maps_dir_path: Path | None = None,
     community_store_path: Path | None = None,
 ) -> FastAPI:
     """Create a self-contained offline FastAPI instance (binds 127.0.0.1 by default)."""
-    resolved_db = Path(db_path) if db_path is not None else DEFAULT_SEED_DB
+    if db_path is not None:
+        resolved_db = Path(db_path)
+    elif DEFAULT_SEED_DB.exists():
+        import shutil as _shutil
+        resolved_db = ROOT / "dist" / "tmp" / "aegis_runtime_working.db"
+        resolved_db.parent.mkdir(parents=True, exist_ok=True)
+        if not resolved_db.exists():
+            _shutil.copy2(DEFAULT_SEED_DB, resolved_db)
+    else:
+        resolved_db = DEFAULT_SEED_DB
     if str(resolved_db) != ":memory:" and not resolved_db.exists():
         storage = AegisStorage(resolved_db)
         storage.load_seed_registry(SEED_JSON)
@@ -153,13 +217,28 @@ def create_app(
     )
     inventory_mgr = InventoryManager(storage)
     map_engine = OfflineMapEngine(store_path=maps_store_path)
-    mbtiles_reader = MBTilesReader(maps_dir=ROOT / "dist" / "maps")
+    effective_maps_dir = maps_dir_path or (ROOT / "dist" / "maps")
+    mbtiles_reader = MBTilesReader(maps_dir=effective_maps_dir)
+    pmtiles_reader = PMTilesReader(maps_dir=effective_maps_dir)
     zim_library = KiwixZimLibrary(zim_dir=ROOT / "dist" / "kiwix_zims")
     household_memory = EncryptedHouseholdMemory(storage)
     community_coord = CommunityCoordinator(store_path=community_store_path)
     diy_planner = OpenWorldDIYPlanner(storage)
     manual_importer = OfflineOEMManualImporter(storage)
     sub_verifier = SubstitutionVerifier()
+
+    # Keep user-mutable Formulary OpenFDA imports & Field Journal isolated from signed DEFAULT_SEED_DB
+    if db_path is not None:
+        user_state_conn = storage.conn
+    else:
+        import sqlite3 as _sqlite3
+        user_state_file = ROOT / "dist" / "tmp" / "aegis_user_state.db"
+        user_state_file.parent.mkdir(parents=True, exist_ok=True)
+        user_state_conn = _sqlite3.connect(str(user_state_file), check_same_thread=False)
+        user_state_conn.row_factory = _sqlite3.Row
+
+    formulary_nav = FormularyNavigator(user_state_conn)
+    journal_learning = FieldJournalAndLearningEngine(user_state_conn)
 
     effective_lan_token = lan_token or (secrets.token_urlsafe(24) if allow_lan else None)
 
@@ -200,11 +279,13 @@ def create_app(
                     status_code=401,
                     content={"detail": "Authentication required for LAN clients (provide valid X-AEGIS-LAN-Token)."},
                 )
-            # Restrict sensitive write/inventory/community/memory/manual-import endpoints on LAN unless admin
+            # Restrict sensitive write/inventory/community/memory/manual-import/journal/openfda endpoints on LAN unless admin
             is_sensitive = (
                 request.url.path.startswith("/api/inventory")
                 or request.url.path.startswith("/api/community")
                 or request.url.path.startswith("/api/memory")
+                or request.url.path.startswith("/api/journal")
+                or request.url.path.startswith("/api/clinical/drugs/import-openfda")
                 or request.url.path.startswith("/api/library/import-manual")
                 or request.url.path.startswith("/api/library/sync-folder")
             ) and request.method != "GET"
@@ -453,6 +534,7 @@ def create_app(
         title: str = Form(default=""),
         domain_id: str = Form(default="D12"),
         equipment_tag: str = Form(default=""),
+        collection_tag: str = Form(default=""),
     ) -> dict[str, Any]:
         raw = await file.read()
         try:
@@ -462,6 +544,7 @@ def create_app(
                 title=title or (file.filename or "User Personal File"),
                 domain_id=domain_id,
                 equipment_tag=equipment_tag,
+                collection_tag=collection_tag or None,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
@@ -470,11 +553,16 @@ def create_app(
             "title": rep.title,
             "domain_id": rep.domain_id,
             "file_format": rep.file_format,
+            "collection_tag": rep.collection_tag,
             "sha256": rep.sha256,
             "pages_indexed": rep.pages_indexed,
             "pages_quarantined": rep.pages_quarantined,
             "license": rep.license,
         }
+
+    @app.get("/api/library/collections")
+    def get_kb_collections() -> dict[str, Any]:
+        return manual_importer.list_collections()
 
     @app.post("/api/library/sync-folder")
     def sync_personal_watch_folder() -> dict[str, Any]:
@@ -496,6 +584,24 @@ def create_app(
             "zim_dir": str(ROOT / "dist" / "kiwix_zims"),
             "archives": zim_library.list_archives(),
             "authority_policy": "Tier 4-7 Encyclopedic Reference — NEVER overrides Tier 1-2 verified safety interlocks.",
+        }
+
+    @app.get("/api/library/zim/catalog")
+    def get_zim_curated_catalog() -> dict[str, Any]:
+        return build_catalog_status(ROOT / "dist" / "kiwix_zims")
+
+    @app.get("/api/library/zim/article")
+    def read_zim_article(archive: str = Query(...), path: str = Query(...)) -> dict[str, Any]:
+        art = zim_library.read_article(archive, path)
+        if art is None:
+            raise HTTPException(status_code=404, detail="ZIM article not found locally")
+        return {
+            "archive": art.archive_name,
+            "path": art.path,
+            "title": art.title,
+            "full_text": art.full_text,
+            "license": art.license_notice,
+            "tier": art.authority_tier_label,
         }
 
     @app.get("/api/library/zim/search")
@@ -558,13 +664,28 @@ def create_app(
 
     @app.get("/api/maps/mbtiles")
     def list_offline_mbtiles() -> dict[str, Any]:
-        return {"maps_dir": str(ROOT / "dist" / "maps"), "mbtiles": mbtiles_reader.list_mbtiles()}
+        return {
+            "maps_dir": str(effective_maps_dir),
+            "mbtiles": mbtiles_reader.list_mbtiles(),
+            "pmtiles": pmtiles_reader.list_pmtiles(),
+        }
+
+    @app.get("/api/maps/pmtiles")
+    def list_offline_pmtiles() -> dict[str, Any]:
+        return {
+            "maps_dir": str(effective_maps_dir),
+            "pmtiles": pmtiles_reader.list_pmtiles(),
+            "regions_catalog": MAP_REGIONS_CATALOG,
+        }
 
     @app.get("/api/maps/tiles/{z}/{x}/{y}")
-    def serve_offline_mbtile(z: int, x: int, y: int) -> Response:
-        tile = mbtiles_reader.get_tile(z, x, y)
+    def serve_offline_map_tile(z: int, x: int, y: int, archive: str | None = Query(default=None)) -> Response:
+        # Prefer ProtoMaps .pmtiles v3 single-file archives, falling back cleanly to SQLite .mbtiles
+        tile = pmtiles_reader.get_tile(z, x, y, filename=archive if (archive and archive.endswith(".pmtiles")) else None)
         if tile is None:
-            raise HTTPException(status_code=404, detail="Offline MBTiles tile not provisioned for this zoom/coordinate")
+            tile = mbtiles_reader.get_tile(z, x, y, filename=archive if (archive and archive.endswith(".mbtiles")) else None)
+        if tile is None:
+            raise HTTPException(status_code=404, detail="Offline PMTiles/MBTiles tile not provisioned for this zoom/coordinate")
         raw, mime = tile
         return Response(content=raw, media_type=mime)
 
@@ -606,6 +727,128 @@ def create_app(
     @app.get("/api/comms/check")
     def check_radio_freq(freq_mhz: float = Query(..., gt=0.0), amateur_license: bool = False) -> dict[str, Any]:
         return check_portugal_frequency_compliance(freq_mhz, has_amateur_license=amateur_license)
+
+    @app.get("/api/comms/meshtastic")
+    def get_meshtastic_mesh_reference() -> dict[str, Any]:
+        return {
+            "primary_portugal_eu_profile": "EU_868 (869.525 MHz, 500 mW ERP, 10% duty cycle — ANACOM/CEPT license-exempt)",
+            "regions": MESHTASTIC_REGION_PROFILES,
+            "modem_presets": MESHTASTIC_MODEM_PRESETS,
+            "emergency_templates": EMERGENCY_MESH_TEMPLATES,
+            "link_calculator_tool_id": "lora_mesh_link_calculator",
+        }
+
+    # --- 9c. Clinical Condition Spine, Drug Comparator & Offline OpenFDA Reference (Domains 07-08) ---
+    @app.get("/api/clinical/conditions")
+    def list_clinical_conditions() -> dict[str, Any]:
+        return {"count": len(formulary_nav.list_conditions()), "conditions": formulary_nav.list_conditions()}
+
+    @app.get("/api/clinical/conditions/{slug}")
+    def get_clinical_condition(slug: str) -> dict[str, Any]:
+        detail = formulary_nav.get_condition_detail(slug)
+        if detail is None:
+            raise HTTPException(status_code=404, detail=f"Condition '{slug}' not found")
+        return detail
+
+    @app.get("/api/clinical/drugs/search")
+    def search_clinical_drugs(
+        q: str = Query(default=""),
+        scope: str = Query(default="all", pattern="^(name|indication|all)$"),
+        route: str | None = Query(default=None),
+        limit: int = Query(default=20, ge=1, le=50),
+    ) -> dict[str, Any]:
+        return formulary_nav.search_drugs(q, scope=scope, route=route, limit=limit)
+
+    @app.post("/api/clinical/drugs/compare")
+    def compare_clinical_drugs(payload: DrugComparePayload) -> dict[str, Any]:
+        try:
+            return formulary_nav.compare_drugs(payload.drug_ids)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.post("/api/clinical/drugs/import-openfda")
+    async def import_openfda_labels(file: UploadFile = File(...)) -> dict[str, Any]:
+        raw = await file.read()
+        try:
+            return formulary_nav.import_openfda_json_bytes(raw, filename=file.filename or "drug-label.json")
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    # --- 9d. Offline Cyber/Data Tools, Markdown Field Journal & Self-Paced Learning Tracks ---
+    @app.get("/api/tools/cyber/operations")
+    def list_cyber_operations() -> dict[str, Any]:
+        return {"operations": list(SUPPORTED_CYBER_OPS)}
+
+    @app.post("/api/tools/cyber/transform")
+    def run_cyber_transform(payload: CyberTransformPayload) -> dict[str, Any]:
+        try:
+            return transform_data(payload.operation, payload.text, key=payload.key)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/tools/cyber/encrypt")
+    def run_cyber_encrypt(payload: CyberEncryptPayload) -> dict[str, Any]:
+        try:
+            return encrypt_offline_payload(payload.plaintext, payload.passphrase)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/tools/cyber/decrypt")
+    def run_cyber_decrypt(payload: CyberDecryptPayload) -> dict[str, Any]:
+        try:
+            pt = decrypt_offline_payload(payload.serialized_envelope, payload.passphrase)
+            return {"decrypted_plaintext": pt}
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Decryption failed: {exc}") from exc
+
+    @app.get("/api/tools/cyber/subnet")
+    def run_cyber_subnet(cidr: str = Query(..., min_length=4)) -> dict[str, Any]:
+        try:
+            return calculate_ipv4_subnet(cidr)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/api/journal")
+    def list_field_journal(q: str = Query(default=""), tag: str = Query(default="")) -> dict[str, Any]:
+        notes = journal_learning.list_notes(query=q, tag=tag)
+        return {"count": len(notes), "notes": notes}
+
+    @app.post("/api/journal")
+    def save_field_journal_note(payload: JournalNotePayload) -> dict[str, Any]:
+        try:
+            return journal_learning.upsert_note(
+                title=payload.title,
+                body_markdown=payload.body_markdown,
+                tags=payload.tags,
+                pinned=payload.pinned,
+                note_id=payload.note_id,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.delete("/api/journal/{note_id}")
+    def delete_field_journal_note(note_id: str) -> dict[str, Any]:
+        if not journal_learning.delete_note(note_id):
+            raise HTTPException(status_code=404, detail="Journal note not found")
+        return {"deleted": True, "note_id": note_id}
+
+    @app.get("/api/journal/export.md", response_class=PlainTextResponse)
+    def export_field_journal_markdown() -> PlainTextResponse:
+        return PlainTextResponse(content=journal_learning.export_markdown_bundle(), media_type="text/markdown")
+
+    @app.get("/api/learning/tracks")
+    def get_learning_tracks() -> dict[str, Any]:
+        tracks = journal_learning.list_tracks()
+        return {"count": len(tracks), "tracks": tracks}
+
+    @app.post("/api/learning/tracks/{track_id}/quiz")
+    def submit_learning_track_quiz(track_id: str, payload: QuizSubmissionPayload) -> dict[str, Any]:
+        try:
+            return journal_learning.grade_track_quiz(track_id, payload.answers)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     # --- 9b. Domain 24 Community Recovery & Structured Engineering Reference Tables ---
     @app.get("/api/community/bundle")

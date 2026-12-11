@@ -27,6 +27,7 @@
     if (name === "inventory") loadInventory();
     if (name === "plans") { loadPMR446(); loadCommunity(); }
     if (name === "health") loadHealth();
+    if (name === "workbench") { loadClinicalConditions(); loadJournalNotes(); }
   }
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -593,6 +594,77 @@
     $("health-json").textContent = JSON.stringify(await resp.json(), null, 2);
   }
   $("refresh-health-btn").addEventListener("click", loadHealth);
+
+  // 11. Clinical Spine, Field Journal, Learning Tracks, Kiwix Catalog & Cyber Workbench
+  async function loadClinicalConditions() {
+    const resp = await fetch("/api/clinical/conditions");
+    const data = await resp.json();
+    $("clin-cond-select").innerHTML = data.conditions
+      .map((c) => `<option value="${c.slug}">[${c.default_safety_class}] ${c.title_en} / ${c.title_pt}</option>`)
+      .join("");
+  }
+
+  $("clin-cond-btn").addEventListener("click", async () => {
+    const slug = $("clin-cond-select").value;
+    if (!slug) return;
+    const resp = await fetch(`/api/clinical/conditions/${encodeURIComponent(slug)}`);
+    $("clin-output").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+
+  $("clin-compare-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/clinical/drugs/compare", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ drug_ids: ["paracetamol", "ibuprofen", "acetylsalicylic_acid"] }),
+    });
+    $("clin-output").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+
+  async function loadJournalNotes() {
+    const resp = await fetch("/api/journal");
+    const data = await resp.json();
+    $("jrn-list").innerHTML = data.notes.length
+      ? data.notes.map((n) => `<div class="node-step"><strong>${n.title}</strong> <small>(${n.tags.join(", ") || "no tags"})</small><p style="margin:6px 0 0">${n.body_markdown}</p></div>`).join("")
+      : "<p>No offline field journal notes saved yet.</p>";
+  }
+
+  $("jrn-save-btn").addEventListener("click", async () => {
+    const title = $("jrn-title").value.trim();
+    if (!title) return;
+    const tags = $("jrn-tags").value.split(",").map((t) => t.trim()).filter(Boolean);
+    await fetch("/api/journal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, body_markdown: $("jrn-body").value, tags, pinned: false }),
+    });
+    $("jrn-title").value = "";
+    $("jrn-body").value = "";
+    loadJournalNotes();
+  });
+
+  $("load-tracks-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/learning/tracks");
+    $("tracks-kiwix-out").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+
+  $("load-kiwix-cat-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/library/zim/catalog");
+    $("tracks-kiwix-out").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+
+  $("load-meshtastic-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/comms/meshtastic");
+    $("tracks-kiwix-out").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
+
+  $("cyber-run-btn").addEventListener("click", async () => {
+    const resp = await fetch("/api/tools/cyber/transform", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ operation: $("cyber-op").value, text: $("cyber-input").value }),
+    });
+    $("cyber-out").textContent = JSON.stringify(await resp.json(), null, 2);
+  });
 
   // Initial zero-LLM emergency dashboard load
   loadEmergencyDashboard();

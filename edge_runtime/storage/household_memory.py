@@ -29,6 +29,14 @@ class EncryptedHouseholdMemory:
         self._ensure_tables()
 
     def _ensure_tables(self) -> None:
+        existing = {
+            r[0]
+            for r in self.storage.conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('household_memory_notes', 'household_memory_history')"
+            ).fetchall()
+        }
+        if len(existing) == 2:
+            return
         self.storage.conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS household_memory_notes (

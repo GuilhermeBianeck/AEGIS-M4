@@ -37,6 +37,7 @@
       <button class="nav-btn" data-section="equipment" id="nav-equipment">8. Equipment (Law 4)</button>
       <button class="nav-btn" data-section="plans" id="nav-plans">9. Plans &amp; Comms</button>
       <button class="nav-btn" data-section="health" id="nav-health">10. System Health</button>
+      <button class="nav-btn" data-section="workbench" id="nav-workbench">11. Clinical, Journal &amp; Cyber</button>
     </nav>
 
     <main class="main" role="main">
@@ -374,6 +375,67 @@
         <div class="card">
           <button type="button" class="btn btn-secondary" id="refresh-health-btn">Refresh Telemetry</button>
           <pre id="health-json" class="output" style="margin-top:12px">Loading...</pre>
+        </div>
+      </section>
+
+      <!-- 11. CLINICAL SPINE, KIWIX 6-CAT CATALOG, FIELD JOURNAL, LEARNING & CYBER TOOLS -->
+      <section id="sec-workbench" class="section" aria-labelledby="h-workbench">
+        <h1 id="h-workbench">Clinical &amp; Drug Reference, Field Journal, Offline Courses &amp; Cyber Tools</h1>
+
+        <div class="card">
+          <h2>Clinical Condition Spine &amp; Side-by-Side Drug Safety Comparator (Domains 07–08)</h2>
+          <p>Recognized non-drug first aid, 112 / SNS 24 red flags, and WHO EML / INFARMED monographs (autonomous non-clinician dosing blocked).</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+            <select id="clin-cond-select" style="flex:1" aria-label="Select Clinical Condition"></select>
+            <button type="button" class="btn" id="clin-cond-btn">Inspect Condition &amp; First Aid</button>
+            <button type="button" class="btn btn-secondary" id="clin-compare-btn">Compare Paracetamol vs Ibuprofen vs Aspirin</button>
+          </div>
+          <pre id="clin-output" class="output" style="margin-top:10px">Select a condition or run a side-by-side medication comparison.</pre>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h2>Markdown Field Journal (Offline Notes &amp; Export)</h2>
+          <div class="grid">
+            <div><label for="jrn-title">Note Title</label><input id="jrn-title" placeholder="e.g., Well Chlorination &amp; Solar Check" /></div>
+            <div><label for="jrn-tags">Tags (comma-separated)</label><input id="jrn-tags" placeholder="water, solar, garden" /></div>
+          </div>
+          <label for="jrn-body" style="margin-top:8px">Markdown Observation / Log</label>
+          <textarea id="jrn-body" rows="3" placeholder="Record measurements, crop rotation notes, or radio check-in logs..."></textarea>
+          <div style="margin-top:10px; display:flex; gap:10px; flex-wrap:wrap">
+            <button type="button" class="btn" id="jrn-save-btn">Save Journal Note</button>
+            <a class="btn btn-secondary" href="/api/journal/export.md" target="_blank" rel="noopener">Export All (.md)</a>
+          </div>
+          <div id="jrn-list" style="margin-top:12px"></div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h2>Offline Self-Paced Survival Learning Tracks &amp; Curated 45-ZIM Kiwix Catalog</h2>
+          <div style="display:flex; gap:10px; flex-wrap:wrap">
+            <button type="button" class="btn btn-secondary" id="load-tracks-btn">View 6 Survival Learning Tracks</button>
+            <button type="button" class="btn btn-secondary" id="load-kiwix-cat-btn">View 6-Category x 3-Tier Kiwix Catalog</button>
+            <button type="button" class="btn btn-secondary" id="load-meshtastic-btn">View EU868 Meshtastic &amp; LoRa Profiles</button>
+          </div>
+          <pre id="tracks-kiwix-out" class="output" style="margin-top:10px">Click above to inspect offline courses, 45 curated Kiwix archives, or EU868 LoRa profiles.</pre>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <h2>Air-Gapped Cyber, Hashing, AES-256-GCM &amp; Subnet Workbench (Domain 23)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <select id="cyber-op" style="width:auto" aria-label="Cyber Operation">
+              <option value="sha256">SHA-256 Digest</option>
+              <option value="sha512">SHA-512 Digest</option>
+              <option value="blake2b">BLAKE2b-256 Digest</option>
+              <option value="base64_encode">Base64 Encode</option>
+              <option value="base64_decode">Base64 Decode</option>
+              <option value="hex_encode">Hex Encode</option>
+              <option value="hex_decode">Hex Decode</option>
+              <option value="gzip_base64_compress">Gzip + Base64 Compress</option>
+              <option value="gzip_base64_decompress">Gzip + Base64 Decompress</option>
+            </select>
+            <input id="cyber-input" placeholder="Text or payload to hash / encode..." style="flex:1" />
+            <button type="button" class="btn" id="cyber-run-btn">Run Transform</button>
+          </div>
+          <pre id="cyber-out" class="output" style="margin-top:10px">Zero-network cryptographic &amp; encoding output.</pre>
         </div>
       </section>
     </main>

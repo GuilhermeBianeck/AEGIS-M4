@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Optional Online Prep Utility — Download Official Kiwix Survival ZIM Archives into dist/kiwix_zims/.
+"""Optional Online Prep Utility — Download Curated 6-Category x 3-Tier Kiwix Survival ZIMs.
 
-Run ONLY while online during initial Mac provisioning. Once downloaded, AEGIS-M4 reads all `.zim`
-archives 100% air-gapped offline via `libzim` (Tier 4-7 Encyclopedic Layer subordinate to Tier 1-2 safety rules).
+Run ONLY while online during initial Mac provisioning. Once downloaded into `dist/kiwix_zims/`,
+AEGIS-M4 searches and reads all `.zim` archives 100% air-gapped offline via `libzim` (Tier 4-7
+Encyclopedic Layer subordinate to Tier 1-2 safety rules).
+
+Examples:
+  .venv/bin/python scripts/fetch_kiwix_survival_zims.py --tier essential --dry-run
+  .venv/bin/python scripts/fetch_kiwix_survival_zims.py --category medicine --tier standard
+  .venv/bin/python scripts/fetch_kiwix_survival_zims.py --preset full_apocalypse --dry-run
 """
 
 from __future__ import annotations
@@ -14,28 +20,17 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ZIM_DIR = ROOT / "dist" / "kiwix_zims"
-UA = {"User-Agent": "AEGIS-M4-KiwixProvisioner/1.0"}
+sys.path.insert(0, str(ROOT))
 
-# Official Kiwix Mirror Catalogs (publicly licensed CC BY-SA / Public Domain / OGL)
-KIWIX_PRESETS: dict[str, list[tuple[str, str, str]]] = {
-    "compact": [
-        ("other", r"wikem_en_all_nopic_[\d\-]+\.zim", "Emergency Medicine (WikEM — CC BY-SA)"),
-        ("other", r"appropedia_en_all_nopic_[\d\-]+\.zim", "Appropriate Tech & Off-Grid DIY (Appropedia — CC BY-SA)"),
-        ("other", r"energypedia_en_all_nopic_[\d\-]+\.zim", "Solar, Batteries & Cookstoves (Energypedia — CC BY-SA)"),
-        ("other", r"ready\.gov_en_all_[\d\-]+\.zim", "FEMA Ready.gov Preparedness (Public Domain)"),
-    ],
-    "full_apocalypse": [
-        ("wikipedia", r"wikipedia_en_medicine_nopic_[\d\-]+\.zim", "WikiMed Medical Encyclopedia (CC BY-SA)"),
-        ("wikipedia", r"wikipedia_pt_all_nopic_[\d\-]+\.zim", "Wikipedia Português Completa sem imagens (CC BY-SA)"),
-        ("wikipedia", r"wikipedia_en_top_nopic_[\d\-]+\.zim", "Wikipedia English Top Articles (CC BY-SA)"),
-        ("ifixit", r"ifixit_en_all_nopic_[\d\-]+\.zim", "iFixit Hardware Repair Guides (CC BY-NC-SA)"),
-        ("stack_exchange", r"gardening\.stackexchange\.com_en_all_[\d\-]+\.zim", "Gardening Stack Exchange (CC BY-SA)"),
-        ("stack_exchange", r"diy\.stackexchange\.com_en_all_[\d\-]+\.zim", "Home Improvement DIY Stack Exchange (CC BY-SA)"),
-        ("stack_exchange", r"mechanics\.stackexchange\.com_en_all_[\d\-]+\.zim", "Motor Vehicle Repair Stack Exchange (CC BY-SA)"),
-        ("stack_exchange", r"ham\.stackexchange\.com_en_all_[\d\-]+\.zim", "Amateur Radio Stack Exchange (CC BY-SA)"),
-    ],
-}
+from edge_runtime.references.kiwix_catalog import (
+    KIWIX_CATEGORIES_META,
+    TIER_ORDER,
+    KiwixResourceSpec,
+    select_catalog_resources,
+)
+
+ZIM_DIR = ROOT / "dist" / "kiwix_zims"
+UA = {"User-Agent": "AEGIS-M4-KiwixProvisioner/2.0"}
 
 
 def resolve_latest_zim(subdir: str, pattern: str) -> tuple[str, str, int] | None:
@@ -52,26 +47,49 @@ def resolve_latest_zim(subdir: str, pattern: str) -> tuple[str, str, int] | None
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Provision offline Kiwix survival ZIM libraries into dist/kiwix_zims/")
-    ap.add_argument("--preset", choices=["compact", "full_apocalypse"], default="compact")
-    ap.add_argument("--dry-run", action="store_true", help="List available archives and sizes without downloading")
+    cat_slugs = [c["slug"] for c in KIWIX_CATEGORIES_META]
+    ap = argparse.ArgumentParser(description="Provision offline 6-category x 3-tier Kiwix ZIM libraries into dist/kiwix_zims/")
+    ap.add_argument("--preset", choices=["compact", "full_apocalypse"], default=None, help="Legacy preset alias (compact=essential, full_apocalypse=comprehensive)")
+    ap.add_argument("--tier", choices=list(TIER_ORDER), default="essential", help="Cumulative tier: essential, standard, or comprehensive")
+    ap.add_argument("--category", choices=cat_slugs, default=None, help="Optional single category filter (medicine, survival, diy, agriculture, education, computing)")
+    ap.add_argument("--language", choices=["en", "pt"], default=None, help="Optional language filter")
+    ap.add_argument("--list-catalog", action="store_true", help="Print offline catalog & estimated MB without making network requests")
+    ap.add_argument("--dry-run", action="store_true", help="Resolve live Kiwix mirror filenames and sizes without downloading")
     args = ap.parse_args()
 
-    ZIM_DIR.mkdir(parents=True, exist_ok=True)
-    targets = KIWIX_PRESETS["compact"] + (KIWIX_PRESETS["full_apocalypse"] if args.preset == "full_apocalypse" else [])
+    effective_tier = args.tier
+    if args.preset == "compact":
+        effective_tier = "essential"
+    elif args.preset == "full_apocalypse":
+        effective_tier = "comprehensive"
 
-    for subdir, pattern, desc in targets:
+    targets: list[KiwixResourceSpec] = select_catalog_resources(
+        category=args.category,
+        max_tier=effective_tier,
+        language=args.language,
+    )
+
+    est_total_mb = sum(t.est_size_mb for t in targets)
+    print(f"[AEGIS KIWIX CATALOG] Selected {len(targets)} archives (tier<={effective_tier}, category={args.category or 'ALL'}) | Est. ~{est_total_mb / 1024:.2f} GB")
+
+    if args.list_catalog:
+        for t in targets:
+            print(f"  - [{t.category}/{t.tier}] {t.resource_id} ({t.language}, ~{t.est_size_mb} MB): {t.title} [{t.license}]")
+        return 0
+
+    ZIM_DIR.mkdir(parents=True, exist_ok=True)
+    for spec in targets:
         try:
-            res = resolve_latest_zim(subdir, pattern)
+            res = resolve_latest_zim(spec.subdir, spec.filename_pattern)
         except Exception as exc:
-            print(f"[SKIP] {desc}: {exc}")
+            print(f"[SKIP] {spec.title}: {exc}")
             continue
         if not res:
-            print(f"[MISS] {desc} (pattern={pattern} in /{subdir}/)")
+            print(f"[MISS] {spec.title} (pattern={spec.filename_pattern} in /{spec.subdir}/)")
             continue
         fname, dl_url, size = res
         dst = ZIM_DIR / fname
-        print(f"[FOUND] {fname} ({size / 1e6:.1f} MB) — {desc}")
+        print(f"[FOUND] [{spec.category}/{spec.tier}] {fname} ({size / 1e6:.1f} MB) — {spec.title}")
         if args.dry_run:
             continue
         if dst.exists() and dst.stat().st_size == size:

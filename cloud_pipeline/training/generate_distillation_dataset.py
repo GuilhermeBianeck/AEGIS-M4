@@ -321,6 +321,11 @@ PT_APPLIED_TOOLS: dict[str, tuple[str, str, str]] = {
         "cálculo teórico de dimensões de antena",
         "informe a frequência exata (`MHz`) e verifique estritamente os limites legais ANACOM/QNAF antes de qualquer transmissão",
     ),
+    "lora_mesh_link_calculator": (
+        "Quero ligar dois nós LoRa Meshtastic em Portugal (EU_868, 869,525 MHz) a 8,5 km de distância com antenas a 6 m e 18 m de altura. Tenho horizonte rádio e margem suficiente?",
+        "orçamento de ligação LoRa/Meshtastic, Zona de Fresnel e horizonte rádio",
+        "informe região legal (`EU_868` em Portugal/UE — nunca `US_915`), distância (`km`), alturas das antenas (`m`), preset (`LONG_FAST`/`LONG_SLOW`) e tipo de terreno",
+    ),
     "environmental_exposure_calculator": (
         "Está 39°C com 65% de humidade relativa enquanto trabalho na horta, ou -2°C com vento de 40 km/h à noite. Qual o nível de risco fisiológico?",
         "índice de stress térmico (calor/frio)",

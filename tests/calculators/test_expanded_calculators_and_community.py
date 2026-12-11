@@ -24,7 +24,8 @@ pytestmark = pytest.mark.phase1
 def test_default_registry_exposes_all_26_deterministic_calculators() -> None:
     reg = build_default_tool_registry()
     ids = {m.tool_id for m in reg.list_metadata()}
-    assert len(ids) == 26
+    assert len(ids) == 27
+    assert "lora_mesh_link_calculator" in ids
     expected = {
         "pv_cold_voc_calculator",
         "cable_voltage_drop_calculator",
@@ -47,6 +48,7 @@ def test_default_registry_exposes_all_26_deterministic_calculators() -> None:
         "refrigerant_pt_reference",
         "navigation_geodesy_calculator",
         "antenna_dimension_calculator",
+        "lora_mesh_link_calculator",
         "environmental_exposure_calculator",
         "material_mix_and_compatibility_checker",
         "diy_soap_saponification_calculator",

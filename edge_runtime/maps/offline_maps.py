@@ -1,8 +1,10 @@
-"""Domain 15 — Fully Offline Mapping, GPX 1.1 Import/Export, GeoJSON & Printable Route Sheets."""
+"""Domain 15 — Fully Offline Mapping, GPX 1.1, GeoJSON, MBTiles & Native ProtoMaps PMTiles v3 Reader."""
 
 from __future__ import annotations
 
+import gzip
 import json
+import struct
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
@@ -248,6 +250,325 @@ class MBTilesReader:
                         "pbf": "application/x-protobuf",
                     }.get(fmt, "application/octet-stream")
                     return bytes(row[0]), mime
+            except Exception:
+                continue
+        return None
+
+
+# ==============================================================================
+# Native Pure-Python ProtoMaps PMTiles v3 Specification Reader & Archive Builder
+# (Zero external C binaries, zero Docker, zero external CDN/network!)
+# ==============================================================================
+
+_PMTILES_MAGIC = b"PMTiles\x03"
+_PMTILES_HEADER_BYTES = 127
+_PMTILES_MIME_BY_TYPE: dict[int, str] = {
+    1: "application/vnd.mapbox-vector-tile",
+    2: "image/png",
+    3: "image/jpeg",
+    4: "image/webp",
+    5: "image/avif",
+}
+
+
+def _hilbert_rot(n: int, x: int, y: int, rx: int, ry: int) -> tuple[int, int]:
+    if ry == 0:
+        if rx == 1:
+            x = n - 1 - x
+            y = n - 1 - y
+        x, y = y, x
+    return x, y
+
+
+def zxy_to_pmtiles_id(z: int, x: int, y: int) -> int:
+    """Convert standard Web Mercator (z, x, y) to PMTiles v3 pyramidal Hilbert TileID."""
+    if z < 0 or z > 26:
+        raise ValueError(f"Zoom level {z} out of PMTiles v3 bounds (0..26)")
+    n = 1 << z
+    if not (0 <= x < n and 0 <= y < n):
+        raise ValueError(f"Tile ({x}, {y}) out of bounds for zoom {z}")
+    base = ((1 << (2 * z)) - 1) // 3
+    if z == 0:
+        return 0
+    tx, ty = x, y
+    d = 0
+    s = n >> 1
+    while s > 0:
+        rx = 1 if (tx & s) > 0 else 0
+        ry = 1 if (ty & s) > 0 else 0
+        d += s * s * ((3 * rx) ^ ry)
+        tx, ty = _hilbert_rot(s, tx, ty, rx, ry)
+        s >>= 1
+    return base + d
+
+
+def _encode_uvarint(val: int) -> bytes:
+    out = bytearray()
+    while val >= 0x80:
+        out.append((val & 0x7F) | 0x80)
+        val >>= 7
+    out.append(val & 0x7F)
+    return bytes(out)
+
+
+def _decode_uvarint(buf: bytes, pos: int) -> tuple[int, int]:
+    result = 0
+    shift = 0
+    while True:
+        if pos >= len(buf):
+            raise ValueError("Truncated PMTiles varint directory")
+        b = buf[pos]
+        pos += 1
+        result |= (b & 0x7F) << shift
+        if (b & 0x80) == 0:
+            return result, pos
+        shift += 7
+
+
+def _decompress_pmtiles_buf(raw: bytes, compression: int) -> bytes:
+    if compression == 1:  # none
+        return raw
+    if compression == 2:  # gzip
+        return gzip.decompress(raw)
+    raise ValueError(f"Unsupported PMTiles compression code: {compression}")
+
+
+def _deserialize_pmtiles_dir(buf: bytes) -> list[tuple[int, int, int, int]]:
+    """Return list of (tile_id, offset, length, run_length) sorted by tile_id."""
+    n, pos = _decode_uvarint(buf, 0)
+    tile_ids: list[int] = []
+    last_id = 0
+    for _ in range(n):
+        delta, pos = _decode_uvarint(buf, pos)
+        last_id += delta
+        tile_ids.append(last_id)
+    run_lengths: list[int] = []
+    for _ in range(n):
+        rl, pos = _decode_uvarint(buf, pos)
+        run_lengths.append(rl)
+    lengths: list[int] = []
+    for _ in range(n):
+        ln, pos = _decode_uvarint(buf, pos)
+        lengths.append(ln)
+    offsets: list[int] = []
+    for i in range(n):
+        raw_off, pos = _decode_uvarint(buf, pos)
+        if raw_off == 0 and i > 0:
+            offsets.append(offsets[i - 1] + lengths[i - 1])
+        else:
+            offsets.append(max(0, raw_off - 1))
+    return [(tile_ids[i], offsets[i], lengths[i], run_lengths[i]) for i in range(n)]
+
+
+def build_pmtiles_v3_bytes(
+    tiles: dict[tuple[int, int, int], bytes],
+    *,
+    tile_type: int = 2,  # 1=MVT, 2=PNG, 3=JPEG, 4=WebP
+    compress_tiles_gzip: bool = False,
+    metadata: dict[str, Any] | None = None,
+    bounds_lonlat: tuple[float, float, float, float] = (-9.6, 36.8, -6.1, 42.2),
+) -> bytes:
+    """Create a valid, spec-compliant ProtoMaps PMTiles v3 single-file archive in pure Python."""
+    ordered = sorted((zxy_to_pmtiles_id(z, x, y), z, raw) for (z, x, y), raw in tiles.items())
+    zooms = [z for _, z, _ in ordered] or [0]
+    min_z, max_z = min(zooms), max(zooms)
+
+    tile_blobs = bytearray()
+    entries: list[tuple[int, int, int, int]] = []
+    for tid, _, raw in ordered:
+        payload = gzip.compress(raw) if compress_tiles_gzip else raw
+        off = len(tile_blobs)
+        tile_blobs.extend(payload)
+        entries.append((tid, off, len(payload), 1))
+
+    # Serialize root directory (LEB128 delta + run_lengths + lengths + offsets)
+    dir_raw = bytearray(_encode_uvarint(len(entries)))
+    prev_tid = 0
+    for tid, _, _, _ in entries:
+        dir_raw.extend(_encode_uvarint(tid - prev_tid))
+        prev_tid = tid
+    for _, _, _, rl in entries:
+        dir_raw.extend(_encode_uvarint(rl))
+    for _, _, ln, _ in entries:
+        dir_raw.extend(_encode_uvarint(ln))
+    for i, (_, off, ln, _) in enumerate(entries):
+        if i > 0 and off == entries[i - 1][1] + entries[i - 1][2]:
+            dir_raw.extend(_encode_uvarint(0))
+        else:
+            dir_raw.extend(_encode_uvarint(off + 1))
+
+    root_dir_gz = gzip.compress(bytes(dir_raw))
+    meta_gz = gzip.compress(json.dumps(metadata or {"name": "AEGIS-M4 Offline PMTiles Pack"}).encode("utf-8"))
+
+    root_off = _PMTILES_HEADER_BYTES
+    root_len = len(root_dir_gz)
+    meta_off = root_off + root_len
+    meta_len = len(meta_gz)
+    leaf_off = meta_off + meta_len
+    leaf_len = 0
+    data_off = leaf_off
+    data_len = len(tile_blobs)
+
+    min_lon, min_lat, max_lon, max_lat = bounds_lonlat
+    c_lon = (min_lon + max_lon) / 2.0
+    c_lat = (min_lat + max_lat) / 2.0
+
+    header = bytearray(_PMTILES_MAGIC)
+    header.extend(
+        struct.pack(
+            "<11Q6B4iB2i",
+            root_off,
+            root_len,
+            meta_off,
+            meta_len,
+            leaf_off,
+            leaf_len,
+            data_off,
+            data_len,
+            len(entries),
+            len(entries),
+            len(entries),
+            1,  # clustered
+            2,  # internal_compression = gzip
+            2 if compress_tiles_gzip else 1,  # tile_compression
+            tile_type,
+            min_z,
+            max_z,
+            int(round(min_lon * 1e7)),
+            int(round(min_lat * 1e7)),
+            int(round(max_lon * 1e7)),
+            int(round(max_lat * 1e7)),
+            min_z,
+            int(round(c_lon * 1e7)),
+            int(round(c_lat * 1e7)),
+        )
+    )
+    assert len(header) == _PMTILES_HEADER_BYTES
+    return bytes(header) + root_dir_gz + meta_gz + bytes(tile_blobs)
+
+
+class PMTilesReader:
+    """Pure-Python offline ProtoMaps `.pmtiles` v3 single-file vector/raster reader."""
+
+    def __init__(self, maps_dir: Path | None = None) -> None:
+        self.maps_dir = maps_dir
+
+    @staticmethod
+    def parse_header(header_bytes: bytes) -> dict[str, Any]:
+        if len(header_bytes) < _PMTILES_HEADER_BYTES or header_bytes[:8] != _PMTILES_MAGIC:
+            raise ValueError("Invalid PMTiles v3 header magic")
+        vals = struct.unpack("<11Q6B4iB2i", header_bytes[8:_PMTILES_HEADER_BYTES])
+        return {
+            "root_dir_offset": vals[0],
+            "root_dir_bytes": vals[1],
+            "json_metadata_offset": vals[2],
+            "json_metadata_bytes": vals[3],
+            "leaf_dirs_offset": vals[4],
+            "leaf_dirs_bytes": vals[5],
+            "tile_data_offset": vals[6],
+            "tile_data_bytes": vals[7],
+            "addressed_tiles_count": vals[8],
+            "tile_entries_count": vals[9],
+            "tile_contents_count": vals[10],
+            "clustered": bool(vals[11]),
+            "internal_compression": vals[12],
+            "tile_compression": vals[13],
+            "tile_type": vals[14],
+            "min_zoom": vals[15],
+            "max_zoom": vals[16],
+            "bounds": [vals[17] / 1e7, vals[18] / 1e7, vals[19] / 1e7, vals[20] / 1e7],
+            "center": [vals[22] / 1e7, vals[23] / 1e7, vals[21]],
+        }
+
+    def list_pmtiles(self) -> list[dict[str, Any]]:
+        if not self.maps_dir or not self.maps_dir.exists():
+            return []
+        out: list[dict[str, Any]] = []
+        for p in sorted(self.maps_dir.glob("*.pmtiles")):
+            try:
+                with p.open("rb") as f:
+                    hdr = self.parse_header(f.read(_PMTILES_HEADER_BYTES))
+                    meta: dict[str, Any] = {}
+                    if hdr["json_metadata_bytes"] > 0:
+                        f.seek(hdr["json_metadata_offset"])
+                        raw_m = _decompress_pmtiles_buf(f.read(hdr["json_metadata_bytes"]), hdr["internal_compression"])
+                        meta = json.loads(raw_m.decode("utf-8", errors="replace"))
+                out.append(
+                    {
+                        "filename": p.name,
+                        "format": "pmtiles_v3",
+                        "size_mb": round(p.stat().st_size / 1e6, 3),
+                        "min_zoom": hdr["min_zoom"],
+                        "max_zoom": hdr["max_zoom"],
+                        "bounds": hdr["bounds"],
+                        "tiles_count": hdr["addressed_tiles_count"],
+                        "mime_type": _PMTILES_MIME_BY_TYPE.get(hdr["tile_type"], "application/octet-stream"),
+                        "metadata": meta,
+                    }
+                )
+            except Exception:
+                continue
+        return out
+
+    @staticmethod
+    def _find_entry(entries: list[tuple[int, int, int, int]], target_id: int) -> tuple[int, int, int, int] | None:
+        # Binary search greatest entry with tile_id <= target_id
+        lo, hi = 0, len(entries) - 1
+        cand_idx = -1
+        while lo <= hi:
+            mid = (lo + hi) >> 1
+            if entries[mid][0] <= target_id:
+                cand_idx = mid
+                lo = mid + 1
+            else:
+                hi = mid - 1
+        if cand_idx < 0:
+            return None
+        tid, off, ln, rl = entries[cand_idx]
+        if rl == 0:
+            return (tid, off, ln, 0)  # leaf directory candidate
+        if target_id < tid + rl:
+            return (tid, off, ln, rl)
+        return None
+
+    def get_tile(self, z: int, x: int, y: int, filename: str | None = None) -> tuple[bytes, str] | None:
+        """Read tile (z, x, y) directly from local `.pmtiles` v3 file (handles root + nested leaf directories)."""
+        if not self.maps_dir or not self.maps_dir.exists():
+            return None
+        try:
+            target_id = zxy_to_pmtiles_id(z, x, y)
+        except ValueError:
+            return None
+
+        candidates = [self.maps_dir / filename] if filename else sorted(self.maps_dir.glob("*.pmtiles"))
+        for p in candidates:
+            if not p.exists():
+                continue
+            try:
+                with p.open("rb") as f:
+                    hdr = self.parse_header(f.read(_PMTILES_HEADER_BYTES))
+                    if not (hdr["min_zoom"] <= z <= hdr["max_zoom"]):
+                        continue
+                    dir_off = hdr["root_dir_offset"]
+                    dir_len = hdr["root_dir_bytes"]
+                    for _depth in range(5):
+                        f.seek(dir_off)
+                        dir_buf = _decompress_pmtiles_buf(f.read(dir_len), hdr["internal_compression"])
+                        entries = _deserialize_pmtiles_dir(dir_buf)
+                        hit = self._find_entry(entries, target_id)
+                        if hit is None:
+                            break
+                        _, off, ln, rl = hit
+                        if rl == 0:
+                            dir_off = hdr["leaf_dirs_offset"] + off
+                            dir_len = ln
+                            continue
+                        f.seek(hdr["tile_data_offset"] + off)
+                        tile_raw = f.read(ln)
+                        if hdr["tile_compression"] == 2:
+                            tile_raw = gzip.decompress(tile_raw)
+                        mime = _PMTILES_MIME_BY_TYPE.get(hdr["tile_type"], "application/octet-stream")
+                        return tile_raw, mime
             except Exception:
                 continue
         return None

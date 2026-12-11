@@ -6,8 +6,8 @@
     "google/gemma-3-12b-it"
   ],
   "sft": {
-    "total": 209,
-    "train": 153,
+    "total": 211,
+    "train": 155,
     "valid": 29,
     "test": 27,
     "multiturn_conversations": 22,
@@ -15,15 +15,15 @@
     "environments_covered": 12,
     "horizons_covered": 7,
     "languages": {
-      "en": 123,
+      "en": 124,
       "pt-PT": 56,
-      "pt-BR": 30
+      "pt-BR": 31
     },
     "source_kinds": {
       "gold_curriculum": 58,
       "deep_field_mastery": 35,
       "gold_multiturn": 22,
-      "applied_tool_dispatch": 48,
+      "applied_tool_dispatch": 50,
       "scenario_registry": 20,
       "verified_seed_record": 26
     },
@@ -43,7 +43,7 @@
       "D13": 6,
       "D14": 7,
       "D15": 5,
-      "D16": 5,
+      "D16": 7,
       "D17": 6,
       "D18": 6,
       "D19": 8,

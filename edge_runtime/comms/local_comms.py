@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from decimal import Decimal, ROUND_HALF_UP
+import math
 from typing import Any
 
 from edge_runtime.calculators.registry import BaseCalculator, UnitValidationError, require_quantity
@@ -121,6 +122,213 @@ class AntennaDimensionCalculator(BaseCalculator):
                 "each_dipole_leg_or_quarter_wave_m": float(quarter_wave_m),
                 "portugal_anacom_band": compliance["band"],
                 "tx_authorized": compliance["allowed"],
+            },
+            source_equations=self.metadata.source_equations,
+            assumptions=self.metadata.assumptions,
+            uncertainty=self.metadata.uncertainty_notes,
+            preconditions=self.metadata.preconditions,
+            contraindications=self.metadata.contraindications,
+            required_verification_measurements=self.metadata.required_verification_measurements,
+            warnings=warnings,
+            citations=[_ANACOM_CIT],
+            uncertainty_class=UncertaintyClass.DERIVED_CALCULATION,
+        )
+
+
+# ==============================================================================
+# Off-Grid LoRa / Meshtastic / MeshCore Regional Profiles & Link-Budget Engine
+# (Native zero-Docker equivalent of Project NOMAD's Meshtastic/MeshCore tools)
+# ==============================================================================
+
+MESHTASTIC_REGION_PROFILES: dict[str, dict[str, Any]] = {
+    "EU_868": {
+        "region": "Portugal / European Union (ANACOM / CEPT ERC/REC 70-03 Sub-band g3)",
+        "primary_freq_mhz": 869.525,
+        "bandwidth_khz": 250,
+        "max_erp_mw": 500,
+        "max_tx_dbm": 27.0,
+        "duty_cycle_pct": 10.0,
+        "license_exempt": True,
+        "notes": "Preferred EU/PT Meshtastic slot (869.4–869.65 MHz allows 500 mW ERP @ 10% duty cycle vs. 25 mW @ 1% on 868.1 MHz).",
+    },
+    "EU_433": {
+        "region": "Portugal / EU 433 MHz ISM / Amateur 70cm",
+        "primary_freq_mhz": 433.875,
+        "bandwidth_khz": 125,
+        "max_erp_mw": 10,
+        "max_tx_dbm": 10.0,
+        "duty_cycle_pct": 10.0,
+        "license_exempt": True,
+        "notes": "License-exempt SRD limited to 10 mW ERP in EU unless operated by a licensed amateur radio station.",
+    },
+    "BR_902": {
+        "region": "Brasil (ANATEL 902–907.5 / 915–928 MHz)",
+        "primary_freq_mhz": 916.0,
+        "bandwidth_khz": 250,
+        "max_erp_mw": 1000,
+        "max_tx_dbm": 30.0,
+        "duty_cycle_pct": 100.0,
+        "license_exempt": True,
+        "notes": "Avoid forbidden 907.5–915 MHz cellular gap in Brazil (ANATEL Act 14448).",
+    },
+    "US_915": {
+        "region": "North America FCC Part 15.247 (902–928 MHz)",
+        "primary_freq_mhz": 906.875,
+        "bandwidth_khz": 250,
+        "max_erp_mw": 1000,
+        "max_tx_dbm": 30.0,
+        "duty_cycle_pct": 100.0,
+        "license_exempt": True,
+        "notes": "Up to 1 W (30 dBm) spread-spectrum in FCC regions (NOT legal in Portugal/EU — causes LTE interference!).",
+    },
+}
+
+MESHTASTIC_MODEM_PRESETS: dict[str, dict[str, Any]] = {
+    "LONG_FAST": {"sf": 11, "bw_khz": 250, "coding_rate": "4/5", "bitrate_bps": 1070, "rx_sensitivity_dbm": -131.5},
+    "LONG_MODERATE": {"sf": 11, "bw_khz": 125, "coding_rate": "4/8", "bitrate_bps": 340, "rx_sensitivity_dbm": -134.5},
+    "LONG_SLOW": {"sf": 12, "bw_khz": 125, "coding_rate": "4/8", "bitrate_bps": 180, "rx_sensitivity_dbm": -137.0},
+    "MEDIUM_FAST": {"sf": 9, "bw_khz": 250, "coding_rate": "4/5", "bitrate_bps": 3520, "rx_sensitivity_dbm": -126.0},
+    "SHORT_TURBO": {"sf": 7, "bw_khz": 500, "coding_rate": "4/5", "bitrate_bps": 21875, "rx_sensitivity_dbm": -117.0},
+}
+
+TERRAIN_LOSS_DB: dict[str, float] = {
+    "clear_los": 0.0,
+    "light_rural_trees": 10.0,
+    "suburban_roofs": 18.0,
+    "dense_forest_or_urban": 28.0,
+}
+
+EMERGENCY_MESH_TEMPLATES: list[dict[str, str]] = [
+    {
+        "code": "SITREP-PT",
+        "title": "Check-In Comunitário Compacto (<200 bytes LoRa)",
+        "template": "[AEGIS-SITREP] ID:{CASA} | PESSOAS:{N} | FERIDOS:{0/SIM} | AGUA:{DIAS}d | ENERGIA:{%} | COORD:{LAT},{LON}",
+    },
+    {
+        "code": "MED-RELAY",
+        "title": "Pedido de Reencaminhamento para 112 (Quando um Nó Alto Tem Rede)",
+        "template": "[URGENTE-112-RELAY] LOCAL:{MORADA/WGS84} | VITIMA:{IDADE/ESTADO} | PERIGO:{DESCRICAO} | CONTACTO_LOCAL:{CANAL_PMR}",
+    },
+]
+
+
+class LoRaMeshLinkCalculator(BaseCalculator):
+    """Domain 16 — Deterministic LoRa / Meshtastic Link-Budget, Fresnel Zone & Radio Horizon Calculator."""
+
+    metadata = CalculatorMetadata(
+        tool_id="lora_mesh_link_calculator",
+        version="1.0.0",
+        domain_id="D16",
+        title="LoRa / Meshtastic Off-Grid Mesh Link-Budget, Fresnel & Radio Horizon Calculator",
+        source_equations=[
+            "Radio_Horizon_km = 3.57 * (sqrt(h_tx_m) + sqrt(h_rx_m))  [4/3 Earth atmospheric refraction]",
+            "FSPL_dB = 32.44 + 20*log10(f_MHz) + 20*log10(d_km)",
+            "Fresnel_Radius_Midpoint_m = 17.32 * sqrt(d_km / (4 * f_GHz))",
+            "Rx_Power_dBm = Tx_Power_dBm + G_tx_dBi + G_rx_dBi - Cable_Loss_dB - FSPL_dB - Terrain_Loss_dB",
+            "Link_Margin_dB = Rx_Power_dBm - Modem_Rx_Sensitivity_dBm",
+        ],
+        operating_limits=[
+            "Distance: 0.05..250 km",
+            "Antenna height: 0.5..3000 m",
+            "Portugal/EU EU_868 legal max ERP on 869.525 MHz = 27 dBm (500 mW) @ 10% duty cycle",
+        ],
+        assumptions=["Smooth spherical Earth for horizon; local ridge/building diffraction must be verified on topographic elevation profile."],
+        uncertainty_notes="Wet foliage, multipath fading, high coax SWR, and intervening hills can add 15–40+ dB attenuation.",
+        preconditions=["Select legal regional frequency plan matching physical jurisdiction (EU_868 in Portugal/EU — NEVER US_915!)."],
+        contraindications=[
+            "Never operate US_915 (902–928 MHz) devices in Portugal/EU (illegally jams GSM/LTE cellular bands!).",
+            "Never assume a theoretical LoRa link margin guarantees emergency message delivery without field range-testing.",
+        ],
+        out_of_range_behavior="Rejects unknown region/preset, negative heights/distances, or illegal regional TX power.",
+        required_verification_measurements=["Run physical Meshtastic Range Test module packet exchange and verify SNR/RSSI at both nodes."],
+    )
+
+    def calculate(self, inputs: dict[str, Any]) -> CalculationResult:
+        region_code = str(inputs.get("region", "EU_868")).strip().upper()
+        if region_code not in MESHTASTIC_REGION_PROFILES:
+            return self.reject(f"Unsupported region '{region_code}'. Allowed: {sorted(MESHTASTIC_REGION_PROFILES)}")
+        preset_code = str(inputs.get("modem_preset", "LONG_FAST")).strip().upper()
+        if preset_code not in MESHTASTIC_MODEM_PRESETS:
+            return self.reject(f"Unsupported modem_preset '{preset_code}'. Allowed: {sorted(MESHTASTIC_MODEM_PRESETS)}")
+        terrain_code = str(inputs.get("terrain", "light_rural_trees")).strip().lower()
+        if terrain_code not in TERRAIN_LOSS_DB:
+            return self.reject(f"Unsupported terrain '{terrain_code}'. Allowed: {sorted(TERRAIN_LOSS_DB)}")
+
+        try:
+            dist_km = float(require_quantity(inputs.get("distance"), "distance", "km", min_val=0.05, max_val=250.0))
+            h_tx_m = float(require_quantity(inputs.get("tx_height"), "tx_height", "m", min_val=0.5, max_val=3000.0))
+            h_rx_m = float(require_quantity(inputs.get("rx_height"), "rx_height", "m", min_val=0.5, max_val=3000.0))
+        except UnitValidationError as exc:
+            return self.reject(str(exc))
+
+        reg = MESHTASTIC_REGION_PROFILES[region_code]
+        mod = MESHTASTIC_MODEM_PRESETS[preset_code]
+        tx_dbm = float(inputs.get("tx_power_dbm", reg["max_tx_dbm"]))
+        ant_gain_dbi = float(inputs.get("antenna_gain_dbi_each", 2.15))
+        cable_loss_db = float(inputs.get("cable_loss_db_total", 1.5))
+
+        if tx_dbm > float(reg["max_tx_dbm"]) + 0.01:
+            return self.reject(
+                f"tx_power_dbm ({tx_dbm} dBm) exceeds legal maximum {reg['max_tx_dbm']} dBm ({reg['max_erp_mw']} mW ERP) for {region_code}."
+            )
+
+        freq_mhz = float(reg["primary_freq_mhz"])
+        horizon_km = 3.57 * (math.sqrt(h_tx_m) + math.sqrt(h_rx_m))
+        fspl_db = 32.44 + 20.0 * math.log10(freq_mhz) + 20.0 * math.log10(dist_km)
+        fresnel_r1_m = 17.32 * math.sqrt(dist_km / (4.0 * (freq_mhz / 1000.0)))
+        terrain_db = TERRAIN_LOSS_DB[terrain_code]
+        beyond_horizon_penalty_db = max(0.0, (dist_km - horizon_km) * 1.8) if dist_km > horizon_km else 0.0
+
+        rx_dbm = tx_dbm + (2.0 * ant_gain_dbi) - cable_loss_db - fspl_db - terrain_db - beyond_horizon_penalty_db
+        margin_db = rx_dbm - float(mod["rx_sensitivity_dbm"])
+
+        warnings = [reg["notes"]]
+        if region_code == "US_915":
+            warnings.append("WARNING: US_915 is strictly ILLEGAL in Portugal/EU (interferes with 900 MHz E-GSM/LTE mobile networks). Use EU_868 in Europe.")
+        if dist_km > horizon_km:
+            warnings.append(
+                f"BEYOND RADIO HORIZON: Distance ({dist_km:.2f} km) exceeds smooth-Earth radio horizon ({horizon_km:.2f} km). Elevate antennas or place an elevated solar repeater node on an intermediate ridge."
+            )
+        if margin_db < 6.0:
+            cls = SafetyClassification.RED
+            status = CalcStatus.WARNING_OUT_OF_LIMITS
+            viability = "UNRELIABLE_OR_NO_LINK (<6 dB fade margin)"
+        elif margin_db < 14.0:
+            cls = SafetyClassification.AMBER
+            status = CalcStatus.OK
+            viability = "MARGINAL_WEATHER_SENSITIVE (6–14 dB margin — consider LONG_MODERATE/LONG_SLOW or higher mast)"
+        else:
+            cls = SafetyClassification.GREEN if dist_km <= horizon_km else SafetyClassification.AMBER
+            status = CalcStatus.OK
+            viability = "ROBUST_LINK_MARGIN (>=14 dB margin, subject to unobstructed 60% Fresnel zone)"
+
+        return CalculationResult(
+            tool_id=self.metadata.tool_id,
+            tool_version=self.metadata.version,
+            status=status,
+            safety_classification=cls,
+            inputs_normalized={
+                "region": region_code,
+                "frequency_MHz": freq_mhz,
+                "modem_preset": preset_code,
+                "distance_km": round(dist_km, 3),
+                "tx_height_m": h_tx_m,
+                "rx_height_m": h_rx_m,
+                "tx_power_dbm": tx_dbm,
+                "terrain": terrain_code,
+            },
+            outputs={
+                "radio_horizon_km": round(horizon_km, 2),
+                "within_radio_horizon": dist_km <= horizon_km,
+                "fspl_db": round(fspl_db, 2),
+                "fresnel_zone_1_radius_m": round(fresnel_r1_m, 2),
+                "required_60pct_fresnel_clearance_m": round(0.6 * fresnel_r1_m, 2),
+                "estimated_rx_power_dbm": round(rx_dbm, 2),
+                "modem_rx_sensitivity_dbm": mod["rx_sensitivity_dbm"],
+                "net_link_margin_db": round(margin_db, 2),
+                "nominal_bitrate_bps": mod["bitrate_bps"],
+                "duty_cycle_limit_pct": reg["duty_cycle_pct"],
+                "link_viability": viability,
             },
             source_equations=self.metadata.source_equations,
             assumptions=self.metadata.assumptions,

@@ -46,7 +46,7 @@ from edge_runtime.calculators.welding_rigging_nav import (
 
 
 def build_default_tool_registry() -> ToolRegistry:
-    from edge_runtime.comms.local_comms import AntennaDimensionCalculator
+    from edge_runtime.comms.local_comms import AntennaDimensionCalculator, LoRaMeshLinkCalculator
 
     registry = ToolRegistry()
     registry.register(PVColdVocCalculator())
@@ -71,6 +71,7 @@ def build_default_tool_registry() -> ToolRegistry:
     registry.register(RefrigerantPTReferenceCalculator())
     registry.register(NavigationGeodesyCalculator())
     registry.register(AntennaDimensionCalculator())
+    registry.register(LoRaMeshLinkCalculator())
     registry.register(EnvironmentalExposureCalculator())
     registry.register(MaterialMixAndCompatibilityChecker())
     registry.register(RiggingLoadCalculator())
