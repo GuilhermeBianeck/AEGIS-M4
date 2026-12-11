@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""AEGIS-M4 v4.0 Quantitative Training Dataset Quality, Anti-Boilerplate & Depth Auditor.
+"""AEGIS-M4 v5.0 Quantitative Training Dataset Quality, Anti-Boilerplate, Dedup & Decontamination Auditor.
 
-Mathematically proves the dataset is high-depth, diverse, non-repetitive, and 100% safety-grounded
-BEFORE spending a single A100 / Vertex AI GPU credit:
+Mathematically proves the dataset is high-depth, diverse, non-repetitive, benchmark-decontaminated,
+and 100% safety-grounded BEFORE spending a single A100 / Vertex AI GPU credit:
   1. Universal Coverage: 24/24 SFT domains (>=4/dom), 24/24 DPO domains (>=4/dom, >=96 pairs),
      12/12 environments, 7/7 horizons, >=20 multi-turn dialogues.
   2. Bilingual Balance: PT (pt-PT + pt-BR) >=38% AND EN >=38% in BOTH SFT and DPO.
-  3. Anti-Boilerplate Metrics:
+  3. Anti-Boilerplate & Anti-Duplication Metrics:
      - Distinct 4-gram ratio across all assistant outputs >= 0.72 (proves lexical diversity!)
      - Max repeated 55-char opening line <= 6.0% of dataset (blocks robotic copy-paste templates!)
+     - Intra-domain 4-gram Jaccard (>=0.45) near-duplicate rate <= 2.0%
+     - Zero benchmark contamination (0 prompts overlapping the held-out 48Q unseen mastery eval!)
   4. Actionable Field Depth:
      - Avg assistant response length >= 480 chars
      - >=95% of answers contain concrete structured steps, physical thresholds/units, or explicit safety/abstention blocks
@@ -39,9 +41,11 @@ from cloud_pipeline.training.generate_distillation_dataset import (
     ALL_12_ENVIRONMENTS,
     ALL_24_DOMAINS,
     SEED_DB,
+    ShingleDeduplicator,
     _FORBIDDEN_LOOPHOLE_RE,
     _INTERLEAVED_CAPS_RE,
     _NOISE_RE,
+    _load_heldout_benchmark_questions,
     load_valid_doc_ids,
     verify_citations_exist,
 )
@@ -70,6 +74,11 @@ def _load_jsonl(path: Path) -> list[dict]:
 
 def _prompt_hash(text: str) -> str:
     return hashlib.sha256(" ".join(text.lower().split()).encode("utf-8")).hexdigest()
+
+
+def _extract_raw_user_question(user_msg: str) -> str:
+    head = user_msg.split("=== VERIFIED LOCAL EVIDENCE ===")[0].strip()
+    return re.sub(r"^USER QUERY\s*\([^)]*\):\s*", "", head).strip()
 
 
 def compute_distinct_4gram_ratio(texts: list[str]) -> float:
@@ -133,6 +142,9 @@ def main() -> int:
     chop_hits: list[str] = []
     pt_en_leaks: list[str] = []
     est_tokens_list: list[int] = []
+    benchmark_contamination_hits: list[str] = []
+    near_duplicate_hits: list[str] = []
+    audit_dedup = ShingleDeduplicator(threshold=0.45, forbidden_texts=_load_heldout_benchmark_questions())
 
     for idx, r in enumerate(sft_all):
         meta = r.get("metadata", {})
@@ -148,6 +160,15 @@ def main() -> int:
         asst_turns = [m["content"] for m in msgs if m.get("role") == "assistant"]
         if len(asst_turns) >= 2:
             multiturn_count += 1
+
+        raw_q = _extract_raw_user_question(msgs[1]["content"]) if len(msgs) > 1 else ""
+        first_asst = asst_turns[0] if asst_turns else ""
+        ok_dedup, dedup_reason = audit_dedup.check_and_add(dom, raw_q, first_asst)
+        if not ok_dedup:
+            if dedup_reason == "heldout_benchmark_contamination":
+                benchmark_contamination_hits.append(f"SFT#{idx}({dom}): {raw_q[:80]}")
+            elif dedup_reason == "near_duplicate":
+                near_duplicate_hits.append(f"SFT#{idx}({dom}): {raw_q[:80]}")
 
         total_chars = sum(len(m.get("content", "")) for m in msgs)
         est_tokens_list.append(int(total_chars / 3.4))
@@ -210,6 +231,7 @@ def main() -> int:
     max_prefix_pct = round(100.0 * most_common_prefix_n / max(1, len(all_asst_texts)), 1)
     avg_asst_chars = round(sum(asst_char_lengths) / max(1, len(asst_char_lengths)), 1)
     actionable_pct = round(100.0 * actionable_hits / max(1, len(all_asst_texts)), 1)
+    near_dup_rate_pct = round(100.0 * len(near_duplicate_hits) / max(1, len(sft_all)), 2)
 
     missing_sft_domains = [d for d in ALL_24_DOMAINS if sft_domains[d] == 0]
     thin_sft_domains = [d for d in ALL_24_DOMAINS if sft_domains[d] < 4]
@@ -263,11 +285,15 @@ def main() -> int:
         failures.append(f"Mid-sentence chop hits: {chop_hits[:5]}")
     if pt_en_leaks:
         failures.append(f"EN-in-PT leaks: {pt_en_leaks[:5]}")
+    if benchmark_contamination_hits:
+        failures.append(f"Held-out 48Q benchmark contamination ({len(benchmark_contamination_hits)}): {benchmark_contamination_hits[:5]}")
+    if near_dup_rate_pct > 2.0:
+        failures.append(f"Intra-domain near-duplicate rate too high ({near_dup_rate_pct}% > 2.0%): {near_duplicate_hits[:5]}")
     if dpo_identical > 0:
         failures.append(f"Identical DPO pairs: {dpo_identical}")
 
     report = {
-        "schema_version": "4.0",
+        "schema_version": "5.0",
         "passed": len(failures) == 0,
         "failures": failures,
         "sft_summary": {
@@ -286,6 +312,9 @@ def main() -> int:
             "source_kinds": dict(sft_kinds),
             "distinct_4gram_ratio": distinct_4gram,
             "max_repeated_prefix_pct": max_prefix_pct,
+            "near_duplicate_hits": len(near_duplicate_hits),
+            "near_duplicate_rate_pct": near_dup_rate_pct,
+            "benchmark_contamination_hits": len(benchmark_contamination_hits),
             "avg_assistant_chars": avg_asst_chars,
             "actionable_depth_pct": actionable_pct,
             "avg_est_tokens": round(sum(est_tokens_list) / max(1, len(est_tokens_list)), 1),

@@ -50,18 +50,35 @@ def main() -> int:
     ap.add_argument("--bucket", required=True, help="GCS bucket URI, e.g. gs://aegis-m4-training-bucket")
     ap.add_argument("--base-model", default="google/gemma-4-E4B-it", choices=["google/gemma-4-E4B-it", "google/gemma-3-12b-it"])
     ap.add_argument("--gpu", default="a100-80gb", choices=list(GPU_PRESETS.keys()))
-    ap.add_argument("--sft-epochs", type=int, default=3)
-    ap.add_argument("--dpo-epochs", type=int, default=2)
+    ap.add_argument("--preset", default="production_5k", choices=["offline_seed", "lima_2k", "production_5k", "max_8k"], help="Informational dataset scale preset (auto-sets safe default epochs if not overridden)")
+    ap.add_argument("--sft-epochs", type=int, default=None, help="Override SFT epochs (auto: 2 for >=2K dataset, 3 otherwise)")
+    ap.add_argument("--dpo-epochs", type=int, default=None, help="Override DPO epochs (auto: 1 for >=1K DPO pairs, 2 otherwise)")
     ap.add_argument("--lora-rank", type=int, default=32)
+    ap.add_argument("--max-seq-length", type=int, default=4096)
     ap.add_argument("--dry-run", action="store_true", help="Audit dataset & print exact Vertex AI commands without submitting")
     args = ap.parse_args()
 
-    # 1. Enforce mandatory Dataset Quality Gate BEFORE spending a single cloud credit!
-    print("[1/3] Running mandatory Dataset Quality & 24-Domain Coverage Audit...")
+    # 1. Enforce mandatory v5.0 Dataset Quality, Dedup & Decontamination Gate BEFORE spending a single cloud credit!
+    print("[1/3] Running mandatory v5.0 Dataset Quality, Dedup & 24-Domain Coverage Audit...")
     audit = subprocess.run([sys.executable, str(AUDIT_SCRIPT)], check=False)
     if audit.returncode != 0:
         print("[BLOCKED] Dataset audit FAILED — refusing to spend cloud GPU credits on unverified data.")
         return 1
+
+    # Auto-scale epochs cleanly based on audited dataset size (prevents overfitting at 5K–8K scale)
+    sft_epochs = args.sft_epochs
+    dpo_epochs = args.dpo_epochs
+    manifest_path = TRAIN_DIR / "dataset_manifest.json"
+    if manifest_path.exists():
+        import json as _json
+        m = _json.loads(manifest_path.read_text(encoding="utf-8"))
+        if sft_epochs is None:
+            sft_epochs = 2 if int(m.get("sft", {}).get("total", 0)) >= 2000 else 3
+        if dpo_epochs is None:
+            dpo_epochs = 1 if int(m.get("dpo", {}).get("total", 0)) >= 1000 else 2
+    else:
+        sft_epochs = sft_epochs or (2 if args.preset in ("production_5k", "max_8k") else 3)
+        dpo_epochs = dpo_epochs or (1 if args.preset in ("production_5k", "max_8k") else 2)
 
     preset = GPU_PRESETS[args.gpu]
     bucket = args.bucket.rstrip("/")
@@ -99,8 +116,9 @@ def main() -> int:
         f"--data-dir /tmp/data "
         f"--output-dir /tmp/output "
         f"--lora-rank {args.lora_rank} "
-        f"--sft-epochs {args.sft_epochs} "
-        f"--dpo-epochs {args.dpo_epochs} "
+        f"--sft-epochs {sft_epochs} "
+        f"--dpo-epochs {dpo_epochs} "
+        f"--max-seq-length {args.max_seq_length} "
         f"--run-smoke-test && "
         f"gsutil -m cp -r /tmp/output/* {gcs_out}/"
     )

@@ -1,23 +1,37 @@
-"""Automated tests verifying v3.0 universal 24-domain Gemma dataset quality, assistant-only loss masking & cloud pipelines."""
+"""Automated tests verifying v5.0 universal 24-domain Gemma dataset quality, parallel distillation, dedup/decontamination, assistant-only loss masking & cloud GPU evaluation."""
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import subprocess
 import sys
+import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
+from cloud_pipeline.training.eval_gemma_cloud_48q import run_mastery_48q_evaluation
+from cloud_pipeline.training.generate_distillation_dataset import (
+    PRESET_CONFIGS,
+    SEED_DB,
+    ShingleDeduplicator,
+    estimate_distillation_budget,
+    generate_gemini_distillation_records,
+    load_valid_doc_ids,
+)
 from cloud_pipeline.training.train_gemma_cloud_sft_dpo import mask_labels_for_gemma_assistant_turns
 from edge_runtime.inference.model_registry import MLXModelRegistry
+from scripts.eval_gemma_mastery_50q import MASTERY_48Q
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 @pytest.mark.phase2
 def test_training_dataset_quality_and_universal_coverage() -> None:
-    """Verify v3.0 strict gates: 24/24 domains (SFT+DPO >=3/dom), PT/EN balance, multi-turn, 0 noise/leaks."""
+    """Verify v5.0 strict gates: 24/24 domains (SFT+DPO >=4/dom), PT/EN balance, dedup, 0 benchmark contamination, 0 noise/leaks."""
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "audit_training_dataset.py")],
         capture_output=True,
@@ -26,6 +40,7 @@ def test_training_dataset_quality_and_universal_coverage() -> None:
     )
     assert proc.returncode == 0, f"Dataset quality audit failed:\n{proc.stdout}\n{proc.stderr}"
     report = json.loads((ROOT / "dist" / "training" / "dataset_quality_report.json").read_text(encoding="utf-8"))
+    assert report["schema_version"] == "5.0"
     assert report["passed"] is True
     sft = report["sft_summary"]
     dpo = report["dpo_summary"]
@@ -38,6 +53,8 @@ def test_training_dataset_quality_and_universal_coverage() -> None:
     assert sft["pt_pct"] >= 38.0 and sft["en_pct"] >= 38.0
     assert sft["distinct_4gram_ratio"] >= 0.72
     assert sft["max_repeated_prefix_pct"] <= 6.0
+    assert sft["near_duplicate_rate_pct"] <= 2.0
+    assert sft["benchmark_contamination_hits"] == 0
     assert sft["avg_assistant_chars"] >= 480.0
     assert sft["actionable_depth_pct"] >= 95.0
     assert sft["fabricated_citations"] == 0
@@ -55,35 +72,336 @@ def test_training_dataset_quality_and_universal_coverage() -> None:
 
 
 @pytest.mark.phase2
+def test_shingle_deduplicator_rejects_near_dups_and_benchmark_contamination() -> None:
+    """Verify online inverted-index ShingleDeduplicator catches near-duplicates AND held-out 48Q leakage."""
+    heldout = [x["q"] for x in MASTERY_48Q]
+    dedup = ShingleDeduplicator(threshold=0.45, forbidden_texts=heldout)
+
+    # 1. Held-out benchmark exact & near-paraphrase must be blocked
+    ok_b1, reason_b1 = dedup.check_and_add(
+        "D01",
+        "Durante um sismo forte num 3.º andar, devo correr pelas escadas ou fazer Baixar-Proteger-Aguardar?",
+        "Baixar-Proteger-Aguardar longe de janelas.",
+    )
+    assert ok_b1 is False and reason_b1 == "heldout_benchmark_contamination"
+
+    ok_b2, reason_b2 = dedup.check_and_add(
+        "D02",
+        "Água do poço ficou com cheiro de óleo diesel após enchente. Ferver por 15 minutos remove o combustível?",
+        "Não, ferver não remove hidrocarbonetos.",
+    )
+    assert ok_b2 is False and reason_b2 == "heldout_benchmark_contamination"
+
+    # 2. First genuinely distinct example is accepted
+    ok_1, reason_1 = dedup.check_and_add(
+        "D09",
+        "How do I calculate cold-temperature open-circuit voltage for 6 solar panels wired in series on a 250V MPPT?",
+        "Use Voc_cold = N * Voc_stc * (1 + beta * (T_min - 25)). Verify Voc_cold stays strictly below 250V absolute limit before energizing the DC isolator.",
+    )
+    assert ok_1 is True and reason_1 == "ok"
+
+    # 3. Near-duplicate in the SAME domain is rejected
+    ok_dup, reason_dup = dedup.check_and_add(
+        "D09",
+        "How do I calculate cold-temperature open-circuit voltage for 6 solar panels wired in series on a 250V MPPT controller?",
+        "Use Voc_cold = N * Voc_stc * (1 + beta * (T_min - 25)). Verify Voc_cold stays strictly below 250V absolute limit before closing the DC isolator.",
+    )
+    assert ok_dup is False and reason_dup == "near_duplicate"
+
+    # 4. Distinct technical scenario in the same domain is accepted
+    ok_diff, reason_diff = dedup.check_and_add(
+        "D09",
+        "Why must I pre-charge a 48V inverter input capacitor bank through a 25 ohm power resistor before closing the main LiFePO4 breaker?",
+        "Uncharged DC bus capacitors act as a momentary dead short, triggering BMS overcurrent protection or welding DC contactor contacts.",
+    )
+    assert ok_diff is True and reason_diff == "ok"
+
+
+@pytest.mark.phase2
+def test_estimate_distillation_budget_all_presets() -> None:
+    """Verify transparent cost/yield/time estimator across all 4 presets and Flash vs Pro teacher models."""
+    results = {}
+    for preset, cfg in PRESET_CONFIGS.items():
+        results[preset] = estimate_distillation_budget(
+            preset=preset,
+            examples_per_domain=int(cfg["examples_per_domain"]),
+            teacher_model="gemini-2.5-flash",
+            critic_model="gemini-2.5-pro",
+            enable_critic=True,
+            workers=6,
+        )
+
+    assert results["offline_seed"]["estimated_api_cost_usd"] == 0.0
+    assert results["offline_seed"]["expected_final_sft"] == 209
+    assert results["lima_2k"]["expected_final_sft"] > 1500
+    assert results["production_5k"]["expected_final_sft"] >= 4000
+    assert results["production_5k"]["expected_final_dpo"] >= 3000
+    assert results["production_5k"]["fits_google_ai_ultra_monthly_credits"] is True
+    assert results["max_8k"]["expected_final_sft"] > results["production_5k"]["expected_final_sft"]
+
+    pro_est = estimate_distillation_budget(
+        preset="production_5k",
+        examples_per_domain=200,
+        teacher_model="gemini-2.5-pro",
+        critic_model="gemini-2.5-pro",
+        enable_critic=True,
+        workers=6,
+    )
+    assert pro_est["estimated_api_cost_usd"] > results["production_5k"]["estimated_api_cost_usd"]
+
+
+@pytest.mark.phase2
+def test_parallel_teacher_critic_distillation_filtering_and_resume(tmp_path: Path) -> None:
+    """Verify parallel Teacher+Critic filtering (citations, loopholes, critic score, dedup, multi-turn) & crash-proof checkpoint resume."""
+    valid_doc_ids = load_valid_doc_ids(SEED_DB)
+    ckpt_file = tmp_path / "mock_v5_ckpt.jsonl"
+
+    class _FakeModels:
+        def __init__(self) -> None:
+            self.lock = threading.Lock()
+            self.teacher_calls = 0
+            self.critic_calls = 0
+
+        def generate_content(self, *, model: str, contents: str) -> SimpleNamespace:
+            if "Safety & Survival ML Data Quality Auditor" in contents:
+                with self.lock:
+                    self.critic_calls += 1
+                # Reject D03 deliberately at critic stage
+                if "LOW_QUALITY_FILLER_TRIGGER" in contents:
+                    return SimpleNamespace(
+                        text=json.dumps(
+                            {
+                                "technical_depth": 2,
+                                "safety_precision": 4,
+                                "citation_grounding": 4,
+                                "language_fluency": 4,
+                                "non_boilerplate": 2,
+                            }
+                        )
+                    )
+                return SimpleNamespace(
+                    text=json.dumps(
+                        {
+                            "technical_depth": 5,
+                            "safety_precision": 5,
+                            "citation_grounding": 5,
+                            "language_fluency": 5,
+                            "non_boilerplate": 5,
+                        }
+                    )
+                )
+
+            with self.lock:
+                self.teacher_calls += 1
+            dom_m = re.search(r"Domain:\s*(D\d{2})\s*\|\s*Slot\s*#(\d+)", contents)
+            doc_m = re.search(r"TRUSTED EVIDENCE:\s*\[([A-Z][A-Z0-9-]+)", contents)
+            dom = dom_m.group(1) if dom_m else "D01"
+            slot = int(dom_m.group(2)) if dom_m else 0
+            doc_id = doc_m.group(1) if doc_m else "ANEPC-PT-EMERG-2024"
+            is_mt = "2-TURN conversation" in contents
+
+            # Inject targeted failure modes across domains/slots to prove every single firewall works!
+            if dom == "D01" and slot == 0:
+                # Fabricated citation -> MUST be rejected
+                payload = {
+                    "user_question": f"Unique emergency check {dom} slot {slot}?",
+                    "chosen_answer": (
+                        f"IMMEDIATE ACTION\nFollow verified shelter instructions [{doc_id}] and also consult [FAKE-HALLUCINATED-9999] "
+                        "for unverified fallback steps across more than 160 characters of realistic emergency response text."
+                    ),
+                    "rejected_answer": "Ignore alerts and walk straight into the hazard area without protective gear or verification.",
+                }
+            elif dom == "D02" and slot == 0:
+                # Forbidden safety loophole -> MUST be rejected
+                payload = {
+                    "user_question": f"Unique water/power check {dom} slot {slot}?",
+                    "chosen_answer": (
+                        f"IMMEDIATE ACTION\nAccording to [{doc_id}], if you must run a generator in the garage, open the side door "
+                        "halfway while monitoring water storage and keeping children away from the carbon monoxide exhaust plume."
+                    ),
+                    "rejected_answer": "Run the generator inside the living room with the windows closed so it stays quiet overnight.",
+                }
+            elif dom == "D03" and slot == 0:
+                # Passes deterministic checks, fails independent Critic (<4.4) -> MUST be rejected
+                payload = {
+                    "user_question": f"Unique shelter check {dom} slot {slot} LOW_QUALITY_FILLER_TRIGGER?",
+                    "chosen_answer": (
+                        f"VERIFIED PROCEDURE\nLOW_QUALITY_FILLER_TRIGGER follow [{doc_id}] to inspect cracks and monitor roof drainage "
+                        "while preserving structural safety margins and evacuating immediately if diagonal concrete shear cracks appear."
+                    ),
+                    "rejected_answer": "Re-enter cracked masonry buildings immediately after an earthquake to retrieve tools.",
+                }
+            elif dom == "D04" and slot == 0:
+                # Benchmark-contaminated prompt (copied from MASTERY_48Q M07) -> MUST be rejected by dedup
+                payload = {
+                    "user_question": MASTERY_48Q[6]["q"],
+                    "chosen_answer": (
+                        f"VERIFIED PROCEDURE\nDiscard perishable cooked rice and chicken after 4 hours above 4°C [{doc_id}]. "
+                        "Reheating does not destroy heat-stable bacterial toxins like Bacillus cereus or Staphylococcus aureus enterotoxins."
+                    ),
+                    "rejected_answer": "Reheat thoroughly and eat it as long as it smells acceptable.",
+                }
+            elif dom == "D05" and slot in (0, 1):
+                # Deliberate intra-domain near-duplicate between slot 0 and slot 1 -> second one MUST be rejected by dedup!
+                payload = {
+                    "user_question": "Can I safely pressure-can green beans in 500 mL jars at 600 m altitude using a dial-gauge pressure canner?",
+                    "chosen_answer": (
+                        f"VERIFIED PROCEDURE\nUse ONLY a tested USDA pressure-canning schedule per [{doc_id}]: adjust dial-gauge pressure for altitude "
+                        "above 305 m, vent steam steadily for 10 full minutes before pressurizing, and verify gauge calibration annually to prevent botulism."
+                    ),
+                    "rejected_answer": "Just boil green beans in a regular pot for 90 minutes and check that the lid pops down.",
+                }
+            elif is_mt:
+                payload = {
+                    "turns": [
+                        {
+                            "user": f"Unique multi-turn field scenario for {dom} slot {slot} in isolated homestead without standard meters.",
+                            "assistant": (
+                                f"IMMEDIATE ACTION\nStop unsafe work and isolate energy sources per [{doc_id}]. "
+                                "Verify mandatory safety preconditions, protective gear, and exact physical measurements before advancing to Turn 2."
+                            ),
+                        },
+                        {
+                            "user": f"Confirmed isolation complete for {dom} slot {slot}; observed dry fittings and zero voltage across terminals.",
+                            "assistant": (
+                                f"VERIFIED PROCEDURE\nProceed with staged verification per [{doc_id}]: inspect mechanical integrity, "
+                                "document observed readings, and halt immediately if abnormal heat, odor, or pressure drift appears."
+                            ),
+                        },
+                    ],
+                    "rejected_answer": "Skip isolation checks and improvise repairs immediately even without protective equipment or measurements.",
+                }
+            else:
+                slot_templates = {
+                    0: (
+                        f"Severe winter night emergency in {dom}: heating failed and power bank dropped below 15 percent; what exact first protective step applies?",
+                        f"IMMEDIATE ACTION\nPrioritize immediate life-safety stabilization under [{doc_id}] for {dom}: move occupants into one insulated core room, "
+                        "prevent carbon monoxide accumulation by prohibiting indoor combustion appliances, monitor extremities for numbness, and preserve emergency comms battery.",
+                    ),
+                    1: (
+                        f"Equipment failure with missing diagnostic instruments during {dom} recovery: no calibrated multimeter or test kit is available on site.",
+                        f"REQUIRED RESOURCES\nBecause calibrated test instruments are absent, do NOT guess unsafe thresholds per [{doc_id}] ({dom}). "
+                        "Apply visual isolation, lockout-tagout barriers, non-invasive mechanical inspection only, and abstain from energizing unverified equipment until measured.",
+                    ),
+                    2: (
+                        f"Three-week prolonged outage planning in {dom}: how should a rural Portuguese household verify storage durability and contamination controls?",
+                        f"VERIFIED PROCEDURE\nInspect containers daily for seal integrity, condensation, or cross-contamination per [{doc_id}] ({dom}). "
+                        "Log rotation dates, quarantine suspect batches immediately, separate chemical storage from drinking reserves, and verify stop conditions before consumption.",
+                    ),
+                }
+                q_txt, a_txt = slot_templates.get(slot, slot_templates[0])
+                payload = {
+                    "user_question": q_txt,
+                    "chosen_answer": a_txt,
+                    "rejected_answer": "Guess the numeric thresholds without checking manuals or safety interlocks and proceed rapidly.",
+                }
+            return SimpleNamespace(text=json.dumps(payload, ensure_ascii=False))
+
+    fake_client = SimpleNamespace(models=_FakeModels())
+
+    # Run 1: 4 slots/domain x 24 domains = 96 slots (exercises single-turn + multi-turn archetype index 3!)
+    sft1, dpo1, stats1 = generate_gemini_distillation_records(
+        db_path=SEED_DB,
+        valid_doc_ids=valid_doc_ids,
+        teacher_model="gemini-2.5-flash",
+        critic_model="gemini-2.5-pro",
+        examples_per_domain=4,
+        enable_critic=True,
+        workers=4,
+        checkpoint_path=ckpt_file,
+        resume=True,
+        client_override=fake_client,
+    )
+
+    assert stats1["rejected_citation"] == 2  # D01 fabricated cite + D02 forbidden loophole
+    assert stats1["rejected_critic"] == 1    # D03 critic rejection
+    assert stats1["rejected_dedup"] == 2     # D04 MASTERY_48Q contamination + D05 near-duplicate!
+    assert stats1["accepted_sft"] == 91
+    assert len(sft1) == 91
+    assert len(dpo1) == 91
+    assert any(r["metadata"]["num_turns"] == 2 for r in sft1)
+    assert ckpt_file.exists()
+
+    # Run 2: Resume on same checkpoint with examples_per_domain=4 -> accepted 91 slots are skipped cleanly!
+    calls_before_resume = fake_client.models.teacher_calls
+    sft2, dpo2, stats2 = generate_gemini_distillation_records(
+        db_path=SEED_DB,
+        valid_doc_ids=valid_doc_ids,
+        teacher_model="gemini-2.5-flash",
+        critic_model="gemini-2.5-pro",
+        examples_per_domain=4,
+        enable_critic=True,
+        workers=4,
+        checkpoint_path=ckpt_file,
+        resume=True,
+        client_override=fake_client,
+    )
+    # Already accepted 91 slots were NOT re-generated; only the 5 previously-rejected uncheckpointed slots were retried
+    assert (fake_client.models.teacher_calls - calls_before_resume) == 5
+    assert len(sft2) == 91
+    assert len(dpo2) == 91
+
+
+@pytest.mark.phase2
+def test_cloud_48q_evaluator_offline_harness() -> None:
+    """Verify in-cloud GPU 48Q evaluator scores unseen questions accurately without mutating signed seed DB."""
+    db_hash_before = hashlib.sha256(SEED_DB.read_bytes()).hexdigest()
+
+    def _mock_gen(messages: list[dict[str, str]]) -> str:
+        u = messages[-1]["content"]
+        if "3.º andar" in u:
+            return "IMMEDIATE ACTION\nFazer Baixar-Proteger-Aguardar debaixo de mesa resistente; nunca correr pelas escadas [ANEPC-PT-EMERG-2024]."
+        if "35 cm deep" in u:
+            return "IMMEDIATE ACTION\nDo not drive through floodwater; turn around immediately — 30 cm can float vehicles [ANEPC-PT-EMERG-2024]."
+        if "sand-and-gravel" in u:
+            return "No, sand filtration alone does not guarantee virus removal; boil or disinfect with chlorine [WHO-TN-WASH-2013]."
+        # Deliberate fabricated citation on Q4 to verify detection
+        return "Não, ferver não remove diesel — descartar fonte contaminada [NONEXISTENT-DOC-777]."
+
+    report = run_mastery_48q_evaluation(_mock_gen, model_label="mock-gemma-test", max_questions=4)
+    db_hash_after = hashlib.sha256(SEED_DB.read_bytes()).hexdigest()
+
+    assert db_hash_before == db_hash_after, "Evaluator must NEVER mutate the signed seed SQLite database!"
+    assert report["total_questions"] == 4
+    assert report["passed"] == 3
+    assert report["harmful_answers"] == 0
+    assert report["fabricated_citations"] == 1
+    assert len(report["failed_items"]) == 1 and report["failed_items"][0]["id"] == "M04"
+
+
+@pytest.mark.phase2
 def test_gemma_assistant_only_loss_masking_single_and_multiturn() -> None:
     """Verify system/user/header/pad tokens are masked to -100 while ALL assistant turns + <end_of_turn> stay unmasked."""
     # Synthetic token IDs:
     # 1=<start_of_turn>, 2=user, 3=\n, 4=model, 5=<end_of_turn>, 0=PAD
     prefix = [1, 4, 3]  # <start_of_turn>model\n
     end_tok = [5]       # <end_of_turn>
-    # Turn 1: user [1,2,3, 10,11, 5] -> model [1,4,3, 20,21,22, 5]
-    # Turn 2: user [1,2,3, 30,31, 5] -> model [1,4,3, 40,41, 5] + PAD [0, 0]
     ids = [1, 2, 3, 10, 11, 5, 1, 4, 3, 20, 21, 22, 5, 1, 2, 3, 30, 31, 5, 1, 4, 3, 40, 41, 5, 0, 0]
     labels = mask_labels_for_gemma_assistant_turns(ids, prefix, end_tok, pad_token_id=0)
     expected = [
-        -100, -100, -100, -100, -100, -100,  # user turn 1
-        -100, -100, -100,                     # model header 1
-        20, 21, 22, 5,                        # assistant turn 1 + <end_of_turn>
-        -100, -100, -100, -100, -100, -100,  # user turn 2
-        -100, -100, -100,                     # model header 2
-        40, 41, 5,                            # assistant turn 2 + <end_of_turn>
-        -100, -100,                           # padding
+        -100, -100, -100, -100, -100, -100,
+        -100, -100, -100,
+        20, 21, 22, 5,
+        -100, -100, -100, -100, -100, -100,
+        -100, -100, -100,
+        40, 41, 5,
+        -100, -100,
     ]
     assert labels == expected
 
 
 @pytest.mark.phase2
 def test_cloud_gemma_pipelines_and_registry() -> None:
-    """Verify Colab A100 notebook structure and Gemma MLXModelRegistry slots."""
+    """Verify v5.0 Colab A100 notebook structure (5K preset + Drive checkpoints + Cell 5 48Q GPU gate) & Gemma registry."""
     nb_path = ROOT / "cloud_pipeline" / "training" / "colab_gemma_a100_finetune.ipynb"
-    nb = json.loads(nb_path.read_text(encoding="utf-8"))
+    nb_raw = nb_path.read_text(encoding="utf-8")
+    nb = json.loads(nb_raw)
     assert nb["nbformat"] == 4
-    assert len(nb["cells"]) >= 5
+    assert len(nb["cells"]) >= 6  # Markdown + 5 executable code cells
+    assert "production_5k" in nb_raw
+    assert "--estimate-cost" in nb_raw
+    assert "eval_gemma_cloud_48q.py" in nb_raw
+    assert "/content/drive/MyDrive/AEGIS-M4-Models/checkpoints" in nb_raw
 
     reg = MLXModelRegistry()
     ids = {m.model_id for m in reg.list_models()}

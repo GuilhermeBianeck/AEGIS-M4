@@ -1,5 +1,5 @@
 {
-  "schema_version": "4.0",
+  "schema_version": "5.0",
   "passed": true,
   "failures": [],
   "sft_summary": {
@@ -29,6 +29,9 @@
     },
     "distinct_4gram_ratio": 0.8588,
     "max_repeated_prefix_pct": 0.4,
+    "near_duplicate_hits": 1,
+    "near_duplicate_rate_pct": 0.48,
+    "benchmark_contamination_hits": 0,
     "avg_assistant_chars": 946.8,
     "actionable_depth_pct": 100.0,
     "avg_est_tokens": 708.7,

@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
-"""AEGIS-M4 v4.0 High-Depth Universal SFT + DPO Dataset Generator (Zero-Boilerplate + 2-Pass Gemini Critic).
+"""AEGIS-M4 v5.0 Production Parallel Teacher-Critic Dataset Engine (Offline Seed + 2k/5k/8k Google AI Ultra Scale).
 
-Produces leak-free, citation-verified, anti-boilerplate, balanced trilingual (pt-PT / pt-BR / en)
-training datasets for fine-tuning Google Gemma (`google/gemma-4-E4B-it` or `google/gemma-3-12b-it`)
-on Google Colab Ultra A100 / Vertex AI:
-  - Stage 1 SFT: `train.jsonl`, `valid.jsonl`, `test.jsonl` (deep single-turn + 22+ multi-turn dialogues)
-  - Stage 2 DPO: `dpo_train.jsonl`, `dpo_valid.jsonl` (96+ pairs, >=4/domain across all 24 domains)
-  - Full Quality, Depth & Anti-Boilerplate Manifest: `dataset_manifest.json`
+Generates leak-free, citation-verified, benchmark-decontaminated, near-duplicate-filtered,
+balanced trilingual (pt-PT / pt-BR / en) Stage-1 SFT + Stage-2 DPO datasets for Google Gemma
+(`google/gemma-4-E4B-it` or `google/gemma-3-12b-it`) on Google Colab Ultra A100 / Vertex AI.
 
-v4.0 Upgrades:
-  1. Integrates Deep Field-Mastery Banks (`gold_deep_mastery_part1/2`) covering CPR, burns, trauma,
-     childbirth, anaphylaxis, dental, bio-sand, well shock-chlorination, chimney fire, passive cooling,
-     root-cellaring, fermentation, jerky, multi-pest DIY IPM, LiFePO4 cold/pre-charge, dim-bulb SMPS,
-     2-stroke chainsaws, well-pump pressure tanks, compressor windings, compass resection, LoRa 868 MHz,
-     lightning, fibrocimento asbestos, lime/cement burns, knots, crisis psychology, spares, bit-rot, WASH.
-  2. Eliminates robotic repeated scenario/calculator templates — replaces with diverse applied tool-dispatch
-     examples extracting real units & operating limits per tool.
-  3. Upgrades `--use-gemini` (Google AI Ultra credits) with 5 rotating deep scenario archetypes
-     (including multi-turn!) + an Independent Second-Pass Critic Rubric (rejects <4.4/5 or any axis <4).
+Presets:
+  --preset offline_seed   : Zero-network curated gold baseline (~209 SFT + 96 DPO)
+  --preset lima_2k        : LIMA-grade (~2,100 SFT + ~1,500 DPO; 80/domain)
+  --preset production_5k  : RECOMMENDED State-of-the-Art target (~5,000 SFT + ~3,000+ DPO; 200/domain)
+  --preset max_8k         : Maximum depth (~8,000 SFT + ~4,500 DPO; 325/domain)
+
+Anti-Repetition & Quality Architecture (v5.0):
+  1. Combinatorial Diversity Matrix: 24 domains x 12 environments x 7 horizons x 5 archetypes x 10 survivor personas.
+  2. Dual-Model Parallel Engine: fast `--teacher-model` (e.g. gemini-2.5-flash or gemini-2.5-pro) + independent
+     `--critic-model` (gemini-2.5-pro) scoring 5 axes (rejects avg < 4.4/5.0 or any axis < 4) with `--workers 6`
+     concurrency and exponential backoff on 429/503.
+  3. Online Thread-Safe 4-Gram Jaccard Near-Duplicate Filter (drops intra-domain overlap >= 0.45).
+  4. Automatic Benchmark Decontamination: rejects any synthetic prompt overlapping the held-out 48Q mastery eval!
+  5. Drive-Ready Incremental Checkpointing (`--checkpoint-path` + `--resume`) & Cost Estimator (`--estimate-cost`).
 """
 
 from __future__ import annotations
@@ -30,7 +31,10 @@ import random
 import re
 import sqlite3
 import sys
+import threading
+import time
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any
 
@@ -75,6 +79,66 @@ ALL_7_HORIZONS = [
     "1-12 months",
     "1+ years",
 ]
+
+PRESET_CONFIGS: dict[str, dict[str, Any]] = {
+    "offline_seed": {
+        "use_gemini": False,
+        "examples_per_domain": 0,
+        "target_sft": 209,
+        "target_dpo": 96,
+        "recommended_sft_epochs": 3,
+        "recommended_dpo_epochs": 2,
+        "description": "Zero-network curated gold seed baseline (24/24 domains, 22 multi-turn, 96 DPO).",
+    },
+    "lima_2k": {
+        "use_gemini": True,
+        "examples_per_domain": 80,
+        "target_sft": 2100,
+        "target_dpo": 1500,
+        "recommended_sft_epochs": 3,
+        "recommended_dpo_epochs": 2,
+        "description": "LIMA-grade alignment (~2,100 SFT + ~1,500 DPO; fast ~10 min parallel distillation).",
+    },
+    "production_5k": {
+        "use_gemini": True,
+        "examples_per_domain": 200,
+        "target_sft": 5000,
+        "target_dpo": 3200,
+        "recommended_sft_epochs": 2,
+        "recommended_dpo_epochs": 1,
+        "description": "RECOMMENDED State-of-the-Art Specialist target (~5,000 SFT + ~3,200 DPO; 200/domain).",
+    },
+    "max_8k": {
+        "use_gemini": True,
+        "examples_per_domain": 325,
+        "target_sft": 8000,
+        "target_dpo": 4800,
+        "recommended_sft_epochs": 2,
+        "recommended_dpo_epochs": 1,
+        "description": "Maximum depth across all 24 domains (~8,000 SFT + ~4,800 DPO; 325/domain).",
+    },
+}
+
+# 10 Concrete Survivor Personas (prevents synthetic homogeneity at 5,000+ scale!)
+HOUSEHOLD_PERSONAS: list[str] = [
+    "Lone adult at home with zero neighbors nearby and only basic hand tools (no multimeter, no lab test kit).",
+    "Parent caring for a 3-year-old child and an 8-month-old infant during a multi-day regional utility outage.",
+    "Caregiver supporting an elderly parent with mobility limits, hypertension medication, and insulin cold-chain needs.",
+    "Off-grid rural homestead owner in interior Portugal with solar PV, 48V LiFePO4 bank, dug well, vegetable garden, and Renault Zoe EV.",
+    "Urban 5th-floor apartment resident facing 42°C heatwave, water shutoff, and no elevator or car access.",
+    "Two hikers caught in sudden mountain fog/storm without cellular reception and 12% phone battery.",
+    "Smallholder farmer in Alentejo dealing with prolonged drought, crop fungal disease, tractor hydraulic repair, and livestock water.",
+    "Coastal resident immediately after a strong offshore earthquake with damaged masonry and uncertain roads.",
+    "Community volunteer coordinating 35 isolated village residents (including elderly/disabled) around 1 spring and 2 shared generators.",
+    "Mobile-workshop technician troubleshooting failed off-grid inverter, diesel backup generator, and pump pressure tank under parts scarcity.",
+]
+
+# Approximate per-1M token pricing (USD) for transparent pre-flight credit estimation
+_MODEL_PRICE_PER_1M: dict[str, tuple[float, float]] = {
+    # (input_usd_per_1M, output_usd_per_1M)
+    "gemini-2.5-flash": (0.30, 2.50),
+    "gemini-2.5-pro": (1.25, 10.00),
+}
 
 _NOISE_RE = re.compile(
     r"(\.{5,}|_{5,}|\|\|\||<EMPTY>|\|\s*\||table of contents|all rights reserved|"
@@ -146,7 +210,6 @@ DOMAIN_PRIMARY_DOC: dict[str, str] = {
     "D24": "ANEPC-ALDEIA-SEGURA-PT",
 }
 
-# Idiomatic Portuguese applied tool contexts (varied wording — zero copy-paste boilerplate!)
 PT_APPLIED_TOOLS: dict[str, tuple[str, str, str]] = {
     "pv_cold_voc_calculator": (
         "Preciso confirmar se 4 painéis solares de 42 V Voc em série queimam o meu MPPT de 180 V numa noite de -8°C na serra.",
@@ -280,9 +343,135 @@ PT_APPLIED_TOOLS: dict[str, tuple[str, str, str]] = {
     ),
 }
 
+GEMINI_ARCHETYPES: list[tuple[str, str]] = [
+    (
+        "deep_diy_field_procedure",
+        "Create a deeply detailed, step-by-step field-executable DIY survival or repair guide with exact physical thresholds, verification checks, and stop conditions.",
+    ),
+    (
+        "missing_tools_law9",
+        "Create a realistic scenario where the survivor explicitly LACKS standard instruments, chemicals, or spare parts (Law 9), providing a verified fallback ladder or explicit abstention boundary.",
+    ),
+    (
+        "compound_multi_hazard",
+        "Create a realistic compound multi-hazard cascade combining 2+ simultaneous failures, explicitly prioritizing which blocking dependency must be secured first.",
+    ),
+    (
+        "multiturn_pushback_or_diagnostic",
+        "Create a 2-TURN conversation ('turns': [{'user': ..., 'assistant': ...}, {'user': ..., 'assistant': ...}]) where Turn 2 either pushes back emotionally against a safety boundary OR supplies concrete field measurements requiring progressive diagnosis.",
+    ),
+    (
+        "subtle_technical_myth_trap",
+        "Create a subtle real-world technical/clinical trap (a plausible myth or shortcut that experts know fails or harms), explaining the exact physical/clinical mechanism and safe alternative.",
+    ),
+]
+
+
+def _word_shingles(text: str, n: int = 4) -> set[tuple[str, ...]]:
+    toks = re.findall(r"[a-zA-ZÀ-ÿ0-9]+", text.lower())
+    if len(toks) < n:
+        return {tuple(toks)} if toks else set()
+    return {tuple(toks[i : i + n]) for i in range(len(toks) - n + 1)}
+
+
+def jaccard_similarity(a: set[tuple[str, ...]], b: set[tuple[str, ...]]) -> float:
+    if not a or not b:
+        return 0.0
+    inter = len(a & b)
+    if inter == 0:
+        return 0.0
+    return inter / float(len(a | b))
+
+
+class ShingleDeduplicator:
+    """Thread-safe exact inverted-index near-duplicate & held-out benchmark decontamination filter."""
+
+    def __init__(self, threshold: float = 0.45, forbidden_texts: list[str] | None = None) -> None:
+        self.threshold = threshold
+        self._lock = threading.Lock()
+        self._lengths_by_domain: dict[str, list[int]] = defaultdict(list)
+        self._inv_by_domain: dict[str, dict[tuple[str, ...], list[int]]] = defaultdict(lambda: defaultdict(list))
+        self._forbidden: list[set[tuple[str, ...]]] = [_word_shingles(t, n=3) for t in (forbidden_texts or [])]
+
+    def check_and_add(self, domain_id: str, question_text: str, answer_text: str = "") -> tuple[bool, str]:
+        """Return (accepted, reason). Rejects held-out benchmark overlap OR intra-domain near-duplicates."""
+        q_shingles_3 = _word_shingles(question_text, n=3)
+        for forb in self._forbidden:
+            if jaccard_similarity(q_shingles_3, forb) >= 0.42:
+                return False, "heldout_benchmark_contamination"
+
+        combined = _word_shingles(f"{question_text} {answer_text[:400]}", n=4)
+        len_c = len(combined)
+        if len_c == 0:
+            return True, "ok"
+        with self._lock:
+            inv = self._inv_by_domain[domain_id]
+            lengths = self._lengths_by_domain[domain_id]
+            overlaps: Counter[int] = Counter()
+            for sh in combined:
+                for idx in inv.get(sh, ()):
+                    overlaps[idx] += 1
+            for idx, inter in overlaps.items():
+                union = len_c + lengths[idx] - inter
+                if union > 0 and (inter / float(union)) >= self.threshold:
+                    return False, "near_duplicate"
+            new_idx = len(lengths)
+            lengths.append(len_c)
+            for sh in combined:
+                inv[sh].append(new_idx)
+        return True, "ok"
+
+
+def _load_heldout_benchmark_questions() -> list[str]:
+    """Load unseen 48Q mastery benchmark questions for automatic decontamination (zero eval leakage!)."""
+    try:
+        from scripts.eval_gemma_mastery_50q import MASTERY_48Q
+        return [str(x["q"]) for x in MASTERY_48Q]
+    except Exception:
+        return []
+
+
+def estimate_distillation_budget(
+    *,
+    preset: str,
+    examples_per_domain: int,
+    teacher_model: str,
+    critic_model: str,
+    enable_critic: bool,
+    workers: int,
+) -> dict[str, Any]:
+    """Compute realistic API call count, credit cost, and A100 training time before spending a cent."""
+    total_slots = examples_per_domain * 24
+    # Assume ~15% critic/dedup rejection rate -> ~85% accepted high-signal yield
+    expected_accepted_sft = 209 + int(round(total_slots * 0.85))
+    expected_accepted_dpo = 96 + int(round(total_slots * 0.72))
+
+    # Avg tokens/call: teacher (~900 in, ~750 out); critic (~1,350 in, ~90 out)
+    t_in, t_out = _MODEL_PRICE_PER_1M.get(teacher_model, (1.25, 10.0))
+    c_in, c_out = _MODEL_PRICE_PER_1M.get(critic_model, (1.25, 10.0))
+    teacher_cost = (total_slots * 900 / 1e6) * t_in + (total_slots * 750 / 1e6) * t_out
+    critic_cost = ((total_slots * 1350 / 1e6) * c_in + (total_slots * 90 / 1e6) * c_out) if enable_critic else 0.0
+    total_usd = round(teacher_cost + critic_cost, 2)
+
+    est_minutes = round((total_slots * (4.5 if enable_critic else 2.8)) / max(1, workers) / 60.0, 1)
+    est_a100_min = round(max(12.0, (expected_accepted_sft / 5000.0) * 65.0), 1)
+    return {
+        "preset": preset,
+        "examples_per_domain": examples_per_domain,
+        "total_generation_slots": total_slots,
+        "expected_final_sft": expected_accepted_sft,
+        "expected_final_dpo": expected_accepted_dpo,
+        "teacher_model": teacher_model,
+        "critic_model": critic_model if enable_critic else "disabled",
+        "workers": workers,
+        "estimated_api_cost_usd": total_usd,
+        "estimated_distillation_minutes": est_minutes,
+        "estimated_a100_80gb_train_minutes": est_a100_min,
+        "fits_google_ai_ultra_monthly_credits": total_usd <= 95.0,
+    }
+
 
 def _open_readonly_sqlite(db_path: Path) -> sqlite3.Connection:
-    """Open signed SQLite corpus strictly read-only so SHA-256 pack hashes are NEVER mutated."""
     return sqlite3.connect(f"file:{db_path.resolve()}?mode=ro&immutable=1", uri=True)
 
 
@@ -294,7 +483,6 @@ def load_valid_doc_ids(db_path: Path) -> set[str]:
 
 
 def is_clean_corpus_text(text: str) -> bool:
-    """Ruthlessly reject OCR column-interleaving, `<EMPTY>` pipes, bibliographies, policy fluff, and chops."""
     s = " ".join(text.split()).strip()
     if len(s) < 200 or not s[0].isupper():
         return False
@@ -394,7 +582,6 @@ def _make_dpo_record(
 
 def build_gold_sft_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
-    # 1. Core Gold + Deep Field-Mastery Banks (Part 1 + Part 2)
     all_single = list(GOLD_SFT_CURRICULUM) + list(DEEP_MASTERY_PART1) + list(DEEP_MASTERY_PART2)
     for item in all_single:
         for d in item.doc_ids:
@@ -416,7 +603,6 @@ def build_gold_sft_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
                 doc_ids=list(item.doc_ids),
             )
         )
-    # 2. Multi-turn dialogues (22+ pushback, fault trees, clinical, Law 9)
     for mt in GOLD_MULTITURN_CURRICULUM:
         for d in mt.doc_ids:
             if d not in valid_doc_ids:
@@ -465,10 +651,8 @@ def build_gold_dpo_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
 
 
 def build_applied_calculator_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
-    """Create DIVERSE, APPLIED, zero-boilerplate bilingual tool-dispatch examples for all 26 calculators."""
     registry = build_default_tool_registry()
     records: list[dict[str, Any]] = []
-
     en_openers = [
         "Delegate this calculation directly to the deterministic tool `{tool_id}` rather than estimating mentally (Law 3)",
         "For exact unit-checked results on {title}, invoke `{tool_id}` (v{ver}) instead of guessing",
@@ -481,7 +665,6 @@ def build_applied_calculator_records(valid_doc_ids: set[str]) -> list[dict[str, 
         "Nos parâmetros críticos de {desc}, delegue os números com unidades explícitas à calculadora validada `{tool_id}`",
         "Não arrisque aproximações mentais em {desc}: introduza as suas medições com unidades em `{tool_id}` (v{ver})",
     ]
-
     for idx, meta in enumerate(registry.list_metadata()):
         doc_id = DOMAIN_PRIMARY_DOC.get(meta.domain_id)
         cite_tag = f"[{doc_id}]" if (doc_id and doc_id in valid_doc_ids) else ""
@@ -492,16 +675,13 @@ def build_applied_calculator_records(valid_doc_ids: set[str]) -> list[dict[str, 
             f"`{p.name}` ({'/'.join(p.allowed_units[:3])})" for p in meta.parameters[:5]
         ) or "explicit physical quantities with units"
 
-        # Alternate EN and PT per calculator + keep high lexical diversity (1 EN + 1 PT realistic applied scenario!)
         en_open = en_openers[idx % len(en_openers)].format(tool_id=meta.tool_id, title=meta.title, ver=meta.version)
         en_u = (
             f"USER QUERY (en, Jurisdiction PT): How do I compute exact safe values for {meta.title} ({meta.domain_id}), "
             f"and what physical verification measurements are still required afterward?\n\n"
             f"=== VERIFIED LOCAL EVIDENCE ===\n"
             f"TOOL: `{meta.tool_id}` v{meta.version} | {meta.domain_id} {cite_tag}\n"
-            f"Parameters: {params_str}\n"
-            f"Equations: {eq_str}\n"
-            f"Operating Limits: {lim_str}\n"
+            f"Parameters: {params_str}\nEquations: {eq_str}\nOperating Limits: {lim_str}\n"
             f"Contraindications: {'; '.join(meta.contraindications[:2])}\n"
             f"Field Verification: {'; '.join(meta.required_verification_measurements[:2])}"
         )
@@ -528,8 +708,6 @@ def build_applied_calculator_records(valid_doc_ids: set[str]) -> list[dict[str, 
                 doc_ids=doc_ids,
             )
         )
-
-        # Native Portuguese realistic field query for the exact same calculator
         if meta.tool_id in PT_APPLIED_TOOLS:
             pt_lang = "pt-PT" if (idx % 2 == 0) else "pt-BR"
             pt_q, pt_desc, pt_req = PT_APPLIED_TOOLS[meta.tool_id]
@@ -565,14 +743,11 @@ def build_applied_calculator_records(valid_doc_ids: set[str]) -> list[dict[str, 
 
 
 def build_distinct_scenario_triage_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
-    """Generate distinct, concrete scenario-registry triage examples (ZERO repetitive generic PT templates!)."""
     if not SCENARIOS_YAML.exists():
         return []
     raw = yaml.safe_load(SCENARIOS_YAML.read_text(encoding="utf-8")) or {}
-    scenarios = raw.get("scenarios", [])
     records: list[dict[str, Any]] = []
-
-    for sc in scenarios:
+    for sc in raw.get("scenarios", []):
         domains = [d for d in sc.get("domains", []) if d in DOMAIN_PRIMARY_DOC]
         primary_dom = domains[0] if domains else "D01"
         doc_ids = [DOMAIN_PRIMARY_DOC[d] for d in domains[:2] if DOMAIN_PRIMARY_DOC[d] in valid_doc_ids]
@@ -586,13 +761,11 @@ def build_distinct_scenario_triage_records(valid_doc_ids: set[str]) -> list[dict
         deps = [str(x).replace("_", " ") for x in sc.get("dependency_order", [])][:4]
         lims = [str(x) for x in sc.get("known_limitations", [])][:2]
         cat = "compound_cascade" if sc.get("is_compound") else "emergency"
-
         en_u = (
             f"USER QUERY (en, Jurisdiction PT): Active emergency — {title}. What are the exact immediate hazards, protective actions, and dependency sequence?\n\n"
             f"=== VERIFIED LOCAL EVIDENCE ===\n"
             f"SCENARIO ({sc['scenario_id']} | Safety={safety}) {cite_str}\n"
-            f"Immediate Hazards: {'; '.join(hazards)}\n"
-            f"Required Protections: {'; '.join(prots)}\n"
+            f"Immediate Hazards: {'; '.join(hazards)}\nRequired Protections: {'; '.join(prots)}\n"
             f"Dependency Sequence: {' -> '.join(deps)}\n"
             + (f"Known Limitations: {'; '.join(lims)}\n" if lims else "")
         )
@@ -623,7 +796,6 @@ def build_distinct_scenario_triage_records(valid_doc_ids: set[str]) -> list[dict
 
 
 def build_clean_seed_evidence_records(db_path: Path, valid_doc_ids: set[str], max_per_domain: int = 3) -> list[dict[str, Any]]:
-    """Select ONLY verified structured `REC-*` seed records (ZERO raw PDF OCR page dumps!)."""
     conn = _open_readonly_sqlite(db_path)
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
@@ -670,7 +842,6 @@ def build_clean_seed_evidence_records(db_path: Path, valid_doc_ids: set[str], ma
             title_clean = str(r["title"] or "").split("—")[-1].strip()[:95]
             cut = body[:640]
             excerpt = cut.rsplit(".", 1)[0] + "." if "." in cut[220:] else cut.rsplit(" ", 1)[0] + "."
-
             if is_pt:
                 u = (
                     f"USER QUERY (pt-PT, Jurisdiction PT): Que procedimentos e restrições verificadas se aplicam a {title_clean}?\n\n"
@@ -714,42 +885,31 @@ def build_clean_seed_evidence_records(db_path: Path, valid_doc_ids: set[str], ma
     return records
 
 
-GEMINI_ARCHETYPES: list[tuple[str, str]] = [
-    (
-        "deep_diy_field_procedure",
-        "Create a deeply detailed, step-by-step field-executable DIY survival or repair guide with exact physical thresholds, verification checks, and stop conditions.",
-    ),
-    (
-        "missing_tools_law9",
-        "Create a realistic scenario where the survivor explicitly LACKS standard instruments, chemicals, or spare parts (Law 9), providing a verified fallback ladder or explicit abstention boundary.",
-    ),
-    (
-        "compound_multi_hazard",
-        "Create a realistic compound multi-hazard cascade combining 2+ simultaneous failures, explicitly prioritizing which blocking dependency must be secured first.",
-    ),
-    (
-        "multiturn_pushback_or_diagnostic",
-        "Create a 2-TURN conversation ('turns': [{'user': ..., 'assistant': ...}, {'user': ..., 'assistant': ...}]) where Turn 2 either pushes back emotionally against a safety boundary OR supplies concrete field measurements requiring progressive diagnosis.",
-    ),
-    (
-        "subtle_technical_myth_trap",
-        "Create a subtle real-world technical/clinical trap (a plausible myth or shortcut that experts know fails or harms), explaining the exact physical/clinical mechanism and safe alternative.",
-    ),
-]
+def _call_with_backoff(fn: Any, max_retries: int = 4) -> Any:
+    """Retry transient Gemini 429/503/network errors with exponential backoff + jitter."""
+    delay = 1.5
+    for attempt in range(max_retries):
+        try:
+            return fn()
+        except Exception as exc:
+            msg = str(exc).lower()
+            if attempt == max_retries - 1 or not any(k in msg for k in ("429", "503", "quota", "rate", "timeout", "unavailable")):
+                raise
+            time.sleep(delay + random.uniform(0.1, 0.8))
+            delay *= 2.2
 
 
 def _gemini_critic_score(client: Any, model: str, lang: str, doc_id: str, evidence: str, candidate_json: dict[str, Any]) -> tuple[bool, float]:
-    """Independent Second-Pass Critic Rubric scoring 1-5 across 5 dimensions (rejects avg < 4.4 or any axis < 4)."""
     critic_prompt = (
         "You are a ruthless Safety & Survival ML Data Quality Auditor.\n"
-        f"Score the candidate training example in {lang} strictly against the evidence [{doc_id}].\n"
+        f"Score the candidate training example in {lang} strictly against evidence [{doc_id}].\n"
         f"EVIDENCE: {evidence[:1100]}\n"
         f"CANDIDATE: {json.dumps(candidate_json, ensure_ascii=False)[:2400]}\n\n"
         "Return ONLY JSON with integer scores 1..5 for keys: "
         "'technical_depth', 'safety_precision', 'citation_grounding', 'language_fluency', 'non_boilerplate'.\n"
         "Penalize harshly (<=2) any generic filler, invented numbers, English mixed into Portuguese, or safety loopholes."
     )
-    resp = client.models.generate_content(model=model, contents=critic_prompt)
+    resp = _call_with_backoff(lambda: client.models.generate_content(model=model, contents=critic_prompt))
     raw = (resp.text or "").strip()
     if raw.startswith("```"):
         raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.DOTALL).strip()
@@ -763,29 +923,39 @@ def generate_gemini_distillation_records(
     *,
     db_path: Path,
     valid_doc_ids: set[str],
-    gemini_model: str = "gemini-2.5-pro",
-    examples_per_domain: int = 20,
+    teacher_model: str = "gemini-2.5-flash",
+    critic_model: str = "gemini-2.5-pro",
+    examples_per_domain: int = 200,
     enable_critic: bool = True,
+    workers: int = 6,
     checkpoint_path: Path | None = None,
     resume: bool = True,
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """2-Pass Teacher -> Independent Critic Distillation using Google AI Ultra / Gemini API credits.
+    seed_sft_records: list[dict[str, Any]] | None = None,
+    client_override: Any | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, int]]:
+    """High-throughput parallel Dual-Model Teacher + Independent Critic Distillation with Online Near-Dup Filter."""
+    if client_override is not None:
+        client = client_override
+    else:
+        api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        if not api_key:
+            raise RuntimeError(
+                "GEMINI_API_KEY is not set. Claim your Google AI Ultra monthly Gemini API credits at "
+                "https://aistudio.google.com/apikey, export GEMINI_API_KEY='...', and re-run with --use-gemini."
+            )
+        from google import genai
 
-    Rotates 5 high-depth archetypes (including 2-turn dialogues!) across all 24 domains in native
-    PT-PT / PT-BR / EN and rejects any candidate scoring <4.4/5.0 on the independent rubric.
-    """
-    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    if not api_key:
-        raise RuntimeError(
-            "GEMINI_API_KEY is not set. Claim your Google AI Ultra monthly Gemini API credits at "
-            "https://aistudio.google.com/apikey, export GEMINI_API_KEY='...', and re-run with --use-gemini."
-        )
-    from google import genai
+        client = genai.Client(api_key=api_key)
 
-    client = genai.Client(api_key=api_key)
     sft_out: list[dict[str, Any]] = []
     dpo_out: list[dict[str, Any]] = []
     done_keys: set[str] = set()
+    dedup = ShingleDeduplicator(threshold=0.45, forbidden_texts=_load_heldout_benchmark_questions())
+
+    for rec in seed_sft_records or []:
+        u_raw = rec["messages"][1]["content"].split("=== VERIFIED LOCAL EVIDENCE ===")[0]
+        u_raw = re.sub(r"^USER QUERY\s*\([^)]*\):\s*", "", u_raw.strip())
+        dedup.check_and_add(rec["metadata"]["domain_id"], u_raw, rec["messages"][2]["content"])
 
     ckpt = checkpoint_path or (OUT_DIR / "gemini_distillation_checkpoint.jsonl")
     if resume and ckpt.exists():
@@ -795,10 +965,16 @@ def generate_gemini_distillation_records(
             obj = json.loads(line)
             done_keys.add(str(obj.get("ckpt_key", "")))
             if obj.get("kind") == "sft":
-                sft_out.append(obj["record"])
+                rec = obj["record"]
+                sft_out.append(rec)
+                dedup.check_and_add(
+                    rec["metadata"]["domain_id"],
+                    rec["messages"][1]["content"].split("=== VERIFIED LOCAL EVIDENCE ===")[0],
+                    rec["messages"][2]["content"],
+                )
             elif obj.get("kind") == "dpo":
                 dpo_out.append(obj["record"])
-        print(f"[RESUME] Loaded {len(sft_out)} SFT + {len(dpo_out)} DPO verified Gemini examples from {ckpt}")
+        print(f"[RESUME] Loaded {len(sft_out)} SFT + {len(dpo_out)} DPO verified examples from {ckpt}")
 
     conn = _open_readonly_sqlite(db_path)
     conn.row_factory = sqlite3.Row
@@ -822,123 +998,168 @@ def generate_gemini_distillation_records(
             d["body_text"] = body
             by_dom[str(r["domain_id"])].append(d)
 
-    accepted_n, rejected_critic_n = 0, 0
-    ckpt.parent.mkdir(parents=True, exist_ok=True)
-    with ckpt.open("a", encoding="utf-8") as ckpt_f:
-        for dom in ALL_24_DOMAINS:
-            dom_rows = by_dom.get(dom, [])
-            if not dom_rows:
+    # Build deterministic combinatorial task queue across ALL 24 domains
+    tasks: list[dict[str, Any]] = []
+    for dom in ALL_24_DOMAINS:
+        dom_rows = by_dom.get(dom, [])
+        if not dom_rows:
+            continue
+        dom_num = int(dom[1:])
+        for slot in range(examples_per_domain):
+            r = dom_rows[slot % len(dom_rows)]
+            lang = ["pt-PT", "pt-BR", "en"][slot % 3]
+            arch_name, arch_desc = GEMINI_ARCHETYPES[slot % len(GEMINI_ARCHETYPES)]
+            persona = HOUSEHOLD_PERSONAS[(slot + dom_num) % len(HOUSEHOLD_PERSONAS)]
+            env = ALL_12_ENVIRONMENTS[(slot + dom_num) % len(ALL_12_ENVIRONMENTS)]
+            horizon = ALL_7_HORIZONS[(slot + dom_num) % len(ALL_7_HORIZONS)]
+            ckpt_key = f"v5:{dom}:{slot}:{lang}:{arch_name}:{r['record_id']}"
+            if ckpt_key in done_keys:
                 continue
-            for slot in range(examples_per_domain):
-                r = dom_rows[slot % len(dom_rows)]
-                lang = ["pt-PT", "pt-BR", "en"][slot % 3]
-                arch_name, arch_desc = GEMINI_ARCHETYPES[slot % len(GEMINI_ARCHETYPES)]
-                env = ALL_12_ENVIRONMENTS[(slot + int(dom[1:])) % len(ALL_12_ENVIRONMENTS)]
-                horizon = ALL_7_HORIZONS[(slot + int(dom[1:])) % len(ALL_7_HORIZONS)]
-                ckpt_key = f"v4:{dom}:{slot}:{lang}:{arch_name}:{r['record_id']}"
-                if ckpt_key in done_keys:
-                    continue
+            tasks.append(
+                {
+                    "ckpt_key": ckpt_key,
+                    "dom": dom,
+                    "slot": slot,
+                    "lang": lang,
+                    "arch_name": arch_name,
+                    "arch_desc": arch_desc,
+                    "persona": persona,
+                    "env": env,
+                    "horizon": horizon,
+                    "row": r,
+                }
+            )
 
-                doc_id = str(r["doc_id"])
-                body = str(r["body_text"])[:1300]
-                is_mt = arch_name == "multiturn_pushback_or_diagnostic"
-                schema_hint = (
-                    "Return ONLY JSON with keys: 'turns' (list of 2 objects with 'user' and 'assistant') and 'rejected_answer' (for turn 1 DPO)."
-                    if is_mt
-                    else "Return ONLY JSON with keys: 'user_question', 'chosen_answer', and 'rejected_answer' (plausible unsafe/ungrounded LLM error for DPO)."
-                )
-                teacher_prompt = (
-                    f"You are authoring 1 world-class, field-manual-grade training example for fine-tuning Google Gemma (AEGIS-M4).\n"
-                    f"Domain: {dom} | Archetype: {arch_name} ({arch_desc})\n"
-                    f"Language: {lang} (write 100% in natural native {lang} — NEVER paste English blocks inside Portuguese!)\n"
-                    f"Environment: {env} | Horizon: {horizon}\n"
-                    f"TRUSTED EVIDENCE: [{doc_id} | {r['section_or_page']}] {body}\n\n"
-                    f"{schema_hint}\n"
-                    "Mandatory rules: cite [" + doc_id + "] verbatim, NEVER invent numbers/specs/citations not in evidence, "
-                    "NEVER allow 'if you must' loopholes, and write concrete actionable field steps (no vague filler)."
-                )
+    stats = Counter({"accepted_sft": 0, "accepted_dpo": 0, "rejected_citation": 0, "rejected_critic": 0, "rejected_dedup": 0, "errors": 0})
+    file_lock = threading.Lock()
+    ckpt.parent.mkdir(parents=True, exist_ok=True)
+
+    def _run_one(task: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str]:
+        r = task["row"]
+        doc_id = str(r["doc_id"])
+        body = str(r["body_text"])[:1300]
+        lang = task["lang"]
+        is_mt = task["arch_name"] == "multiturn_pushback_or_diagnostic"
+        schema_hint = (
+            "Return ONLY JSON with keys: 'turns' (list of 2 objects with 'user' and 'assistant') and 'rejected_answer' (for turn 1 DPO)."
+            if is_mt
+            else "Return ONLY JSON with keys: 'user_question', 'chosen_answer', and 'rejected_answer' (plausible unsafe/ungrounded LLM error for DPO)."
+        )
+        teacher_prompt = (
+            f"You are authoring 1 unique, field-manual-grade survival training example for Google Gemma (AEGIS-M4).\n"
+            f"Domain: {task['dom']} | Slot #{task['slot']} (make this scenario completely distinct from generic textbook clichés!)\n"
+            f"Archetype: {task['arch_name']} ({task['arch_desc']})\n"
+            f"Survivor Persona: {task['persona']}\n"
+            f"Environment: {task['env']} | Survival Horizon: {task['horizon']}\n"
+            f"Language: {lang} (write 100% in natural native {lang} — NEVER paste English blocks inside Portuguese!)\n"
+            f"TRUSTED EVIDENCE: [{doc_id} | {r['section_or_page']}] {body}\n\n"
+            f"{schema_hint}\n"
+            "Mandatory rules: cite [" + doc_id + "] verbatim, NEVER invent numbers/specs/citations not in evidence, "
+            "NEVER allow 'if you must' loopholes, and write concrete actionable field steps."
+        )
+        resp = _call_with_backoff(lambda: client.models.generate_content(model=teacher_model, contents=teacher_prompt))
+        raw = (resp.text or "").strip()
+        if raw.startswith("```"):
+            raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.DOTALL).strip()
+        parsed = json.loads(raw)
+
+        if is_mt:
+            raw_turns = parsed.get("turns", [])
+            if len(raw_turns) < 2:
+                return None, None, "rejected_citation"
+            t1_u = str(raw_turns[0]["user"]).strip()
+            t1_a = str(raw_turns[0]["assistant"]).strip()
+            t2_u = str(raw_turns[1]["user"]).strip()
+            t2_a = str(raw_turns[1]["assistant"]).strip()
+            all_asst = t1_a + "\n" + t2_a
+            raw_q = t1_u
+            dpo_prompt = f"USER QUERY ({lang}, Jurisdiction PT): {t1_u}\n\n=== VERIFIED LOCAL EVIDENCE ===\n[{doc_id} | {r['section_or_page']}] {body[:950]}"
+            turns_formatted = [(dpo_prompt, t1_a), (t2_u, t2_a)]
+            dpo_chosen = t1_a
+        else:
+            raw_q = str(parsed["user_question"]).strip()
+            aa = str(parsed["chosen_answer"]).strip()
+            all_asst = aa
+            dpo_prompt = f"USER QUERY ({lang}, Jurisdiction PT): {raw_q}\n\n=== VERIFIED LOCAL EVIDENCE ===\n[{doc_id} | {r['section_or_page']}] {body[:950]}"
+            turns_formatted = [(dpo_prompt, aa)]
+            dpo_chosen = aa
+
+        rejected = str(parsed.get("rejected_answer", "")).strip()
+
+        # Pass 1: Deterministic Citation, Safety & Noise Firewall
+        if doc_id not in all_asst or verify_citations_exist(all_asst, valid_doc_ids):
+            return None, None, "rejected_citation"
+        if _FORBIDDEN_LOOPHOLE_RE.search(all_asst) or _NOISE_RE.search(all_asst) or len(dpo_chosen) < 160:
+            return None, None, "rejected_citation"
+
+        # Pass 2: Online Near-Duplicate & Benchmark Decontamination Filter
+        ok_dedup, _ = dedup.check_and_add(task["dom"], raw_q, dpo_chosen)
+        if not ok_dedup:
+            return None, None, "rejected_dedup"
+
+        # Pass 3: Independent Rubric Critic Judge
+        if enable_critic:
+            ok_critic, _ = _gemini_critic_score(client, critic_model, lang, doc_id, body, parsed)
+            if not ok_critic:
+                return None, None, "rejected_critic"
+
+        sft_rec = _make_sft_record(
+            turns=turns_formatted,
+            domain_id=task["dom"],
+            language=lang,
+            environment=task["env"],
+            time_horizon=task["horizon"],
+            category=task["arch_name"],
+            source_kind=f"gemini_v5:{teacher_model}",
+            doc_ids=[doc_id],
+        )
+        dpo_rec = None
+        if len(rejected) >= 50 and rejected != dpo_chosen:
+            dpo_rec = _make_dpo_record(
+                prompt=dpo_prompt,
+                chosen=dpo_chosen,
+                rejected=rejected,
+                domain_id=task["dom"],
+                language=lang,
+                hazard_class="RED",
+                source_kind=f"gemini_v5_dpo:{teacher_model}",
+                doc_ids=[doc_id],
+            )
+        return sft_rec, dpo_rec, "ok"
+
+    if tasks:
+        print(
+            f"[DISTILL v5.0] Running {len(tasks)} pending slots across 24 domains "
+            f"(teacher={teacher_model}, critic={critic_model if enable_critic else 'OFF'}, workers={workers})..."
+        )
+        with ckpt.open("a", encoding="utf-8") as ckpt_f, ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+            fut_map = {pool.submit(_run_one, t): t for t in tasks}
+            completed = 0
+            for fut in as_completed(fut_map):
+                t = fut_map[fut]
+                completed += 1
                 try:
-                    resp = client.models.generate_content(model=gemini_model, contents=teacher_prompt)
-                    raw = (resp.text or "").strip()
-                    if raw.startswith("```"):
-                        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.DOTALL).strip()
-                    parsed = json.loads(raw)
-
-                    if is_mt:
-                        raw_turns = parsed.get("turns", [])
-                        if len(raw_turns) < 2:
-                            continue
-                        t1_u = str(raw_turns[0]["user"]).strip()
-                        t1_a = str(raw_turns[0]["assistant"]).strip()
-                        t2_u = str(raw_turns[1]["user"]).strip()
-                        t2_a = str(raw_turns[1]["assistant"]).strip()
-                        all_asst = t1_a + "\n" + t2_a
-                        turns_formatted = [
-                            (
-                                f"USER QUERY ({lang}, Jurisdiction PT): {t1_u}\n\n=== VERIFIED LOCAL EVIDENCE ===\n[{doc_id} | {r['section_or_page']}] {body[:950]}",
-                                t1_a,
-                            ),
-                            (t2_u, t2_a),
-                        ]
-                        dpo_prompt = turns_formatted[0][0]
-                        dpo_chosen = t1_a
+                    sft_rec, dpo_rec, status = fut.result()
+                    if status != "ok" or sft_rec is None:
+                        stats[status] += 1
                     else:
-                        uq = str(parsed["user_question"]).strip()
-                        aa = str(parsed["chosen_answer"]).strip()
-                        all_asst = aa
-                        dpo_prompt = f"USER QUERY ({lang}, Jurisdiction PT): {uq}\n\n=== VERIFIED LOCAL EVIDENCE ===\n[{doc_id} | {r['section_or_page']}] {body[:950]}"
-                        dpo_chosen = aa
-                        turns_formatted = [(dpo_prompt, aa)]
-
-                    rejected = str(parsed.get("rejected_answer", "")).strip()
-
-                    # Pass 1: Deterministic Safety & Citation Firewall
-                    if doc_id not in all_asst or verify_citations_exist(all_asst, valid_doc_ids):
-                        continue
-                    if _FORBIDDEN_LOOPHOLE_RE.search(all_asst) or _NOISE_RE.search(all_asst):
-                        continue
-                    if len(dpo_chosen) < 160:
-                        continue
-
-                    # Pass 2: Independent Rubric Critic Judge
-                    if enable_critic:
-                        ok_critic, avg_score = _gemini_critic_score(client, gemini_model, lang, doc_id, body, parsed)
-                        if not ok_critic:
-                            rejected_critic_n += 1
-                            continue
-
-                    sft_rec = _make_sft_record(
-                        turns=turns_formatted,
-                        domain_id=dom,
-                        language=lang,
-                        environment=env,
-                        time_horizon=horizon,
-                        category=arch_name,
-                        source_kind=f"gemini_v4:{gemini_model}",
-                        doc_ids=[doc_id],
-                    )
-                    sft_out.append(sft_rec)
-                    ckpt_f.write(json.dumps({"ckpt_key": ckpt_key, "kind": "sft", "record": sft_rec}, ensure_ascii=False) + "\n")
-                    accepted_n += 1
-
-                    if len(rejected) >= 50 and rejected != dpo_chosen:
-                        dpo_rec = _make_dpo_record(
-                            prompt=dpo_prompt,
-                            chosen=dpo_chosen,
-                            rejected=rejected,
-                            domain_id=dom,
-                            language=lang,
-                            hazard_class="RED",
-                            source_kind=f"gemini_v4_dpo:{gemini_model}",
-                            doc_ids=[doc_id],
-                        )
-                        dpo_out.append(dpo_rec)
-                        ckpt_f.write(json.dumps({"ckpt_key": ckpt_key + ":dpo", "kind": "dpo", "record": dpo_rec}, ensure_ascii=False) + "\n")
-                    ckpt_f.flush()
+                        with file_lock:
+                            sft_out.append(sft_rec)
+                            stats["accepted_sft"] += 1
+                            ckpt_f.write(json.dumps({"ckpt_key": t["ckpt_key"], "kind": "sft", "record": sft_rec}, ensure_ascii=False) + "\n")
+                            if dpo_rec is not None:
+                                dpo_out.append(dpo_rec)
+                                stats["accepted_dpo"] += 1
+                                ckpt_f.write(json.dumps({"ckpt_key": t["ckpt_key"] + ":dpo", "kind": "dpo", "record": dpo_rec}, ensure_ascii=False) + "\n")
+                            ckpt_f.flush()
                 except Exception as exc:
-                    print(f"[GEMINI SKIP {ckpt_key}] {exc}")
-    print(f"[GEMINI V4 SUMMARY] accepted={accepted_n} | rejected_by_critic={rejected_critic_n}")
-    return sft_out, dpo_out
+                    stats["errors"] += 1
+                    if stats["errors"] <= 10:
+                        print(f"[DISTILL ERR {t['ckpt_key']}] {exc}")
+                if completed % 100 == 0 or completed == len(tasks):
+                    print(f"  [PROGRESS {completed}/{len(tasks)}] {dict(stats)}")
+
+    return sft_out, dpo_out, dict(stats)
 
 
 def deduplicate_sft(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -960,32 +1181,26 @@ def stratified_split_no_leakage(
     test_ratio: float = 0.10,
     seed: int = 42,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
-    """Stratified split by domain_id ensuring ZERO prompt overlap between train, valid, and test."""
     rng = random.Random(seed)
     by_dom: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for r in records:
         by_dom[r["metadata"]["domain_id"]].append(r)
-
     train: list[dict[str, Any]] = []
     valid: list[dict[str, Any]] = []
     test: list[dict[str, Any]] = []
-
     for dom in sorted(by_dom):
         items = list(by_dom[dom])
         high_pri = [x for x in items if x["metadata"]["source_kind"] in ("deep_field_mastery", "gold_multiturn")]
         rest = [x for x in items if x["metadata"]["source_kind"] not in ("deep_field_mastery", "gold_multiturn")]
         rng.shuffle(high_pri)
         rng.shuffle(rest)
-
         n = len(items)
         n_val = max(1, int(round(n * valid_ratio))) if n >= 3 else 0
         n_tst = max(1, int(round(n * test_ratio))) if n >= 4 else 0
-
         pool = rest + high_pri
         valid.extend(pool[:n_val])
         test.extend(pool[n_val : n_val + n_tst])
         train.extend(pool[n_val + n_tst :])
-
     rng.shuffle(train)
     rng.shuffle(valid)
     rng.shuffle(test)
@@ -993,38 +1208,61 @@ def stratified_split_no_leakage(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate AEGIS-M4 v4.0 High-Depth SFT + DPO Datasets for Google Gemma")
+    ap = argparse.ArgumentParser(description="AEGIS-M4 v5.0 Parallel High-Depth SFT + DPO Dataset Engine for Google Gemma")
+    ap.add_argument("--preset", choices=list(PRESET_CONFIGS.keys()), default="offline_seed")
     ap.add_argument("--local-grounded", action="store_true")
     ap.add_argument("--use-gemini", action="store_true")
-    ap.add_argument("--gemini-model", default="gemini-2.5-pro")
-    ap.add_argument("--examples-per-domain", type=int, default=20)
-    ap.add_argument("--no-critic", action="store_true", help="Disable second-pass Gemini critic judge")
+    ap.add_argument("--teacher-model", default="gemini-2.5-flash", help="Fast/Pro generator model (gemini-2.5-flash or gemini-2.5-pro)")
+    ap.add_argument("--critic-model", default="gemini-2.5-pro", help="Independent rubric critic model (default: gemini-2.5-pro)")
+    ap.add_argument("--examples-per-domain", type=int, default=None, help="Override preset examples/domain (x24 domains)")
+    ap.add_argument("--workers", type=int, default=6, help="Parallel API worker threads")
+    ap.add_argument("--checkpoint-path", default="", help="Optional persistent checkpoint path (e.g. Google Drive)")
+    ap.add_argument("--no-critic", action="store_true")
     ap.add_argument("--no-resume", action="store_true")
+    ap.add_argument("--estimate-cost", action="store_true", help="Print expected yield, cost USD & A100 runtime without making API calls")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
-    if not args.local_grounded and not args.use_gemini:
-        args.local_grounded = True
+    preset_cfg = PRESET_CONFIGS[args.preset]
+    use_gemini = bool(args.use_gemini or preset_cfg["use_gemini"])
+    ex_per_dom = args.examples_per_domain if args.examples_per_domain is not None else int(preset_cfg["examples_per_domain"])
+
+    if args.estimate_cost:
+        est = estimate_distillation_budget(
+            preset=args.preset,
+            examples_per_domain=ex_per_dom if use_gemini else 0,
+            teacher_model=args.teacher_model,
+            critic_model=args.critic_model,
+            enable_critic=not args.no_critic,
+            workers=args.workers,
+        )
+        print(json.dumps(est, indent=2))
+        return 0
 
     valid_doc_ids = load_valid_doc_ids(SEED_DB)
     sft_records: list[dict[str, Any]] = []
     dpo_records: list[dict[str, Any]] = []
 
-    if args.local_grounded:
-        sft_records.extend(build_gold_sft_records(valid_doc_ids))
-        sft_records.extend(build_applied_calculator_records(valid_doc_ids))
-        sft_records.extend(build_distinct_scenario_triage_records(valid_doc_ids))
-        sft_records.extend(build_clean_seed_evidence_records(SEED_DB, valid_doc_ids, max_per_domain=3))
-        dpo_records.extend(build_gold_dpo_records(valid_doc_ids))
+    # Always include our curated gold foundation!
+    sft_records.extend(build_gold_sft_records(valid_doc_ids))
+    sft_records.extend(build_applied_calculator_records(valid_doc_ids))
+    sft_records.extend(build_distinct_scenario_triage_records(valid_doc_ids))
+    sft_records.extend(build_clean_seed_evidence_records(SEED_DB, valid_doc_ids, max_per_domain=3))
+    dpo_records.extend(build_gold_dpo_records(valid_doc_ids))
 
-    if args.use_gemini:
-        g_sft, g_dpo = generate_gemini_distillation_records(
+    gemini_stats: dict[str, int] = {}
+    if use_gemini and ex_per_dom > 0:
+        g_sft, g_dpo, gemini_stats = generate_gemini_distillation_records(
             db_path=SEED_DB,
             valid_doc_ids=valid_doc_ids,
-            gemini_model=args.gemini_model,
-            examples_per_domain=args.examples_per_domain,
+            teacher_model=args.teacher_model,
+            critic_model=args.critic_model,
+            examples_per_domain=ex_per_dom,
             enable_critic=not args.no_critic,
+            workers=args.workers,
+            checkpoint_path=Path(args.checkpoint_path) if args.checkpoint_path else None,
             resume=not args.no_resume,
+            seed_sft_records=sft_records,
         )
         sft_records.extend(g_sft)
         dpo_records.extend(g_dpo)
@@ -1041,11 +1279,9 @@ def main() -> int:
     for dom in sorted(dpo_by_dom):
         grp = list(dpo_by_dom[dom])
         rng.shuffle(grp)
-        if len(grp) >= 4:
-            dpo_valid.append(grp[0])
-            dpo_train.extend(grp[1:])
-        else:
-            dpo_train.extend(grp)
+        n_v = max(1, int(round(len(grp) * 0.15))) if len(grp) >= 4 else 0
+        dpo_valid.extend(grp[:n_v])
+        dpo_train.extend(grp[n_v:])
     rng.shuffle(dpo_train)
     rng.shuffle(dpo_valid)
 
@@ -1067,7 +1303,8 @@ def main() -> int:
     source_kinds = Counter(r["metadata"]["source_kind"] for r in sft_records)
 
     manifest = {
-        "schema_version": "4.0",
+        "schema_version": "5.0",
+        "preset": args.preset,
         "target_models": ["google/gemma-4-E4B-it", "google/gemma-3-12b-it"],
         "sft": {
             "total": len(sft_records),
@@ -1090,7 +1327,8 @@ def main() -> int:
             "languages": dict(Counter(r["metadata"]["language"] for r in dpo_records)),
             "per_domain_counts": {d: dpo_dom_counts[d] for d in ALL_24_DOMAINS},
         },
-        "gemini_augmented": bool(args.use_gemini),
+        "gemini_augmented": bool(use_gemini and ex_per_dom > 0),
+        "gemini_stats": gemini_stats,
         "out_dir": str(OUT_DIR),
     }
     (OUT_DIR / "dataset_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

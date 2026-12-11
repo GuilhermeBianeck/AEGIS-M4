@@ -1,5 +1,6 @@
 {
-  "schema_version": "4.0",
+  "schema_version": "5.0",
+  "preset": "offline_seed",
   "target_models": [
     "google/gemma-4-E4B-it",
     "google/gemma-3-12b-it"
@@ -91,5 +92,6 @@
     }
   },
   "gemini_augmented": false,
+  "gemini_stats": {},
   "out_dir": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/training"
 }
