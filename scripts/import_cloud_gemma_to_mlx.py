@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -60,6 +61,9 @@ def main() -> int:
     ap.add_argument("--q-group-size", type=int, default=64)
     ap.add_argument("--skip-benchmark", action="store_true")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--custom-model-name", default="", help="Optional custom display/HF name for MLX 4-bit release card")
+    ap.add_argument("--push-to-hub", default="", help="Optional Hugging Face repo ID for 4-bit MLX checkpoint (e.g. user/AEGIS-M4-Gemma-4-E4B-IT-MLX-4bit)")
+    ap.add_argument("--hub-visibility", choices=["private", "public"], default="private")
     args = ap.parse_args()
 
     out_dir = MODELS_DIR / args.target_id
@@ -115,6 +119,29 @@ def main() -> int:
         )
         mastery_ok = proc48.returncode == 0
 
+    from cloud_pipeline.training.hf_release_packager import upload_release_folder_to_hf_hub, write_hf_release_bundle
+
+    base_model = "google/gemma-4-E4B-it" if "gemma-4" in args.target_id else "google/gemma-3-12b-it"
+    bundle_info = write_hf_release_bundle(
+        checkpoint_dir=out_dir,
+        base_model=base_model,
+        custom_model_name=args.custom_model_name or args.push_to_hub or args.target_id,
+        dataset_manifest_path=ROOT / "dist" / "training" / "dataset_manifest.json",
+        is_mlx_4bit=True,
+        visibility=args.hub_visibility,
+    )
+    hub_url = None
+    if args.push_to_hub:
+        hf_tok = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+        if not hf_tok:
+            raise RuntimeError("HF_TOKEN environment variable is required to push MLX checkpoint to Hugging Face Hub.")
+        hub_url = upload_release_folder_to_hf_hub(
+            checkpoint_dir=out_dir,
+            repo_id=args.push_to_hub,
+            hf_token=hf_tok,
+            visibility=args.hub_visibility,
+        )
+
     total_bytes = sum(f.stat().st_size for f in out_dir.rglob("*") if f.is_file())
     report = {
         "imported_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -125,6 +152,8 @@ def main() -> int:
         "elapsed_seconds": round(time.perf_counter() - t0, 1),
         "benchmark_22q_passed": bench_ok,
         "mastery_48q_passed": mastery_ok,
+        "hf_release_bundle": bundle_info,
+        "hf_hub_url": hub_url,
     }
     (out_dir / "import_verification.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))

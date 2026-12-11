@@ -91,7 +91,15 @@
       "D24": 6
     }
   },
-  "gemini_augmented": false,
-  "gemini_stats": {},
+  "license_compliance": {
+    "teacher_backend": "offline_seed",
+    "all_apache2_clean": true,
+    "safe_for_public_hf_redistribution": true,
+    "teacher_models": [],
+    "critic_model": "deterministic_auditor_v5.1",
+    "primary_corpus_version": "2.3.0"
+  },
+  "distillation_augmented": false,
+  "distillation_stats": {},
   "out_dir": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/training"
 }

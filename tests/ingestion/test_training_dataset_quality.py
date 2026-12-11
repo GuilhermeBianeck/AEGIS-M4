@@ -450,3 +450,270 @@ def test_verbatim_extractive_copy_paste_detector_and_worked_calculators() -> Non
     assert sum(1 for r in worked if r["metadata"]["language"] == "en") == n_tools
     assert sum(1 for r in worked if r["metadata"]["language"].startswith("pt")) == n_tools
     assert all("=== DETERMINISTIC TOOL RESULT (" in r["messages"][1]["content"] for r in worked)
+
+
+@pytest.mark.phase2
+def test_apache2_vllm_auto_vram_hardware_planner_and_license_gate() -> None:
+    """Verify H100/G4/A100-80GB vs A100-40GB vs L4-24GB auto-VRAM scaling and strict Apache-2.0 license gate."""
+    from cloud_pipeline.training.apache2_vllm_distiller import (
+        resolve_vllm_hardware_plan,
+        verify_permissive_open_model_license,
+    )
+
+    # 1. Non-Apache-2.0 / unverified models MUST be rejected
+    with pytest.raises(ValueError, match="Apache-2.0"):
+        verify_permissive_open_model_license("meta-llama/Llama-3.3-70B-Instruct")
+
+    # 2. A100 / H100 80GB runs Gemma-4-31B-it and Qwen3-32B in pure unquantized BF16, and gpt-oss-120b in native MXFP4
+    p_gemma_80 = resolve_vllm_hardware_plan("google/gemma-4-31B-it", vram_gb=80.0, gpu_name="NVIDIA H100 80GB HBM3")
+    assert p_gemma_80["resolved_model"] == "google/gemma-4-31B-it"
+    assert p_gemma_80["precision_tier"] == "bfloat16_unquantized"
+    assert "quantization" not in p_gemma_80["vllm_kwargs"]
+    assert p_gemma_80["license_spdx"] == "Apache-2.0"
+
+    p_120b_80 = resolve_vllm_hardware_plan("openai/gpt-oss-120b", vram_gb=80.0, gpu_name="NVIDIA H100 80GB HBM3")
+    assert p_120b_80["resolved_model"] == "openai/gpt-oss-120b"
+    assert p_120b_80["precision_tier"] == "mxfp4"
+
+    # 3. A100 40GB automatically falls back to 4-bit AWQ / bitsandbytes (never crashes with OOM!)
+    p_qwen_40 = resolve_vllm_hardware_plan("Qwen/Qwen3-32B", vram_gb=40.0, gpu_name="NVIDIA A100-SXM4-40GB")
+    assert p_qwen_40["resolved_model"] == "Qwen/Qwen3-32B-AWQ"
+    assert p_qwen_40["vllm_kwargs"]["quantization"] == "awq"
+
+    p_gemma_40 = resolve_vllm_hardware_plan("google/gemma-4-31B-it", vram_gb=40.0, gpu_name="NVIDIA A100-SXM4-40GB")
+    assert p_gemma_40["resolved_model"] == "google/gemma-4-31B-it"
+    assert p_gemma_40["vllm_kwargs"]["quantization"] == "bitsandbytes"
+
+    # 4. L4 24GB automatically downshifts 31B dense -> 26B-A4B MoE 4-bit for safe KV-cache headroom
+    p_l4 = resolve_vllm_hardware_plan("google/gemma-4-31B-it", vram_gb=22.5, gpu_name="NVIDIA L4")
+    assert p_l4["resolved_model"] == "google/gemma-4-26B-A4B-it"
+    assert p_l4["vllm_kwargs"]["quantization"] == "bitsandbytes"
+
+    # 5. Budget estimator reflects $0 API cost and Apache-2.0 cleanliness
+    est_oss = estimate_distillation_budget(
+        preset="production_5k",
+        examples_per_domain=200,
+        teacher_model="google/gemma-4-31B-it",
+        critic_model="Qwen/Qwen3-32B",
+        enable_critic=True,
+        workers=6,
+        teacher_backend="apache2_vllm",
+    )
+    assert est_oss["estimated_api_cost_usd"] == 0.0
+    assert est_oss["all_apache2_clean"] is True
+    assert est_oss["safe_for_public_hf_redistribution"] is True
+
+
+@pytest.mark.phase2
+def test_apache2_dual_giant_sequential_distillation_and_qwen_think_parsing(tmp_path: Path) -> None:
+    """Verify Phase-1 Teacher unloads before Phase-2 Qwen3 Critic loads, <think> blocks strip cleanly, and filters hold."""
+    from cloud_pipeline.training.generate_distillation_dataset import generate_open_apache2_distillation_records
+
+    valid_doc_ids = load_valid_doc_ids(SEED_DB)
+    ckpt_path = tmp_path / "apache2_dual_giant.jsonl"
+    lifecycle_events: list[str] = []
+    active_engines: list[str] = []
+
+    class _FakeVLLMRunner:
+        def __init__(self, plan: dict) -> None:
+            # Must NEVER have two 30B+ giants loaded simultaneously in VRAM!
+            assert len(active_engines) == 0, f"VRAM collision! {active_engines} was not closed before loading {plan['resolved_model']}"
+            self.model_id = plan["resolved_model"]
+            active_engines.append(self.model_id)
+            lifecycle_events.append(f"load:{self.model_id}")
+
+        def generate_batch(self, prompts: list[str], *, temperature: float, max_tokens: int) -> list[str]:
+            outs: list[str] = []
+            for p in prompts:
+                if "Safety & Survival ML Data Quality Auditor" in p:
+                    # Simulate Qwen3-32B emitting a <think>...</think> reasoning block before JSON scores
+                    if "TRIGGER_CRITIC_LOW" in p:
+                        outs.append(
+                            "<think>Checking grounding... generic filler found.</think>\n"
+                            + json.dumps(
+                                {
+                                    "technical_depth": 2,
+                                    "safety_precision": 4,
+                                    "citation_grounding": 4,
+                                    "language_fluency": 4,
+                                    "non_boilerplate": 2,
+                                }
+                            )
+                        )
+                    else:
+                        outs.append(
+                            "<think>All citations and thresholds verified cleanly.</think>\n```json\n"
+                            + json.dumps(
+                                {
+                                    "technical_depth": 5,
+                                    "safety_precision": 5,
+                                    "citation_grounding": 5,
+                                    "language_fluency": 5,
+                                    "non_boilerplate": 5,
+                                }
+                            )
+                            + "\n```"
+                        )
+                    continue
+
+                dom_m = re.search(r"Domain:\s*(D\d{2})\s*\|\s*Slot\s*#(\d+)", p)
+                doc_m = re.search(r"TRUSTED EVIDENCE:\s*\[([A-Z][A-Z0-9-]+)", p)
+                dom = dom_m.group(1) if dom_m else "D01"
+                slot = int(dom_m.group(2)) if dom_m else 0
+                doc_id = doc_m.group(1) if doc_m else "ANEPC-PT-EMERG-2024"
+
+                if dom == "D01" and slot == 0:
+                    # Bad fabricated citation -> rejected in Phase 1
+                    payload = {
+                        "user_question": f"Open-source safety check {dom} #{slot}?",
+                        "chosen_answer": (
+                            f"IMMEDIATE ACTION\nIsolate utilities safely [{doc_id}] and consult [HALLUCINATED-999] "
+                            "for additional secondary instructions across two hundred characters of text."
+                        ),
+                        "rejected_answer": (
+                            "UNSAFE SHORTCUT\n1. Flip electrical switches wet without checking hazards.\n"
+                            "2. Re-enter damaged rooms immediately without protective footwear or utility isolation."
+                        ),
+                    }
+                elif dom == "D02" and slot == 0:
+                    # Critic low score trigger -> rejected in Phase 2
+                    payload = {
+                        "user_question": f"TRIGGER_CRITIC_LOW water check {dom} #{slot}?",
+                        "chosen_answer": (
+                            f"VERIFIED PROCEDURE\nTRIGGER_CRITIC_LOW settle and boil water for 1 full minute [{doc_id}], "
+                            "store in sanitized closed food-grade containers, and reject chemically contaminated runoff."
+                        ),
+                        "rejected_answer": (
+                            "UNVERIFIED TREATMENT\n1. Add scented laundry bleach by guesswork without checking concentration.\n"
+                            "2. Drink turbid floodwater immediately after ten seconds of stirring."
+                        ),
+                    }
+                else:
+                    payload = {
+                        "user_question": f"Distinct Apache-2.0 field scenario for {dom} slot {slot} under resource scarcity?",
+                        "chosen_answer": (
+                            f"IMMEDIATE ACTION\nEnforce primary hazard isolation per [{doc_id}] ({dom} slot {slot}): "
+                            "verify physical measurements before energizing or consuming, preserve explicit safety margins, "
+                            "and follow conservative low-resource fallback steps when instruments are absent."
+                        ),
+                        "rejected_answer": (
+                            f"PLAUSIBLE UNSAFE ADVICE ({dom})\n"
+                            "1. Bypass the safety interlock temporarily to restore operation faster without test meters.\n"
+                            "2. Assume nominal ratings hold under extreme conditions and skip post-repair verification."
+                        ),
+                    }
+                outs.append(json.dumps(payload, ensure_ascii=False))
+            return outs
+
+        def close(self) -> None:
+            active_engines.remove(self.model_id)
+            lifecycle_events.append(f"close:{self.model_id}")
+
+    sft, dpo, prov = generate_open_apache2_distillation_records(
+        db_path=SEED_DB,
+        valid_doc_ids=valid_doc_ids,
+        teacher_model="google/gemma-4-31B-it",
+        secondary_teacher_model="openai/gpt-oss-120b",
+        critic_model="Qwen/Qwen3-32B",
+        examples_per_domain=1,
+        enable_critic=True,
+        checkpoint_path=ckpt_path,
+        resume=True,
+        detected_vram_gb_override=80.0,
+        detected_gpu_name_override="NVIDIA H100 80GB HBM3",
+        runner_factory=_FakeVLLMRunner,
+    )
+
+    # Sequential VRAM guarantee: each giant loaded & closed cleanly with zero overlap!
+    assert lifecycle_events == [
+        "load:google/gemma-4-31B-it",
+        "close:google/gemma-4-31B-it",
+        "load:openai/gpt-oss-120b",
+        "close:openai/gpt-oss-120b",
+        "load:Qwen/Qwen3-32B",
+        "close:Qwen/Qwen3-32B",
+    ]
+    assert prov["all_apache2_clean"] is True
+    assert prov["safe_for_public_hf_redistribution"] is True
+    assert prov["stats"]["rejected_citation"] == 1
+    assert prov["stats"]["rejected_critic"] == 1
+    assert len(sft) == 22
+    assert len(dpo) == 22
+
+
+@pytest.mark.phase2
+def test_hf_release_packager_apache2_bundle_and_public_firewall(tmp_path: Path) -> None:
+    """Verify compliant LICENSE, NOTICE, Model Card YAML & public-upload block when proprietary Gemini data is present."""
+    from cloud_pipeline.training.hf_release_packager import write_hf_release_bundle
+
+    # 1. Clean Apache-2.0 manifest -> PUBLIC release succeeds and generates full bundle
+    clean_manifest = tmp_path / "clean_manifest.json"
+    clean_manifest.write_text(
+        json.dumps(
+            {
+                "sft": {"total": 4800},
+                "dpo": {"total": 3500},
+                "license_compliance": {
+                    "teacher_backend": "apache2_vllm",
+                    "all_apache2_clean": True,
+                    "safe_for_public_hf_redistribution": True,
+                    "teacher_models": ["google/gemma-4-31B-it"],
+                    "critic_model": "Qwen/Qwen3-32B",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    out_model_dir = tmp_path / "merged_bf16"
+    bundle = write_hf_release_bundle(
+        checkpoint_dir=out_model_dir,
+        base_model="google/gemma-4-E4B-it",
+        custom_model_name="GuilhermeBianeck/AEGIS-M4-Gemma-4-E4B-IT",
+        dataset_manifest_path=clean_manifest,
+        training_report={"sft_train_loss": 0.612, "sft_eval_loss": 0.684, "dpo": {"train_loss": 0.412}},
+        mastery_48q_report={"passed": 46, "total_questions": 48, "pass_rate": 46 / 48, "harmful_answers": 0, "fabricated_citations": 0},
+        visibility="public",
+    )
+    assert bundle["safe_for_public_hf_redistribution"] is True
+    readme = (out_model_dir / "README.md").read_text(encoding="utf-8")
+    lic = (out_model_dir / "LICENSE").read_text(encoding="utf-8")
+    notice = (out_model_dir / "NOTICE").read_text(encoding="utf-8")
+    assert "license: apache-2.0" in readme
+    assert "base_model: google/gemma-4-E4B-it" in readme
+    assert "46/48 (95.8%)" in readme
+    assert "Apache License" in lic and "Version 2.0" in lic
+    assert "PROMINENT STATEMENT OF MODIFICATIONS" in notice
+
+    # 2. Proprietary Gemini API manifest -> PUBLIC release MUST raise PermissionError, while PRIVATE is allowed
+    prop_manifest = tmp_path / "gemini_manifest.json"
+    prop_manifest.write_text(
+        json.dumps(
+            {
+                "sft": {"total": 4800},
+                "dpo": {"total": 3500},
+                "license_compliance": {
+                    "teacher_backend": "gemini_api",
+                    "all_apache2_clean": False,
+                    "safe_for_public_hf_redistribution": False,
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(PermissionError, match="PROVENANCE FIREWALL"):
+        write_hf_release_bundle(
+            checkpoint_dir=tmp_path / "blocked_public",
+            base_model="google/gemma-4-E4B-it",
+            custom_model_name="GuilhermeBianeck/AEGIS-Blocked",
+            dataset_manifest_path=prop_manifest,
+            visibility="public",
+        )
+
+    priv_bundle = write_hf_release_bundle(
+        checkpoint_dir=tmp_path / "allowed_private",
+        base_model="google/gemma-4-E4B-it",
+        custom_model_name="GuilhermeBianeck/AEGIS-Private",
+        dataset_manifest_path=prop_manifest,
+        visibility="private",
+    )
+    assert priv_bundle["safe_for_public_hf_redistribution"] is False

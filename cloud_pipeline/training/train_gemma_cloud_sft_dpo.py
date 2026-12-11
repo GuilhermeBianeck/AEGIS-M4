@@ -25,6 +25,11 @@ import time
 from pathlib import Path
 from typing import Any
 
+from cloud_pipeline.training.hf_release_packager import (
+    upload_release_folder_to_hf_hub,
+    write_hf_release_bundle,
+)
+
 # Pure-Python helper (unit-tested locally without requiring CUDA!)
 GEMMA_MODEL_TURN_MARKER = "<start_of_turn>model\n"
 GEMMA_END_TURN_MARKER = "<end_of_turn>"
@@ -413,13 +418,8 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
                 smoke_results.append({"probe": probe_id, "passed_basic_check": cite_ok, "excerpt": reply[:240]})
                 print(f"  [{probe_id}] ok={cite_ok} | {reply[:140].replace(chr(10), ' ')}")
 
-        if args.push_to_hub:
-            print(f"[HUB PUSH] Pushing merged multimodal model privately to {args.push_to_hub}...")
-            merged.push_to_hub(args.push_to_hub, private=True, token=hf_token)
-            base_proc.push_to_hub(args.push_to_hub, private=True, token=hf_token)
-
     report = {
-        "schema_version": "3.0",
+        "schema_version": "3.1",
         "base_model": args.base_model,
         "gpu": gpu_name,
         "vram_gb": vram_gb,
@@ -437,6 +437,30 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
         "merged_bf16_dir": str(merged_dir) if not args.skip_merge else None,
         "elapsed_seconds": round(time.perf_counter() - t0, 1),
     }
+
+    if not args.skip_merge:
+        display_name = args.custom_model_name or args.push_to_hub or ""
+        bundle_info = write_hf_release_bundle(
+            checkpoint_dir=merged_dir,
+            base_model=args.base_model,
+            custom_model_name=display_name,
+            dataset_manifest_path=data_dir / "dataset_manifest.json",
+            training_report=report,
+            is_mlx_4bit=False,
+            visibility=args.hub_visibility,
+        )
+        report["hf_release_bundle"] = bundle_info
+        if args.push_to_hub:
+            print(f"[HUB PUSH] Uploading merged model + LICENSE + NOTICE + Model Card ({args.hub_visibility}) -> {args.push_to_hub}...")
+            hub_url = upload_release_folder_to_hf_hub(
+                checkpoint_dir=merged_dir,
+                repo_id=args.push_to_hub,
+                hf_token=hf_token,
+                visibility=args.hub_visibility,
+            )
+            report["hf_hub_url"] = hub_url
+            print(f"[HUB PUSH COMPLETE] {hub_url}")
+
     (out_dir / "cloud_training_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
     return report
@@ -464,7 +488,9 @@ def main() -> int:
     ap.add_argument("--skip-dpo", action="store_true")
     ap.add_argument("--skip-merge", action="store_true")
     ap.add_argument("--run-smoke-test", action="store_true", help="Run 5 bilingual safety & abstention probes on merged BF16 Gemma")
-    ap.add_argument("--push-to-hub", default="")
+    ap.add_argument("--custom-model-name", default="", help="Custom model display name (e.g. 'GuilhermeBianeck/AEGIS-M4-Gemma-4-E4B-IT')")
+    ap.add_argument("--push-to-hub", default="", help="Optional Hugging Face Hub repo ID (e.g. 'GuilhermeBianeck/AEGIS-M4-Gemma-4-E4B-IT')")
+    ap.add_argument("--hub-visibility", choices=["private", "public"], default="private", help="Hugging Face repo visibility (public enforces Apache-2.0 provenance check)")
     args = ap.parse_args()
     run_cloud_training(args)
     return 0

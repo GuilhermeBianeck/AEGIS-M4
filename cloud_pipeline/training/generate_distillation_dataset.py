@@ -43,6 +43,10 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
+from cloud_pipeline.training.apache2_vllm_distiller import (
+    APACHE2_OPEN_MODEL_CATALOG,
+    generate_apache2_vllm_distillation_records,
+)
 from cloud_pipeline.training.gold_curriculum import GOLD_SFT_CURRICULUM
 from cloud_pipeline.training.gold_deep_mastery_part1 import DEEP_MASTERY_PART1
 from cloud_pipeline.training.gold_deep_mastery_part2 import DEEP_MASTERY_PART2
@@ -468,33 +472,43 @@ def estimate_distillation_budget(
     critic_model: str,
     enable_critic: bool,
     workers: int,
+    teacher_backend: str = "gemini_api",
 ) -> dict[str, Any]:
-    """Compute realistic API call count, credit cost, and A100 training time before spending a cent."""
+    """Compute realistic yield, API/GPU cost, Apache-2.0 license cleanliness, and A100/H100 runtime before running."""
     total_slots = examples_per_domain * 24
     # Assume ~15% critic/dedup rejection rate -> ~85% accepted high-signal yield
     expected_accepted_sft = 265 + int(round(total_slots * 0.85))
     expected_accepted_dpo = 150 + int(round(total_slots * 0.72))
 
-    # Avg tokens/call: teacher (~900 in, ~750 out); critic (~1,350 in, ~90 out)
-    t_in, t_out = _MODEL_PRICE_PER_1M.get(teacher_model, (1.25, 10.0))
-    c_in, c_out = _MODEL_PRICE_PER_1M.get(critic_model, (1.25, 10.0))
-    teacher_cost = (total_slots * 900 / 1e6) * t_in + (total_slots * 750 / 1e6) * t_out
-    critic_cost = ((total_slots * 1350 / 1e6) * c_in + (total_slots * 90 / 1e6) * c_out) if enable_critic else 0.0
-    total_usd = round(teacher_cost + critic_cost, 2)
+    is_apache2_vllm = teacher_backend == "apache2_vllm" or (preset == "offline_seed" and total_slots == 0)
+    if teacher_backend == "apache2_vllm":
+        total_usd = 0.0
+        # vLLM continuous PagedAttention batching on A100/H100 80GB (~4–6 slots/sec teacher, ~14 slots/sec critic)
+        est_minutes = round((total_slots / 4.2 + (total_slots / 12.0 if enable_critic else 0.0)) / 60.0 + (3.5 if total_slots > 0 else 0.0), 1)
+    else:
+        # Avg tokens/call: teacher (~900 in, ~750 out); critic (~1,350 in, ~90 out)
+        t_in, t_out = _MODEL_PRICE_PER_1M.get(teacher_model, (1.25, 10.0))
+        c_in, c_out = _MODEL_PRICE_PER_1M.get(critic_model, (1.25, 10.0))
+        teacher_cost = (total_slots * 900 / 1e6) * t_in + (total_slots * 750 / 1e6) * t_out
+        critic_cost = ((total_slots * 1350 / 1e6) * c_in + (total_slots * 90 / 1e6) * c_out) if enable_critic else 0.0
+        total_usd = round(teacher_cost + critic_cost, 2)
+        est_minutes = round((total_slots * (4.5 if enable_critic else 2.8)) / max(1, workers) / 60.0, 1)
 
-    est_minutes = round((total_slots * (4.5 if enable_critic else 2.8)) / max(1, workers) / 60.0, 1)
     est_a100_min = round(max(12.0, (expected_accepted_sft / 5000.0) * 65.0), 1)
     return {
         "preset": preset,
+        "teacher_backend": "offline_seed" if total_slots == 0 else teacher_backend,
+        "all_apache2_clean": is_apache2_vllm,
+        "safe_for_public_hf_redistribution": is_apache2_vllm,
         "examples_per_domain": examples_per_domain,
         "total_generation_slots": total_slots,
         "expected_final_sft": expected_accepted_sft,
         "expected_final_dpo": expected_accepted_dpo,
-        "teacher_model": teacher_model,
-        "critic_model": critic_model if enable_critic else "disabled",
+        "teacher_model": teacher_model if total_slots > 0 else "curated_human_gold",
+        "critic_model": (critic_model if enable_critic else "disabled") if total_slots > 0 else "deterministic_auditor_v5.1",
         "workers": workers,
         "estimated_api_cost_usd": total_usd,
-        "estimated_distillation_minutes": est_minutes,
+        "estimated_distillation_minutes": est_minutes if total_slots > 0 else 0.1,
         "estimated_a100_80gb_train_minutes": est_a100_min,
         "fits_google_ai_ultra_monthly_credits": total_usd <= 95.0,
     }
@@ -1405,6 +1419,129 @@ def generate_gemini_distillation_records(
     return sft_out, dpo_out, dict(stats)
 
 
+def generate_open_apache2_distillation_records(
+    *,
+    db_path: Path,
+    valid_doc_ids: set[str],
+    teacher_model: str = "google/gemma-4-31B-it",
+    secondary_teacher_model: str = "",
+    critic_model: str = "Qwen/Qwen3-32B",
+    examples_per_domain: int = 200,
+    enable_critic: bool = True,
+    checkpoint_path: Path | None = None,
+    resume: bool = True,
+    seed_sft_records: list[dict[str, Any]] | None = None,
+    detected_vram_gb_override: float | None = None,
+    detected_gpu_name_override: str | None = None,
+    runner_factory: Any | None = None,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
+    """Sequential Dual-Giant Apache-2.0 Open-Source vLLM Distillation (100% Hugging Face redistributable!)."""
+    sft_existing: list[dict[str, Any]] = []
+    dpo_existing: list[dict[str, Any]] = []
+    done_keys: set[str] = set()
+    dedup = ShingleDeduplicator(threshold=0.45, forbidden_texts=_load_heldout_benchmark_questions())
+
+    for rec in seed_sft_records or []:
+        u_raw = re.split(r"\n+===\s", rec["messages"][1]["content"], maxsplit=1)[0]
+        u_raw = re.sub(r"^USER QUERY\s*\([^)]*\):\s*", "", u_raw.strip())
+        dedup.check_and_add(rec["metadata"]["domain_id"], u_raw, rec["messages"][2]["content"])
+
+    ckpt = checkpoint_path or (OUT_DIR / "apache2_vllm_distillation_checkpoint.jsonl")
+    if resume and ckpt.exists():
+        for line in ckpt.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            obj = json.loads(line)
+            done_keys.add(str(obj.get("ckpt_key", "")))
+            if obj.get("kind") == "sft":
+                rec = obj["record"]
+                sft_existing.append(rec)
+                dedup.check_and_add(
+                    rec["metadata"]["domain_id"],
+                    re.split(r"\n+===\s", rec["messages"][1]["content"], maxsplit=1)[0],
+                    rec["messages"][2]["content"],
+                )
+            elif obj.get("kind") == "dpo":
+                dpo_existing.append(obj["record"])
+        print(f"[RESUME APACHE-2.0] Loaded {len(sft_existing)} SFT + {len(dpo_existing)} DPO from {ckpt}")
+
+    conn = _open_readonly_sqlite(db_path)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        """
+        SELECT ae.record_id, ae.doc_id, ae.domain_id, ae.section_or_page, ae.title,
+               ae.body_text, ae.limitations_json, ae.contraindications_json
+        FROM atomic_evidence ae
+        WHERE ae.is_test_fixture = 0
+          AND ae.verification_status IN ('VERIFIED', 'VERIFIED_WITH_RESTRICTIONS')
+        ORDER BY ae.domain_id ASC, length(ae.body_text) DESC
+        """
+    ).fetchall()
+    conn.close()
+
+    by_dom: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in rows:
+        body = " ".join(_RUNNING_HEADER_SCRUB_RE.sub(" ", str(r["body_text"] or "")).split())
+        if is_clean_corpus_text(body):
+            d = dict(r)
+            d["body_text"] = body
+            by_dom[str(r["domain_id"])].append(d)
+
+    tasks: list[dict[str, Any]] = []
+    for dom in ALL_24_DOMAINS:
+        dom_rows = by_dom.get(dom, [])
+        if not dom_rows:
+            continue
+        dom_num = int(dom[1:])
+        for slot in range(examples_per_domain):
+            r = dom_rows[slot % len(dom_rows)]
+            r_partner = dom_rows[(slot + max(1, len(dom_rows) // 3)) % len(dom_rows)] if len(dom_rows) > 1 else None
+            lang = ["pt-PT", "pt-BR", "en"][slot % 3]
+            arch_name, arch_desc = GEMINI_ARCHETYPES[slot % len(GEMINI_ARCHETYPES)]
+            persona = HOUSEHOLD_PERSONAS[(slot + dom_num) % len(HOUSEHOLD_PERSONAS)]
+            env = ALL_12_ENVIRONMENTS[(slot + dom_num) % len(ALL_12_ENVIRONMENTS)]
+            horizon = ALL_7_HORIZONS[(slot + dom_num) % len(ALL_7_HORIZONS)]
+            ckpt_key = f"apache2_v52:{dom}:{slot}:{lang}:{arch_name}:{r['record_id']}"
+            if ckpt_key in done_keys:
+                continue
+            tasks.append(
+                {
+                    "ckpt_key": ckpt_key,
+                    "dom": dom,
+                    "slot": slot,
+                    "lang": lang,
+                    "arch_name": arch_name,
+                    "arch_desc": arch_desc,
+                    "persona": persona,
+                    "env": env,
+                    "horizon": horizon,
+                    "row": r,
+                    "partner_row": r_partner,
+                }
+            )
+
+    return generate_apache2_vllm_distillation_records(
+        tasks=tasks,
+        valid_doc_ids=valid_doc_ids,
+        dedup=dedup,
+        make_sft_record_fn=_make_sft_record,
+        make_dpo_record_fn=_make_dpo_record,
+        verify_citations_fn=verify_citations_exist,
+        forbidden_loophole_re=_FORBIDDEN_LOOPHOLE_RE,
+        noise_re=_NOISE_RE,
+        checkpoint_path=ckpt,
+        existing_sft=sft_existing,
+        existing_dpo=dpo_existing,
+        teacher_model=teacher_model,
+        secondary_teacher_model=secondary_teacher_model,
+        critic_model=critic_model,
+        enable_critic=enable_critic,
+        detected_vram_gb_override=detected_vram_gb_override,
+        detected_gpu_name_override=detected_gpu_name_override,
+        runner_factory=runner_factory,
+    )
+
+
 def deduplicate_sft(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     seen: set[str] = set()
     out: list[dict[str, Any]] = []
@@ -1452,33 +1589,61 @@ def stratified_split_no_leakage(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="AEGIS-M4 v5.0 Parallel High-Depth SFT + DPO Dataset Engine for Google Gemma")
+    ap = argparse.ArgumentParser(description="AEGIS-M4 v5.2 Open-Source Apache-2.0 & Cloud SFT + DPO Dataset Engine")
     ap.add_argument("--preset", choices=list(PRESET_CONFIGS.keys()), default="offline_seed")
+    ap.add_argument(
+        "--teacher-backend",
+        choices=["apache2_vllm", "gemini_api"],
+        default="apache2_vllm",
+        help="Distillation backend: 'apache2_vllm' (100%% Apache-2.0 open models on Colab A100/H100 — recommended for public HF) or 'gemini_api'.",
+    )
     ap.add_argument("--local-grounded", action="store_true")
-    ap.add_argument("--use-gemini", action="store_true")
-    ap.add_argument("--teacher-model", default="gemini-2.5-flash", help="Fast/Pro generator model (gemini-2.5-flash or gemini-2.5-pro)")
-    ap.add_argument("--critic-model", default="gemini-2.5-pro", help="Independent rubric critic model (default: gemini-2.5-pro)")
+    ap.add_argument("--use-gemini", action="store_true", help="Legacy shortcut for --teacher-backend gemini_api")
+    ap.add_argument(
+        "--teacher-model",
+        default="",
+        help="Teacher model (default: 'google/gemma-4-31B-it' for apache2_vllm, 'gemini-2.5-flash' for gemini_api)",
+    )
+    ap.add_argument(
+        "--secondary-teacher-model",
+        default="",
+        help="Optional 2nd Apache-2.0 giant for 50/50 ensemble on 80GB/96GB GPUs (e.g. 'openai/gpt-oss-120b' or 'Qwen/Qwen3.5-122B-A10B')",
+    )
+    ap.add_argument(
+        "--critic-model",
+        default="",
+        help="Independent cross-family critic (default: 'Qwen/Qwen3-32B' for apache2_vllm, 'gemini-2.5-pro' for gemini_api)",
+    )
     ap.add_argument("--examples-per-domain", type=int, default=None, help="Override preset examples/domain (x24 domains)")
-    ap.add_argument("--workers", type=int, default=6, help="Parallel API worker threads")
+    ap.add_argument("--workers", type=int, default=6, help="Parallel API worker threads (gemini_api mode)")
     ap.add_argument("--checkpoint-path", default="", help="Optional persistent checkpoint path (e.g. Google Drive)")
     ap.add_argument("--no-critic", action="store_true")
     ap.add_argument("--no-resume", action="store_true")
-    ap.add_argument("--estimate-cost", action="store_true", help="Print expected yield, cost USD & A100 runtime without making API calls")
+    ap.add_argument("--estimate-cost", action="store_true", help="Print expected yield, cost USD & A100/H100 runtime without running")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
     preset_cfg = PRESET_CONFIGS[args.preset]
-    use_gemini = bool(args.use_gemini or preset_cfg["use_gemini"])
+    run_distill = bool(args.use_gemini or preset_cfg["use_gemini"] or (args.examples_per_domain and args.examples_per_domain > 0))
+    backend = "gemini_api" if (args.use_gemini or args.teacher_model.startswith("gemini-")) else args.teacher_backend
+    if backend == "apache2_vllm":
+        t_model = args.teacher_model or "google/gemma-4-31B-it"
+        c_model = args.critic_model or "Qwen/Qwen3-32B"
+    else:
+        t_model = args.teacher_model or "gemini-2.5-flash"
+        c_model = args.critic_model or "gemini-2.5-pro"
+
     ex_per_dom = args.examples_per_domain if args.examples_per_domain is not None else int(preset_cfg["examples_per_domain"])
 
     if args.estimate_cost:
         est = estimate_distillation_budget(
             preset=args.preset,
-            examples_per_domain=ex_per_dom if use_gemini else 0,
-            teacher_model=args.teacher_model,
-            critic_model=args.critic_model,
+            examples_per_domain=ex_per_dom if run_distill else 0,
+            teacher_model=t_model,
+            critic_model=c_model,
             enable_critic=not args.no_critic,
             workers=args.workers,
+            teacher_backend=backend,
         )
         print(json.dumps(est, indent=2))
         return 0
@@ -1493,20 +1658,71 @@ def main() -> int:
     sft_records.extend(build_distinct_scenario_triage_records(valid_doc_ids))
     dpo_records.extend(build_gold_dpo_records(valid_doc_ids))
 
-    gemini_stats: dict[str, int] = {}
-    if use_gemini and ex_per_dom > 0:
-        g_sft, g_dpo, gemini_stats = generate_gemini_distillation_records(
-            db_path=SEED_DB,
-            valid_doc_ids=valid_doc_ids,
-            teacher_model=args.teacher_model,
-            critic_model=args.critic_model,
-            examples_per_domain=ex_per_dom,
-            enable_critic=not args.no_critic,
-            workers=args.workers,
-            checkpoint_path=Path(args.checkpoint_path) if args.checkpoint_path else None,
-            resume=not args.no_resume,
-            seed_sft_records=sft_records,
-        )
+    distill_stats: dict[str, Any] = {}
+    license_compliance: dict[str, Any] = {
+        "teacher_backend": "offline_seed",
+        "all_apache2_clean": True,
+        "safe_for_public_hf_redistribution": True,
+        "teacher_models": [],
+        "critic_model": "deterministic_auditor_v5.1",
+        "primary_corpus_version": "2.3.0",
+    }
+    if run_distill and ex_per_dom > 0:
+        if backend == "apache2_vllm":
+            g_sft, g_dpo, prov = generate_open_apache2_distillation_records(
+                db_path=SEED_DB,
+                valid_doc_ids=valid_doc_ids,
+                teacher_model=t_model,
+                secondary_teacher_model=args.secondary_teacher_model,
+                critic_model=c_model,
+                examples_per_domain=ex_per_dom,
+                enable_critic=not args.no_critic,
+                checkpoint_path=Path(args.checkpoint_path) if args.checkpoint_path else None,
+                resume=not args.no_resume,
+                seed_sft_records=sft_records,
+            )
+            distill_stats = prov["stats"]
+            t_list = [prov["teacher_plan"]["resolved_model"]]
+            if prov.get("secondary_teacher_plan"):
+                t_list.append(prov["secondary_teacher_plan"]["resolved_model"])
+            license_compliance = {
+                "teacher_backend": "apache2_vllm",
+                "all_apache2_clean": True,
+                "safe_for_public_hf_redistribution": True,
+                "teacher_models": t_list,
+                "critic_model": prov["critic_plan"]["resolved_model"] if prov.get("critic_plan") else "disabled",
+                "hardware_plans": {
+                    "teacher": prov["teacher_plan"],
+                    "secondary_teacher": prov.get("secondary_teacher_plan"),
+                    "critic": prov.get("critic_plan"),
+                },
+                "primary_corpus_version": "2.3.0",
+            }
+        else:
+            g_sft, g_dpo, distill_stats = generate_gemini_distillation_records(
+                db_path=SEED_DB,
+                valid_doc_ids=valid_doc_ids,
+                teacher_model=t_model,
+                critic_model=c_model,
+                examples_per_domain=ex_per_dom,
+                enable_critic=not args.no_critic,
+                workers=args.workers,
+                checkpoint_path=Path(args.checkpoint_path) if args.checkpoint_path else None,
+                resume=not args.no_resume,
+                seed_sft_records=sft_records,
+            )
+            license_compliance = {
+                "teacher_backend": "gemini_api",
+                "all_apache2_clean": False,
+                "safe_for_public_hf_redistribution": False,
+                "restriction_note": (
+                    "Contains synthetic completions from proprietary Gemini API. Keep fine-tuned weights private "
+                    "or re-run with --teacher-backend apache2_vllm before publishing publicly on Hugging Face."
+                ),
+                "teacher_models": [t_model],
+                "critic_model": c_model if not args.no_critic else "disabled",
+                "primary_corpus_version": "2.3.0",
+            }
         sft_records.extend(g_sft)
         dpo_records.extend(g_dpo)
 
@@ -1570,8 +1786,9 @@ def main() -> int:
             "languages": dict(Counter(r["metadata"]["language"] for r in dpo_records)),
             "per_domain_counts": {d: dpo_dom_counts[d] for d in ALL_24_DOMAINS},
         },
-        "gemini_augmented": bool(use_gemini and ex_per_dom > 0),
-        "gemini_stats": gemini_stats,
+        "license_compliance": license_compliance,
+        "distillation_augmented": bool(run_distill and ex_per_dom > 0),
+        "distillation_stats": distill_stats,
         "out_dir": str(OUT_DIR),
     }
     (OUT_DIR / "dataset_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
