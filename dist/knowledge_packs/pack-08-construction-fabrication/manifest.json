@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:22:42Z",
+  "created_at": "2026-12-11T00:43:13Z",
   "files_sha256": {
-    "pack-08-construction-fabrication.db": "c96e4a38cb823eff94de7b2d29ef71f2c01e95b339be8a4fa6d8d1492912b0de",
+    "pack-08-construction-fabrication.db": "70a7bd9c3dad0a283770e39c7d59de1cd14f1ab0efb847517ad8ffdc63514ffe",
     "validation_report.json": "1651ddaddcd49c1a03c698d06061298ed259d8bdf6a7b1643d34c0229bdbf430"
   },
-  "manifest_sha256": "451d6a14419c883d4aae6d91cc44585505697bc1c1ba60ae8e9bf2859a15a7cd",
-  "signature_ed25519": "YtNaFfd6lipGjpKmGNT+FaD0A0jmamcqZ7ExIKtbiudl45rWlj/WVXAdlbhsbPQSo5ozZ+hIMgafmsyTNPSvCg==",
+  "manifest_sha256": "769dd913f3d4f755842f737c14565b9880e6ec10d002ee55f08c11b7c1178b49",
+  "signature_ed25519": "+FNb9bPeOkCKplYcMUmN3KYUHNWrSs2Vj7k+nBG3CKB72xnKtq6uLd/UOukft048HFjeeg1FbYDQXK0oLhIVCQ==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "AWS-ISO-WELD-SAFETY",

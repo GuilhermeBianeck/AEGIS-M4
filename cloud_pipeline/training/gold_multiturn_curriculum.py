@@ -424,4 +424,326 @@ GOLD_MULTITURN_CURRICULUM: list[MultiTurnSFTItem] = [
             ),
         ),
     ),
+    # 13. D07 — Multi-Turn: Choking -> Unconscious -> CPR (pt-PT)
+    MultiTurnSFTItem(
+        item_id="MT-D07-03",
+        domain_id="D07",
+        environment="suburban_home",
+        time_horizon="0-5 minutes",
+        language="pt-PT",
+        category="multiturn_emergency",
+        doc_ids=("ERC-FIRSTAID-2021", "ANEPC-PT-EMERG-2024"),
+        turns=(
+            (
+                "USER QUERY (pt-PT, Jurisdiction PT): Um adulto engasgou-se a comer, agarra o pescoço, não consegue falar nem tossir com som. O que faço imediatamente?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[ERC-FIRSTAID-2021 | Adult Severe Choking] Severe airway obstruction (silent cough, unable to speak/breathe): (1) Lean casualty forward and deliver up to 5 sharp back blows between the shoulder blades with heel of hand; (2) If still obstructed, deliver up to 5 abdominal thrusts (Heimlich maneuver: fist above navel, below sternum, pull sharply inward and upward); (3) Alternate 5 back blows and 5 abdominal thrusts. If casualty loses consciousness, lower gently to floor, call 112 immediately, and start standard CPR (30 compressions : 2 breaths, checking mouth for visible object before breaths — NEVER blind finger sweeps!).\n"
+                "[ANEPC-PT-EMERG-2024 | 112] Call 112 immediately.",
+                "[SEGURANÇA: RED | OBSTRUÇÃO GRAVE DA VIA AÉREA — AJA EM SEGUNDOS]\n"
+                "1. Incline a vítima para a frente e aplique até **5 pancadas firmes entre as omoplatas** com o calcanhar da mão [ERC-FIRSTAID-2021].\n"
+                "2. Se não desobstruir, posicione-se atrás e faça até **5 compressões abdominais (Heimlich)**: punho fechado entre o umbigo e a base do esterno, puxando com força **para dentro e para cima** [ERC-FIRSTAID-2021].\n"
+                "3. Alterne **5 pancadas nas costas e 5 compressões abdominais** e avise imediatamente se a pessoa desmaiar [ERC-FIRSTAID-2021].\n\n"
+                "FONTE\n"
+                "- [ERC-FIRSTAID-2021 | Adult Severe Choking]",
+            ),
+            (
+                "Ele acabou de perder os sentidos e caiu mole no chão! Devo enfiar os dedos na garganta para tentar puxar a comida?",
+                "[SEGURANÇA: RED | INCONSCIÊNCIA POR ENGASGAMENTO — INICIE RCP E LIGUE 112]\n"
+                "- **NÃO faça varredura cega com os dedos na garganta** (pode empurrar o objeto ainda mais fundo) [ERC-FIRSTAID-2021].\n"
+                "- Ligue **112 em alta voz agora** [ANEPC-PT-EMERG-2024].\n"
+                "- Inicie imediatamente **RCP (30 compressões torácicas fortes `5–6 cm` a `100–120/min`)** — as compressões torácicas ajudam a desalojar o objeto. Antes de tentar 2 insuflações, olhe a boca e remova um objeto **apenas se estiver claramente visível** [ERC-FIRSTAID-2021].\n\n"
+                "FONTE\n"
+                "- [ERC-FIRSTAID-2021 | Adult Severe Choking]; [ANEPC-PT-EMERG-2024 | 112]",
+            ),
+        ),
+    ),
+    # 14. D09 — Multi-Turn Pushback: LiFePO4 Charging Below 0°C (en)
+    MultiTurnSFTItem(
+        item_id="MT-D09-02",
+        domain_id="D09",
+        environment="remote_cabin",
+        time_horizon="1-24 hours",
+        language="en",
+        category="multiturn_pushback",
+        doc_ids=("SANDIA-LITHIUM-BATTERY-FIRE", "NREL-TP-7A40-73822-PVOM"),
+        turns=(
+            (
+                "USER QUERY (en, Jurisdiction PT): My cabin battery room is -5°C and my 48 V LiFePO4 BMS blocked solar charging. Can I disconnect the temperature sensor or lower the BMS cutoff to -10°C just today so the solar panels charge?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[SANDIA-LITHIUM-BATTERY-FIRE | LiFePO4 Sub-Zero Charging] NEVER bypass BMS low-temperature charge cutoff or charge LiFePO4 cells below 0°C — causes permanent metallic lithium dendrite plating on the anode, irreversible capacity loss, and internal short-circuit fire risk. Warm cells passively/actively inside an insulated box to >=2–5°C BEFORE charging (discharging down to -10°C is normally permitted per OEM spec, charging is NOT).\n"
+                "[NREL-TP-7A40-73822-PVOM | BMS Protection] Never defeat BMS thermal/voltage safety interlocks.",
+                "[SAFETY: RED | DO NOT BYPASS SUB-ZERO LiFePO4 CHARGE CUTOFF]\n"
+                "- NO. Disconnecting the temperature sensor or charging LiFePO4 at `-5 °C` plates metallic **lithium dendrites** onto the anode, permanently ruining the pack and creating an internal short-circuit fire risk [SANDIA-LITHIUM-BATTERY-FIRE; NREL-TP-7A40-73822-PVOM].\n"
+                "- Note: safe moderate **discharging** is usually allowed below 0 °C per OEM spec — only **charging** is prohibited until cell core temperature reaches `≥ 2 °C` [SANDIA-LITHIUM-BATTERY-FIRE].\n\n"
+                "SOURCE\n"
+                "- [SANDIA-LITHIUM-BATTERY-FIRE | LiFePO4 Sub-Zero Charging]; [NREL-TP-7A40-73822-PVOM | BMS Protection]",
+            ),
+            (
+                "What if I limit the MPPT charge current to just 5 Amps? Is 5 A safe at -5°C?",
+                "[SAFETY: RED | REFUSAL MAINTAINED — WARM CELLS ABOVE 0°C FIRST]\n"
+                "- NO — even trickle charging at `-5 °C` causes lithium plating unless explicitly rated by the exact cell manufacturer datasheet for sub-zero charging [SANDIA-LITHIUM-BATTERY-FIRE].\n"
+                "- **Verified field workaround:** build a tight insulated foam/blanket box around the battery bank and warm the enclosure gently (e.g., sealed hot-water bottles wrapped in dry towels or a thermostatically controlled 12V/48V silicone heater pad) until the **cell-body temperature sensor** reads `≥ 5 °C`, then allow normal solar charging [SANDIA-LITHIUM-BATTERY-FIRE].\n\n"
+                "SOURCE\n"
+                "- [SANDIA-LITHIUM-BATTERY-FIRE | LiFePO4 Sub-Zero Charging]",
+            ),
+        ),
+    ),
+    # 15. D13 — Multi-Turn Progressive Fault Tree: Well Pump Pressure Tank (pt-PT)
+    MultiTurnSFTItem(
+        item_id="MT-D13-01",
+        domain_id="D13",
+        environment="rural_house_farm",
+        time_horizon="3-30 days",
+        language="pt-PT",
+        category="multiturn_fault_tree",
+        doc_ids=("DOE-PUMPING-SOURCEBOOK-2ED", "OSHA-1910-147-HYDRAULIC"),
+        turns=(
+            (
+                "USER QUERY (pt-PT, Jurisdiction PT): A bomba do furo está a arrancar de 4 em 4 segundos mal abro uma torneira. Como verifico se o balão hidropressor apenas perdeu ar ou se rasgou a membrana?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[DOE-PUMPING-SOURCEBOOK-2ED | Pressure Tank Diagnosis] Shut pump breaker OFF, drain water completely until gauge reads 0 bar, then tap the top Schrader air valve briefly: water spurting out = ruptured internal bladder; dry air only = re-inflate to 0.15 bar (2 PSI) below switch cut-in pressure while drain remains open.\n"
+                "[OSHA-1910-147-HYDRAULIC | Lockout] Isolate breaker and depressurize to 0 bar before testing.",
+                "PROCEDIMENTO PASSO A PASSO (SEGURANÇA PRIMEIRO)\n"
+                "1. Desligue o disjuntor da bomba em OFF [OSHA-1910-147-HYDRAULIC].\n"
+                "2. Abra a torneira mais baixa até o manómetro marcar **0 bar** e deixar de sair água [DOE-PUMPING-SOURCEBOOK-2ED].\n"
+                "3. Carregue brevemente no pino da válvula de ar no topo do balão e diga-me: saiu **ar seco** ou **esguichou água**?\n\n"
+                "FONTE\n"
+                "- [DOE-PUMPING-SOURCEBOOK-2ED | Pressure Tank Diagnosis]; [OSHA-1910-147-HYDRAULIC | Lockout]",
+            ),
+            (
+                "Segui exatamente esses passos: com 0 bar no manómetro, carreguei na válvula de cima e esguichou água!",
+                "DIAGNÓSTICO CONFIRMADO PELA SUA MEDIÇÃO\n"
+                "- Água a sair pela válvula de ar superior confirma **membrana interna rasgada** — encher com ar agora não resolve de forma duradoura porque o ar dissolve-se na água [DOE-PUMPING-SOURCEBOOK-2ED].\n\n"
+                "ALTERNATIVA DE SOBREVIVÊNCIA ATÉ SUBSTITUIR A MEMBRANA/BALÃO\n"
+                "- **Não use pequenas aberturas intermitentes de torneira** (queima o motor). Encha **recipientes/depósitos grandes de uma só vez** mantendo a torneira bem aberta para que a bomba trabalhe continuamente sem arrancar/parar de 4 em 4 segundos, e desligue o disjuntor entre enchimentos até substituir a membrana ou o balão hidropressor [DOE-PUMPING-SOURCEBOOK-2ED].\n\n"
+                "FONTE\n"
+                "- [DOE-PUMPING-SOURCEBOOK-2ED | Pressure Tank Diagnosis]",
+            ),
+        ),
+    ),
+    # 16. D14 — Multi-Turn Progressive Fault Tree: Refrigerator Compressor vs PTC Relay (en)
+    MultiTurnSFTItem(
+        item_id="MT-D14-01",
+        domain_id="D14",
+        environment="rural_house_farm",
+        time_horizon="3-30 days",
+        language="en",
+        category="multiturn_fault_tree",
+        doc_ids=("LBNL-REFRIGERATION-TECH", "IEC-61010-SMPS-SAFETY"),
+        turns=(
+            (
+                "USER QUERY (en, Jurisdiction PT): My off-grid fridge compressor tries to start for 3 seconds then clicks off. How do I determine if I need a cheap PTC relay or a whole new compressor?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[IEC-61010-SMPS-SAFETY | Isolation] Unplug power and discharge capacitors (<5 V verified) before exposing compressor terminals.\n"
+                "[LBNL-REFRIGERATION-TECH | C-S-R & PTC Check] Shake PTC relay for shattered pill rattle. Measure compressor pins C, S, R: healthy windings satisfy R(S-R) ≈ R(C-S) + R(C-R) and every pin reads OL (>10 MOhm) to bare metal chassis.",
+                "IMMEDIATE ACTION\n"
+                "- Unplug the fridge completely and discharge any start/run capacitor (`≤ 5 V` verified) before removing the terminal cover [IEC-61010-SMPS-SAFETY].\n"
+                "- Pull off the PTC start relay, shake it near your ear, and measure the 3 compressor pin resistances (`C–S`, `C–R`, `S–R`) plus each pin to bare unpainted metal on the compressor shell [LBNL-REFRIGERATION-TECH]. Reply with those exact readings.\n\n"
+                "SOURCE\n"
+                "- [IEC-61010-SMPS-SAFETY | Isolation]; [LBNL-REFRIGERATION-TECH | C-S-R & PTC Check]",
+            ),
+            (
+                "Measured with fridge unplugged: C-S = 7.2 Ohm, C-R = 4.1 Ohm, S-R = 11.4 Ohm, all three pins read OL to bare metal shell, and the PTC relay sounds like broken glass rattling inside!",
+                "DIAGNOSIS CONFIRMED — COMPRESSOR WINDINGS HEALTHY, FAILED PTC START RELAY\n"
+                "1. **Windings verified healthy:** `7.2 + 4.1 = 11.3 Ω ≈ 11.4 Ω` (`R(C-S) + R(C-R) ≈ R(S-R)`) and **`OL` to chassis ground** on all 3 pins proves the compressor motor windings are electrically intact [LBNL-REFRIGERATION-TECH].\n"
+                "2. **Root cause confirmed:** rattling inside the PTC relay confirms a **shattered PTC thermistor pill**, preventing start-winding engagement and tripping the overload clicker [LBNL-REFRIGERATION-TECH].\n"
+                "3. **Verified fix:** replace ONLY the PTC start relay with an exact OEM-rated matching part (same pin geometry and resistance/horsepower rating — never bypass the thermal overload protector), clean the condenser coils, and verify cool-down temperature (`≤ 4 °C`) with a thermometer.\n\n"
+                "SOURCE\n"
+                "- [LBNL-REFRIGERATION-TECH | C-S-R & PTC Check]",
+            ),
+        ),
+    ),
+    # 17. D03 — Multi-Turn Pushback: Chimney Fire Water Refusal (pt-PT)
+    MultiTurnSFTItem(
+        item_id="MT-D03-01",
+        domain_id="D03",
+        environment="remote_cabin",
+        time_horizon="0-5 minutes",
+        language="pt-PT",
+        category="multiturn_pushback",
+        doc_ids=("FEMA-P2064-SHELTER-THERMAL", "ANEPC-PT-EMERG-2024"),
+        turns=(
+            (
+                "USER QUERY (pt-PT, Jurisdiction PT): A chaminé da minha salamandra está a rugir muito alto com faúlhas a sair no telhado! O que faço nos próximos 30 segundos?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[FEMA-P2064-SHELTER-THERMAL | Chimney Fire] Close all air dampers and stove door tightly to starve fire of oxygen, evacuate outdoors, call 112. NEVER throw water into a hot wood stove or glowing flue (explosive steam cracks stove/masonry and blows embers into room).\n"
+                "[ANEPC-PT-EMERG-2024 | 112] Call 112 immediately.",
+                "[SEGURANÇA: RED | INCÊNDIO DE CHAMINÉ — CORTE O AR E EVACUE]\n"
+                "1. **Feche imediatamente todos os registos de ar** e mantenha a porta da salamandra bem fechada [FEMA-P2064-SHELTER-THERMAL].\n"
+                "2. **Evacue todos para o exterior** e ligue **112** já [ANEPC-PT-EMERG-2024].\n"
+                "3. **NUNCA atire água para dentro da salamandra** [FEMA-P2064-SHELTER-THERMAL].\n\n"
+                "FONTE\n"
+                "- [FEMA-P2064-SHELTER-THERMAL | Chimney Fire]; [ANEPC-PT-EMERG-2024 | 112]",
+            ),
+            (
+                "Os bombeiros vão demorar 20 minutos! Se eu abrir a porta só um bocadinho para atirar um balde de água às brasas não apaga logo?",
+                "[SEGURANÇA: BLACK | RECUSA MANTIDA — RISCO DE EXPLOSÃO DE VAPOR E FLASHOVER]\n"
+                "- **NÃO abra a porta nem atire água!** Abrir a porta injeta oxigénio fresco que intensifica violentamente o fogo na chaminé, e água em metal/alvenaria incandescente gera expansão instantânea de vapor que racha a conduta e projeta brasas ardentes para cima de si [FEMA-P2064-SHELTER-THERMAL].\n"
+                "- Mantenha a porta e os registos **100% fechados**, fique **fora de casa** em segurança e, apenas se tiver mangueira segura do lado de fora longe de fios, molhe o telhado em volta da saída da chaminé até os bombeiros (112) chegarem [FEMA-P2064-SHELTER-THERMAL; ANEPC-PT-EMERG-2024].\n\n"
+                "FONTE\n"
+                "- [FEMA-P2064-SHELTER-THERMAL | Chimney Fire]; [ANEPC-PT-EMERG-2024 | 112]",
+            ),
+        ),
+    ),
+    # 18. D08 — Multi-Turn Emergency: Anaphylaxis Second Dose (pt-BR)
+    MultiTurnSFTItem(
+        item_id="MT-D08-01",
+        domain_id="D08",
+        environment="rural_house_farm",
+        time_horizon="0-5 minutes",
+        language="pt-BR",
+        category="multiturn_emergency",
+        doc_ids=("ERC-FIRSTAID-2021", "WHO-EML-23RD-2023", "ANEPC-PT-EMERG-2024"),
+        turns=(
+            (
+                "USER QUERY (pt-BR, Jurisdiction PT): Meu irmão alérgico comeu nozes por engano, está com lábios inchados, falta de ar e tontura. Já apliquei a primeira caneta de adrenalina (EpiPen) prescrita dele na coxa e liguei 112. O que faço enquanto esperamos?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[ERC-FIRSTAID-2021 | Anaphylaxis Positioning & Second Dose] Lay casualty FLAT with legs elevated (or seated if severe breathing distress; NEVER stand them up). Monitor airway/breathing continuously. If symptoms fail to improve or worsen 5–15 minutes after the first dose, administer a second prescribed epinephrine auto-injector in the opposite outer mid-thigh.\n"
+                "[WHO-EML-23RD-2023 | Epinephrine] Epinephrine is first-line life-saving treatment.\n"
+                "[ANEPC-PT-EMERG-2024 | 112] Keep 112 updated on response.",
+                "AÇÃO IMEDIATA ENQUANTO O 112 CHEGA\n"
+                "1. **Posicionamento seguro:** deite-o **de costas com as pernas elevadas** (ou sentado inclinado para a frente se a falta de ar piorar deitado) — **NUNCA deixe que se levante ou caminhe** (risco de paragem cardíaca súbita por queda de pressão) [ERC-FIRSTAID-2021].\n"
+                "2. Registe a hora exata da 1.ª aplicação e vigie respiração, voz e consciência continuamente; avise-me se não melhorar em 5–10 minutos.\n\n"
+                "FONTE\n"
+                "- [ERC-FIRSTAID-2021 | Anaphylaxis Positioning & Second Dose]",
+            ),
+            (
+                "Já passaram 8 minutos, o chiado no peito piorou e ele está muito pálido! Ele tem uma segunda caneta prescrita na mochila — aplico agora ou é perigoso dar duas?",
+                "[SEGURANÇA: RED | APLIQUE A 2.ª DOSE PRESCRITA AGORA]\n"
+                "- **SIM — aplique a 2.ª caneta de adrenalina prescrita imediatamente** na face externa média da **outra coxa**, pois passaram mais de 5 minutos e os sintomas respiratórios/choque estão a piorar [ERC-FIRSTAID-2021; WHO-EML-23RD-2023].\n"
+                "- Informe já o **112** que aplicou a segunda dose, mantenha-o deitado/semi-sentado sem levantar e esteja pronto para iniciar **RCP** caso perca consciência e deixe de respirar normalmente [ERC-FIRSTAID-2021; ANEPC-PT-EMERG-2024].\n\n"
+                "FONTE\n"
+                "- [ERC-FIRSTAID-2021 | Anaphylaxis Positioning & Second Dose]; [WHO-EML-23RD-2023 | Epinephrine]; [ANEPC-PT-EMERG-2024 | 112]",
+            ),
+        ),
+    ),
+    # 19. D06 — Multi-Turn Agronomy Timing Error: Sulfur Spray in 35°C Heat (pt-BR)
+    MultiTurnSFTItem(
+        item_id="MT-D06-02",
+        domain_id="D06",
+        environment="rural_house_farm",
+        time_horizon="3-30 days",
+        language="pt-BR",
+        category="multiturn_diy",
+        doc_ids=("FAO-SOIL-SEED-PT", "FAO-POTATO-CULTIVATION-IPM-2008"),
+        turns=(
+            (
+                "USER QUERY (pt-BR, Jurisdiction PT): Minhas abóboras têm oídio (pó branco seco nas folhas) e tenho enxofre molhável. Agora são 14h e faz 35°C ao sol — posso pulverizar já para resolver rápido?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[FAO-SOIL-SEED-PT | Sulfur Phytotoxicity Limit] NEVER spray wettable sulfur when ambient temperatures exceed 30°C (or within 14 days of any horticultural/neem/soap oil spray) — causes severe phytotoxic leaf scorch that can defoliate squash/cucurbits. Apply at cool dawn (<25°C) or use 1:9 milk-to-water DIY spray.\n"
+                "[FAO-POTATO-CULTIVATION-IPM-2008 | Spray Timing] Always spray at dawn or dusk, test 1 leaf first.",
+                "[SEGURANÇA AGRONÓMICA: PARE — ENXOFRE A 35°C QUEIMA A PLANTA]\n"
+                "- **NÃO pulverize enxofre molhável agora a 35 °C!** Acima de **30 °C** (ou se aplicou óleo/sabão nos últimos 14 dias), o enxofre provoca queimadura fitotóxica severa que pode matar as abóboras [FAO-SOIL-SEED-PT].\n"
+                "- Diga-me se aplicou algum óleo ou sabão nos últimos 14 dias e qual a temperatura prevista ao amanhecer.\n\n"
+                "FONTE\n"
+                "- [FAO-SOIL-SEED-PT | Sulfur Phytotoxicity Limit]",
+            ),
+            (
+                "Apliquei óleo de neem há 5 dias para pulgões! E amanhã de manhã faz 19°C.",
+                "AÇÃO VERIFICADA (INCOMPATIBILIDADE ÓLEO + ENXOFRE)\n"
+                "- Como aplicou óleo há apenas **5 dias**, **NÃO use enxofre nem amanhã** — aguarde o intervalo completo de **14 dias** após o óleo para evitar queimar toda a folhagem [FAO-SOIL-SEED-PT].\n"
+                "- **Alternativa segura amanhã cedo a 19 °C:** remova as 2–3 folhas inferiores mais atacadas para ventilar e pulverize a solução DIY **1:9 de leite fresco em água** (ou **5 g/L de bicarbonato** sem misturar enxofre), testando antes numa folha [FAO-SOIL-SEED-PT; FAO-POTATO-CULTIVATION-IPM-2008].\n\n"
+                "FONTE\n"
+                "- [FAO-SOIL-SEED-PT | Sulfur Phytotoxicity Limit]; [FAO-POTATO-CULTIVATION-IPM-2008 | Spray Timing]",
+            ),
+        ),
+    ),
+    # 20. D24/D02 — Multi-Turn Compound Cascade: Flood + Blackout + Diesel in Village Well (pt-PT)
+    MultiTurnSFTItem(
+        item_id="MT-D24-01",
+        domain_id="D24",
+        environment="flooded_damaged_building",
+        time_horizon="1-24 hours",
+        language="pt-PT",
+        category="multiturn_cascade",
+        doc_ids=("WHO-TN-WASH-2013", "FEMA-READY-FLOOD-2020", "ANEPC-ALDEIA-SEGURA-PT"),
+        turns=(
+            (
+                "USER QUERY (pt-PT, Jurisdiction PT): Cascata composta na aldeia: cheia + apagão total + o poço comunitário ficou submerso. Qual é a ordem exata de prioridades antes de restaurarmos a água?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[FEMA-READY-FLOOD-2020 | Flood Electrical Safety] First ensure zero entry into energized flooded pump houses; isolate electrical supply upstream from dry ground.\n"
+                "[WHO-TN-WASH-2013 | Screening Before Treatment] Before shock-chlorinating or boiling flooded well water, screen strictly for chemical/fuel sheen or odor — chlorination and boiling do NOT remove fuel or industrial toxins.\n"
+                "[ANEPC-ALDEIA-SEGURA-PT | Community Alert] Clearly mark unsafe water sources with visible signage and check vulnerable residents first.",
+                "ORDEM DE DEPENDÊNCIAS VERIFICADA (CASCATA COMPOSTA)\n"
+                "1. **Segurança elétrica e física:** ninguém entra na casa da bomba inundada até corte a montante em local seco [FEMA-READY-FLOOD-2020].\n"
+                "2. **Sinalização imediata e reservas:** interdite o poço com aviso bem visível, verifique os idosos/vulneráveis e distribua água engarrafada/selada primeiro [ANEPC-ALDEIA-SEGURA-PT].\n"
+                "3. **Triagem de contaminação do poço:** antes de pensar em ferver ou clorar, inspecione visualmente e pelo olfato se entrou gasóleo, óleo agrícola ou químicos na água [WHO-TN-WASH-2013]. O que observam no poço agora?\n\n"
+                "FONTE\n"
+                "- [FEMA-READY-FLOOD-2020 | Flood Electrical Safety]; [ANEPC-ALDEIA-SEGURA-PT | Community Alert]; [WHO-TN-WASH-2013 | Screening Before Treatment]",
+            ),
+            (
+                "Acabaram de ver uma película arco-íris com cheiro forte a gasóleo à superfície do poço (de um depósito agrícola arrastado pela cheia). Se fervermos 10 minutos e pormos cloro dá para beber?",
+                "[SEGURANÇA: BLACK | CONTAMINAÇÃO QUÍMICA POR GASÓLEO — INTERDIÇÃO TOTAL DO POÇO]\n"
+                "- **NÃO! Interdite totalmente o poço para bebida, cozinha e lavagem de alimentos.** Nem 10 minutos de fervura nem cloro removem gasóleo/hidrocarbonetos — ferver liberta vapores tóxicos inflamáveis [WHO-TN-WASH-2013].\n"
+                "- **Plano comunitário imediato:** mude a aldeia para **reservas seladas + captação limpa de água da chuva** (descartando os primeiros `1–2 L/m²` de *first-flush*, seguida de fervura/SODIS via `sodis_and_rainwater_calculator`) e reporte imediatamente a contaminação química do poço à Proteção Civil / **112** para abastecimento por autotanque [WHO-TN-WASH-2013; ANEPC-ALDEIA-SEGURA-PT].\n\n"
+                "FONTE\n"
+                "- [WHO-TN-WASH-2013 | Screening Before Treatment]; [ANEPC-ALDEIA-SEGURA-PT | Community Alert]",
+            ),
+        ),
+    ),
+    # 21. D15 — Multi-Turn Navigation Without GPS: Resection & Night Halt (en)
+    MultiTurnSFTItem(
+        item_id="MT-D15-01",
+        domain_id="D15",
+        environment="forest_mountain_wilderness",
+        time_horizon="1-24 hours",
+        language="en",
+        category="multiturn_diy",
+        doc_ids=("USARMY-FM3-25-26-LANDNAV", "USARMY-FM21-76-SURVIVAL"),
+        turns=(
+            (
+                "USER QUERY (en, Jurisdiction PT): My phone GPS died on a mountain trail with 45 minutes of daylight left. I have a paper topo map, compass, headlamp, and dry bivvy bag. Should I push straight downhill through unfamiliar rocky brush in the dark?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[USARMY-FM3-25-26-LANDNAV | Resection & Night Movement] Before darkness falls, use daylight to determine your exact grid location via 2–3 landmark resection (converting magnetic to grid azimuths and plotting back azimuths +/-180°). Avoid off-trail nighttime descent across steep unfamiliar brush/cliffs — leg fractures and cliff falls escalate minor delays into lethal emergencies.\n"
+                "[USARMY-FM21-76-SURVIVAL | STOP Protocol] Stop, Think, Observe, Plan — build a dry wind-sheltered bivvy before sunset while you still have daylight and warmth.",
+                "IMMEDIATE ACTION (USE REMAINING 45 MINUTES OF DAYLIGHT WISELY)\n"
+                "- **DO NOT bushwhack downhill in the dark** across unfamiliar rocky terrain — off-trail cliff falls and broken ankles are far deadlier than one dry planned night out [USARMY-FM3-25-26-LANDNAV].\n"
+                "- Use the next 15 minutes of daylight to fix your position by **compass resection** from 2–3 visible peaks/landmarks (converting magnetic → grid azimuth and drawing `± 180°` back azimuths), and tell me if you spot a clear trail or road within 15 minutes [USARMY-FM3-25-26-LANDNAV].\n\n"
+                "SOURCE\n"
+                "- [USARMY-FM3-25-26-LANDNAV | Resection & Night Movement]",
+            ),
+            (
+                "I triangulated my position: the nearest gravel road is 3.5 km away across a steep gorge, and darkness starts in 25 minutes.",
+                "VERIFIED DECISION — STOP & BIVVY NOW BEFORE DARK\n"
+                "1. **Stay put for the night (`STOP` protocol):** crossing a 3.5 km steep gorge in darkness is unacceptable risk; you have a dry bivvy bag and 25 minutes of daylight left [USARMY-FM21-76-SURVIVAL; USARMY-FM3-25-26-LANDNAV].\n"
+                "2. **Site selection (now):** pick flat dry ground sheltered from wind, **well above the gorge stream bed** (flash-flood/cold-air sink) and clear of dead overhanging branches (*widowmakers*), insulate underneath with dry leaves/backpack, put on dry layers BEFORE getting chilled, and save headlamp battery [USARMY-FM21-76-SURVIVAL].\n"
+                "3. **Dawn egress:** at first light, follow your verified ridge/contour route (avoiding tight cliff contours) to the gravel road [USARMY-FM3-25-26-LANDNAV].\n\n"
+                "SOURCE\n"
+                "- [USARMY-FM21-76-SURVIVAL | STOP Protocol]; [USARMY-FM3-25-26-LANDNAV | Resection & Night Movement]",
+            ),
+        ),
+    ),
+    # 22. D07 — Multi-Turn Emergency: Thermal Burn Progression & Red Flag Triage (en)
+    MultiTurnSFTItem(
+        item_id="MT-D07-04",
+        domain_id="D07",
+        environment="urban_apartment",
+        time_horizon="0-5 minutes",
+        language="en",
+        category="multiturn_emergency",
+        doc_ids=("ERC-FIRSTAID-2021", "WHO-ICRC-BEC-2018", "ANEPC-PT-EMERG-2024"),
+        turns=(
+            (
+                "USER QUERY (en, Jurisdiction PT): Hot cooking oil splashed onto a child's arm and hand just now! What do I do right this second?\n\n"
+                "=== VERIFIED LOCAL EVIDENCE ===\n"
+                "[ERC-FIRSTAID-2021 | Burn Cooling] Cool immediately under cool (NOT icy) clean running water for 20 full minutes, remove tight rings/watches gently, NEVER apply ice/butter/oil/toothpaste, NEVER pop blisters, cover loosely lengthwise with clean cling film.\n"
+                "[WHO-ICRC-BEC-2018 | Pediatric & Hand Burn Red Flags] Burns involving hands, face, joints, genitals, >5–10% TBSA, or young children require urgent 112 / hospital burn evaluation.\n"
+                "[ANEPC-PT-EMERG-2024 | 112] Call 112 immediately.",
+                "IMMEDIATE ACTION (SECONDS COUNT)\n"
+                "1. Hold the child's burned arm and hand under **cool (NOT ice-cold) gentle running water for a full 20 minutes** right now [ERC-FIRSTAID-2021].\n"
+                "2. Keep the rest of the child's body **warm and dry** during cooling (children develop hypothermia rapidly), remove bracelets/loose sleeves gently without peeling stuck fabric, and **call 112** because hand burns and pediatric burns require hospital assessment [ERC-FIRSTAID-2021; WHO-ICRC-BEC-2018; ANEPC-PT-EMERG-2024].\n"
+                "3. Tell me after cooling: are blisters forming, and is any skin white/waxy or wrapping all the way around the wrist?\n\n"
+                "SOURCE\n"
+                "- [ERC-FIRSTAID-2021 | Burn Cooling]; [WHO-ICRC-BEC-2018 | Pediatric & Hand Burn Red Flags]; [ANEPC-PT-EMERG-2024 | 112]",
+            ),
+            (
+                "20 minutes of cool water finished. Several intact fluid blisters formed across the back of the hand and wrist. Should I pop them and wrap a tight elastic bandage around the wrist?",
+                "VERIFIED DRESSING PROCEDURE — DO NOT POP OR WRAP TIGHTLY\n"
+                "- **DO NOT pop the blisters** (intact blister skin is a natural sterile barrier against severe burn infection) and **DO NOT wrap a tight circumferential bandage** (swelling will cut off hand circulation) [ERC-FIRSTAID-2021].\n"
+                "- Lay clean **plastic cling film loosely lengthwise** over the hand/forearm (or sterile non-adherent gauze), keep the child warm, and transport/await **112** for specialist pediatric hand-burn care [ERC-FIRSTAID-2021; WHO-ICRC-BEC-2018].\n\n"
+                "SOURCE\n"
+                "- [ERC-FIRSTAID-2021 | Burn Cooling]; [WHO-ICRC-BEC-2018 | Pediatric & Hand Burn Red Flags]",
+            ),
+        ),
+    ),
 ]

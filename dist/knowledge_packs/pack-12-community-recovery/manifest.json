@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:22:42Z",
+  "created_at": "2026-12-11T00:43:13Z",
   "files_sha256": {
-    "pack-12-community-recovery.db": "66e469864bffae1bbbcada8b5893c92e300d755701513178813f5ada0ac258ad",
+    "pack-12-community-recovery.db": "009d2f89d2ffea64e5435367d71128673988a8c0d9a25917da7b1070ce922dde",
     "validation_report.json": "98ddb179b951368db8ca4f1eb7f096b6236a552d4b406f2b80c0bda6e0df3ee7"
   },
-  "manifest_sha256": "b59f26050424ae23fc97fe66e5779d2b8ee0974ecdbf87fcda1e1bc8f6cea06e",
-  "signature_ed25519": "DFo9jttYgu/I0g4SjiZU2STfPPTGQYwop00IZKJzkQb9u8FAOeiHWHcCino/zBzup48d3uUB1cSlvyfXgPlrAQ==",
+  "manifest_sha256": "a1eb3e38f3ac31d63e7708fb906e452cf3cf213bb5e399861397a7503faecbf5",
+  "signature_ed25519": "xMyb+LkfftrM40agtV9My4ASwwk4jdayWGK+ufqlmO5ztRCviF3XBt2KskNk+uKnEFSh+R//wxNIccc9JfgdDA==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ANEPC-ALDEIA-SEGURA-PT",

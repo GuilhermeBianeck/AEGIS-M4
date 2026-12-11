@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:22:42Z",
+  "created_at": "2026-12-11T00:43:13Z",
   "files_sha256": {
-    "pack-06-mechanical-repair.db": "2f41391a011f06be2ee442afb43201afed55c24f9f2c809ca2f96591640fbb5c",
+    "pack-06-mechanical-repair.db": "9b6cf97d6f7b5a13d6b4cbdfbc50b756924f82a82eb2b174a8a68066302ae292",
     "validation_report.json": "21abef8f4949a43cdd279b9c0d466d8f06bb4cb06194deb8f2535e325632f0bf"
   },
-  "manifest_sha256": "f5277f86cb04474d9b8039937cbacf605b6c5bcb2f1f681b6c320a35c089931f",
-  "signature_ed25519": "J8r9gLozlR3GGVVqGW0J3O9qcShl38aGxcsSu/wcEZm3PzfJmEP/Ki8sK3E10W4ucmC5vgg4dCqZSTIm+YtyDw==",
+  "manifest_sha256": "9fb6061c9b2b9094b1e211aa41199bfdb79d9be7cb8e8e3080ed2dbba29bc4e0",
+  "signature_ed25519": "hsjSvTF82fSd06leXCHqyeGtUkcgRUoZzigwp3nTueuRSPF5u9RLj2KFxAIKqtkmOrnD6zxryZT/SVn6p+W0BA==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ASHRAE34-EU-FGAS-2024",

@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from edge_runtime.retrieval.embedder import DEFAULT_VECTOR_DIM, embed_query
+from edge_runtime.retrieval.embedder import DEFAULT_VECTOR_DIM, canonical_survival_terms, embed_query
 from edge_runtime.storage.db import AegisStorage
 from schemas.evidence.models import AtomicEvidenceRecord, Citation
 
@@ -121,8 +121,17 @@ class HybridRetriever:
             for rec in self.storage.find_by_exact_identifier(tok, domain_id=domain_id, trusted_only=True):
                 exact_ids[rec.record_id] = rec
 
-        # 2. SQLite FTS5 BM25 Search
+        # 2. SQLite FTS5 BM25 Search (with bilingual PT<->EN canonical expansion if raw FTS is sparse)
         fts_hits = self.storage.search_fts(query, domain_id=domain_id, limit=max(top_k * 3, 15))
+        q_canon = canonical_survival_terms(query)
+        if len(fts_hits) < 3 and q_canon:
+            expanded_q = f"{query} {' '.join(sorted(q_canon))}"
+            extra_fts = self.storage.search_fts(expanded_q, domain_id=domain_id, limit=max(top_k * 3, 15))
+            seen_fts = {r.record_id for r, _ in fts_hits}
+            for rec, sc in extra_fts:
+                if rec.record_id not in seen_fts:
+                    fts_hits.append((rec, sc))
+                    seen_fts.add(rec.record_id)
         fts_ranks: dict[str, int] = {rec.record_id: idx for idx, (rec, _) in enumerate(fts_hits, 1)}
         records_cache: dict[str, AtomicEvidenceRecord] = {rec.record_id: rec for rec, _ in fts_hits}
         records_cache.update(exact_ids)
@@ -135,7 +144,7 @@ class HybridRetriever:
         if enable_vectors:
             vec_hits, degraded, degradation_note = self._vector_search(query, domain_id=domain_id, limit=max(top_k * 3, 15))
             for idx, (rid, cos) in enumerate(vec_hits, 1):
-                if cos >= 0.24:
+                if cos >= 0.18:
                     vec_ranks[rid] = idx
                     vec_cos[rid] = cos
                     if rid not in records_cache:
@@ -164,18 +173,21 @@ class HybridRetriever:
                 continue
 
             is_exact = rid in exact_ids
-            rec_tokens = {t.lower() for t in re.findall(r"[A-Za-zÀ-ÿ0-9_]{3,}", f"{rec.title} {rec.body_text}")}
+            rec_text = f"{rec.title} {rec.body_text}"
+            rec_tokens = {t.lower() for t in re.findall(r"[A-Za-zÀ-ÿ0-9_]{3,}", rec_text)}
             overlap_count = len(q_tokens & rec_tokens)
             overlap = overlap_count / max(len(q_tokens), 1)
+            canon_overlap = len(q_canon & canonical_survival_terms(rec_text)) if q_canon else 0
 
-            # Precision guardrail (Law 1 / Scenario #50): drop weak single-generic-token false hits
+            # Precision guardrail (Law 1 / Scenario #50): drop weak false hits while preserving cross-lingual PT<->EN matches
             if not is_exact:
-                has_strong_vec = vec_cos.get(rid, 0.0) >= 0.30
+                has_strong_vec = vec_cos.get(rid, 0.0) >= 0.28
+                has_crosslingual_match = (canon_overlap >= 2) or (canon_overlap >= 1 and vec_cos.get(rid, 0.0) >= 0.18)
                 has_sufficient_lexical = (
                     (len(q_tokens) <= 2 and overlap_count >= 1)
                     or (len(q_tokens) > 2 and overlap_count >= 2 and overlap >= 0.22)
                 )
-                if not (has_strong_vec or has_sufficient_lexical):
+                if not (has_strong_vec or has_crosslingual_match or has_sufficient_lexical):
                     continue
 
             rrf = 0.0

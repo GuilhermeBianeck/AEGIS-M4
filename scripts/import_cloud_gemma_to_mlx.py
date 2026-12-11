@@ -100,13 +100,20 @@ def main() -> int:
     print(f"[3/4] Offline MLXModelRegistry auto-discovery VERIFIED: {spec.model_id} -> {spec.local_snapshot_path}")
 
     bench_ok = None
+    mastery_ok = None
     if not args.skip_benchmark:
-        print(f"[4/4] Running 22-question blind survival benchmark on {args.target_id} (air-gapped)...")
+        print(f"[4/5] Running 22-question blind survival benchmark on {args.target_id} (air-gapped)...")
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "eval_survival_benchmark.py"), "--model-id", args.target_id],
             check=False,
         )
         bench_ok = proc.returncode == 0
+        print(f"[5/5] Running 48-question unseen 24-domain mastery benchmark on {args.target_id} (air-gapped)...")
+        proc48 = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "eval_gemma_mastery_50q.py"), "--model-id", args.target_id],
+            check=False,
+        )
+        mastery_ok = proc48.returncode == 0
 
     total_bytes = sum(f.stat().st_size for f in out_dir.rglob("*") if f.is_file())
     report = {
@@ -117,10 +124,11 @@ def main() -> int:
         "disk_size_gb": round(total_bytes / (1024**3), 2),
         "elapsed_seconds": round(time.perf_counter() - t0, 1),
         "benchmark_22q_passed": bench_ok,
+        "mastery_48q_passed": mastery_ok,
     }
     (out_dir / "import_verification.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
-    return 0 if (bench_ok is not False) else 1
+    return 0 if (bench_ok is not False and mastery_ok is not False) else 1
 
 
 if __name__ == "__main__":

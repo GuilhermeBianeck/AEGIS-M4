@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:22:42Z",
+  "created_at": "2026-12-11T00:43:13Z",
   "files_sha256": {
-    "pack-05-electrical-solar.db": "9ebb207aee772df3564286aa9f5eef9a0dcc1697254a0d902939d565ce0948e2",
+    "pack-05-electrical-solar.db": "36edeb9e19f2e40dcf757d25476b77156e4bde7c03e1f8ea7c0e2624e4bba463",
     "validation_report.json": "b47bffbdce7c6211a98d9a798069bf529145a314c811e9994b48f92814094eeb"
   },
-  "manifest_sha256": "0d274eab461867843c1bfc9be7288d5a037a6f546d0acca7129f537bd9d29e4e",
-  "signature_ed25519": "gc6ADBoHy7nZRZ4h5tQFc3rqY2QX80J2TmIN+9uzx1QfdRkNekLTYZJCPAZGPyttapdb6k2DLZnnzxrkqSeUAw==",
+  "manifest_sha256": "af97f1cbfb6fc2c31056f1951a929487325e08c4b849abc08c1d5aacf6c04f0e",
+  "signature_ed25519": "eJlL/GhDafkxLS9gVYJ8HPIdm0pueDIgUN03kCTcJNr26mh4v8dqNrFLwHKunqtMTrfA+887NVU3c0eBZTQCCw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FEMA-READY-OUTAGE-2020",

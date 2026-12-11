@@ -29,6 +29,17 @@ _SYNONYM_GROUPS: tuple[tuple[str, ...], ...] = (
     ("zoe", "renault", "ze40", "ze50", "lbc", "soh", "bms", "obd", "canze", "ddt4all", "chameleon", "ev", "eletrico", "tracao"),
     ("fallout", "nuclear", "radiation", "radiacao", "shelter", "abrigo", "ventilation", "ventilacao"),
     ("soap", "sabao", "lye", "soda", "potash", "cinza", "ash", "sodis", "rainwater", "chuva", "saline", "soro", "ors", "ferment", "fermentacao"),
+    ("burn", "burns", "queimadura", "queimaduras", "blister", "blisters", "bolha", "bolhas", "butter", "manteiga", "scald", "fervente"),
+    ("can", "cans", "canned", "lata", "latas", "estufada", "bulging", "swollen", "mold", "mofo", "bolor", "spoilage", "repolho", "cabbage"),
+    ("insulin", "insulina", "coldchain", "geladeira", "frigorifico", "freezer", "congelado", "gelo", "vaccine", "vacina"),
+    ("lightning", "trovoada", "raio", "raios", "thunderstorm", "pinheiro", "arvore", "tree", "gruta", "cave", "ridge", "crista"),
+    ("fatigue", "fadiga", "sleep", "dormir", "sono", "deprivation", "rest", "descanso", "chainsaw", "motosserra"),
+    ("rigging", "jack", "macaco", "cribbing", "cavalete", "cavaletes", "preguica", "sling", "cinta", "rope", "corda", "pulley", "polia", "hoist"),
+    ("fuel", "combustivel", "gasoline", "gasolina", "diesel", "gasoleo", "drum", "bidao", "garrafao", "garrafoes", "esquentador", "ignition"),
+    ("smps", "fonte", "lampada", "bulb", "incandescente", "led", "resistor", "diode", "diodo", "rectifier", "retificadora"),
+    ("chimney", "chamine", "salamandra", "stove", "creosote", "flue", "lenha", "wood"),
+    ("pump", "bomba", "furo", "balao", "hidropressor", "bladder", "membrana", "pressostato"),
+    ("choking", "engasgamento", "engasgou", "cpr", "rcp", "cardiac", "cardiaca", "anaphylaxis", "anafilaxia", "epipen", "adrenalina"),
 )
 
 _TOKEN_CANONICAL: dict[str, str] = {
@@ -39,6 +50,12 @@ _TOKEN_CANONICAL: dict[str, str] = {
 def _fold(text: str) -> str:
     nfkd = unicodedata.normalize("NFKD", text.lower())
     return "".join(ch for ch in nfkd if not unicodedata.combining(ch))
+
+
+def canonical_survival_terms(text: str) -> set[str]:
+    """Return canonical cross-lingual PT/EN survival concepts present in text (zero network)."""
+    tokens = re.findall(r"[a-z0-9_]+", _fold(text))
+    return {_TOKEN_CANONICAL[t] for t in tokens if t in _TOKEN_CANONICAL}
 
 
 def embed_query(text: str, dim: int = DEFAULT_VECTOR_DIM) -> np.ndarray:

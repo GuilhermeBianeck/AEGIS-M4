@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import difflib
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -482,8 +483,26 @@ class AegisOrchestrator:
             lines.extend(f"- {s}" for s in triage.stop_conditions[:4])
             lines.append("")
 
-        # Check for any unsupported numerical specs invented by the model
+        # 1. Strict Citation Firewall on LLM body text: auto-fix minor typos of verified retrieved IDs,
+        # and STRIP any genuinely fabricated [DOC-ID] not backed by verified_doc_ids (Law 1!).
         cleaned_body = raw_text.strip()
+        _non_cite_prefixes = ("SAFETY", "SEGURAN", "HARD", "CEN", "TOOL", "NUMERICAL", "UNTRUSTED", "SYSTEM", "SOURCE", "DEGRADED")
+
+        def _scrub_citation(match: re.Match[str]) -> str:
+            full = match.group(0)
+            cid = match.group(1).strip()
+            if "-" not in cid or any(cid.startswith(p) for p in _non_cite_prefixes):
+                return full
+            if cid in verified_doc_ids:
+                return full
+            close = difflib.get_close_matches(cid, sorted(verified_doc_ids), n=1, cutoff=0.70)
+            if close:
+                return full.replace(cid, close[0], 1)
+            return ""
+
+        cleaned_body = re.sub(r"\[([A-Z][A-Z0-9-]{4,})(?:\s*\|[^\]]*)?\]", _scrub_citation, cleaned_body)
+
+        # 2. Check for any unsupported numerical specs invented by the model
         suspicious_nums: list[str] = []
         for match in _CLAIM_NUMBER_RE.findall(cleaned_body):
             num_core = re.search(r"\d+(?:\.\d+)?", match)

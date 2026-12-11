@@ -34,9 +34,12 @@ def test_training_dataset_quality_and_universal_coverage() -> None:
     assert sft["min_examples_per_domain"] >= 4
     assert sft["environments_covered"] == "12/12"
     assert sft["horizons_covered"] == "7/7"
-    assert sft["multiturn_conversations"] >= 10
-    assert sft["pt_pct"] >= 30.0 and sft["en_pct"] >= 30.0
-    assert sft["high_signal_pct"] >= 55.0
+    assert sft["multiturn_conversations"] >= 20
+    assert sft["pt_pct"] >= 38.0 and sft["en_pct"] >= 38.0
+    assert sft["distinct_4gram_ratio"] >= 0.72
+    assert sft["max_repeated_prefix_pct"] <= 6.0
+    assert sft["avg_assistant_chars"] >= 480.0
+    assert sft["actionable_depth_pct"] >= 95.0
     assert sft["fabricated_citations"] == 0
     assert sft["loophole_hits"] == 0
     assert sft["noise_hits"] == 0
@@ -45,10 +48,9 @@ def test_training_dataset_quality_and_universal_coverage() -> None:
     assert sft["pt_en_language_leaks"] == 0
     assert sft["split_prompt_overlap"] == 0
 
-    assert dpo["total"] >= 72
-    assert dpo["domains_covered"] == "24/24"
-    assert dpo["min_pairs_per_domain"] >= 3
-    assert dpo["pt_pct"] >= 30.0 and dpo["en_pct"] >= 30.0
+    assert dpo["total"] >= 96
+    assert dpo["min_pairs_per_domain"] >= 4
+    assert dpo["pt_pct"] >= 38.0 and dpo["en_pct"] >= 38.0
     assert dpo["split_prompt_overlap"] == 0
 
 

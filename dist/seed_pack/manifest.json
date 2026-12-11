@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-11T00:22:41Z",
+  "created_at": "2026-12-11T00:43:12Z",
   "files_sha256": {
-    "aegis_seed_corpus.db": "1dde8694994922d598e8cae7ab5934de3468612ba63202eeccab1180a57b5199",
+    "aegis_seed_corpus.db": "1509dacbdfd1d795f8e34714dd72bb6201993fab9a11dc55228cefd4856f8ca6",
     "validation_report.json": "fa577ec0f38393a24485238a892b71c1c4ecc88f1ce1900b0e4fe8c02f05ffa7"
   },
-  "manifest_sha256": "b6a5c1bddf31a0551758132e1aa0bf60502e37d454b197af3f19b305f4b14ac8",
-  "signature_ed25519": "Leyrbu8GZlQlhqT7OVHUZ2QstupK8imBKSzwhZOYEHwOdcFyNEkwjvuOq/hfGHESxL0WwYBeGOW5jvvPDpPiBA==",
+  "manifest_sha256": "4afcaf68629841ac5040e199ba6bfe564ab0ef73218627236f175fad966db086",
+  "signature_ed25519": "A+gme0yKQR152oFa0Av0GqER4ygooViW548LTi8Ap6tA6Ma1hdnUUVT7CsIjG1JV5yenMxXGQ/nQAGF322KiBQ==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FEMA-READY-FLOOD-2020",

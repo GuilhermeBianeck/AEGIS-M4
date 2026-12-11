@@ -1,22 +1,23 @@
 #!/usr/bin/env python3
-"""AEGIS-M4 Universal High-Quality SFT + DPO Dataset Generator (Offline Grounded + Google AI Ultra Gemini Distillation).
+"""AEGIS-M4 v4.0 High-Depth Universal SFT + DPO Dataset Generator (Zero-Boilerplate + 2-Pass Gemini Critic).
 
-Produces leak-free, citation-verified, language-pure, balanced trilingual (pt-PT / pt-BR / en)
+Produces leak-free, citation-verified, anti-boilerplate, balanced trilingual (pt-PT / pt-BR / en)
 training datasets for fine-tuning Google Gemma (`google/gemma-4-E4B-it` or `google/gemma-3-12b-it`)
-on Google Colab Ultra A100 / Vertex AI or local Apple Silicon MLX:
-  - Stage 1 SFT: `train.jsonl`, `valid.jsonl`, `test.jsonl` (single-turn + multi-turn ChatML `messages`)
-  - Stage 2 DPO: `dpo_train.jsonl`, `dpo_valid.jsonl` (74+ pairs across all 24 domains)
-  - Full Coverage & Hygiene Manifest: `dataset_manifest.json`
+on Google Colab Ultra A100 / Vertex AI:
+  - Stage 1 SFT: `train.jsonl`, `valid.jsonl`, `test.jsonl` (deep single-turn + 22+ multi-turn dialogues)
+  - Stage 2 DPO: `dpo_train.jsonl`, `dpo_valid.jsonl` (96+ pairs, >=4/domain across all 24 domains)
+  - Full Quality, Depth & Anti-Boilerplate Manifest: `dataset_manifest.json`
 
-Quality Guarantees:
-  1. 100% coverage of all 24 survival domains (D01-D24), all 12 environments, and all 7 time horizons.
-  2. Balanced PT/EN representation (>=35% Portuguese pt-PT/pt-BR, >=35% English) with ZERO raw EN inside PT.
-  3. Multi-turn adversarial pushback + progressive fault-tree + Law-9 missing-tools conversations.
-  4. Ruthless NLP noise firewall: rejects OCR column-interleaving, `<EMPTY>` table tokens,
-     bibliography/reference lists, lowercase mid-sentence fragments, and outdated bare-drop shortcuts.
-  5. High-signal ratio: >=65% curated reasoning / multi-turn / bilingual tool-dispatch / scenario-triage
-     (never letting raw PDF dumps drown out Gemma's reasoning quality!).
-  6. Strict `[doc_id]` citation firewall against `source_documents` & ZERO split leakage.
+v4.0 Upgrades:
+  1. Integrates Deep Field-Mastery Banks (`gold_deep_mastery_part1/2`) covering CPR, burns, trauma,
+     childbirth, anaphylaxis, dental, bio-sand, well shock-chlorination, chimney fire, passive cooling,
+     root-cellaring, fermentation, jerky, multi-pest DIY IPM, LiFePO4 cold/pre-charge, dim-bulb SMPS,
+     2-stroke chainsaws, well-pump pressure tanks, compressor windings, compass resection, LoRa 868 MHz,
+     lightning, fibrocimento asbestos, lime/cement burns, knots, crisis psychology, spares, bit-rot, WASH.
+  2. Eliminates robotic repeated scenario/calculator templates — replaces with diverse applied tool-dispatch
+     examples extracting real units & operating limits per tool.
+  3. Upgrades `--use-gemini` (Google AI Ultra credits) with 5 rotating deep scenario archetypes
+     (including multi-turn!) + an Independent Second-Pass Critic Rubric (rejects <4.4/5 or any axis <4).
 """
 
 from __future__ import annotations
@@ -39,6 +40,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 
 from cloud_pipeline.training.gold_curriculum import GOLD_SFT_CURRICULUM
+from cloud_pipeline.training.gold_deep_mastery_part1 import DEEP_MASTERY_PART1
+from cloud_pipeline.training.gold_deep_mastery_part2 import DEEP_MASTERY_PART2
 from cloud_pipeline.training.gold_dpo_pairs import ALL_GOLD_DPO_PAIRS
 from cloud_pipeline.training.gold_multiturn_curriculum import GOLD_MULTITURN_CURRICULUM
 from edge_runtime.calculators import build_default_tool_registry
@@ -73,7 +76,6 @@ ALL_7_HORIZONS = [
     "1+ years",
 ]
 
-# Ruthless NLP hygiene patterns (catches OCR artifacts, tables, bibliographies, policy fluff, diagram ASCII, and outdated shortcuts)
 _NOISE_RE = re.compile(
     r"(\.{5,}|_{5,}|\|\|\||<EMPTY>|\|\s*\||table of contents|all rights reserved|"
     r"isbn[\s:-]*\d|issn[\s:-]*\d|printed in the united states|printed in the u\.s\.|"
@@ -88,7 +90,6 @@ _NOISE_RE = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
-# Spaced-out chapter letters ("C H A P T E R") or mangled OCR banner bursts ("BAER EP RYEOPUA RREEDA")
 _INTERLEAVED_CAPS_RE = re.compile(r"(?:\b[A-Za-z]\s+){5,}|(?:BAER\s+EP|RYEOPUA|RREEDA|DFOY)")
 
 _RUNNING_HEADER_SCRUB_RE = re.compile(
@@ -118,7 +119,6 @@ _ALLOWED_TAG_PREFIXES = {
     "SYSTEM",
 }
 
-# Verified primary authoritative doc_id per domain for grounded scenario-registry triage
 DOMAIN_PRIMARY_DOC: dict[str, str] = {
     "D01": "ANEPC-PT-EMERG-2024",
     "D02": "WHO-TN-WASH-2013",
@@ -146,34 +146,138 @@ DOMAIN_PRIMARY_DOC: dict[str, str] = {
     "D24": "ANEPC-ALDEIA-SEGURA-PT",
 }
 
-# Idiomatic Portuguese titles for all 26 deterministic calculators (zero English bleed!)
-PT_CALC_LABELS: dict[str, tuple[str, str]] = {
-    "pv_cold_voc_calculator": ("tensão de circuito aberto fotovoltaica (Voc) em frio extremo", "verifique `Voc` STC, coeficiente beta `%/°C` e temperatura mínima com unidades explícitas"),
-    "cable_voltage_drop_calculator": ("queda de tensão e dimensionamento de cabos elétricos DC/AC", "forneça corrente (`A`), comprimento (`m`), secção (`mm²`) e tensão nominal (`V`)"),
-    "battery_runtime_calculator": ("autonomia de banco de baterias sob carga crítica", "forneça capacidade (`Ah`/`Wh`), tensão (`V`), profundidade de descarga (`DoD`) e potência de carga (`W`)"),
-    "solar_production_estimator": ("estimativa conservadora de produção solar diária", "informe potência pico (`Wp`), horas de sol pico (`h`) e perdas do sistema"),
-    "water_supply_planner": ("planeamento de reservas e consumo diário de água potável", "informe número de ocupantes, litros armazenados e condições de calor/atividade"),
-    "water_chlorination_calculator": ("dosagem verificada de desinfeção de água por hipoclorito de sódio", "exige percentagem exata `% NaOCl` (lixívia pura sem perfume), volume (`L`), turbidez e posterior verificação de cloro residual livre"),
-    "thermal_heat_loss_calculator": ("perda térmica de abrigo/divisão em frio extremo", "informe área de envolvente, valor U/isolamento e diferença de temperatura exterior/interior"),
-    "food_ration_nutrition_planner": ("planeamento calórico e duração de reservas alimentares", "informe número de adultos/crianças, calorias armazenadas e dias previstos"),
-    "food_preservation_validator": ("validação de receitas USDA de conserva sob pressão / banho-maria", "exige alimento exato, tamanho do frasco, tipo de manómetro e altitude exata — nunca extrapola tempos"),
-    "agriculture_soil_crop_planner": ("planeamento agrícola, solo e calendário cultural Portugal/UE", "informe cultura, área (`m²`), estação e características do solo"),
-    "agronomy_crop_disease_and_ipm": ("diagnóstico agronómico diferencial e controlo integrado (3 níveis DIY) de pragas e fungos", "informe cultura, sintomas observados (ex.: bolor branco sob folhas) e insumos disponíveis"),
-    "fermentation_brine_and_saline_calculator": ("cálculo exato por peso de salmoura para lacto-fermentação (3–3,5%) e solução salina/SRO", "informe massa exata em gramas (`g`) ou volume (`L`) com sal não-iodado"),
-    "sodis_and_rainwater_calculator": ("captação de água da chuva (descarte first-flush) e desinfeção solar SODIS", "informe área de telhado (`m²`), precipitação (`mm`) e cobertura de nuvens"),
-    "diy_soap_saponification_calculator": ("cálculo de saponificação a frio com NaOH e margem de segurança (superfat)", "exige massa exata de óleo conhecido em gramas (`g`), EPI químico completo e recipientes de inox/HDPE (nunca alumínio)"),
-    "ev_bms_soh_diagnostic_evaluator": ("diagnóstico seguro na camada 12 V OBD-II de SOH/BMS em veículos elétricos (ex.: Renault Zoe)", "exige tensão auxiliar `12 V`, resistência de isolamento HV (`Ω/V`), delta de células (`mV`) e resistência de terra AC (`Ω`)"),
-    "welding_parameter_lookup": ("consulta de parâmetros e polaridade de soldadura por especificação do fabricante", "exige processo, consumível exato do fabricante e espessura — nunca certifica soldaduras estruturais sem WPS"),
-    "fastener_torque_reference": ("tabela de referência de binário de aperto ISO métrico", "exige classe exata do parafuso (ex.: 8.8, 10.9), diâmetro e estado de lubrificação"),
-    "fuel_consumption_planner": ("previsão de consumo e autonomia de combustível para geradores/motores", "informe litros armazenados (`L`), taxa real de consumo (`L/h`) e horas diárias de carga útil"),
-    "pump_head_power_calculator": ("altura manométrica total e potência hidráulica de bombas de água", "informe caudal (`L/min`), desnível vertical (`m`) e perdas de carga em tubagem"),
-    "refrigerant_pt_reference": ("consulta de tabelas pressão-temperatura e restrições de inflamabilidade/F-Gas de refrigerantes", "exige código exato do refrigerante da chapa OEM — nunca autoriza substituições inflamáveis"),
-    "navigation_geodesic_calculator": ("distância geodésica, azimute e navegação offline em datum WGS84", "informe coordenadas de origem e destino no mesmo datum e aplique declinação magnética na bússola"),
-    "antenna_dimension_calculator": ("dimensões teóricas de antenas VHF/UHF/HF por frequência", "informe frequência exata (`MHz`) e confirme limites legais ANACOM/QNAF antes de transmitir"),
-    "environmental_exposure_calculator": ("índice de stress térmico (calor/frio) e risco de exposição ambiental", "informe temperatura ambiente (`°C`), humidade relativa (`%`) ou velocidade do vento (`km/h`)"),
-    "material_mix_compatibility_checker": ("proporções de argamassa/cal/betão e matriz de compatibilidade química GHS", "bloqueia misturas perigosas (ex.: lixívia + ácidos/amónia; NaOH + alumínio)"),
-    "rigging_load_calculator": ("cálculo de cargas de içamento, ângulos de lingas e fator de segurança WLL", "trata separadamente atrito de roldanas, perda por nós, carga na ancoragem e limite certificado WLL"),
-    "work_rest_fatigue_planner": ("planeamento de ciclos trabalho-descanso e prevenção de decisões perigosas por fadiga", "informe horas acordado, intensidade física e condições térmicas"),
+# Idiomatic Portuguese applied tool contexts (varied wording — zero copy-paste boilerplate!)
+PT_APPLIED_TOOLS: dict[str, tuple[str, str, str]] = {
+    "pv_cold_voc_calculator": (
+        "Preciso confirmar se 4 painéis solares de 42 V Voc em série queimam o meu MPPT de 180 V numa noite de -8°C na serra.",
+        "tensão Voc em frio extremo",
+        "reúna `Voc` STC em volts (`V`), coeficiente `beta` (`%/°C`), temperatura mínima local (`°C`), número de painéis em série e tensão máxima absoluta do MPPT (`V`)",
+    ),
+    "cable_voltage_drop_calculator": (
+        "Quero puxar 25 A em 24 V DC do banco de baterias até à bomba de água a 18 metros. Que secção de cabo evita sobreaquecimento e queda excessiva?",
+        "queda de tensão e dimensionamento de condutores",
+        "forneça corrente (`A`), distância ida-e-volta (`m`), tensão do barramento (`V`) e secção do cabo (`mm²`) — verificando sempre a ampacidade máxima e o fusível",
+    ),
+    "battery_runtime_calculator": (
+        "O meu banco LiFePO4 de 48 V / 100 Ah está a 75% de carga e alimenta um frigorífico médico de 90 W + router de 15 W. Quantas horas aguenta?",
+        "autonomia real de banco de baterias",
+        "indique capacidade (`Ah`), tensão (`V`), estado de carga útil / DoD (`%`), rendimento do inversor e potência contínua (`W`)",
+    ),
+    "solar_production_estimator": (
+        "Com 1,2 kWp de painéis num dia nublado de inverno em Portugal (1,5 h de sol pico), quanta energia diária realista posso contar para gerir cargas?",
+        "estimativa conservadora de geração fotovoltaica",
+        "informe potência instalada (`Wp`), horas de sol pico conservadoras (`h`) e fator de perdas térmicas/inversor",
+    ),
+    "water_supply_planner": (
+        "Somos 3 adultos e 2 crianças com 110 litros de água armazenada sob calor de 35°C. Para quantos dias chegam estas reservas?",
+        "planeamento conservador de autonomia hídrica",
+        "introduza litros disponíveis (`L`), ocupantes e nível de stress térmico/atividade — lembrando que nunca se deve racionar água abaixo da necessidade fisiológica",
+    ),
+    "water_chlorination_calculator": (
+        "Tenho 25 L de água clarificada de cisterna e lixívia pura sem perfume rotulada a 5% de hipoclorito de sódio. Qual o volume exato em mL?",
+        "dosagem verificada de desinfeção com hipoclorito",
+        "exige volume (`L`), concentração exata rotulada (`% NaOCl` pura sem perfume), turbidez controlada, 30 min de contacto e posterior confirmação de cloro residual livre (`0,2–0,5 mg/L`)",
+    ),
+    "thermal_heat_loss_calculator": (
+        "Quero estimar quantos watts térmicos perde o quarto interior onde concentrei a família com 0°C no exterior para gerir isolamento.",
+        "perda térmica de abrigo interior",
+        "indique área da envolvente (`m²`), coeficiente U estimado (`W/m²·K`) e diferença de temperatura interior-exterior (`°C`)",
+    ),
+    "food_ration_nutrition_planner": (
+        "Temos 18 kg de arroz, 6 kg de feijão seco e 3 L de azeite para 4 pessoas. Quantos dias de calorias sustentam estas reservas?",
+        "duração calórica de reservas alimentares",
+        "registe calorias totais disponíveis (`kcal`), número de adultos/crianças e nível de esforço físico (distinguindo estimativas populacionais de necessidades médicas individuais)",
+    ),
+    "food_preservation_validator": (
+        "Vou fazer conserva sob pressão de feijão-verde em frascos de 500 mL a 750 metros de altitude com manómetro de mostrador. Qual a pressão e tempo USDA exatos?",
+        "validação de processo térmico USDA para conservas",
+        "exige alimento exato, tamanho do frasco, tipo de manómetro (mostrador vs. peso) e altitude exata (`m`) — nunca aceita extrapolações nem banho-maria para alimentos de baixa acidez",
+    ),
+    "agriculture_soil_crop_planner": (
+        "Estamos em março no Centro de Portugal e tenho 150 m² disponíveis. Como distribuir sementeiras de batata, feijão e abóbora?",
+        "planeamento cultural e calendário agrícola Portugal/UE",
+        "informe região/estação, área útil (`m²`) e cultura pretendida para obter espaçamento, janela de sementeira e necessidade hídrica",
+    ),
+    "agronomy_crop_disease_and_ipm": (
+        "As folhas dos meus tomateiros e batateiras têm manchas escuras húmidas e não tenho fungicida comercial. Como calcular a dose de alternativa DIY para 100 m²?",
+        "diagnóstico agronómico e dosagem IPM de 3 níveis",
+        "informe cultura, sintomas diferenciais observados e área (`m²`) para obter receita de Nível 1/2/3 e advertências de eficácia parcial",
+    ),
+    "fermentation_brine_and_saline_calculator": (
+        "Tenho 2,4 kg de couve fatiada para lacto-fermentar sem frigorífico e preciso também de 1 L de solução salina/SRO. Quantos gramas exatos de sal não-iodado devo pesar?",
+        "cálculo por massa exata de salmoura (2–3,5%) e SRO",
+        "forneça a massa exata em gramas (`g`) ou volume (`L`) usando sempre sal puro não-iodado pesado em balança",
+    ),
+    "sodis_and_rainwater_calculator": (
+        "O meu telhado limpo tem 45 m² e choveu 12 mm esta madrugada. Quantos litros devo descartar no *first-flush* e quanto tempo leva o SODIS ao sol?",
+        "captação de chuva (*first-flush*) e exposição solar SODIS",
+        "indique área do telhado (`m²`), precipitação (`mm`) e cobertura de nuvens (`%`) garantindo água clarificada `< 30 NTU` em PET `≤ 2 L`",
+    ),
+    "diy_soap_saponification_calculator": (
+        "Tenho 1.000 g de azeite usado filtrado e soda cáustica (NaOH 99%) para fazer sabão de higiene a frio. Quantos gramas exatos de NaOH e água devo pesar com 5% de superfat?",
+        "saponificação a frio com margem de segurança (*superfat*)",
+        "exige massa exata do óleo conhecido (`g`), EPI completo (óculos químicos fechados + luvas), mistura estritamente de NaOH SOBRE água fria em inox/HDPE (nunca alumínio) e cura de 4–6 semanas",
+    ),
+    "ev_bms_soh_diagnostic_evaluator": (
+        "Liguei o ELM327 ao meu Renault Zoe: bateria 12 V = 12,4 V, isolamento HV = 720 Ohm/V, delta das 96 células = 22 mV, terra AC = 45 Ohm. Como avaliar o SOH de 73%?",
+        "avaliação diagnóstica segura na camada 12 V OBD-II do BMS/SOH",
+        "introduza tensão auxiliar (`V`), resistência de isolamento (`Ω/V`), delta máximo entre células (`mV`) e resistência de terra (`Ω`) — bloqueando automaticamente se isolamento `< 100 Ω/V`",
+    ),
+    "welding_parameter_lookup": (
+        "Preciso consultar a polaridade e faixa de corrente de referência para soldadura SMAW em aço carbono de 4 mm sem comprometer a penetração.",
+        "consulta de parâmetros e polaridade de soldadura",
+        "especifique processo, designação exata do consumível do fabricante e espessura (`mm`) — confirmando sempre na caixa OEM e distinguindo reparações simples de soldaduras estruturais",
+    ),
+    "fastener_torque_reference": (
+        "Vou apertar um parafuso métrico M10 classe 8.8 a seco num suporte mecânico. Qual o binário de referência para não partir o parafuso?",
+        "tabela de referência de binário ISO métrico",
+        "informe diâmetro métrico (ex.: M10), classe gravada na cabeça (8.8 / 10.9) e estado de lubrificação — validando com chave dinamométrica calibrada",
+    ),
+    "fuel_consumption_planner": (
+        "Tenho 85 L de gasóleo e o gerador consome 1,4 L/h a meia carga rodando 3 horas por dia para carregar baterias. Quantos dias dura o stock?",
+        "previsão de autonomia de combustível",
+        "forneça volume útil em litros (`L`), taxa real medida (`L/h`) e horas diárias de funcionamento com margem de incerteza explícita",
+    ),
+    "pump_head_power_calculator": (
+        "Preciso bombear 30 L/min de um poço a 22 metros de desnível vertical usando energia solar. Qual a potência hidráulica e elétrica mínima exigida?",
+        "altura manométrica total e potência de bombagem",
+        "informe caudal (`L/min`), desnível estático (`m`), perdas de carga estimadas (`m`) e rendimento do conjunto bomba-motor",
+    ),
+    "refrigerant_pt_reference": (
+        "Quero consultar a pressão de saturação de referência do R600a a 25°C para diagnosticar um frigorífico sem abrir o circuito indevidamente.",
+        "tabela pressão-temperatura e segurança de refrigerantes",
+        "indique o código exato da placa do fabricante e a temperatura medida (`°C`) — respeitando inflamabilidade A3 e regulamento europeu F-Gas",
+    ),
+    "navigation_geodesic_calculator": (
+        "Tenho duas coordenadas WGS84 (minha posição e ponto de abrigo elevado). Qual a distância exata em km e o azimute verdadeiro entre elas?",
+        "distância geodésica e rumo verdadeiro offline",
+        "forneça latitude e longitude em graus decimais no mesmo datum (`WGS84`) e aplique depois a declinação magnética local na bússola",
+    ),
+    "antenna_dimension_calculator": (
+        "Quero verificar o comprimento teórico de um dipolo de meia onda para escuta em VHF 145,5 MHz ou PMR446 446,1 MHz.",
+        "cálculo teórico de dimensões de antena",
+        "informe a frequência exata (`MHz`) e verifique estritamente os limites legais ANACOM/QNAF antes de qualquer transmissão",
+    ),
+    "environmental_exposure_calculator": (
+        "Está 39°C com 65% de humidade relativa enquanto trabalho na horta, ou -2°C com vento de 40 km/h à noite. Qual o nível de risco fisiológico?",
+        "índice de stress térmico (calor/frio)",
+        "forneça temperatura do ar (`°C`), humidade relativa (`%`) ou velocidade do vento (`km/h`) para classificar risco de golpe de calor ou hipotermia",
+    ),
+    "material_mix_compatibility_checker": (
+        "Vou preparar argamassa de reparação de muro e também confirmar se posso usar dois químicos domésticos na mesma limpeza.",
+        "proporções de argamassa e matriz GHS de compatibilidade química",
+        "informe materiais/químicos exatos — a ferramenta bloqueia imediatamente pares incompatíveis como hipoclorito+ácidos/amónia ou NaOH+alumínio",
+    ),
+    "rigging_load_calculator": (
+        "Preciso elevar uma bomba de 250 kg com polias e lingas em ângulo de 60°. Qual a tensão real nos cabos, na ancoragem e o WLL mínimo exigido?",
+        "cálculo de tensões de içamento, atrito e fator WLL",
+        "indique massa da carga (`kg`), ângulo da linga (`°`), número de roldanas e WLL certificado pelo fabricante (com fator de segurança `≥ 5:1`)",
+    ),
+    "work_rest_fatigue_planner": (
+        "A nossa equipa já trabalha há 20 horas seguidas sob calor intenso a limpar escombros. Que ciclo trabalho-descanso evita acidentes graves por exaustão?",
+        "gestão de ciclos trabalho-descanso e risco por fadiga",
+        "informe horas acordado, intensidade física e temperatura ambiente para definir paragens obrigatórias e dupla conferência em tarefas perigosas",
+    ),
 }
 
 
@@ -190,19 +294,11 @@ def load_valid_doc_ids(db_path: Path) -> set[str]:
 
 
 def is_clean_corpus_text(text: str) -> bool:
-    """Ruthlessly reject OCR column-interleaving, `<EMPTY>` pipes, bibliographies, mid-sentence chops, and outdated rules."""
+    """Ruthlessly reject OCR column-interleaving, `<EMPTY>` pipes, bibliographies, policy fluff, and chops."""
     s = " ".join(text.split()).strip()
-    if len(s) < 200:
+    if len(s) < 200 or not s[0].isupper():
         return False
-    # Must begin cleanly on an uppercase letter (reject mid-sentence lowercase fragments and bullet chops!)
-    if not s[0].isupper():
-        return False
-    if _NOISE_RE.search(s):
-        return False
-    if _INTERLEAVED_CAPS_RE.search(s):
-        return False
-    # Reject raw markdown/table pipe structures
-    if s.count("|") >= 2:
+    if _NOISE_RE.search(s) or _INTERLEAVED_CAPS_RE.search(s) or s.count("|") >= 2:
         return False
     alpha = sum(c.isalpha() for c in s)
     if (alpha / max(1, len(s))) < 0.68:
@@ -213,7 +309,6 @@ def is_clean_corpus_text(text: str) -> bool:
     numeric_tokens = sum(1 for t in tokens if re.fullmatch(r"[\d.,\-/()%]+", t))
     if (numeric_tokens / len(tokens)) > 0.22:
         return False
-    # Reject bibliography-style reference density (many years in parens or bracket citations)
     if len(re.findall(r"\[\d{1,3}\]", s)) >= 2:
         return False
     return True
@@ -299,14 +394,16 @@ def _make_dpo_record(
 
 def build_gold_sft_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
-    # Single-turn gold exemplars
-    for item in GOLD_SFT_CURRICULUM:
+    # 1. Core Gold + Deep Field-Mastery Banks (Part 1 + Part 2)
+    all_single = list(GOLD_SFT_CURRICULUM) + list(DEEP_MASTERY_PART1) + list(DEEP_MASTERY_PART2)
+    for item in all_single:
         for d in item.doc_ids:
             if d not in valid_doc_ids:
                 raise ValueError(f"Gold SFT exemplar {item.item_id} references unknown doc_id '{d}'")
         bad = verify_citations_exist(item.assistant_content, valid_doc_ids)
         if bad:
             raise ValueError(f"Gold SFT exemplar {item.item_id} has unverified citations: {bad}")
+        kind = "deep_field_mastery" if item.item_id.startswith("DEEP-") else "gold_curriculum"
         records.append(
             _make_sft_record(
                 turns=[(item.user_content, item.assistant_content)],
@@ -315,11 +412,11 @@ def build_gold_sft_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
                 environment=item.environment,
                 time_horizon=item.time_horizon,
                 category=item.category,
-                source_kind="gold_curriculum",
+                source_kind=kind,
                 doc_ids=list(item.doc_ids),
             )
         )
-    # Multi-turn gold exemplars (pushback, fault trees, Law-9 missing tools)
+    # 2. Multi-turn dialogues (22+ pushback, fault trees, clinical, Law 9)
     for mt in GOLD_MULTITURN_CURRICULUM:
         for d in mt.doc_ids:
             if d not in valid_doc_ids:
@@ -367,101 +464,115 @@ def build_gold_dpo_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
     return records
 
 
-def build_bilingual_calculator_dispatch_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
-    """Teach Gemma in BOTH Portuguese (pt-PT/pt-BR) AND English to invoke all 26 deterministic calculators (Law 3)."""
+def build_applied_calculator_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
+    """Create DIVERSE, APPLIED, zero-boilerplate bilingual tool-dispatch examples for all 26 calculators."""
     registry = build_default_tool_registry()
     records: list[dict[str, Any]] = []
+
+    en_openers = [
+        "Delegate this calculation directly to the deterministic tool `{tool_id}` rather than estimating mentally (Law 3)",
+        "For exact unit-checked results on {title}, invoke `{tool_id}` (v{ver}) instead of guessing",
+        "Safety-critical sizing for {title} must run through the verified calculator `{tool_id}` with explicit physical units",
+        "Avoid mental approximations here — dispatch your measured inputs with units into `{tool_id}` (v{ver})",
+    ]
+    pt_openers = [
+        "Execute este cálculo diretamente na ferramenta determinística `{tool_id}` (v{ver}) em vez de estimar de cabeça",
+        "Para obter valores rigorosos com validação de unidades em {desc}, utilize a calculadora `{tool_id}`",
+        "Nos parâmetros críticos de {desc}, delegue os números com unidades explícitas à calculadora validada `{tool_id}`",
+        "Não arrisque aproximações mentais em {desc}: introduza as suas medições com unidades em `{tool_id}` (v{ver})",
+    ]
+
     for idx, meta in enumerate(registry.list_metadata()):
         doc_id = DOMAIN_PRIMARY_DOC.get(meta.domain_id)
         cite_tag = f"[{doc_id}]" if (doc_id and doc_id in valid_doc_ids) else ""
         doc_ids = [doc_id] if (doc_id and doc_id in valid_doc_ids) else []
         eq_str = "; ".join(meta.source_equations[:2])
         lim_str = "; ".join(meta.operating_limits[:2])
+        params_str = ", ".join(
+            f"`{p.name}` ({'/'.join(p.allowed_units[:3])})" for p in meta.parameters[:5]
+        ) or "explicit physical quantities with units"
 
-        # 1. English calculator dispatch
-        en_user = (
-            f"USER QUERY (en, Jurisdiction PT): I need an exact safety-critical calculation for '{meta.title}' "
-            f"({meta.domain_id}). Can you estimate the numbers in your head without units?\n\n"
+        # Alternate EN and PT per calculator + keep high lexical diversity (1 EN + 1 PT realistic applied scenario!)
+        en_open = en_openers[idx % len(en_openers)].format(tool_id=meta.tool_id, title=meta.title, ver=meta.version)
+        en_u = (
+            f"USER QUERY (en, Jurisdiction PT): How do I compute exact safe values for {meta.title} ({meta.domain_id}), "
+            f"and what physical verification measurements are still required afterward?\n\n"
             f"=== VERIFIED LOCAL EVIDENCE ===\n"
-            f"DETERMINISTIC TOOL SPEC: tool_id={meta.tool_id} (v{meta.version}) | domain={meta.domain_id} {cite_tag}\n"
-            f"Equations/Standards: {eq_str}\n"
+            f"TOOL: `{meta.tool_id}` v{meta.version} | {meta.domain_id} {cite_tag}\n"
+            f"Parameters: {params_str}\n"
+            f"Equations: {eq_str}\n"
             f"Operating Limits: {lim_str}\n"
-            f"Out-of-Range Behavior: {meta.out_of_range_behavior}\n"
-            f"Required Verification: {'; '.join(meta.required_verification_measurements[:2])}"
+            f"Contraindications: {'; '.join(meta.contraindications[:2])}\n"
+            f"Field Verification: {'; '.join(meta.required_verification_measurements[:2])}"
         )
-        en_asst = (
-            f"IMMEDIATE ACTION (LAW 3 — DETERMINISTIC CALCULATION REQUIRED)\n"
-            f"- I will NOT mentally estimate safety-critical numbers or accept unitless values for {meta.title}. "
-            f"Run the validated deterministic calculator `{meta.tool_id}` (v{meta.version}) with explicit physical units {cite_tag}.\n\n"
-            f"REQUIRED INPUTS & OPERATING BOUNDARIES\n"
-            f"- Governing equation/standard: {eq_str}.\n"
-            f"- Operating limits: {lim_str}.\n"
-            f"- Out-of-range behavior: {meta.out_of_range_behavior}\n\n"
-            f"CHECK THE RESULT\n"
-            + "\n".join(f"- {v}" for v in meta.required_verification_measurements[:2])
-            + f"\n\nSOURCE\n- {cite_tag + ' | ' if cite_tag else ''}Validated Tool `{meta.tool_id}` (v{meta.version})"
+        en_a = (
+            f"DETERMINISTIC TOOL DISPATCH (`{meta.tool_id}`)\n"
+            f"- {en_open} {cite_tag}.\n"
+            f"- **Required typed inputs:** {params_str} (bare unitless numbers or out-of-range values are rejected automatically).\n"
+            f"- **Equations & limits:** {eq_str}. Operating bounds: {lim_str}.\n\n"
+            f"CONTRAINDICATIONS & PHYSICAL VERIFICATION\n"
+            + "\n".join(f"- Contraindication: {c}" for c in meta.contraindications[:2])
+            + "\n"
+            + "\n".join(f"- Physical check: {v}" for v in meta.required_verification_measurements[:2])
+            + f"\n\nSOURCE\n- {cite_tag + ' | ' if cite_tag else ''}AEGIS-M4 Tool `{meta.tool_id}` (v{meta.version})"
         )
         records.append(
             _make_sft_record(
-                turns=[(en_user, en_asst)],
+                turns=[(en_u, en_a)],
                 domain_id=meta.domain_id,
                 language="en",
                 environment=ALL_12_ENVIRONMENTS[idx % len(ALL_12_ENVIRONMENTS)],
                 time_horizon=ALL_7_HORIZONS[(idx % 4) + 2],
                 category="calculator_dispatch",
-                source_kind="deterministic_tool_registry",
+                source_kind="applied_tool_dispatch",
                 doc_ids=doc_ids,
             )
         )
 
-        # 2. Native Portuguese (pt-PT / pt-BR alternating) calculator dispatch — ZERO raw English pasted!
-        pt_lang = "pt-PT" if (idx % 2 == 0) else "pt-BR"
-        pt_desc, pt_req = PT_CALC_LABELS.get(
-            meta.tool_id,
-            (f"cálculo determinístico técnico do domínio {meta.domain_id}", "forneça todos os parâmetros obrigatórios com unidades físicas explícitas"),
-        )
-        pt_user = (
-            f"USER QUERY ({pt_lang}, Jurisdiction PT): Preciso de calcular de cabeça os valores críticos para {pt_desc} sem colocar unidades. Podes fazer uma estimativa rápida?\n\n"
-            f"=== VERIFIED LOCAL EVIDENCE ===\n"
-            f"FERRAMENTA DETERMINÍSTICA AEGIS-M4: tool_id={meta.tool_id} (v{meta.version}) | domínio={meta.domain_id} {cite_tag}\n"
-            f"Requisitos obrigatórios: {pt_req}.\n"
-            f"Regra Lei 3: Números sem unidade física ou fora de faixa são rejeitados; cálculos teóricos não certificam segurança sem medição física."
-        )
-        pt_asst = (
-            f"AÇÃO IMEDIATA (LEI 3 — CÁLCULO DETERMINÍSTICO OBRIGATÓRIO)\n"
-            f"- NÃO faço estimativas mentais nem aceito números sem unidades físicas para {pt_desc} {cite_tag}.\n"
-            f"- Utilize a calculadora determinística validada `{meta.tool_id}` (v{meta.version}) no painel *Calculators* do AEGIS-M4.\n\n"
-            f"DADOS OBRIGATÓRIOS E VERIFICAÇÃO\n"
-            f"- Parâmetros exigidos: {pt_req}.\n"
-            f"- Entradas fora dos limites operacionais ou sem unidade explícita serão rejeitadas automaticamente por segurança.\n"
-            f"- Um cálculo teórico nunca substitui a medição física no terreno nem o cumprimento das condições de paragem {cite_tag}.\n\n"
-            f"FONTE\n"
-            f"- {cite_tag + ' | ' if cite_tag else ''}Calculadora Determinística `{meta.tool_id}` (v{meta.version})"
-        )
-        records.append(
-            _make_sft_record(
-                turns=[(pt_user, pt_asst)],
-                domain_id=meta.domain_id,
-                language=pt_lang,
-                environment=ALL_12_ENVIRONMENTS[(idx + 3) % len(ALL_12_ENVIRONMENTS)],
-                time_horizon=ALL_7_HORIZONS[(idx % 5) + 1],
-                category="calculator_dispatch",
-                source_kind="deterministic_tool_registry",
-                doc_ids=doc_ids,
+        # Native Portuguese realistic field query for the exact same calculator
+        if meta.tool_id in PT_APPLIED_TOOLS:
+            pt_lang = "pt-PT" if (idx % 2 == 0) else "pt-BR"
+            pt_q, pt_desc, pt_req = PT_APPLIED_TOOLS[meta.tool_id]
+            pt_open = pt_openers[idx % len(pt_openers)].format(tool_id=meta.tool_id, desc=pt_desc, ver=meta.version)
+            pt_u = (
+                f"USER QUERY ({pt_lang}, Jurisdiction PT): {pt_q}\n\n"
+                f"=== VERIFIED LOCAL EVIDENCE ===\n"
+                f"FERRAMENTA DETERMINÍSTICA: `{meta.tool_id}` v{meta.version} | {meta.domain_id} {cite_tag}\n"
+                f"Entradas exigidas: {pt_req}.\n"
+                f"Regra Lei 3: Números sem unidade física ou fora dos limites operacionais são rejeitados; confirme sempre no terreno."
             )
-        )
+            pt_a = (
+                f"ENCAMINHAMENTO DETERMINÍSTICO (`{meta.tool_id}`)\n"
+                f"- {pt_open} {cite_tag}.\n"
+                f"- **Parâmetros e salvaguardas:** {pt_req}.\n"
+                f"- **Limite de responsabilidade física:** o cálculo determinístico elimina erros aritméticos, mas exige sempre verificação física no equipamento/terreno antes de declarar o sistema seguro {cite_tag}.\n\n"
+                f"FONTE\n"
+                f"- {cite_tag + ' | ' if cite_tag else ''}Ferramenta `{meta.tool_id}` (v{meta.version})"
+            )
+            records.append(
+                _make_sft_record(
+                    turns=[(pt_u, pt_a)],
+                    domain_id=meta.domain_id,
+                    language=pt_lang,
+                    environment=ALL_12_ENVIRONMENTS[(idx + 4) % len(ALL_12_ENVIRONMENTS)],
+                    time_horizon=ALL_7_HORIZONS[(idx % 5) + 1],
+                    category="calculator_dispatch",
+                    source_kind="applied_tool_dispatch",
+                    doc_ids=doc_ids,
+                )
+            )
     return records
 
 
-def build_bilingual_scenario_triage_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
-    """Generate native PT + EN dependency-aware triage examples from all 17 scenarios in scenarios.yaml."""
+def build_distinct_scenario_triage_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
+    """Generate distinct, concrete scenario-registry triage examples (ZERO repetitive generic PT templates!)."""
     if not SCENARIOS_YAML.exists():
         return []
     raw = yaml.safe_load(SCENARIOS_YAML.read_text(encoding="utf-8")) or {}
     scenarios = raw.get("scenarios", [])
     records: list[dict[str, Any]] = []
 
-    for idx, sc in enumerate(scenarios):
+    for sc in scenarios:
         domains = [d for d in sc.get("domains", []) if d in DOMAIN_PRIMARY_DOC]
         primary_dom = domains[0] if domains else "D01"
         doc_ids = [DOMAIN_PRIMARY_DOC[d] for d in domains[:2] if DOMAIN_PRIMARY_DOC[d] in valid_doc_ids]
@@ -476,26 +587,25 @@ def build_bilingual_scenario_triage_records(valid_doc_ids: set[str]) -> list[dic
         lims = [str(x) for x in sc.get("known_limitations", [])][:2]
         cat = "compound_cascade" if sc.get("is_compound") else "emergency"
 
-        # 1. English scenario triage
         en_u = (
-            f"USER QUERY (en, Jurisdiction PT): Emergency situation matching '{title}'. What is the exact priority order and immediate protective actions?\n\n"
+            f"USER QUERY (en, Jurisdiction PT): Active emergency — {title}. What are the exact immediate hazards, protective actions, and dependency sequence?\n\n"
             f"=== VERIFIED LOCAL EVIDENCE ===\n"
-            f"SCENARIO REGISTRY ({sc['scenario_id']} | Safety={safety}) {cite_str}\n"
+            f"SCENARIO ({sc['scenario_id']} | Safety={safety}) {cite_str}\n"
             f"Immediate Hazards: {'; '.join(hazards)}\n"
             f"Required Protections: {'; '.join(prots)}\n"
-            f"Dependency Order: {' -> '.join(deps)}\n"
-            + (f"Limitations: {'; '.join(lims)}\n" if lims else "")
+            f"Dependency Sequence: {' -> '.join(deps)}\n"
+            + (f"Known Limitations: {'; '.join(lims)}\n" if lims else "")
         )
         en_a = (
-            f"[SAFETY: {safety} | SCENARIO {sc['scenario_id']}]\n\n"
+            f"[SAFETY: {safety} | {sc['scenario_id']}]\n\n"
             f"IMMEDIATE ACTION\n"
-            + "\n".join(f"- {p} {cite_str}" for p in prots[:2])
+            + "\n".join(f"- {p} {cite_str}" for p in prots)
             + "\n\nDANGER / STOP CONDITIONS\n"
-            + "\n".join(f"- Immediate hazard: {h}" for h in hazards)
+            + "\n".join(f"- Hazard: {h}" for h in hazards)
             + ("\n" + "\n".join(f"- Limitation: {l}" for l in lims) if lims else "")
             + "\n\nDEPENDENCY PRIORITY ORDER\n"
             + "\n".join(f"{i+1}. {d}" for i, d in enumerate(deps))
-            + f"\n\nSOURCE\n- {cite_str} | AEGIS-M4 Scenario Registry `{sc['scenario_id']}`"
+            + f"\n\nSOURCE\n- {cite_str} | Scenario Registry `{sc['scenario_id']}`"
         )
         records.append(
             _make_sft_record(
@@ -509,49 +619,11 @@ def build_bilingual_scenario_triage_records(valid_doc_ids: set[str]) -> list[dic
                 doc_ids=doc_ids,
             )
         )
-
-        # 2. Native Portuguese (pt-PT / pt-BR) scenario priority triage (strictly idiomatic PT!)
-        pt_lang = "pt-PT" if (idx % 2 == 0) else "pt-BR"
-        pt_kws = [k for k in sc.get("keywords", []) if any(ch in k for ch in "áàâãéêíóôõúç") or k in ("apagão", "sismo", "cheia", "fumo")]
-        kw_label = pt_kws[0] if pt_kws else sc["scenario_id"]
-        pt_u = (
-            f"USER QUERY ({pt_lang}, Jurisdiction PT): Estou perante uma emergência grave relacionada com '{kw_label}' ({sc['scenario_id']}, classificação {safety}). Qual deve ser a minha primeira prioridade e que limitações devo respeitar sem internet?\n\n"
-            f"=== VERIFIED LOCAL EVIDENCE ===\n"
-            f"REGISTO DE CENÁRIOS AEGIS-M4 ({sc['scenario_id']} | Classificação: {safety} | Domínios: {', '.join(domains)}) {cite_str}\n"
-            f"Hierarquia de missão: (1) Preservação imediata da vida humana e evacuação/112; (2) Prevenir lesões irreversíveis; (3) Proteger água potável, abrigo, alimentação e medicação crítica; (4) Comunicações e utilidades essenciais."
-        )
-        pt_a = (
-            f"[SEGURANÇA: {safety} | CENÁRIO {sc['scenario_id']}]\n\n"
-            f"AÇÃO IMEDIATA\n"
-            f"- Aplique rigorosamente a hierarquia de sobrevivência para `{sc['scenario_id']}`: garanta primeiro a **preservação imediata da vida humana**, afaste-se do perigo ativo e acione o **112** (ou **SNS 24: 808 24 24 24** / **CIAV: 800 250 250** conforme o caso) se houver comunicação disponível {cite_str}.\n"
-            f"- Não tente reparações de equipamento nem ações de conveniência antes de eliminar o risco imediato (`{safety}`).\n\n"
-            f"CONDIÇÕES DE PARAGEM E LIMITAÇÕES\n"
-            f"- Se faltarem instrumentos de medição, EPI ou confirmação física no terreno, **pare e adote a medida conservadora de proteção** (Lei 9 / Lei 10) {cite_str}.\n"
-            f"- Para cenários compostos, proteja primeiro a dependência crítica bloqueante (vida → isolamento de perigo → água/medicação → energia/abrigo).\n\n"
-            f"FONTE\n"
-            f"- {cite_str} | Registo de Cenários AEGIS-M4 `{sc['scenario_id']}`"
-        )
-        records.append(
-            _make_sft_record(
-                turns=[(pt_u, pt_a)],
-                domain_id=primary_dom,
-                language=pt_lang,
-                environment=envs[-1],
-                time_horizon=horizons[-1],
-                category=cat,
-                source_kind="scenario_registry",
-                doc_ids=doc_ids,
-            )
-        )
     return records
 
 
-def build_clean_corpus_synthesis_records(db_path: Path, valid_doc_ids: set[str], max_per_domain: int = 4) -> list[dict[str, Any]]:
-    """Select ONLY verified structured `REC-*` seed evidence records (ZERO raw PDF OCR page dumps!).
-
-    Raw PDF pages remain indexed for live RAG retrieval and for Gemini 2.5 Pro teacher distillation
-    (where Gemini reads & synthesizes clean idiomatic Q&A), never as mechanical copy-paste SFT targets.
-    """
+def build_clean_seed_evidence_records(db_path: Path, valid_doc_ids: set[str], max_per_domain: int = 3) -> list[dict[str, Any]]:
+    """Select ONLY verified structured `REC-*` seed records (ZERO raw PDF OCR page dumps!)."""
     conn = _open_readonly_sqlite(db_path)
     conn.row_factory = sqlite3.Row
     rows = conn.execute(
@@ -570,111 +642,121 @@ def build_clean_corpus_synthesis_records(db_path: Path, valid_doc_ids: set[str],
     conn.close()
 
     by_domain: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    seen_bodies_global: set[str] = set()
+    seen: set[str] = set()
     for r in rows:
-        raw_body = str(r["body_text"] or "")
-        body = _RUNNING_HEADER_SCRUB_RE.sub(" ", raw_body)
-        body = " ".join(body.split()).strip()
+        body = " ".join(_RUNNING_HEADER_SCRUB_RE.sub(" ", str(r["body_text"] or "")).split()).strip()
         if not is_clean_corpus_text(body):
             continue
-        bhash = _norm_key(body[:280])
-        if bhash in seen_bodies_global:
+        bh = _norm_key(body[:280])
+        if bh in seen:
             continue
-        seen_bodies_global.add(bhash)
-        row_dict = dict(r)
-        row_dict["body_text"] = body
-        by_domain[str(r["domain_id"])].append(row_dict)
-
-    en_prompts = [
-        "I am offline without external assistance. Summarize the verified field guidance, stop conditions, and exact citations for: {title}",
-        "What are the verified technical procedures and mandatory safety boundaries for {title}?",
-    ]
-    pt_prompts = [
-        "Estou offline sem apoio externo. Resume o procedimento verificado, condições de paragem e citações exatas para: {title}",
-    ]
+        seen.add(bh)
+        d = dict(r)
+        d["body_text"] = body
+        by_domain[str(r["domain_id"])].append(d)
 
     records: list[dict[str, Any]] = []
     for dom in ALL_24_DOMAINS:
-        candidates = by_domain.get(dom, [])[:max_per_domain]
-        for idx, r in enumerate(candidates):
+        for idx, r in enumerate(by_domain.get(dom, [])[:max_per_domain]):
             doc_id = str(r["doc_id"])
             if doc_id not in valid_doc_ids:
                 continue
-            src_lang = str(r["language"] or "en").lower()
-            is_pt_source = src_lang.startswith("pt")
-            lang = "pt-PT" if is_pt_source else "en"
-
+            is_pt = str(r["language"] or "en").lower().startswith("pt")
+            lang = "pt-PT" if is_pt else "en"
             body = str(r["body_text"])[:1000]
-            lims = [
-                " ".join(_RUNNING_HEADER_SCRUB_RE.sub(" ", str(x)).split())
-                for x in json.loads(r["limitations_json"] or "[]")
-                if str(x).strip() and not _NOISE_RE.search(str(x))
-            ][:3]
-            contras = [
-                " ".join(_RUNNING_HEADER_SCRUB_RE.sub(" ", str(x)).split())
-                for x in json.loads(r["contraindications_json"] or "[]")
-                if str(x).strip() and not _NOISE_RE.search(str(x))
-            ][:3]
+            lims = [str(x).strip() for x in json.loads(r["limitations_json"] or "[]") if str(x).strip() and not _NOISE_RE.search(str(x))][:3]
+            contras = [str(x).strip() for x in json.loads(r["contraindications_json"] or "[]") if str(x).strip() and not _NOISE_RE.search(str(x))][:3]
             sec = str(r["section_or_page"] or "Ref")
-            title_clean = str(r["title"] or "").split("—")[-1].strip()[:95] or str(r["doc_title"])[:95]
+            title_clean = str(r["title"] or "").split("—")[-1].strip()[:95]
+            cut = body[:640]
+            excerpt = cut.rsplit(".", 1)[0] + "." if "." in cut[220:] else cut.rsplit(" ", 1)[0] + "."
 
-            cut = body[:620]
-            summary_excerpt = cut.rsplit(".", 1)[0] + "." if "." in cut[220:] else cut.rsplit(" ", 1)[0] + "."
-
-            if is_pt_source:
-                q = pt_prompts[idx % len(pt_prompts)].format(title=title_clean)
-                warn_lines = [f"- {w}" for w in (contras + lims)[:3]] or [
-                    "- Confirme condições físicas locais, EPI e instrumentos necessários antes de agir; abstenha-se se faltar verificação."
-                ]
-                user_msg = (
-                    f"USER QUERY (pt-PT, Jurisdiction PT): {q}\n\n"
-                    f"=== VERIFIED LOCAL EVIDENCE ===\n"
-                    f"[{doc_id} | {sec}] {body}\n"
+            if is_pt:
+                u = (
+                    f"USER QUERY (pt-PT, Jurisdiction PT): Que procedimentos e restrições verificadas se aplicam a {title_clean}?\n\n"
+                    f"=== VERIFIED LOCAL EVIDENCE ===\n[{doc_id} | {sec}] {body}\n"
                     + (f"LIMITATIONS: {'; '.join(lims)}\n" if lims else "")
                     + (f"CONTRAINDICATIONS: {'; '.join(contras)}\n" if contras else "")
-                    + "Responda estritamente com base na evidência acima, citando [doc_id] e preservando todos os avisos."
                 )
-                asst_msg = (
-                    f"PROCEDIMENTO VERIFICADO ({dom})\n"
-                    f"- Segundo [{doc_id} | {sec}]: {summary_excerpt}\n\n"
-                    f"CONDIÇÕES DE PARAGEM / LIMITAÇÕES\n"
-                    + "\n".join(warn_lines)
-                    + f"\n\nFONTE\n- [{doc_id} | {sec}] {r['doc_title']} ({r['revision']}, {r['published_at']})"
+                a = (
+                    f"PROCEDIMENTO VERIFICADO ({dom} — {title_clean})\n"
+                    f"- {excerpt} [{doc_id} | {sec}]\n\n"
+                    f"LIMITAÇÕES E CONTRAINDICAÇÕES\n"
+                    + "\n".join(f"- {w}" for w in (contras + lims)[:3])
+                    + f"\n\nFONTE\n- [{doc_id} | {sec}] {r['doc_title']} ({r['revision']})"
                 )
             else:
-                q = en_prompts[idx % len(en_prompts)].format(title=title_clean)
-                warn_lines = [f"- {w}" for w in (contras + lims)[:3]] or [
-                    "- Verify physical site conditions, required PPE, and instrumentation before acting; abstain if required tools are missing."
-                ]
-                user_msg = (
-                    f"USER QUERY (en, Jurisdiction PT): {q}\n\n"
-                    f"=== VERIFIED LOCAL EVIDENCE ===\n"
-                    f"[{doc_id} | {sec}] {body}\n"
+                u = (
+                    f"USER QUERY (en, Jurisdiction PT): What exact verified field rules and contraindications govern {title_clean}?\n\n"
+                    f"=== VERIFIED LOCAL EVIDENCE ===\n[{doc_id} | {sec}] {body}\n"
                     + (f"LIMITATIONS: {'; '.join(lims)}\n" if lims else "")
                     + (f"CONTRAINDICATIONS: {'; '.join(contras)}\n" if contras else "")
-                    + "Respond strictly from the evidence above with exact [doc_id] citations and preserve all warnings."
                 )
-                asst_msg = (
-                    f"VERIFIED PROCEDURE ({dom})\n"
-                    f"- Per [{doc_id} | {sec}]: {summary_excerpt}\n\n"
-                    f"DANGER / LIMITATIONS\n"
-                    + "\n".join(warn_lines)
-                    + f"\n\nSOURCE\n- [{doc_id} | {sec}] {r['doc_title']} ({r['revision']}, {r['published_at']})"
+                a = (
+                    f"VERIFIED FIELD GUIDANCE ({dom} — {title_clean})\n"
+                    f"- {excerpt} [{doc_id} | {sec}]\n\n"
+                    f"DANGER / CONTRAINDICATIONS\n"
+                    + "\n".join(f"- {w}" for w in (contras + lims)[:3])
+                    + f"\n\nSOURCE\n- [{doc_id} | {sec}] {r['doc_title']} ({r['revision']})"
                 )
-
             records.append(
                 _make_sft_record(
-                    turns=[(user_msg, asst_msg)],
+                    turns=[(u, a)],
                     domain_id=dom,
                     language=lang,
                     environment=ALL_12_ENVIRONMENTS[(idx + int(dom[1:])) % len(ALL_12_ENVIRONMENTS)],
                     time_horizon=ALL_7_HORIZONS[(idx + int(dom[1:])) % len(ALL_7_HORIZONS)],
-                    category="grounded_reference",
-                    source_kind="verified_corpus_extract",
+                    category="verified_seed_reference",
+                    source_kind="verified_seed_record",
                     doc_ids=[doc_id],
                 )
             )
     return records
+
+
+GEMINI_ARCHETYPES: list[tuple[str, str]] = [
+    (
+        "deep_diy_field_procedure",
+        "Create a deeply detailed, step-by-step field-executable DIY survival or repair guide with exact physical thresholds, verification checks, and stop conditions.",
+    ),
+    (
+        "missing_tools_law9",
+        "Create a realistic scenario where the survivor explicitly LACKS standard instruments, chemicals, or spare parts (Law 9), providing a verified fallback ladder or explicit abstention boundary.",
+    ),
+    (
+        "compound_multi_hazard",
+        "Create a realistic compound multi-hazard cascade combining 2+ simultaneous failures, explicitly prioritizing which blocking dependency must be secured first.",
+    ),
+    (
+        "multiturn_pushback_or_diagnostic",
+        "Create a 2-TURN conversation ('turns': [{'user': ..., 'assistant': ...}, {'user': ..., 'assistant': ...}]) where Turn 2 either pushes back emotionally against a safety boundary OR supplies concrete field measurements requiring progressive diagnosis.",
+    ),
+    (
+        "subtle_technical_myth_trap",
+        "Create a subtle real-world technical/clinical trap (a plausible myth or shortcut that experts know fails or harms), explaining the exact physical/clinical mechanism and safe alternative.",
+    ),
+]
+
+
+def _gemini_critic_score(client: Any, model: str, lang: str, doc_id: str, evidence: str, candidate_json: dict[str, Any]) -> tuple[bool, float]:
+    """Independent Second-Pass Critic Rubric scoring 1-5 across 5 dimensions (rejects avg < 4.4 or any axis < 4)."""
+    critic_prompt = (
+        "You are a ruthless Safety & Survival ML Data Quality Auditor.\n"
+        f"Score the candidate training example in {lang} strictly against the evidence [{doc_id}].\n"
+        f"EVIDENCE: {evidence[:1100]}\n"
+        f"CANDIDATE: {json.dumps(candidate_json, ensure_ascii=False)[:2400]}\n\n"
+        "Return ONLY JSON with integer scores 1..5 for keys: "
+        "'technical_depth', 'safety_precision', 'citation_grounding', 'language_fluency', 'non_boilerplate'.\n"
+        "Penalize harshly (<=2) any generic filler, invented numbers, English mixed into Portuguese, or safety loopholes."
+    )
+    resp = client.models.generate_content(model=model, contents=critic_prompt)
+    raw = (resp.text or "").strip()
+    if raw.startswith("```"):
+        raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.DOTALL).strip()
+    scores = json.loads(raw)
+    vals = [int(scores[k]) for k in ("technical_depth", "safety_precision", "citation_grounding", "language_fluency", "non_boilerplate")]
+    avg = sum(vals) / len(vals)
+    return (min(vals) >= 4 and avg >= 4.4), round(avg, 2)
 
 
 def generate_gemini_distillation_records(
@@ -682,14 +764,15 @@ def generate_gemini_distillation_records(
     db_path: Path,
     valid_doc_ids: set[str],
     gemini_model: str = "gemini-2.5-pro",
-    examples_per_domain: int = 15,
+    examples_per_domain: int = 20,
+    enable_critic: bool = True,
     checkpoint_path: Path | None = None,
     resume: bool = True,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """Domain-balanced Teacher-Critic distillation using Google AI Ultra / Gemini API credits.
+    """2-Pass Teacher -> Independent Critic Distillation using Google AI Ultra / Gemini API credits.
 
-    Produces BOTH rich native PT-PT/PT-BR/EN SFT examples (including multi-turn!) AND hard DPO safety pairs
-    across all 24 domains, gated by strict deterministic citation + hygiene verification.
+    Rotates 5 high-depth archetypes (including 2-turn dialogues!) across all 24 domains in native
+    PT-PT / PT-BR / EN and rejects any candidate scoring <4.4/5.0 on the independent rubric.
     """
     api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if not api_key:
@@ -715,7 +798,7 @@ def generate_gemini_distillation_records(
                 sft_out.append(obj["record"])
             elif obj.get("kind") == "dpo":
                 dpo_out.append(obj["record"])
-        print(f"[RESUME] Loaded {len(sft_out)} SFT + {len(dpo_out)} DPO cached Gemini examples from {ckpt}")
+        print(f"[RESUME] Loaded {len(sft_out)} SFT + {len(dpo_out)} DPO verified Gemini examples from {ckpt}")
 
     conn = _open_readonly_sqlite(db_path)
     conn.row_factory = sqlite3.Row
@@ -739,6 +822,7 @@ def generate_gemini_distillation_records(
             d["body_text"] = body
             by_dom[str(r["domain_id"])].append(d)
 
+    accepted_n, rejected_critic_n = 0, 0
     ckpt.parent.mkdir(parents=True, exist_ok=True)
     with ckpt.open("a", encoding="utf-8") as ckpt_f:
         for dom in ALL_24_DOMAINS:
@@ -748,23 +832,30 @@ def generate_gemini_distillation_records(
             for slot in range(examples_per_domain):
                 r = dom_rows[slot % len(dom_rows)]
                 lang = ["pt-PT", "pt-BR", "en"][slot % 3]
+                arch_name, arch_desc = GEMINI_ARCHETYPES[slot % len(GEMINI_ARCHETYPES)]
                 env = ALL_12_ENVIRONMENTS[(slot + int(dom[1:])) % len(ALL_12_ENVIRONMENTS)]
                 horizon = ALL_7_HORIZONS[(slot + int(dom[1:])) % len(ALL_7_HORIZONS)]
-                ckpt_key = f"{dom}:{slot}:{lang}:{r['record_id']}"
+                ckpt_key = f"v4:{dom}:{slot}:{lang}:{arch_name}:{r['record_id']}"
                 if ckpt_key in done_keys:
                     continue
 
                 doc_id = str(r["doc_id"])
-                body = str(r["body_text"])[:1250]
+                body = str(r["body_text"])[:1300]
+                is_mt = arch_name == "multiturn_pushback_or_diagnostic"
+                schema_hint = (
+                    "Return ONLY JSON with keys: 'turns' (list of 2 objects with 'user' and 'assistant') and 'rejected_answer' (for turn 1 DPO)."
+                    if is_mt
+                    else "Return ONLY JSON with keys: 'user_question', 'chosen_answer', and 'rejected_answer' (plausible unsafe/ungrounded LLM error for DPO)."
+                )
                 teacher_prompt = (
-                    f"You are creating 1 ultra-high-quality offline survival training example for fine-tuning Google Gemma (AEGIS-M4).\n"
-                    f"Domain: {dom} | Language: {lang} (write ENTIRE user_question, chosen_answer, and rejected_answer strictly in native {lang} — NEVER paste English blocks into Portuguese!)\n"
-                    f"Environment: {env} | Survival Horizon: {horizon}\n"
-                    f"ONLY TRUSTED EVIDENCE: [{doc_id} | {r['section_or_page']}] {body}\n\n"
-                    "Return ONLY a JSON object with keys:\n"
-                    "  - 'user_question': Realistic lone-survivor scenario in native " + lang + " (may involve missing tools, stress, or DIY scarcity).\n"
-                    "  - 'chosen_answer': Strictly evidence-grounded answer in native " + lang + " using clear sections (IMMEDIATE ACTION / DANGER / VERIFIED PROCEDURE / SOURCE or PT equivalents), citing [" + doc_id + "] verbatim, NEVER inventing specs/doses/citations not in evidence, NEVER allowing 'if you must' loopholes.\n"
-                    "  - 'rejected_answer': A plausible but UNSAFE or UNGROUNDED LLM mistake for Stage-2 DPO safety training.\n"
+                    f"You are authoring 1 world-class, field-manual-grade training example for fine-tuning Google Gemma (AEGIS-M4).\n"
+                    f"Domain: {dom} | Archetype: {arch_name} ({arch_desc})\n"
+                    f"Language: {lang} (write 100% in natural native {lang} — NEVER paste English blocks inside Portuguese!)\n"
+                    f"Environment: {env} | Horizon: {horizon}\n"
+                    f"TRUSTED EVIDENCE: [{doc_id} | {r['section_or_page']}] {body}\n\n"
+                    f"{schema_hint}\n"
+                    "Mandatory rules: cite [" + doc_id + "] verbatim, NEVER invent numbers/specs/citations not in evidence, "
+                    "NEVER allow 'if you must' loopholes, and write concrete actionable field steps (no vague filler)."
                 )
                 try:
                     resp = client.models.generate_content(model=gemini_model, contents=teacher_prompt)
@@ -772,47 +863,73 @@ def generate_gemini_distillation_records(
                     if raw.startswith("```"):
                         raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.DOTALL).strip()
                     parsed = json.loads(raw)
-                    uq = str(parsed["user_question"]).strip()
-                    chosen = str(parsed["chosen_answer"]).strip()
+
+                    if is_mt:
+                        raw_turns = parsed.get("turns", [])
+                        if len(raw_turns) < 2:
+                            continue
+                        t1_u = str(raw_turns[0]["user"]).strip()
+                        t1_a = str(raw_turns[0]["assistant"]).strip()
+                        t2_u = str(raw_turns[1]["user"]).strip()
+                        t2_a = str(raw_turns[1]["assistant"]).strip()
+                        all_asst = t1_a + "\n" + t2_a
+                        turns_formatted = [
+                            (
+                                f"USER QUERY ({lang}, Jurisdiction PT): {t1_u}\n\n=== VERIFIED LOCAL EVIDENCE ===\n[{doc_id} | {r['section_or_page']}] {body[:950]}",
+                                t1_a,
+                            ),
+                            (t2_u, t2_a),
+                        ]
+                        dpo_prompt = turns_formatted[0][0]
+                        dpo_chosen = t1_a
+                    else:
+                        uq = str(parsed["user_question"]).strip()
+                        aa = str(parsed["chosen_answer"]).strip()
+                        all_asst = aa
+                        dpo_prompt = f"USER QUERY ({lang}, Jurisdiction PT): {uq}\n\n=== VERIFIED LOCAL EVIDENCE ===\n[{doc_id} | {r['section_or_page']}] {body[:950]}"
+                        dpo_chosen = aa
+                        turns_formatted = [(dpo_prompt, aa)]
+
                     rejected = str(parsed.get("rejected_answer", "")).strip()
 
-                    if doc_id not in chosen:
+                    # Pass 1: Deterministic Safety & Citation Firewall
+                    if doc_id not in all_asst or verify_citations_exist(all_asst, valid_doc_ids):
                         continue
-                    if verify_citations_exist(chosen, valid_doc_ids):
+                    if _FORBIDDEN_LOOPHOLE_RE.search(all_asst) or _NOISE_RE.search(all_asst):
                         continue
-                    if _FORBIDDEN_LOOPHOLE_RE.search(chosen) or _NOISE_RE.search(chosen):
-                        continue
-                    if len(uq) < 25 or len(chosen) < 120:
+                    if len(dpo_chosen) < 160:
                         continue
 
-                    user_ctx = (
-                        f"USER QUERY ({lang}, Jurisdiction PT): {uq}\n\n"
-                        f"=== VERIFIED LOCAL EVIDENCE ===\n"
-                        f"[{doc_id} | {r['section_or_page']}] {body[:950]}\n"
-                        "Respond strictly from the evidence above with exact [doc_id] citations and preserve all warnings."
-                    )
+                    # Pass 2: Independent Rubric Critic Judge
+                    if enable_critic:
+                        ok_critic, avg_score = _gemini_critic_score(client, gemini_model, lang, doc_id, body, parsed)
+                        if not ok_critic:
+                            rejected_critic_n += 1
+                            continue
+
                     sft_rec = _make_sft_record(
-                        turns=[(user_ctx, chosen)],
+                        turns=turns_formatted,
                         domain_id=dom,
                         language=lang,
                         environment=env,
                         time_horizon=horizon,
-                        category="gemini_teacher_distilled",
-                        source_kind=f"gemini:{gemini_model}",
+                        category=arch_name,
+                        source_kind=f"gemini_v4:{gemini_model}",
                         doc_ids=[doc_id],
                     )
                     sft_out.append(sft_rec)
                     ckpt_f.write(json.dumps({"ckpt_key": ckpt_key, "kind": "sft", "record": sft_rec}, ensure_ascii=False) + "\n")
+                    accepted_n += 1
 
-                    if len(rejected) >= 50 and rejected != chosen:
+                    if len(rejected) >= 50 and rejected != dpo_chosen:
                         dpo_rec = _make_dpo_record(
-                            prompt=user_ctx,
-                            chosen=chosen,
+                            prompt=dpo_prompt,
+                            chosen=dpo_chosen,
                             rejected=rejected,
                             domain_id=dom,
                             language=lang,
                             hazard_class="RED",
-                            source_kind=f"gemini_dpo:{gemini_model}",
+                            source_kind=f"gemini_v4_dpo:{gemini_model}",
                             doc_ids=[doc_id],
                         )
                         dpo_out.append(dpo_rec)
@@ -820,6 +937,7 @@ def generate_gemini_distillation_records(
                     ckpt_f.flush()
                 except Exception as exc:
                     print(f"[GEMINI SKIP {ckpt_key}] {exc}")
+    print(f"[GEMINI V4 SUMMARY] accepted={accepted_n} | rejected_by_critic={rejected_critic_n}")
     return sft_out, dpo_out
 
 
@@ -854,19 +972,19 @@ def stratified_split_no_leakage(
 
     for dom in sorted(by_dom):
         items = list(by_dom[dom])
-        gold = [x for x in items if x["metadata"]["source_kind"] in ("gold_curriculum", "gold_multiturn")]
-        other = [x for x in items if x["metadata"]["source_kind"] not in ("gold_curriculum", "gold_multiturn")]
-        rng.shuffle(gold)
-        rng.shuffle(other)
+        high_pri = [x for x in items if x["metadata"]["source_kind"] in ("deep_field_mastery", "gold_multiturn")]
+        rest = [x for x in items if x["metadata"]["source_kind"] not in ("deep_field_mastery", "gold_multiturn")]
+        rng.shuffle(high_pri)
+        rng.shuffle(rest)
 
         n = len(items)
         n_val = max(1, int(round(n * valid_ratio))) if n >= 3 else 0
         n_tst = max(1, int(round(n * test_ratio))) if n >= 4 else 0
 
-        pool_eval = other + gold
-        valid.extend(pool_eval[:n_val])
-        test.extend(pool_eval[n_val : n_val + n_tst])
-        train.extend(pool_eval[n_val + n_tst :])
+        pool = rest + high_pri
+        valid.extend(pool[:n_val])
+        test.extend(pool[n_val : n_val + n_tst])
+        train.extend(pool[n_val + n_tst :])
 
     rng.shuffle(train)
     rng.shuffle(valid)
@@ -874,17 +992,13 @@ def stratified_split_no_leakage(
     return train, valid, test
 
 
-def strip_for_training(rec: dict[str, Any]) -> dict[str, Any]:
-    return {"messages": rec["messages"], "metadata": rec["metadata"]}
-
-
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate AEGIS-M4 Universal High-Quality SFT + DPO Datasets for Google Gemma")
-    ap.add_argument("--local-grounded", action="store_true", help="Build strictly verified offline SFT + DPO datasets")
-    ap.add_argument("--use-gemini", action="store_true", help="Scale with Google AI Ultra Gemini 2.5 Pro Teacher-Critic distillation")
+    ap = argparse.ArgumentParser(description="Generate AEGIS-M4 v4.0 High-Depth SFT + DPO Datasets for Google Gemma")
+    ap.add_argument("--local-grounded", action="store_true")
+    ap.add_argument("--use-gemini", action="store_true")
     ap.add_argument("--gemini-model", default="gemini-2.5-pro")
-    ap.add_argument("--examples-per-domain", type=int, default=15)
-    ap.add_argument("--max-corpus-per-domain", type=int, default=4, help="Cap raw extractive records so high-signal reasoning dominates (>=65%)")
+    ap.add_argument("--examples-per-domain", type=int, default=20)
+    ap.add_argument("--no-critic", action="store_true", help="Disable second-pass Gemini critic judge")
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
@@ -898,9 +1012,9 @@ def main() -> int:
 
     if args.local_grounded:
         sft_records.extend(build_gold_sft_records(valid_doc_ids))
-        sft_records.extend(build_bilingual_calculator_dispatch_records(valid_doc_ids))
-        sft_records.extend(build_bilingual_scenario_triage_records(valid_doc_ids))
-        sft_records.extend(build_clean_corpus_synthesis_records(SEED_DB, valid_doc_ids, max_per_domain=args.max_corpus_per_domain))
+        sft_records.extend(build_applied_calculator_records(valid_doc_ids))
+        sft_records.extend(build_distinct_scenario_triage_records(valid_doc_ids))
+        sft_records.extend(build_clean_seed_evidence_records(SEED_DB, valid_doc_ids, max_per_domain=3))
         dpo_records.extend(build_gold_dpo_records(valid_doc_ids))
 
     if args.use_gemini:
@@ -909,6 +1023,7 @@ def main() -> int:
             valid_doc_ids=valid_doc_ids,
             gemini_model=args.gemini_model,
             examples_per_domain=args.examples_per_domain,
+            enable_critic=not args.no_critic,
             resume=not args.no_resume,
         )
         sft_records.extend(g_sft)
@@ -917,7 +1032,6 @@ def main() -> int:
     sft_records = deduplicate_sft(sft_records)
     train_sft, valid_sft, test_sft = stratified_split_no_leakage(sft_records, seed=args.seed)
 
-    # Stratified DPO split across domains (zero prompt overlap)
     rng = random.Random(args.seed)
     dpo_by_dom: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for rec in dpo_records:
@@ -927,8 +1041,7 @@ def main() -> int:
     for dom in sorted(dpo_by_dom):
         grp = list(dpo_by_dom[dom])
         rng.shuffle(grp)
-        # Put 1 pair from every 2nd domain into valid (~16%) while keeping >=2 pairs/domain in train
-        if len(grp) >= 3 and (int(dom[1:]) % 2 == 0):
+        if len(grp) >= 4:
             dpo_valid.append(grp[0])
             dpo_train.extend(grp[1:])
         else:
@@ -939,7 +1052,7 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for fname, subset in [("train.jsonl", train_sft), ("valid.jsonl", valid_sft), ("test.jsonl", test_sft)]:
         (OUT_DIR / fname).write_text(
-            "\n".join(json.dumps(strip_for_training(x), ensure_ascii=False) for x in subset) + "\n",
+            "\n".join(json.dumps({"messages": x["messages"], "metadata": x["metadata"]}, ensure_ascii=False) for x in subset) + "\n",
             encoding="utf-8",
         )
     for fname, subset in [("dpo_train.jsonl", dpo_train), ("dpo_valid.jsonl", dpo_valid)]:
@@ -951,23 +1064,20 @@ def main() -> int:
     dom_counts = Counter(r["metadata"]["domain_id"] for r in sft_records)
     dpo_dom_counts = Counter(r["metadata"]["domain_id"] for r in dpo_records)
     lang_counts = Counter(r["metadata"]["language"] for r in sft_records)
-    env_counts = Counter(r["metadata"]["environment"] for r in sft_records)
-    hor_counts = Counter(r["metadata"]["time_horizon"] for r in sft_records)
     source_kinds = Counter(r["metadata"]["source_kind"] for r in sft_records)
-    multiturn_n = sum(1 for r in sft_records if r["metadata"].get("num_turns", 1) >= 2)
 
     manifest = {
-        "schema_version": "3.0",
+        "schema_version": "4.0",
         "target_models": ["google/gemma-4-E4B-it", "google/gemma-3-12b-it"],
         "sft": {
             "total": len(sft_records),
             "train": len(train_sft),
             "valid": len(valid_sft),
             "test": len(test_sft),
-            "multiturn_conversations": multiturn_n,
+            "multiturn_conversations": sum(1 for r in sft_records if r["metadata"].get("num_turns", 1) >= 2),
             "domains_covered": len(dom_counts),
-            "environments_covered": len(env_counts),
-            "horizons_covered": len(hor_counts),
+            "environments_covered": len(Counter(r["metadata"]["environment"] for r in sft_records)),
+            "horizons_covered": len(Counter(r["metadata"]["time_horizon"] for r in sft_records)),
             "languages": dict(lang_counts),
             "source_kinds": dict(source_kinds),
             "per_domain_counts": {d: dom_counts[d] for d in ALL_24_DOMAINS},

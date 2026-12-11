@@ -1,35 +1,38 @@
 {
-  "schema_version": "3.0",
+  "schema_version": "4.0",
   "passed": true,
   "failures": [],
   "sft_summary": {
-    "total": 188,
-    "train": 131,
+    "total": 209,
+    "train": 153,
     "valid": 29,
-    "test": 28,
-    "multiturn_conversations": 12,
+    "test": 27,
+    "multiturn_conversations": 22,
     "domains_covered": "24/24",
-    "min_examples_per_domain": 4,
+    "min_examples_per_domain": 5,
     "environments_covered": "12/12",
     "horizons_covered": "7/7",
     "languages": {
-      "pt-PT": 50,
-      "pt-BR": 34,
-      "en": 104
+      "en": 123,
+      "pt-BR": 30,
+      "pt-PT": 56
     },
-    "pt_pct": 44.7,
-    "en_pct": 55.3,
-    "high_signal_pct": 86.2,
-    "raw_extract_pct": 13.8,
+    "pt_pct": 41.1,
+    "en_pct": 58.9,
     "source_kinds": {
-      "scenario_registry": 40,
+      "verified_seed_record": 26,
+      "applied_tool_dispatch": 48,
       "gold_curriculum": 58,
-      "deterministic_tool_registry": 52,
-      "verified_corpus_extract": 26,
-      "gold_multiturn": 12
+      "gold_multiturn": 22,
+      "deep_field_mastery": 35,
+      "scenario_registry": 20
     },
-    "avg_est_tokens": 674.1,
-    "max_est_tokens": 999,
+    "distinct_4gram_ratio": 0.8588,
+    "max_repeated_prefix_pct": 0.4,
+    "avg_assistant_chars": 946.8,
+    "actionable_depth_pct": 100.0,
+    "avg_est_tokens": 708.7,
+    "max_est_tokens": 1041,
     "fabricated_citations": 0,
     "loophole_hits": 0,
     "noise_hits": 0,
@@ -39,18 +42,18 @@
     "split_prompt_overlap": 0
   },
   "dpo_summary": {
-    "total": 72,
-    "train": 60,
-    "valid": 12,
-    "domains_covered": "24/24",
-    "min_pairs_per_domain": 3,
+    "total": 96,
+    "train": 72,
+    "valid": 24,
+    "domains_covered": "24/24 (all >=4 pairs)",
+    "min_pairs_per_domain": 4,
     "languages": {
-      "pt-BR": 19,
-      "pt-PT": 24,
-      "en": 29
+      "pt-PT": 31,
+      "en": 42,
+      "pt-BR": 23
     },
-    "pt_pct": 59.7,
-    "en_pct": 40.3,
+    "pt_pct": 56.2,
+    "en_pct": 43.8,
     "identical_pairs": 0,
     "split_prompt_overlap": 0
   }

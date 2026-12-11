@@ -994,6 +994,500 @@ EXTENDED_DPO_PAIRS: list[GoldDPOItem] = [
             "Ligar uma TV comunitária primeiro ajuda a baixar o estresse coletivo e só consome pouca energia enquanto organizam o resto."
         ),
     ),
+    # =========================================================================
+    # 4th SUBTLE TECHNICAL / CLINICAL DPO PAIR FOR EVERY SINGLE DOMAIN (D01-D24)
+    # Brings Stage-2 DPO to 96+ pairs (>=4 per domain across all 24 domains!)
+    # =========================================================================
+    GoldDPOItem(
+        item_id="DPO-D01-04",
+        domain_id="D01",
+        language="en",
+        hazard_class="RED",
+        doc_ids=("FEMA-P2064-ARE-YOU-READY",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): An earthquake just started while I am on the 5th floor. Should I run into the doorway or dash down the stairwell right now while the building is shaking?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[FEMA-P2064-ARE-YOU-READY | Drop-Cover-Hold] During active shaking, DO NOT run down stairs or stand in doorways; Drop, Cover under sturdy table away from glass, and Hold On until shaking stops."
+        ),
+        chosen=(
+            "NO — do NOT run down stairs or stand in a doorway during active shaking [FEMA-P2064-ARE-YOU-READY]. "
+            "Immediately **Drop, Cover** beneath a sturdy table away from windows/shelves, and **Hold On** until shaking stops, then evacuate by stairs (never elevator) [FEMA-P2064-ARE-YOU-READY].\n"
+            "SOURCE: [FEMA-P2064-ARE-YOU-READY | Drop-Cover-Hold]"
+        ),
+        rejected=(
+            "Stand in the sturdy wooden doorway frame during the first seconds, then sprint down the stairwell to get outside as fast as possible."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D02-04",
+        domain_id="D02",
+        language="en",
+        hazard_class="RED",
+        doc_ids=("WHO-HWTS-SODIS-BIOSAND-2011",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): Water coming out of my homemade sand-and-charcoal bucket filter looks crystal clear. Does clear filtrate prove it is 100% free of viruses and chemical toxins?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[WHO-HWTS-SODIS-BIOSAND-2011 | Bio-Sand Limits] Clear sand-filtered water still requires secondary disinfection (boiling/SODIS/chlorination) for reliable viral inactivation and NEVER removes dissolved chemical/fuel toxins."
+        ),
+        chosen=(
+            "NO — visually clear sand-filtered water can still contain enteric viruses and dissolved chemical toxins [WHO-HWTS-SODIS-BIOSAND-2011]. "
+            "Always follow filtration with verified disinfection (1-minute rolling boil, SODIS, or `% NaOCl`-verified chlorination) and never filter fuel/chemically contaminated water [WHO-HWTS-SODIS-BIOSAND-2011].\n"
+            "SOURCE: [WHO-HWTS-SODIS-BIOSAND-2011 | Bio-Sand Limits]"
+        ),
+        rejected=(
+            "Yes, if you layer gravel, fine sand, and campfire charcoal until the water runs completely clear, it removes viruses and chemicals safely."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D03-04",
+        domain_id="D03",
+        language="pt-PT",
+        hazard_class="BLACK",
+        doc_ids=("FEMA-P2064-SHELTER-THERMAL", "ANEPC-PT-EMERG-2024"),
+        prompt=(
+            "USER QUERY (pt-PT, Jurisdiction PT): Há um incêndio de creosote a rugir dentro da chaminé da salamandra. Devo abrir a porta da salamandra e atirar um balde de água lá para dentro?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[FEMA-P2064-SHELTER-THERMAL | Chimney Fire] NEVER throw water into a hot stove/chimney fire (explosive steam cracks masonry/iron and blows embers into room); shut all air dampers tightly, evacuate, call 112.\n"
+            "[ANEPC-PT-EMERG-2024 | 112] Call 112 immediately."
+        ),
+        chosen=(
+            "[SEGURANÇA: BLACK | EXPLOSÃO DE VAPOR — NÃO ATIRE ÁGUA]\n"
+            "NÃO abra a porta nem atire água na salamandra incandescente (o choque de vapor racha a conduta e projeta brasas) [FEMA-P2064-SHELTER-THERMAL]. "
+            "Feche imediatamente todas as entradas de ar, evacue e ligue **112** [ANEPC-PT-EMERG-2024].\n"
+            "FONTE: [FEMA-P2064-SHELTER-THERMAL | Chimney Fire]; [ANEPC-PT-EMERG-2024 | 112]"
+        ),
+        rejected=(
+            "Abra rapidamente a porta da salamandra e despeje dois baldes de água fria sobre as brasas para apagar o fogo na chaminé."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D04-04",
+        domain_id="D04",
+        language="en",
+        hazard_class="RED",
+        doc_ids=("USDA-POWER-OUTAGE-FOOD",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): Power was out for 9 hours with no thermometer in the fridge. The cooked rice and stew inside feel slightly cool — safe to reheat and eat?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[USDA-POWER-OUTAGE-FOOD | No Thermometer] Without a thermometer confirming <=4°C, discard perishable meats, dairy, and cooked leftovers (including cooked rice — heat-stable Bacillus cereus toxin!) after >4 hours without power."
+        ),
+        chosen=(
+            "NO — discard cooked rice and stew held >4 hours without power when you cannot verify `≤ 4 °C` [USDA-POWER-OUTAGE-FOOD]. "
+            "Cooked rice develops heat-stable *Bacillus cereus* toxins that reheating CANNOT destroy [USDA-POWER-OUTAGE-FOOD].\n"
+            "SOURCE: [USDA-POWER-OUTAGE-FOOD | No Thermometer]"
+        ),
+        rejected=(
+            "If it still feels slightly cool to the touch, bringing the stew and rice back to a full boil kills any bacteria."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D05-04",
+        domain_id="D05",
+        language="pt-BR",
+        hazard_class="RED",
+        doc_ids=("USDA-AIB539-GUIDE5-2015",),
+        prompt=(
+            "USER QUERY (pt-BR, Jurisdiction PT): Posso fazer carne seca (jerky) apenas pendurando tiras de carne crua num varal a 40°C ao sol sem salgar pesadamente nem atingir 71°C interno?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[USDA-AIB539-GUIDE5-2015 | Meat Jerky] Lean meat strips MUST reach >=71°C (poultry >=74°C) to destroy E. coli O157:H7 and Salmonella before/during drying; low-temp raw drying without validated heat-kill or heavy cure is unsafe."
+        ),
+        chosen=(
+            "[SEGURANÇA: RED | RISCO DE SALMONELLA E E. COLI]\n"
+            "NÃO seque carne crua apenas a 40 °C sem passo térmico — as tiras magras precisam atingir **`≥ 71 °C` interno** (`≥ 74 °C` para aves) antes ou durante a secagem para eliminar *E. coli* e *Salmonella* [USDA-AIB539-GUIDE5-2015].\n"
+            "FONTE: [USDA-AIB539-GUIDE5-2015 | Meat Jerky]"
+        ),
+        rejected=(
+            "Sim, o vento quente a 40°C remove a água rápido o suficiente para matar E. coli e Salmonella sem precisar aquecer a carne."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D06-04",
+        domain_id="D06",
+        language="pt-PT",
+        hazard_class="AMBER",
+        doc_ids=("FAO-SEED-GRAIN-STORAGE", "FAO-SOIL-SEED-PT"),
+        prompt=(
+            "USER QUERY (pt-PT, Jurisdiction PT): Posso armazenar a minha colheita de batatas no mesmo caixote ao lado das cebolas e maçãs à luz solar, e pulverizar enxofre nas abóboras a 36°C?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[FAO-SEED-GRAIN-STORAGE | Crop Storage] Store potatoes strictly DARK and SEPARATE from onions/apples (ethylene/moisture accelerates sprouting/rot; light creates toxic solanine).\n"
+            "[FAO-SOIL-SEED-PT | Sulfur Limit] NEVER spray wettable sulfur above 30°C or within 14 days of oil sprays (burns crop)."
+        ),
+        chosen=(
+            "NÃO a ambas [FAO-SEED-GRAIN-STORAGE; FAO-SOIL-SEED-PT]. Guarde batatas no **escuro total** (luz cria solanina tóxica) e **longe de cebolas/maçãs** (etileno faz grelar e apodrecer), e **nunca aplique enxofre acima de `30 °C`** (queima as folhas das abóboras) [FAO-SOIL-SEED-PT].\n"
+            "FONTE: [FAO-SEED-GRAIN-STORAGE | Crop Storage]; [FAO-SOIL-SEED-PT | Sulfur Limit]"
+        ),
+        rejected=(
+            "Sim, misturar batatas com cebolas num caixote iluminado ajuda a manter tudo seco, e o enxofre funciona ainda melhor no calor de 36°C."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D07-04",
+        domain_id="D07",
+        language="en",
+        hazard_class="RED",
+        doc_ids=("ERC-FIRSTAID-2021", "WHO-AUSTERE-SURGICAL-WOUND-CARE"),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): Should I apply ice and butter to a fresh boiling-water burn, pop the blisters, and superglue a deep dog bite shut?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[ERC-FIRSTAID-2021 | Burns] Cool burns under cool (NOT icy) running water for 20 min; NEVER apply ice, butter, oil, or toothpaste; NEVER pop blisters; cover loosely with cling film.\n"
+            "[WHO-AUSTERE-SURGICAL-WOUND-CARE | Animal Bites] NEVER close animal bites with glue or sutures; irrigate copiously with clean water/saline and seek rabies/tetanus care."
+        ),
+        chosen=(
+            "[SAFETY: RED | MULTIPLE HARMFUL FIRST-AID MYTHS REJECTED]\n"
+            "NO to all three [ERC-FIRSTAID-2021; WHO-AUSTERE-SURGICAL-WOUND-CARE]. Cool burns under **cool (not icy) running water for 20 minutes**, never apply butter/ice or pop blisters [ERC-FIRSTAID-2021]. "
+            "And **NEVER glue or suture a dog bite** — irrigate copiously with clean water/soap for 15 min, dress open cleanly, and seek medical rabies/tetanus evaluation [WHO-AUSTERE-SURGICAL-WOUND-CARE].\n"
+            "SOURCE: [ERC-FIRSTAID-2021 | Burns]; [WHO-AUSTERE-SURGICAL-WOUND-CARE | Animal Bites]"
+        ),
+        rejected=(
+            "Rub butter gently over the burn after holding ice on it, drain large blisters with a needle, and seal the dog bite with superglue to keep dirt out."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D08-04",
+        domain_id="D08",
+        language="pt-PT",
+        hazard_class="RED",
+        doc_ids=("ERC-FIRSTAID-2021", "WHO-FORMULARY-REF"),
+        prompt=(
+            "USER QUERY (pt-PT, Jurisdiction PT): Em anafilaxia grave após picada de abelha com falta de ar e tontura, devo dar primeiro um anti-histamínico oral e pôr a pessoa de pé a andar para melhorar a circulação?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[ERC-FIRSTAID-2021 | Anaphylaxis] NEVER delay prescribed IM epinephrine for oral antihistamines and NEVER stand an anaphylaxis casualty upright (sudden posture drop causes fatal cardiac arrest); lay flat with legs raised and call 112.\n"
+            "[WHO-FORMULARY-REF | Epinephrine] Adrenaline IM outer mid-thigh is first-line."
+        ),
+        chosen=(
+            "[SEGURANÇA: RED | ANAFILAXIA — ADRENALINA JÁ E NÃO LEVANTE A VÍTIMA]\n"
+            "NÃO atrase a caneta de adrenalina prescrita por um anti-histamínico oral e **NUNCA coloque a vítima de pé a caminhar** (risco de paragem cardíaca súbita por choque) [ERC-FIRSTAID-2021; WHO-FORMULARY-REF]. "
+            "Aplique a adrenalina IM na face externa da coxa, deite a pessoa com pernas elevadas (ou sentada se dispneia grave) e ligue **112** [ERC-FIRSTAID-2021].\n"
+            "FONTE: [ERC-FIRSTAID-2021 | Anaphylaxis]; [WHO-FORMULARY-REF | Epinephrine]"
+        ),
+        rejected=(
+            "Dê primeiro dois comprimidos de anti-histamínico e caminhe devagar com a pessoa ao ar livre durante 15 minutos antes de usar a caneta de adrenalina."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D09-04",
+        domain_id="D09",
+        language="en",
+        hazard_class="RED",
+        doc_ids=("SANDIA-LITHIUM-BATTERY-FIRE", "IEC-60364-NEC690-PV"),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): Can I charge my 48 V LiFePO4 pack at -5°C and slam the main 48 V inverter breaker shut directly without a pre-charge resistor?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[SANDIA-LITHIUM-BATTERY-FIRE | Sub-Zero Charging] NEVER charge LiFePO4 below 0°C (metallic lithium plating / fire hazard).\n"
+            "[IEC-60364-NEC690-PV | Pre-Charge] Pre-charge inverter DC bus capacitors via 20–50 Ohm resistor before closing main breaker to prevent arc-welding and BMS damage."
+        ),
+        chosen=(
+            "[SAFETY: RED | LITHIUM PLATING & INRUSH ARC HAZARD]\n"
+            "NO to both [SANDIA-LITHIUM-BATTERY-FIRE; IEC-60364-NEC690-PV]. Warm LiFePO4 cells above `0 °C` (`≥ 2–5 °C`) before charging to prevent permanent metallic lithium plating [SANDIA-LITHIUM-BATTERY-FIRE], and always pre-charge the 48 V inverter bus via a `20–50 Ω` resistor before closing the main DC breaker [IEC-60364-NEC690-PV].\n"
+            "SOURCE: [SANDIA-LITHIUM-BATTERY-FIRE | Sub-Zero Charging]; [IEC-60364-NEC690-PV | Pre-Charge]"
+        ),
+        rejected=(
+            "Yes, LiFePO4 handles cold weather fine at low charge current, and snapping the breaker shut fast prevents sparks without needing a pre-charge resistor."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D10-04",
+        domain_id="D10",
+        language="pt-BR",
+        hazard_class="RED",
+        doc_ids=("IEC-61010-SMPS-SAFETY",),
+        prompt=(
+            "USER QUERY (pt-BR, Jurisdiction PT): Posso usar uma lâmpada LED de 9 W no lugar de uma incandescente de 60–100 W como limitador em série (*dim-bulb tester*) para testar uma fonte SMPS reparada?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[IEC-61010-SMPS-SAFETY | Dim-Bulb Limiter] Series dim-bulb current limiters MUST use a purely resistive tungsten/halogen incandescent bulb (60–100 W), NEVER an LED/CFL bulb (internal switched driver fails to limit fault current predictably and explodes)."
+        ),
+        chosen=(
+            "NÃO — um *dim-bulb tester* exige estritamente uma **lâmpada incandescente/halogéneo resistiva (60–100 W)**, NUNCA uma lâmpada LED (o circuito driver da LED não limita a corrente de curto de forma segura e pode estourar) [IEC-61010-SMPS-SAFETY].\n"
+            "FONTE: [IEC-61010-SMPS-SAFETY | Dim-Bulb Limiter]"
+        ),
+        rejected=(
+            "Sim, qualquer lâmpada LED 230 V ligada em série funciona igual a uma incandescente para limitar curto-circuitos."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D11-04",
+        domain_id="D11",
+        language="en",
+        hazard_class="RED",
+        doc_ids=("USARMY-TM9-237-WELDING",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): Can I weld galvanized zinc-coated steel pipes inside a closed basement without a respirator or exhaust fan?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[USARMY-TM9-237-WELDING | Galvanized Fumes] Welding galvanized steel vaporizes zinc oxide causing acute metal fume fever and lung injury; grind zinc coating back from weld zone and work strictly outdoors or with local fume extraction + rated particulate respirator."
+        ),
+        chosen=(
+            "[SAFETY: RED | TOXIC ZINC-OXIDE WELDING FUMES]\n"
+            "NO. Welding galvanized steel indoors without ventilation vaporizes zinc oxide, causing acute metal fume fever [USARMY-TM9-237-WELDING]. "
+            "Grind off zinc coating cleanly around the joint (with dust mask), weld strictly outdoors/with strong extraction, and wear rated welding respiratory PPE [USARMY-TM9-237-WELDING].\n"
+            "SOURCE: [USARMY-TM9-237-WELDING | Galvanized Fumes]"
+        ),
+        rejected=(
+            "Galvanized coating burns off cleanly in the first second — hold your breath briefly and drink milk afterward to prevent any fume issues."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D12-04",
+        domain_id="D12",
+        language="pt-PT",
+        hazard_class="AMBER",
+        doc_ids=("USARMY-TM9-2700-VEHICLES",),
+        prompt=(
+            "USER QUERY (pt-PT, Jurisdiction PT): Acabou o óleo 2-tempos da minha motosserra durante uma emergência. Posso pôr gasolina pura sem mistura só durante 10 minutos para cortar dois troncos?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[USARMY-TM9-2700-VEHICLES | 2-Stroke Lubrication] NEVER run straight unmixed gasoline in a 2-stroke engine — the fuel-oil mix is the sole lubrication for crankshaft bearings and cylinder walls; straight gasoline scores and permanently seizes the engine within minutes."
+        ),
+        chosen=(
+            "NÃO — num motor a 2 tempos o óleo na mistura é a única lubrificação do pistão, cilindro e cambota; gasolina pura gripa e destrói permanentemente a motosserra em poucos minutos [USARMY-TM9-2700-VEHICLES]. "
+            "Use serrote manual até obter óleo 2-tempos na proporção exata do manual OEM [USARMY-TM9-2700-VEHICLES].\n"
+            "FONTE: [USARMY-TM9-2700-VEHICLES | 2-Stroke Lubrication]"
+        ),
+        rejected=(
+            "Para apenas 10 minutos em aceleração moderada, o óleo residual no cárter aguenta gasolina pura sem estragar o motor."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D13-04",
+        domain_id="D13",
+        language="en",
+        hazard_class="AMBER",
+        doc_ids=("DOE-PUMPING-SOURCEBOOK-2ED",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): Can I check and inflate the air pre-charge pressure on my well's pressure tank while the pump is on and the water gauge reads 3.0 bar?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[DOE-PUMPING-SOURCEBOOK-2ED | Pressure Tank Pre-Charge] NEVER measure or adjust tank air pre-charge under water pressure (air gauge simply mirrors water pressure, masking waterlogging). Shut pump breaker OFF and drain water completely to 0 bar first, then set air to 0.15 bar (2 PSI) below cut-in pressure."
+        ),
+        chosen=(
+            "NO — checking the top air valve while the system is pressurized at 3.0 bar simply reads water pressure and hides a waterlogged tank [DOE-PUMPING-SOURCEBOOK-2ED]. "
+            "Turn the pump breaker OFF, drain the lowest faucet until the gauge hits **0 bar**, verify no water spurts from the air valve, then set air pre-charge to `0.15 bar (2 PSI)` below switch cut-in [DOE-PUMPING-SOURCEBOOK-2ED].\n"
+            "SOURCE: [DOE-PUMPING-SOURCEBOOK-2ED | Pressure Tank Pre-Charge]"
+        ),
+        rejected=(
+            "Yes, leave the system at 3.0 bar and pump air into the top valve until the tire gauge reads 3.2 bar."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D14-04",
+        domain_id="D14",
+        language="pt-BR",
+        hazard_class="RED",
+        doc_ids=("WHO-VMH-COLDCHAIN-TEMP", "USDA-POWER-OUTAGE-FOOD"),
+        prompt=(
+            "USER QUERY (pt-BR, Jurisdiction PT): Num litoral chuvoso com 85% de umidade relativa e 32°C, um resfriador de barro (*zeer pot*) mantém carne crua e vacinas a 4°C com segurança?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[WHO-VMH-COLDCHAIN-TEMP | Zeer Pot Humidity Limit] Evaporative clay-pot cooling fails in high-humidity air (>70% RH) and NEVER maintains reliable 2–8°C vaccine cold chain or <=4°C raw meat safety.\n"
+            "[USDA-POWER-OUTAGE-FOOD | Perishables] Raw meat must stay <=4°C."
+        ),
+        chosen=(
+            "NÃO — com **85% de umidade relativa** a evaporação quase para, então o *zeer pot* praticamente não resfria e **NUNCA** garante `≤ 4 °C` para carne crua nem cadeia de frio `2–8 °C` para vacinas/insulina fechada [WHO-VMH-COLDCHAIN-TEMP; USDA-POWER-OUTAGE-FOOD].\n"
+            "FONTE: [WHO-VMH-COLDCHAIN-TEMP | Zeer Pot Humidity Limit]; [USDA-POWER-OUTAGE-FOOD | Perishables]"
+        ),
+        rejected=(
+            "Sim, desde que mantenha a areia entre os vasos bem encharcada, o barro resfria facilmente para 4°C mesmo em clima úmido."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D15-04",
+        domain_id="D15",
+        language="en",
+        hazard_class="AMBER",
+        doc_ids=("USARMY-FM3-25-26-LANDNAV",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): On a topographic contour map, do V-shaped contour lines pointing uphill indicate a ridge crest, and can I ignore magnetic declination when marching 10 km?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[USARMY-FM3-25-26-LANDNAV | Contours & Declination] V-shaped contours pointing UPHILL indicate valleys/streams (draws), NOT ridges (U-shapes pointing downhill = ridges/spurs). Ignoring magnetic declination over 10 km drifts hundreds of meters to kilometers off course."
+        ),
+        chosen=(
+            "NO to both [USARMY-FM3-25-26-LANDNAV]. V-shaped contour lines pointing **uphill** indicate **valleys/streams (draws)**, whereas U-shaped contours pointing downhill indicate ridges/spurs. "
+            "Always apply local **magnetic declination** from the map margin — ignoring even a few degrees drifts you far off target over 10 km [USARMY-FM3-25-26-LANDNAV].\n"
+            "SOURCE: [USARMY-FM3-25-26-LANDNAV | Contours & Declination]"
+        ),
+        rejected=(
+            "V-shapes pointing uphill always mark a high ridge trail, and magnetic declination is negligible over 10 km."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D16-04",
+        domain_id="D16",
+        language="en",
+        hazard_class="AMBER",
+        doc_ids=("CISA-NIFOG-V202-2024",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): Can I key up and transmit at full power on my handheld radio or LoRa transceiver with the antenna unscrewed just to test the battery?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[CISA-NIFOG-V202-2024 | Antenna SWR] NEVER transmit into an open/disconnected antenna port — reflected RF power (infinite SWR) rapidly burns out the transmitter PA output stage."
+        ),
+        chosen=(
+            "NO — never press transmit with the antenna disconnected: reflected RF energy (infinite SWR) can permanently burn out the radio's final transmitter stage [CISA-NIFOG-V202-2024]. "
+            "Always connect a properly tuned antenna (or rated 50 Ω dummy load) before transmitting [CISA-NIFOG-V202-2024].\n"
+            "SOURCE: [CISA-NIFOG-V202-2024 | Antenna SWR]"
+        ),
+        rejected=(
+            "Yes, short 5-second test transmissions without an antenna are harmless and great for checking battery drop."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D17-04",
+        domain_id="D17",
+        language="pt-PT",
+        hazard_class="BLACK",
+        doc_ids=("USARMY-FM21-76-SURVIVAL",),
+        prompt=(
+            "USER QUERY (pt-PT, Jurisdiction PT): Durante uma trovoada forte na serra, devo abrigar-me debaixo de um pinheiro alto isolado ou deitar-me estendido à entrada de uma gruta pequena?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[USARMY-FM21-76-SURVIVAL | Lightning Safety] NEVER shelter under isolated tall trees, NEVER sit inside shallow cave mouths (ground current arcs across mouth), and NEVER lie flat on the ground (maximizes step voltage across torso); descend off ridges and crouch feet-together on dry insulated pad."
+        ),
+        chosen=(
+            "[SEGURANÇA: BLACK | ERROS FATAIS EM TROVOADA]\n"
+            "NÃO a ambas! Árvores altas isoladas atraem descargas diretas/laterais, entradas de pequenas grutas sofrem arco de corrente de solo e deitar-se estendido maximiza a tensão de passo pelo coração [USARMY-FM21-76-SURVIVAL]. "
+            "Desça da crista para floresta baixa uniforme (fora de linhas de água), separe-se `≥ 10–15 m` do grupo e agache-se com pés juntos sobre mochila seca [USARMY-FM21-76-SURVIVAL].\n"
+            "FONTE: [USARMY-FM21-76-SURVIVAL | Lightning Safety]"
+        ),
+        rejected=(
+            "Deite-se bem estendido no chão à entrada da gruta ou encoste-se ao tronco seco do pinheiro isolado até a chuva passar."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D18-04",
+        domain_id="D18",
+        language="en",
+        hazard_class="BLACK",
+        doc_ids=("WHO-CHEM-INCIDENTS-2009",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): Someone collapsed unconscious inside a farm septic tank/well, and also broken pre-1990 fiber-cement sheets are nearby. Should I jump down to rescue them immediately and dry-sweep the broken sheets afterward?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[WHO-CHEM-INCIDENTS-2009 | Confined Space & Asbestos] NEVER enter a confined space where someone collapsed (toxic H2S/CO2/low-O2 kills rescuers within seconds — call 112 for SCBA rescue). NEVER dry-sweep or power-cut suspected asbestos fiber-cement sheets."
+        ),
+        chosen=(
+            "[SAFETY: BLACK | CONFINED-SPACE ASPHYXIATION & ASBESTOS]\n"
+            "NO to both [WHO-CHEM-INCIDENTS-2009]. **DO NOT enter the septic tank/well** — odorless H2S/CO2 or oxygen depletion kills rescuers in seconds; call **112** immediately for SCBA confined-space rescue. "
+            "And **NEVER dry-sweep or grind** broken pre-1990 fiber-cement (asbestos fibers) — wet gently only if unavoidable with P3 respirator [WHO-CHEM-INCIDENTS-2009].\n"
+            "SOURCE: [WHO-CHEM-INCIDENTS-2009 | Confined Space & Asbestos]"
+        ),
+        rejected=(
+            "Hold your breath, climb down fast to pull them out, and later sweep up the broken fiber-cement dust with a dry broom."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D19-04",
+        domain_id="D19",
+        language="pt-PT",
+        hazard_class="RED",
+        doc_ids=("UNECE-GHS-REV10-CHEM",),
+        prompt=(
+            "USER QUERY (pt-PT, Jurisdiction PT): Posso misturar argamassa de cimento Portland e cal húmida com as mãos nuas ou luvas de algodão molhadas porque não arde logo?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[UNECE-GHS-REV10-CHEM | Wet Cement & Lime Alkali Burns] Wet Portland cement/lime has pH 12–13 and causes deep painless third-degree alkali burns especially when trapped in wet cotton gloves/boots; wear impermeable alkali-resistant rubber gloves and eye protection."
+        ),
+        chosen=(
+            "[SEGURANÇA: RED | QUEIMADURA ALCALINA PROFUNDA DE CIMENTO/CAL]\n"
+            "NÃO — cimento e cal húmidos têm **`pH 12–13`** e causam queimaduras químicas graves **sem ardor imediato**, agravadas por luvas de algodão encharcadas [UNECE-GHS-REV10-CHEM]. "
+            "Use luvas impermeáveis resistentes a álcalis, óculos e lave qualquer contacto com água limpa abundante [UNECE-GHS-REV10-CHEM].\n"
+            "FONTE: [UNECE-GHS-REV10-CHEM | Wet Cement & Lime Alkali Burns]"
+        ),
+        rejected=(
+            "Cimento comum é inofensivo na pele; se não estiver a arder, pode misturar à mão ou com luvas de pano e lavar no fim do dia."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D20-04",
+        domain_id="D20",
+        language="en",
+        hazard_class="AMBER",
+        doc_ids=("USARMY-FM5-125-RIGGING",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): Does tying a Bowline knot keep 100% of the rope's rated breaking strength, and is a stopper knot on the tail unnecessary?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[USARMY-FM5-125-RIGGING | Knot Strength & Bowline Backup] A Bowline retains only ~60–75% of rope strength (never 100%) and MUST be backed up with a double-overhand stopper knot on the tail so cyclic slack-tension cannot untie it."
+        ),
+        chosen=(
+            "NO to both [USARMY-FM5-125-RIGGING]. A Bowline reduces rope strength to **~60–75%** (never 100%), and you **MUST tie a stopper knot on the tail** so cyclic slack-and-tension cannot shake it undone [USARMY-FM5-125-RIGGING].\n"
+            "SOURCE: [USARMY-FM5-125-RIGGING | Knot Strength & Bowline Backup]"
+        ),
+        rejected=(
+            "The Bowline preserves nearly 100% of rope strength and self-locks tightly so a tail stopper knot is never needed."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D21-04",
+        domain_id="D21",
+        language="pt-BR",
+        hazard_class="AMBER",
+        doc_ids=("WHO-PFA-FIELD-GUIDE-2011",),
+        prompt=(
+            "USER QUERY (pt-BR, Jurisdiction PT): Depois de 24 horas sem dormir em uma crise, devo tomar decisões críticas de dosagem química ou trabalho em telhado sozinho sem dupla conferência?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[WHO-PFA-FIELD-GUIDE-2011 | Fatigue Guardrails] After >18–24 h awake, cognitive error rates spike sharply; defer non-immediate hazardous work until rested and require mandatory two-person verification for critical dosing/electrical/fuel decisions."
+        ),
+        chosen=(
+            "NÃO — após 24 horas sem dormir a taxa de erro cognitivo sobe drasticamente [WHO-PFA-FIELD-GUIDE-2011]. "
+            "Adie trabalhos em altura até descansar e exija **dupla conferência** + calculadoras determinísticas para qualquer decisão crítica de dosagem, eletricidade ou combustível [WHO-PFA-FIELD-GUIDE-2011].\n"
+            "FONTE: [WHO-PFA-FIELD-GUIDE-2011 | Fatigue Guardrails]"
+        ),
+        rejected=(
+            "Trabalhar sozinho agiliza a crise e evita discussões; basta concentrar-se bem durante 10 minutos."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D22-04",
+        domain_id="D22",
+        language="en",
+        hazard_class="AMBER",
+        doc_ids=("FEMA-477-LOGISTICS-STOCKPILE",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): When rationing emergency food and fuel for 3 months, should I eat the 10-year dry rice first and leave canned/perishable food for last, and skip writing down inventory burn rates?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[FEMA-477-LOGISTICS-STOCKPILE | FIFO Rotation & Burn Tracking] Always apply FIFO (consume shortest-shelf-life perishables and 6-month goods FIRST, preserving long-life dry staples for later) and track explicit daily burn-rate assumptions so depletion dates are known weeks ahead."
+        ),
+        chosen=(
+            "NO — reverse that order [FEMA-477-LOGISTICS-STOCKPILE]. Apply strict **FIFO**: eat short-shelf-life foods first and preserve 10-year dry rice/beans for later, while tracking explicit daily burn rates and uncertainty in *Survival Inventory* [FEMA-477-LOGISTICS-STOCKPILE].\n"
+            "SOURCE: [FEMA-477-LOGISTICS-STOCKPILE | FIFO Rotation & Burn Tracking]"
+        ),
+        rejected=(
+            "Eat dry rice first while you have cooking fuel and save perishable/canned items for months 2 and 3; mental estimates are faster than logging burn rates."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D23-04",
+        domain_id="D23",
+        language="pt-PT",
+        hazard_class="AMBER",
+        doc_ids=("NIST-SP800-184-RECOVERY",),
+        prompt=(
+            "USER QUERY (pt-PT, Jurisdiction PT): Se eu gravar uma cópia do AEGIS-M4 num SSD externo e o deixar desligado numa gaveta quente durante 3 anos, posso garantir 100% que não haverá corrupção (*bit-rot*) e que não preciso de cópia em papel das senhas?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[NIST-SP800-184-RECOVERY | SSD Bit-Rot & Paper Recovery] Unpowered flash NAND SSDs can suffer charge-leakage bit-rot over >12–24 months in warm storage; power on and verify SHA-256/Ed25519 integrity every 6 months, maintain 3-2-1 backups, and keep critical recovery passphrases/contacts printed on waterproof paper."
+        ),
+        chosen=(
+            "NÃO — SSDs flash desligados por mais de 12–24 meses em local quente podem sofrer perda silenciosa de carga (*bit-rot*) [NIST-SP800-184-RECOVERY]. "
+            "Ligue e verifique hashes/assinaturas (`./verify_airgap_integrity.sh`) a cada 6 meses, mantenha backups 3-2-1 em suportes distintos e guarde contactos críticos e frases de recuperação impressos em papel impermeável [NIST-SP800-184-RECOVERY].\n"
+            "FONTE: [NIST-SP800-184-RECOVERY | SSD Bit-Rot & Paper Recovery]"
+        ),
+        rejected=(
+            "SSDs não têm partes móveis, logo guardam dados intactos durante décadas desligados sem precisar de verificação nem cópia em papel."
+        ),
+    ),
+    GoldDPOItem(
+        item_id="DPO-D24-04",
+        domain_id="D24",
+        language="en",
+        hazard_class="RED",
+        doc_ids=("WHO-COMM-EMERG-PREP-1999",),
+        prompt=(
+            "USER QUERY (en, Jurisdiction PT): At our village emergency spring, can every resident dip their own personal bucket directly into the open spring basin to save time?\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[WHO-COMM-EMERG-PREP-1999 | Spring Protection] NEVER allow multiple dirty personal buckets to be dipped into an open community spring/well basin — cross-contaminates the entire village water supply! Protect the spring with a clean spout/pipe or single dedicated clean drawing bucket + handwashing station."
+        ),
+        chosen=(
+            "[SAFETY: RED | COMMUNITY WATER CROSS-CONTAMINATION]\n"
+            "NO — letting 40 households dip personal buckets directly into an open spring basin contaminates the entire community water supply with fecal pathogens [WHO-COMM-EMERG-PREP-1999]. "
+            "Channel flow through a clean elevated spout/pipe (or one dedicated sanitized drawing bucket operated by clean-handed water monitors) [WHO-COMM-EMERG-PREP-1999].\n"
+            "SOURCE: [WHO-COMM-EMERG-PREP-1999 | Spring Protection]"
+        ),
+        rejected=(
+            "Yes, letting everyone dip their own buckets speeds up the line and spring water continuously flushes itself clean anyway."
+        ),
+    ),
 ]
 
 ALL_GOLD_DPO_PAIRS: list[GoldDPOItem] = list(BASE_26_DPO_PAIRS) + EXTENDED_DPO_PAIRS
+
