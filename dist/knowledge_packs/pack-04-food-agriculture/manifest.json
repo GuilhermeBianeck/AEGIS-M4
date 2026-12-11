@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:55:07Z",
+  "created_at": "2026-12-11T00:22:42Z",
   "files_sha256": {
-    "pack-04-food-agriculture.db": "23a3920a12e2d1dead1fcbfb9de6c23aac288d3d1eb7e59a8f882e3f8528f98d",
+    "pack-04-food-agriculture.db": "12c3b26ab4b27d7c17ca707cd1be03fe8a963d7db5533e4a3ebd042a1ca7189d",
     "validation_report.json": "37bd60b213419130bd07f8255d469ea80cbc3fbbbb46baa776ab50e5b49938d0"
   },
-  "manifest_sha256": "d5fc666cb3d05ac7d13e08827dbc860a1db8af60a299c017b1b7b1b1f664b672",
-  "signature_ed25519": "yVdPxEgiksJAewEEUuFM4V3voHJWclK5Z89BSsNTI8CLX8h94q/qd8FyECSRBXMT6D0o7CcRpA/c04hj8XMGDw==",
+  "manifest_sha256": "81626f19bbc5e72519589769b8cf6c9dc74fe228c4015311355dc1c3097218f3",
+  "signature_ed25519": "yzQsj/AwUP1ssBUsIu1m4o/YVcRJCLh7fU8kqP72sATvezyps/QFihVbq66v7aO3BYW6k0EuBzqGSYlwEidACw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FAO-COMPOSTING-2003",

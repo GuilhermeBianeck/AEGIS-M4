@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:55:07Z",
+  "created_at": "2026-12-11T00:22:42Z",
   "files_sha256": {
-    "pack-09-navigation-mapping.db": "5c02040b4217c3e5941ac6621ec46aeea076dfe690993c7e28b034716d7ee3ea",
+    "pack-09-navigation-mapping.db": "6883514c24eb366c304e26e7013ae7831f5301f2df82029545139062447349ee",
     "validation_report.json": "42d5d8947d67c283dbf6d9f23ae5a590326ae98f55cc0c7853b59a3aaa44677a"
   },
-  "manifest_sha256": "5b30f0361edf52c2e2bdb7ce5ea5e2155f6df0699238610bf664ca3351a3d612",
-  "signature_ed25519": "uKBp0fC4wLJi/lepStK5Ss91JTVy28wU+HTRfgOxNdjxUZ/EjWZTfBxHxmwzReqlrnrbWCnhkjilUSpT8h0oAw==",
+  "manifest_sha256": "fcb6e92e2fecf96e017d7411607fc7e61fae92cd95a352c4fe10fa03ddd648a1",
+  "signature_ed25519": "C3zUIIwgPEamlYu5Njy/vKtdmQparPsvY7iLfDJGe9mpkQbOHvUjpfzZK/YBT+bxyCtqATyAcDDGwmeFAC3gBQ==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "USARMY-FM3-25-26-LANDNAV",

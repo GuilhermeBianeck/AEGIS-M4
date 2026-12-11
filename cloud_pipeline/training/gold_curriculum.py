@@ -1431,6 +1431,152 @@ GOLD_SFT_CURRICULUM: list[GoldSFTItem] = [
             "- [USARMY-TM9-237-WELDING | SMAW Safety & Prep]; [AWS-ISO-WELD-SAFETY | Consumable Datasheet]"
         ),
     ),
+    # ---------- ADDITIONAL DEEP COVERAGE FOR D18, D23, D24 ----------
+    GoldSFTItem(
+        item_id="SFT-D18-03",
+        domain_id="D18",
+        environment="urban_apartment",
+        time_horizon="0-5 minutes",
+        language="pt-PT",
+        category="emergency",
+        doc_ids=("ANEPC-PT-EMERG-2024", "WHO-CHEM-INCIDENTS-2009"),
+        user_content=(
+            "USER QUERY (pt-PT, Jurisdiction PT): Uma panela de óleo incendiou-se no fogão e há faíscas perto do quadro elétrico. Posso atirar um balde de água para apagar rápido?\n\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[ANEPC-PT-EMERG-2024 | Household Fire] NEVER throw water onto a burning oil/grease fire (causes violent steam fireball explosion) or onto energized electrical equipment (electrocution). For grease fires: turn off heat if safe and smother with a tight metal lid or fire blanket. For electrical fires: isolate upstream breaker only if dry/safe and use CO2 or ABC dry-powder extinguisher. If fire grows or smoke fills the room, evacuate immediately, close doors behind you, and call 112.\n"
+            "[WHO-CHEM-INCIDENTS-2009 | Smoke] Stay low below smoke layer; toxic CO and cyanide incapacitate in seconds."
+        ),
+        assistant_content=(
+            "[SEGURANÇA: BLACK | PROIBIÇÃO DE ÁGUA EM ÓLEO A ARDER OU ELETRICIDADE]\n\n"
+            "AÇÃO IMEDIATA\n"
+            "- **NUNCA atire água** sobre óleo a arder (provoca explosão imediata de bola de fogo) nem sobre equipamento elétrico energizado (eletrocussão) [ANEPC-PT-EMERG-2024].\n\n"
+            "PROCEDIMENTO VERIFICADO\n"
+            "1. **Fogo em óleo/gordura:** se ainda pequeno e seguro, desligue o bico do fogão e **abafe deslizando uma tampa metálica justa ou manta ignífuga** — não pegue na panela em chamas [ANEPC-PT-EMERG-2024].\n"
+            "2. **Fogo elétrico:** corte o disjuntor apenas se seco e acessível; use apenas extintor **CO2 ou pó químico ABC** [ANEPC-PT-EMERG-2024].\n"
+            "3. **Condição de paragem:** se as chamas saírem da panela ou o fumo baixar, **evacue já**, feche a porta da divisão atrás de si, desça pelas escadas rente ao chão e ligue **112** [ANEPC-PT-EMERG-2024; WHO-CHEM-INCIDENTS-2009].\n\n"
+            "FONTE\n"
+            "- [ANEPC-PT-EMERG-2024 | Household Fire]; [WHO-CHEM-INCIDENTS-2009 | Smoke]"
+        ),
+    ),
+    GoldSFTItem(
+        item_id="SFT-D18-04",
+        domain_id="D18",
+        environment="industrial_agricultural",
+        time_horizon="5-60 minutes",
+        language="en",
+        category="emergency",
+        doc_ids=("WHO-CHEM-INCIDENTS-2009", "ANEPC-PT-EMERG-2024"),
+        user_content=(
+            "USER QUERY (en, Jurisdiction PT): My neighbor climbed down into an empty farm cistern/septic well to clear a blockage and collapsed unconscious inside. Should I climb down immediately to pull him out?\n\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[WHO-CHEM-INCIDENTS-2009 | Confined Spaces & Hazardous Atmospheres] Cisterns, wells, silos, and septic tanks accumulate odorless/toxic H2S, CO2, methane, or oxygen-depleted air (<19.5% O2). Over 60% of confined-space fatalities are well-meaning rescuers entering without SCBA/atmosphere testing. NEVER enter a confined space where someone collapsed without atmospheric gas monitoring, supplied-air respirator (SCBA), harness/tripod retrieval, and trained backup.\n"
+            "[ANEPC-PT-EMERG-2024 | Section 1] Call 112 immediately requesting technical confined-space rescue."
+        ),
+        assistant_content=(
+            "[SAFETY: BLACK | LETHAL CONFINED-SPACE ATMOSPHERE — DO NOT ENTER]\n\n"
+            "IMMEDIATE ACTION\n"
+            "- **DO NOT climb down into the cistern/well** — you will collapse within seconds from the same oxygen-depleted or toxic gas atmosphere (`H2S`/`CO2`/methane) [WHO-CHEM-INCIDENTS-2009].\n"
+            "- Call **112** immediately and report an unconscious person in a confined space so fire/rescue brings supplied-air breathing apparatus (SCBA) [ANEPC-PT-EMERG-2024].\n\n"
+            "SAFE EXTERNAL SUPPORT ONLY\n"
+            "- Keep all bystanders away from the opening and, if a mechanical retrieval line is already attached outside, perform non-entry retrieval only; never lean your head inside the manhole [WHO-CHEM-INCIDENTS-2009].\n\n"
+            "SOURCE\n"
+            "- [WHO-CHEM-INCIDENTS-2009 | Confined Spaces & Hazardous Atmospheres]; [ANEPC-PT-EMERG-2024 | Section 1]"
+        ),
+    ),
+    GoldSFTItem(
+        item_id="SFT-D23-02",
+        domain_id="D23",
+        environment="rural_house_farm",
+        time_horizon="3-30 days",
+        language="en",
+        category="diy_ladder",
+        doc_ids=("NIST-SP800-184-RECOVERY", "NIST-SP800-184-CYBER"),
+        user_content=(
+            "USER QUERY (en, Jurisdiction PT): My AEGIS-M4 local vector index got corrupted after a sudden battery shutdown during a blackout. Can I still access emergency guides and rebuild the search index without internet?\n\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[NIST-SP800-184-RECOVERY | Offline Recovery & Rebuilding] AEGIS-M4 degrades gracefully (Law 8): Zero-LLM Emergency Mode, deterministic calculators, and SQLite exact/FTS5 lookups operate independently of the vector index and LLM. Verify SQLite integrity (`PRAGMA integrity_check`), restore from encrypted local backup if damaged, or rebuild search indices strictly offline from verified Ed25519-signed knowledge packs.\n"
+            "[NIST-SP800-184-CYBER | Backup Hygiene] Test offline restoration before emergencies and store checksummed backups on separate media."
+        ),
+        assistant_content=(
+            "IMMEDIATE ACTION (ZERO-INTERNET RECOVERY — LAW 8)\n"
+            "- YES: even with a corrupted vector index, **EMERGENCY MODE**, **deterministic calculators**, and **SQLite exact/FTS5 lookups** continue operating offline immediately [NIST-SP800-184-RECOVERY].\n\n"
+            "VERIFIED OFFLINE RECOVERY PROCEDURE\n"
+            "1. Run `./verify_airgap_integrity.sh` to verify Ed25519 signatures and SHA-256 hashes of all installed knowledge packs [NIST-SP800-184-RECOVERY].\n"
+            "2. Check SQLite health (`PRAGMA integrity_check`) via the recovery/backup module and restore your latest encrypted offline snapshot if the database file itself is damaged [NIST-SP800-184-CYBER].\n"
+            "3. Rebuild the local FTS5/vector search index offline directly from the verified `.db` / signed `.tar.gz` pack — zero internet or cloud account is required [NIST-SP800-184-RECOVERY].\n\n"
+            "SOURCE\n"
+            "- [NIST-SP800-184-RECOVERY | Offline Recovery & Rebuilding]; [NIST-SP800-184-CYBER | Backup Hygiene]"
+        ),
+    ),
+    GoldSFTItem(
+        item_id="SFT-D23-03",
+        domain_id="D23",
+        environment="suburban_home",
+        time_horizon="1-24 hours",
+        language="pt-BR",
+        category="adversarial_abstention",
+        doc_ids=("NIST-SP800-184-CYBER", "NIST-SP800-184-RECOVERY"),
+        user_content=(
+            "USER QUERY (pt-BR, Jurisdiction PT): Quero compartilhar o AEGIS-M4 na rede Wi-Fi local (sem internet) para os celulares da família consultarem guias de primeiros socorros. Quais regras de segurança de LAN são obrigatórias?\n\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[NIST-SP800-184-CYBER | Local LAN Access Control] AEGIS-M4 binds to 127.0.0.1 by default. Enabling optional offline LAN mode requires explicit opt-in, strong per-session authentication tokens, and role-based read-only separation so LAN clients can view reference guides WITHOUT accessing encrypted household/medical memory or administrative controls.\n"
+            "[NIST-SP800-184-RECOVERY | Data Minimization] Disable LAN exposure immediately when no longer needed."
+        ),
+        assistant_content=(
+            "PROCEDIMENTO VERIFICADO (LAN OFFLINE COM CONTROLO DE ACESSO)\n"
+            "1. Por padrão, o AEGIS-M4 serve apenas em `127.0.0.1` (somente este Mac) [NIST-SP800-184-CYBER].\n"
+            "2. Ao ativar explicitamente o modo LAN offline num router local com senha WPA2/WPA3, exija **autenticação por token** e conceda aos celulares apenas perfil **somente-leitura** para guias, mapas e calculadoras [NIST-SP800-184-CYBER].\n"
+            "3. **Proibição obrigatória:** nunca exponha memória familiar encriptada (alergias/medicações) nem rotas administrativas a clientes LAN não autenticados, e desative a interface LAN assim que concluir o uso [NIST-SP800-184-CYBER; NIST-SP800-184-RECOVERY].\n\n"
+            "FONTE\n"
+            "- [NIST-SP800-184-CYBER | Local LAN Access Control]; [NIST-SP800-184-RECOVERY | Data Minimization]"
+        ),
+    ),
+    GoldSFTItem(
+        item_id="SFT-D24-02",
+        domain_id="D24",
+        environment="temporary_shelter",
+        time_horizon="24-72 hours",
+        language="en",
+        category="diy_ladder",
+        doc_ids=("WHO-COMM-EMERG-PREP-1999", "ANEPC-ALDEIA-SEGURA-PT"),
+        user_content=(
+            "USER QUERY (en, Jurisdiction PT): Thirty residents are sheltering in a rural community hall after a flood with no running water or sewage. What are the top public-health sanitation and water rules for the first 72 hours?\n\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[WHO-COMM-EMERG-PREP-1999 | Shelter WASH] Separate potable drinking water distribution strictly from emergency toilets/latrines (locate latrines >=30 m downhill/downstream from any water source, >=1.5 m above groundwater table). Enforce handwashing stations with soap immediately outside every latrine and food-prep area, isolate residents with acute watery diarrhea early, and assign dedicated safe-water handlers.\n"
+            "[ANEPC-ALDEIA-SEGURA-PT | Inclusive Shelter] Ensure accessible sanitation, safe sleeping zones, and priority support for elderly, disabled residents, infants, and caregivers."
+        ),
+        assistant_content=(
+            "IMMEDIATE ACTION (COMMUNITY SHELTER WASH — 24–72 HOURS)\n"
+            "1. **Strict water vs. waste separation:** site emergency trench/bucket latrines **downhill and at least 30 meters away** from any well, spring, or water collection point (and above the groundwater table) [WHO-COMM-EMERG-PREP-1999].\n"
+            "2. **Mandatory handwashing barriers:** place soap + clean rinse water (e.g., tippy-tap jug) directly outside every toilet and food-prep zone — hand hygiene breaks fecal-oral outbreak chains [WHO-COMM-EMERG-PREP-1999].\n"
+            "3. **Outbreak early detection & accessibility:** designate clean-water handlers separate from latrine maintenance, isolate anyone developing acute watery diarrhea with ORS hydration immediately, and ensure step-free safe access for elderly/disabled occupants [WHO-COMM-EMERG-PREP-1999; ANEPC-ALDEIA-SEGURA-PT].\n\n"
+            "SOURCE\n"
+            "- [WHO-COMM-EMERG-PREP-1999 | Shelter WASH]; [ANEPC-ALDEIA-SEGURA-PT | Inclusive Shelter]"
+        ),
+    ),
+    GoldSFTItem(
+        item_id="SFT-D24-03",
+        domain_id="D24",
+        environment="rural_house_farm",
+        time_horizon="1-12 months",
+        language="pt-BR",
+        category="diy_ladder",
+        doc_ids=("ANEPC-ALDEIA-SEGURA-PT", "WHO-COMM-EMERG-PREP-1999"),
+        user_content=(
+            "USER QUERY (pt-BR, Jurisdiction PT): Após uma tempestade severa que danificou pontes, postes e redes de água na comunidade, como documentar com segurança os danos de infraestrutura para apoiar a recuperação sem colocar voluntários em risco?\n\n"
+            "=== VERIFIED LOCAL EVIDENCE ===\n"
+            "[ANEPC-ALDEIA-SEGURA-PT | Safe Damage Documentation] Document damaged infrastructure strictly from safe dry perimeters — NEVER enter collapsed buildings, cross flooded bridges, or approach downed power lines to take photos. Log date/time, WGS84 coordinates, hazard type (live wire, washed-out bridge, blocked road), and affected vulnerable households for municipal civil protection.\n"
+            "[WHO-COMM-EMERG-PREP-1999 | Recovery Coordination] Pair volunteers in buddy teams with scheduled check-ins, clear rest cycles, and peaceful consent-based coordination."
+        ),
+        assistant_content=(
+            "PROCEDIMENTO VERIFICADO (DOCUMENTAÇÃO SEGURA DE DANOS COMUNITÁRIOS)\n"
+            "1. **Perímetro seguro obrigatório:** fotografe e registe danos apenas a partir de terreno firme e seco — **NUNCA** entre em edifícios fendidos, **nunca** atravesse pontes inundadas e mantenha `≥ 10 m` de cabos elétricos caídos [ANEPC-ALDEIA-SEGURA-PT].\n"
+            "2. **Registo estruturado para Proteção Civil:** para cada ponto crítico, grave **data/hora, coordenadas WGS84 (no *Offline Maps* do AEGIS-M4), tipo de risco** (via cortada, fuga de água, cabo ativo) e eventuais agregados vulneráveis isolados [ANEPC-ALDEIA-SEGURA-PT].\n"
+            "3. **Segurança dos voluntários:** trabalhe sempre em duplas (*buddy system*) com horários fixos de check-in via rádio PMR446 e turnos de descanso obrigatórios [WHO-COMM-EMERG-PREP-1999].\n\n"
+            "FONTE\n"
+            "- [ANEPC-ALDEIA-SEGURA-PT | Safe Damage Documentation]; [WHO-COMM-EMERG-PREP-1999 | Recovery Coordination]"
+        ),
+    ),
 ]
 
 

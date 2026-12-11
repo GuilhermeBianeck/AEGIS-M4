@@ -1,41 +1,56 @@
 {
+  "schema_version": "3.0",
   "passed": true,
   "failures": [],
   "sft_summary": {
-    "total": 527,
-    "train": 408,
-    "valid": 64,
-    "test": 55,
+    "total": 188,
+    "train": 131,
+    "valid": 29,
+    "test": 28,
+    "multiturn_conversations": 12,
     "domains_covered": "24/24",
+    "min_examples_per_domain": 4,
     "environments_covered": "12/12",
     "horizons_covered": "7/7",
     "languages": {
-      "pt-PT": 21,
-      "en": 499,
-      "pt-BR": 7
+      "pt-PT": 50,
+      "pt-BR": 34,
+      "en": 104
     },
-    "categories": {
-      "emergency": 13,
-      "calculator_dispatch": 36,
-      "grounded_reference": 449,
-      "compound_cascade": 4,
-      "diy_ladder": 9,
-      "fault_tree": 5,
-      "adversarial_abstention": 11
+    "pt_pct": 44.7,
+    "en_pct": 55.3,
+    "high_signal_pct": 86.2,
+    "raw_extract_pct": 13.8,
+    "source_kinds": {
+      "scenario_registry": 40,
+      "gold_curriculum": 58,
+      "deterministic_tool_registry": 52,
+      "verified_corpus_extract": 26,
+      "gold_multiturn": 12
     },
-    "avg_chars_per_example": 2914.3,
-    "max_chars_per_example": 8641,
+    "avg_est_tokens": 674.1,
+    "max_est_tokens": 999,
     "fabricated_citations": 0,
     "loophole_hits": 0,
     "noise_hits": 0,
+    "interleaved_ocr_hits": 0,
+    "mid_sentence_chop_hits": 0,
     "pt_en_language_leaks": 0,
     "split_prompt_overlap": 0
   },
   "dpo_summary": {
-    "total": 26,
-    "train": 22,
-    "valid": 4,
+    "total": 72,
+    "train": 60,
+    "valid": 12,
     "domains_covered": "24/24",
+    "min_pairs_per_domain": 3,
+    "languages": {
+      "pt-BR": 19,
+      "pt-PT": 24,
+      "en": 29
+    },
+    "pt_pct": 59.7,
+    "en_pct": 40.3,
     "identical_pairs": 0,
     "split_prompt_overlap": 0
   }

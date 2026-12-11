@@ -91,7 +91,7 @@ def main() -> int:
         "container-image-uri=us-docker.pkg.dev/vertex-ai/training/pytorch-gpu.2-4.py310:latest"
     )
     remote_bash = (
-        "pip install -q --upgrade transformers peft trl datasets accelerate bitsandbytes sentencepiece && "
+        "pip install -q --upgrade 'transformers>=4.51.0' 'peft>=0.15.0' 'trl>=0.16.0' datasets accelerate bitsandbytes sentencepiece && "
         f"gsutil -m cp -r {gcs_data} /tmp/data && "
         f"gsutil cp {gcs_script} /tmp/train_gemma_cloud_sft_dpo.py && "
         f"python3 /tmp/train_gemma_cloud_sft_dpo.py "
@@ -100,7 +100,8 @@ def main() -> int:
         f"--output-dir /tmp/output "
         f"--lora-rank {args.lora_rank} "
         f"--sft-epochs {args.sft_epochs} "
-        f"--dpo-epochs {args.dpo_epochs} && "
+        f"--dpo-epochs {args.dpo_epochs} "
+        f"--run-smoke-test && "
         f"gsutil -m cp -r /tmp/output/* {gcs_out}/"
     )
     submit_cmd = [

@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:55:06Z",
+  "created_at": "2026-12-11T00:22:42Z",
   "files_sha256": {
-    "pack-01-emergency-essentials.db": "ff80382fccd8a75d9b66c9e740afd2e501faf89dcb695dda77cc5897eeb88efd",
+    "pack-01-emergency-essentials.db": "e28d38ed0941cea8c12d3d980a643bf909c083f4adbe3a7d22dd1c30ef5fc369",
     "validation_report.json": "f992c973fbdfde75c3bc754a15d7b2a2b1cde9e7baae591e3b1e92423cdcc3a8"
   },
-  "manifest_sha256": "70a77b84897ab3bf040abf08ef46cc9029e5bcf3f467f0ef64908438260f3156",
-  "signature_ed25519": "u3RiFpusyCE2ED21j3a58g7B2OZ9Pi3Qz4yhISCXRrjrQjtDUatbnryjuUzp5bJjNaiuos8kG+ubapH4K7oBDA==",
+  "manifest_sha256": "459b78e2498999bbb9add886e8e85bbf09366184ada9afe3540cd922f0801c3a",
+  "signature_ed25519": "ClsDc4Kyvzqr2ZpjEIJGj+CfJgCuDw1UbOv6aNlsRUDxghn8j4jrCQ8Fr9VxsuvxwYgDD8uTlRn1QS8cdTibBA==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ANEPC-PT-EMERG-2024",

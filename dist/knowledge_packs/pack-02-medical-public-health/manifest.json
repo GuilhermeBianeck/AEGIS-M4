@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:55:06Z",
+  "created_at": "2026-12-11T00:22:42Z",
   "files_sha256": {
-    "pack-02-medical-public-health.db": "63ff0e39385480972b6ee8ede369b9ce1bf31c8282b42b251e283366b3d90fa4",
+    "pack-02-medical-public-health.db": "f0199f1d027697ee91b1c6c82bacf57ba89b5e3ca716a17e132d85f7a3295e0d",
     "validation_report.json": "37dee9821f2cc90ff7665ec2577d9dc286c30436b42a225e93e867c1e69e14b2"
   },
-  "manifest_sha256": "1114fd0b2f9b006fcb0671863bff53211a9d088e045a74566a24f366725dfc7f",
-  "signature_ed25519": "TWFbANFdkxIlXKX7FXJCrTtMz8MipL2lTFcJJ9ezJrqBgA07yeyJELi+Au814ENrRn9PVMfs0xBVstipgZHGCA==",
+  "manifest_sha256": "397e95a3abbf76bb990ca70b1e4185ab73ab7d7a469dc1bbd17bd9c55d5a3fc1",
+  "signature_ed25519": "ggOXymL0X6YJr8lhpSFOGjMOdKr6L2LuumU079hEFBQ0ONVmgXErKC1ecIrA1cL+qQWXIq4YljLujDtjciGpDA==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ERC-FIRSTAID-2021",

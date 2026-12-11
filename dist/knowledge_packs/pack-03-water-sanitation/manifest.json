@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:55:06Z",
+  "created_at": "2026-12-11T00:22:42Z",
   "files_sha256": {
-    "pack-03-water-sanitation.db": "bb32a56feb04ae185d54ee1b19d4ca97a2dfd98518c20c7f653c72c4ec10e7b7",
+    "pack-03-water-sanitation.db": "7ca3bccf835e2037e4bb936b3818e3b8f39c831a42673ad8b41a5e60236e94cf",
     "validation_report.json": "a788d00c5590e01d5a6b89c8ec7daed4688d02a602f88da649d18b708f7f7d84"
   },
-  "manifest_sha256": "4e8c323e8a92b62bad3f96020a2adadcfa858bb7f2c82d8bcfecfc987f4a3224",
-  "signature_ed25519": "Yj8QyXSLLGmdJdvHF42Xd8jEl/fDATU8Mf+IKylWGI/DjQpKngIiBZCi9rMigUEmYWr2vSxf8QnkEf7NKVEiDA==",
+  "manifest_sha256": "c063d8043f0f23b20193f85cf1be9675b6191cdf3b53fc073c7bcf0be76d2f1f",
+  "signature_ed25519": "KZ4zbdlYVsL7U5AlWRwMXcAGHqKbQQt+5t3oFvyl2HYfswhGsBadbisBt+5u8ngVcDrKC0LOLVuhJZcJMFGsCA==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "EPA-816-F-15-003-WATER",
