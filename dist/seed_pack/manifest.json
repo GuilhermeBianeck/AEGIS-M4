@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:39:47Z",
+  "created_at": "2026-12-10T23:55:06Z",
   "files_sha256": {
-    "aegis_seed_corpus.db": "70f0e32749409af37032ce79f39f79c96be748c2e74a7e8caa653ccfe79cc1b3",
-    "validation_report.json": "329fb266c3e724bc8d47f535c3de0ce7da3aa40e82ab3ca15bbf7b1039e3d6aa"
+    "aegis_seed_corpus.db": "b57c9e8688c18c13a54945dac36650c1e2f06f6750376b4bdd8b4a4f47d8b863",
+    "validation_report.json": "fa577ec0f38393a24485238a892b71c1c4ecc88f1ce1900b0e4fe8c02f05ffa7"
   },
-  "manifest_sha256": "4a09ec7efdf05baa4e2666b3b2da1a5b05d077e0e9462d31c0bd64504c279d18",
-  "signature_ed25519": "QpyXfXgIjNcqrg9/va/XB5xpefqybBA1SYiMBHGs/l2caFJ1y7Qgkv1QBd8P5hl+N2PusLwKoqaVbKox0Pm3Cw==",
+  "manifest_sha256": "e2719a3576e762cd849c4fb031c14c4fcbde0b89a0ada3c30246c92f3e6311be",
+  "signature_ed25519": "lPtW4HmZz+sPOFRYVaFux8r+EYrksrLkAU6LLzC1EO3mTDoW7aFbC5cgbdU50Mx96Aq3I6G0uKIJWH0N8QvhAQ==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FEMA-READY-FLOOD-2020",
@@ -20,6 +20,7 @@
     "WHO-HWTS-SODIS-BIOSAND-2011",
     "FEMA-P2064-SHELTER-THERMAL",
     "FEMA-READY-FOOD-SUPPLY",
+    "FEMA-477-FOOD-WATER",
     "USDA-AIB539-GUIDE1-2015",
     "USDA-AIB539-GUIDE2-2015",
     "USDA-AIB539-GUIDE3-2015",
@@ -49,6 +50,7 @@
     "WHO-VMH-COLDCHAIN-TEMP",
     "LBNL-REFRIGERATION-TECH",
     "USGS-TOPO-MAP-SYMBOLS",
+    "USARMY-FM3-25-26-LANDNAV",
     "CISA-NIFOG-V202-2024",
     "USARMY-FM21-76-PDF-PUBLIC",
     "NOAA-NWS-HEAT-SAFETY",
@@ -58,6 +60,7 @@
     "USARMY-FM5-125-RIGGING",
     "WHO-PFA-FIELD-GUIDE-2011",
     "FEMA-READY-CHECKLIST-2021",
+    "FEMA-477-LOGISTICS-STOCKPILE",
     "NIST-SP800-184-CYBER",
     "WHO-COMM-EMERG-PREP-1999"
   ],
@@ -69,6 +72,7 @@
     "WHO-HWTS-SODIS-BIOSAND-2011": "CC BY-NC-SA 3.0 IGO",
     "FEMA-P2064-SHELTER-THERMAL": "U.S. Government Public Domain",
     "FEMA-READY-FOOD-SUPPLY": "U.S. Government Public Domain",
+    "FEMA-477-FOOD-WATER": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE1-2015": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE2-2015": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE3-2015": "U.S. Government Public Domain",
@@ -98,6 +102,7 @@
     "WHO-VMH-COLDCHAIN-TEMP": "CC BY-NC-SA 3.0 IGO",
     "LBNL-REFRIGERATION-TECH": "U.S. Government Public Domain",
     "USGS-TOPO-MAP-SYMBOLS": "U.S. Government Public Domain",
+    "USARMY-FM3-25-26-LANDNAV": "U.S. Government Public Domain",
     "CISA-NIFOG-V202-2024": "U.S. Government Public Domain",
     "USARMY-FM21-76-PDF-PUBLIC": "U.S. Government Public Domain",
     "NOAA-NWS-HEAT-SAFETY": "U.S. Government Public Domain",
@@ -107,6 +112,7 @@
     "USARMY-FM5-125-RIGGING": "U.S. Government Public Domain",
     "WHO-PFA-FIELD-GUIDE-2011": "CC BY-NC-SA 3.0 IGO",
     "FEMA-READY-CHECKLIST-2021": "U.S. Government Public Domain",
+    "FEMA-477-LOGISTICS-STOCKPILE": "U.S. Government Public Domain",
     "NIST-SP800-184-CYBER": "U.S. Government Public Domain",
     "WHO-COMM-EMERG-PREP-1999": "CC BY-NC-SA 3.0 IGO"
   },
@@ -114,7 +120,7 @@
   "validation_report": {
     "seed_documents_loaded": 21,
     "seed_records_loaded": 30,
-    "real_pdf_ingestions": 47,
+    "real_pdf_ingestions": 50,
     "domains_with_ingested_pdfs": [
       "D01",
       "D02",
@@ -142,14 +148,14 @@
       "D24"
     ],
     "domains_with_ingested_pdfs_count": 24,
-    "pdf_candidates_extracted": 703,
-    "pdf_records_accepted": 672,
+    "pdf_candidates_extracted": 759,
+    "pdf_records_accepted": 728,
     "pdf_records_quarantined": 31,
-    "tables_extracted": 193,
-    "diagrams_extracted": 517,
+    "tables_extracted": 207,
+    "diagrams_extracted": 558,
     "schema_valid_rate": 1.0,
-    "fts5_indexed_records": 702,
-    "vector_indexed_records": 702,
+    "fts5_indexed_records": 758,
+    "vector_indexed_records": 758,
     "per_document": [
       {
         "doc_id": "FEMA-READY-FLOOD-2020",
@@ -233,6 +239,18 @@
         "quarantined": 0,
         "tables": 0,
         "diagrams": 1,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "FEMA-477-FOOD-WATER",
+        "domain_id": "D04",
+        "license": "U.S. Government Public Domain",
+        "pages": 13,
+        "candidates": 20,
+        "accepted": 20,
+        "quarantined": 0,
+        "tables": 7,
+        "diagrams": 16,
         "schema_valid_rate": 1.0
       },
       {
@@ -584,6 +602,18 @@
         "schema_valid_rate": 1.0
       },
       {
+        "doc_id": "USARMY-FM3-25-26-LANDNAV",
+        "domain_id": "D15",
+        "license": "U.S. Government Public Domain",
+        "pages": 18,
+        "candidates": 18,
+        "accepted": 18,
+        "quarantined": 0,
+        "tables": 0,
+        "diagrams": 12,
+        "schema_valid_rate": 1.0
+      },
+      {
         "doc_id": "CISA-NIFOG-V202-2024",
         "domain_id": "D16",
         "license": "U.S. Government Public Domain",
@@ -689,6 +719,18 @@
         "quarantined": 0,
         "tables": 0,
         "diagrams": 1,
+        "schema_valid_rate": 1.0
+      },
+      {
+        "doc_id": "FEMA-477-LOGISTICS-STOCKPILE",
+        "domain_id": "D22",
+        "license": "U.S. Government Public Domain",
+        "pages": 11,
+        "candidates": 18,
+        "accepted": 18,
+        "quarantined": 0,
+        "tables": 7,
+        "diagrams": 13,
         "schema_valid_rate": 1.0
       },
       {

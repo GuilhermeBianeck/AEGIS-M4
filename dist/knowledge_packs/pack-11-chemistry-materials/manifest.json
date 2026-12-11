@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:39:49Z",
+  "created_at": "2026-12-10T23:55:07Z",
   "files_sha256": {
-    "pack-11-chemistry-materials.db": "34232c51236245c1b042a136099098b3da98d133b7b8646dd25a2edf6caec198",
+    "pack-11-chemistry-materials.db": "a611907561abf091199e783bb69fa6f93ab03db45e7fbfa172e2a4f8f66b7ef5",
     "validation_report.json": "020b8bb137572d81d9e713560b754f62ea2aac10182fa1dbea2c969682eb8bd9"
   },
-  "manifest_sha256": "67c97f121380a77177e3af0627c7f36cd671bac3ba4da9147d8459229753caa5",
-  "signature_ed25519": "y3GuPSuSSIQxF0nLI/CJG2mWnhDt5IhEyLjtun8YP32KfCJPjXIs3c+QfUS8yoxPP1zRi5/A6B0YyeA7rWp1Bw==",
+  "manifest_sha256": "f92c78e1c39dae8b258dff7ad859159f62ded9acb3b16c75f220c2adcb396add",
+  "signature_ed25519": "F65i30kvXUVT+rTx1QjeJvMp1vhEiTAQ9sTZM5G9iMB94uBOAJS2Ql/a4dKnIdrgsFGYRqoFCiwlP5XdOW7GCA==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "UNECE-GHS-REV10-CHEM",

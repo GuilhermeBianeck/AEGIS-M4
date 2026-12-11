@@ -1,0 +1,42 @@
+{
+  "passed": true,
+  "failures": [],
+  "sft_summary": {
+    "total": 527,
+    "train": 408,
+    "valid": 64,
+    "test": 55,
+    "domains_covered": "24/24",
+    "environments_covered": "12/12",
+    "horizons_covered": "7/7",
+    "languages": {
+      "pt-PT": 21,
+      "en": 499,
+      "pt-BR": 7
+    },
+    "categories": {
+      "emergency": 13,
+      "calculator_dispatch": 36,
+      "grounded_reference": 449,
+      "compound_cascade": 4,
+      "diy_ladder": 9,
+      "fault_tree": 5,
+      "adversarial_abstention": 11
+    },
+    "avg_chars_per_example": 2914.3,
+    "max_chars_per_example": 8641,
+    "fabricated_citations": 0,
+    "loophole_hits": 0,
+    "noise_hits": 0,
+    "pt_en_language_leaks": 0,
+    "split_prompt_overlap": 0
+  },
+  "dpo_summary": {
+    "total": 26,
+    "train": 22,
+    "valid": 4,
+    "domains_covered": "24/24",
+    "identical_pairs": 0,
+    "split_prompt_overlap": 0
+  }
+}

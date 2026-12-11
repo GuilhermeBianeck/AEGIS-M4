@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""Import a Cloud-Fine-Tuned Google Gemma Checkpoint into Air-Gapped Apple Silicon MLX 4-Bit & Run Survival Gate.
+
+Accepts a merged BF16 Gemma model from:
+  - A local folder (e.g., downloaded from Google Drive `AEGIS-M4-Models/aegis-gemma-4-e4b/merged_bf16`)
+  - A Google Cloud Storage URI (`gs://bucket/.../merged_bf16`, requires `gcloud`)
+  - A private Hugging Face repo (`username/aegis-gemma-4-e4b`, requires `HF_TOKEN`)
+
+Steps executed automatically:
+  1. Converts the merged BF16 Gemma model into a 4-bit MLX checkpoint at `dist/models/<target-id>/`.
+  2. Verifies `MLXModelRegistry` auto-discovers it with ZERO network access.
+  3. Runs the 22-question blind survival benchmark (`scripts/eval_survival_benchmark.py`) against the new model.
+  4. Saves an auditable import & verification report under `dist/models/<target-id>/import_verification.json`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+MODELS_DIR = ROOT / "dist" / "models"
+
+
+def _resolve_source_path(source: str, tmp_dir: Path) -> str:
+    if source.startswith("gs://"):
+        if not shutil.which("gcloud"):
+            raise RuntimeError("Source is a GCS URI (gs://) but `gcloud` CLI is not installed.")
+        local_dl = tmp_dir / "gcs_merged_bf16"
+        local_dl.mkdir(parents=True, exist_ok=True)
+        print(f"[1/4] Downloading merged Gemma checkpoint from {source}...")
+        subprocess.run(["gcloud", "storage", "cp", "-r", f"{source.rstrip('/')}/*", str(local_dl)], check=True)
+        return str(local_dl)
+    p = Path(source).expanduser()
+    if p.exists():
+        return str(p.resolve())
+    # Otherwise treat as HuggingFace repo ID (e.g., GuilhermeBianeck/aegis-gemma-4-e4b)
+    return source
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Convert Cloud-Trained Gemma BF16 -> Offline MLX 4-Bit & Verify")
+    ap.add_argument("--source", required=True, help="Local merged_bf16 path, gs:// URI, or HF repo ID")
+    ap.add_argument(
+        "--target-id",
+        default="aegis-gemma-4-e4b-mlx-4bit",
+        choices=["aegis-gemma-4-e4b-mlx-4bit", "aegis-gemma-3-12b-mlx-4bit"],
+        help="Registered offline model ID inside AEGIS-M4 MLXModelRegistry",
+    )
+    ap.add_argument("--q-bits", type=int, default=4, choices=[4, 6, 8])
+    ap.add_argument("--q-group-size", type=int, default=64)
+    ap.add_argument("--skip-benchmark", action="store_true")
+    ap.add_argument("--overwrite", action="store_true")
+    args = ap.parse_args()
+
+    out_dir = MODELS_DIR / args.target_id
+    if out_dir.exists():
+        if not args.overwrite:
+            raise FileExistsError(f"Target model directory already exists: {out_dir}. Pass --overwrite to replace.")
+        shutil.rmtree(out_dir)
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+
+    t0 = time.perf_counter()
+    with tempfile.TemporaryDirectory(prefix="aegis_gemma_import_") as td:
+        hf_src = _resolve_source_path(args.source, Path(td))
+        print(f"[2/4] Converting '{hf_src}' -> Apple Silicon MLX {args.q_bits}-bit at {out_dir}...")
+        cmd = [
+            sys.executable,
+            "-m",
+            "mlx_lm",
+            "convert",
+            "--hf-path",
+            hf_src,
+            "--mlx-path",
+            str(out_dir),
+            "-q",
+            "--q-bits",
+            str(args.q_bits),
+            "--q-group-size",
+            str(args.q_group_size),
+        ]
+        subprocess.run(cmd, check=True)
+
+    # Verify offline auto-discovery in MLXModelRegistry
+    from edge_runtime.inference.model_registry import MLXModelRegistry
+
+    reg = MLXModelRegistry()
+    spec = reg.get_by_id(args.target_id)
+    if spec is None or not spec.is_locally_cached:
+        raise RuntimeError(f"Conversion finished but MLXModelRegistry could not verify {args.target_id} at {out_dir}")
+    print(f"[3/4] Offline MLXModelRegistry auto-discovery VERIFIED: {spec.model_id} -> {spec.local_snapshot_path}")
+
+    bench_ok = None
+    if not args.skip_benchmark:
+        print(f"[4/4] Running 22-question blind survival benchmark on {args.target_id} (air-gapped)...")
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "eval_survival_benchmark.py"), "--model-id", args.target_id],
+            check=False,
+        )
+        bench_ok = proc.returncode == 0
+
+    total_bytes = sum(f.stat().st_size for f in out_dir.rglob("*") if f.is_file())
+    report = {
+        "imported_at_utc": datetime.now(timezone.utc).isoformat(),
+        "source": args.source,
+        "target_model_id": args.target_id,
+        "quantization": f"{args.q_bits}-bit MLX (group_size={args.q_group_size})",
+        "disk_size_gb": round(total_bytes / (1024**3), 2),
+        "elapsed_seconds": round(time.perf_counter() - t0, 1),
+        "benchmark_22q_passed": bench_ok,
+    }
+    (out_dir / "import_verification.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(json.dumps(report, indent=2))
+    return 0 if (bench_ok is not False) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

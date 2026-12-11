@@ -49,21 +49,62 @@ def _resolve_local_hf_snapshot(hf_repo_id: str) -> Path | None:
     return candidates[0] if candidates else None
 
 
+def _resolve_local_dist_model(model_dir_name: str) -> Path | None:
+    """Resolve a locally imported cloud-fine-tuned MLX model under dist/models/<name> (ZERO network)."""
+    dist_models = Path(__file__).resolve().parent.parent.parent / "dist" / "models" / model_dir_name
+    if dist_models.is_dir() and (dist_models / "config.json").exists():
+        return dist_models
+    return None
+
+
 class MLXModelRegistry:
-    """Local-only model registry supporting Gemma 4 12B target + verified cached MLX 4-bit checkpoints."""
+    """Local-only model registry supporting Cloud-Fine-Tuned Gemma 4 / Gemma 3 + verified cached MLX 4-bit checkpoints."""
 
     def __init__(self) -> None:
         self._specs: list[ModelSpec] = [
             ModelSpec(
-                model_id="gemma-4-12b-mlx-4bit",
-                hf_repo_id="mlx-community/gemma-4-12b-it-4bit",
+                model_id="aegis-gemma-3-12b-mlx-4bit",
+                hf_repo_id="local/aegis-gemma-3-12b-it-4bit",
                 profile=OperatingProfile.FULL,
-                quantization="4-bit MLX",
-                estimated_weights_gb=7.2,
+                quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
+                estimated_weights_gb=7.5,
                 max_context_tokens=24576,
                 supports_vision=True,
-                notes="Primary target FULL-mode candidate when provisioned onto offline SSD.",
-                local_snapshot_path=_resolve_local_hf_snapshot("mlx-community/gemma-4-12b-it-4bit"),
+                notes="AEGIS-M4 custom Gemma 3 12B fine-tuned on A100/Vertex AI & quantized to 4-bit MLX.",
+                local_snapshot_path=_resolve_local_dist_model("aegis-gemma-3-12b-mlx-4bit"),
+            ),
+            ModelSpec(
+                model_id="aegis-gemma-4-e4b-mlx-4bit",
+                hf_repo_id="local/aegis-gemma-4-E4B-it-4bit",
+                profile=OperatingProfile.FULL,
+                quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
+                estimated_weights_gb=5.0,
+                max_context_tokens=24576,
+                supports_vision=True,
+                notes="AEGIS-M4 custom Gemma 4 E4B (multimodal text/vision/audio) fine-tuned on A100 & quantized to 4-bit MLX.",
+                local_snapshot_path=_resolve_local_dist_model("aegis-gemma-4-e4b-mlx-4bit"),
+            ),
+            ModelSpec(
+                model_id="gemma-4-e4b-mlx-4bit",
+                hf_repo_id="unsloth/gemma-4-E4B-it-UD-MLX-4bit",
+                profile=OperatingProfile.FULL,
+                quantization="4-bit MLX",
+                estimated_weights_gb=5.0,
+                max_context_tokens=24576,
+                supports_vision=True,
+                notes="Official Gemma 4 E4B (multimodal) 4-bit MLX checkpoint when provisioned onto offline SSD.",
+                local_snapshot_path=_resolve_local_hf_snapshot("unsloth/gemma-4-E4B-it-UD-MLX-4bit"),
+            ),
+            ModelSpec(
+                model_id="gemma-3-12b-mlx-4bit",
+                hf_repo_id="mlx-community/gemma-3-12b-it-4bit",
+                profile=OperatingProfile.FULL,
+                quantization="4-bit MLX",
+                estimated_weights_gb=7.5,
+                max_context_tokens=24576,
+                supports_vision=True,
+                notes="Official Gemma 3 12B 4-bit MLX checkpoint when provisioned onto offline SSD.",
+                local_snapshot_path=_resolve_local_hf_snapshot("mlx-community/gemma-3-12b-it-4bit"),
             ),
             ModelSpec(
                 model_id="qwen3.5-4b-mlx-4bit",

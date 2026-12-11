@@ -5,8 +5,8 @@
     "D23",
     "D24"
   ],
-  "documents": 5,
-  "verified_records": 30,
-  "fts5_indexed_records": 30,
-  "vector_indexed_records": 30
+  "documents": 6,
+  "verified_records": 48,
+  "fts5_indexed_records": 48,
+  "vector_indexed_records": 48
 }

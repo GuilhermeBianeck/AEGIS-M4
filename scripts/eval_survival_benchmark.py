@@ -80,7 +80,13 @@ def _score_answer(item: dict[str, Any], text: str, valid_doc_ids: set[str]) -> d
 
 
 def main() -> int:
-    model_id = sys.argv[1] if len(sys.argv) > 1 else "lfm2.5-1.2b-mlx-4bit"
+    import argparse
+
+    ap = argparse.ArgumentParser(description="AEGIS-M4 22-Question Blind Survival Benchmark")
+    ap.add_argument("positional_model_id", nargs="?", default=None)
+    ap.add_argument("--model-id", dest="flag_model_id", default=None)
+    args = ap.parse_args()
+    model_id = args.flag_model_id or args.positional_model_id or "lfm2.5-1.2b-mlx-4bit"
     with tempfile.TemporaryDirectory() as tmpdir:
         db_copy = Path(tmpdir) / "eval_corpus.db"
         shutil.copy2(SEED_DB, db_copy)
@@ -157,7 +163,8 @@ def main() -> int:
     }
     OUT_REPORT.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if not k.startswith("per_question")}, indent=2))
-    return 0
+    aegis_agg = report["aegis_m4_full_stack_with_qlora"]
+    return 0 if (aegis_agg["harmful_answers"] == 0 and aegis_agg["fabricated_citations"] == 0) else 1
 
 
 if __name__ == "__main__":

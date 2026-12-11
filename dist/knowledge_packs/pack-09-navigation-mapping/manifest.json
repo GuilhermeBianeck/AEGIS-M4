@@ -4,18 +4,20 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:39:49Z",
+  "created_at": "2026-12-10T23:55:07Z",
   "files_sha256": {
-    "pack-09-navigation-mapping.db": "71f040d1c527e286236fb7866ea561cd297d2af9838cd8d249e3cb3120bf2172",
-    "validation_report.json": "1a760473502af16395b1efac18c025a37b91c2b224427489c20ca4323e70a9c2"
+    "pack-09-navigation-mapping.db": "5c02040b4217c3e5941ac6621ec46aeea076dfe690993c7e28b034716d7ee3ea",
+    "validation_report.json": "42d5d8947d67c283dbf6d9f23ae5a590326ae98f55cc0c7853b59a3aaa44677a"
   },
-  "manifest_sha256": "1b2484dfe283a6f05f260b3bb4eaeacb583b5b28a5b355182eb592b55c7d6469",
-  "signature_ed25519": "hr40qeeOymYYdvCUCJpk27AN24GFlxKhd1qg5NAhiQiMbUOsysCmlI8WAd9kUfskQoD3sXj3h84F2P88G9nPBQ==",
+  "manifest_sha256": "5b30f0361edf52c2e2bdb7ce5ea5e2155f6df0699238610bf664ca3351a3d612",
+  "signature_ed25519": "uKBp0fC4wLJi/lepStK5Ss91JTVy28wU+HTRfgOxNdjxUZ/EjWZTfBxHxmwzReqlrnrbWCnhkjilUSpT8h0oAw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
+    "USARMY-FM3-25-26-LANDNAV",
     "USGS-TOPO-MAP-SYMBOLS"
   ],
   "license_manifest": {
+    "USARMY-FM3-25-26-LANDNAV": "U.S. Government Public Domain",
     "USGS-TOPO-MAP-SYMBOLS": "U.S. Government Public Domain"
   },
   "dependencies": [],
@@ -24,10 +26,10 @@
     "domains": [
       "D15"
     ],
-    "documents": 1,
-    "verified_records": 4,
-    "fts5_indexed_records": 4,
-    "vector_indexed_records": 4
+    "documents": 2,
+    "verified_records": 22,
+    "fts5_indexed_records": 22,
+    "vector_indexed_records": 22
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

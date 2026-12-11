@@ -12,3 +12,4 @@ cloud_pipeline/raw_sources/*.pdf
 dist/kiwix_zims/*.zim
 dist/maps/*.mbtiles
 dist/training/*.jsonl
+dist/models/

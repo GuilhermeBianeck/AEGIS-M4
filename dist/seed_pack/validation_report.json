@@ -1,7 +1,7 @@
 {
   "seed_documents_loaded": 21,
   "seed_records_loaded": 30,
-  "real_pdf_ingestions": 47,
+  "real_pdf_ingestions": 50,
   "domains_with_ingested_pdfs": [
     "D01",
     "D02",
@@ -29,14 +29,14 @@
     "D24"
   ],
   "domains_with_ingested_pdfs_count": 24,
-  "pdf_candidates_extracted": 703,
-  "pdf_records_accepted": 672,
+  "pdf_candidates_extracted": 759,
+  "pdf_records_accepted": 728,
   "pdf_records_quarantined": 31,
-  "tables_extracted": 193,
-  "diagrams_extracted": 517,
+  "tables_extracted": 207,
+  "diagrams_extracted": 558,
   "schema_valid_rate": 1.0,
-  "fts5_indexed_records": 702,
-  "vector_indexed_records": 702,
+  "fts5_indexed_records": 758,
+  "vector_indexed_records": 758,
   "per_document": [
     {
       "doc_id": "FEMA-READY-FLOOD-2020",
@@ -120,6 +120,18 @@
       "quarantined": 0,
       "tables": 0,
       "diagrams": 1,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "FEMA-477-FOOD-WATER",
+      "domain_id": "D04",
+      "license": "U.S. Government Public Domain",
+      "pages": 13,
+      "candidates": 20,
+      "accepted": 20,
+      "quarantined": 0,
+      "tables": 7,
+      "diagrams": 16,
       "schema_valid_rate": 1.0
     },
     {
@@ -471,6 +483,18 @@
       "schema_valid_rate": 1.0
     },
     {
+      "doc_id": "USARMY-FM3-25-26-LANDNAV",
+      "domain_id": "D15",
+      "license": "U.S. Government Public Domain",
+      "pages": 18,
+      "candidates": 18,
+      "accepted": 18,
+      "quarantined": 0,
+      "tables": 0,
+      "diagrams": 12,
+      "schema_valid_rate": 1.0
+    },
+    {
       "doc_id": "CISA-NIFOG-V202-2024",
       "domain_id": "D16",
       "license": "U.S. Government Public Domain",
@@ -576,6 +600,18 @@
       "quarantined": 0,
       "tables": 0,
       "diagrams": 1,
+      "schema_valid_rate": 1.0
+    },
+    {
+      "doc_id": "FEMA-477-LOGISTICS-STOCKPILE",
+      "domain_id": "D22",
+      "license": "U.S. Government Public Domain",
+      "pages": 11,
+      "candidates": 18,
+      "accepted": 18,
+      "quarantined": 0,
+      "tables": 7,
+      "diagrams": 13,
       "schema_valid_rate": 1.0
     },
     {

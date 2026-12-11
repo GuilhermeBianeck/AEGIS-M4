@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:39:48Z",
+  "created_at": "2026-12-10T23:55:07Z",
   "files_sha256": {
-    "pack-04-food-agriculture.db": "fce205723bceb07f41b18ccd184827076a8be7633c708bcf7cfc8be077ebde3f",
-    "validation_report.json": "61754a84518d835100aee8b5c69f6e1060804f0a9ea32d535d510444f0bae78f"
+    "pack-04-food-agriculture.db": "23a3920a12e2d1dead1fcbfb9de6c23aac288d3d1eb7e59a8f882e3f8528f98d",
+    "validation_report.json": "37bd60b213419130bd07f8255d469ea80cbc3fbbbb46baa776ab50e5b49938d0"
   },
-  "manifest_sha256": "8db25655d0f6d40ce7c6dc78a5b5048ff8b63aab77ecbc800b07534b96e1ad22",
-  "signature_ed25519": "qeqGxMEXesXpikWh7viChz8YGMwaTn5JRDu5o2Qe7BXe6DVCKN7WiV80746TpR6//mbIE4nHzBAJMchbG4WIDQ==",
+  "manifest_sha256": "d5fc666cb3d05ac7d13e08827dbc860a1db8af60a299c017b1b7b1b1f664b672",
+  "signature_ed25519": "yVdPxEgiksJAewEEUuFM4V3voHJWclK5Z89BSsNTI8CLX8h94q/qd8FyECSRBXMT6D0o7CcRpA/c04hj8XMGDw==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "FAO-COMPOSTING-2003",
@@ -18,6 +18,7 @@
     "FAO-SEED-GRAIN-STORAGE",
     "FAO-SOIL-ORGANIC-MATTER",
     "FAO-SOIL-SEED-PT",
+    "FEMA-477-FOOD-WATER",
     "FEMA-READY-FOOD-SUPPLY",
     "USDA-AIB539-GUIDE1-2015",
     "USDA-AIB539-GUIDE2-2015",
@@ -35,6 +36,7 @@
     "FAO-SEED-GRAIN-STORAGE": "CC BY-NC-SA 3.0 IGO",
     "FAO-SOIL-ORGANIC-MATTER": "CC BY-NC-SA 3.0 IGO",
     "FAO-SOIL-SEED-PT": "CC BY-NC-SA 3.0 IGO",
+    "FEMA-477-FOOD-WATER": "U.S. Government Public Domain",
     "FEMA-READY-FOOD-SUPPLY": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE1-2015": "U.S. Government Public Domain",
     "USDA-AIB539-GUIDE2-2015": "U.S. Government Public Domain",
@@ -54,10 +56,10 @@
       "D05",
       "D06"
     ],
-    "documents": 15,
-    "verified_records": 199,
-    "fts5_indexed_records": 199,
-    "vector_indexed_records": 199
+    "documents": 16,
+    "verified_records": 219,
+    "fts5_indexed_records": 219,
+    "vector_indexed_records": 219
   },
   "known_limitations": [
     "Offline reference knowledge pack; verify jurisdiction-specific Portugal/EU codes (112/SNS24/CIAV, ANACOM, RTIEBT, EU F-Gas) before field execution.",

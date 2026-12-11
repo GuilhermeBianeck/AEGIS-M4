@@ -4,13 +4,13 @@
   "version": "2.1.0",
   "security_epoch": 3,
   "schema_version": "001_initial_schema.sql",
-  "created_at": "2026-12-10T23:39:49Z",
+  "created_at": "2026-12-10T23:55:07Z",
   "files_sha256": {
-    "pack-10-communications.db": "c50006cf1bbdc15ec72532ee561a2c38fe5c48a2d921a66590eb87ad38cc196b",
+    "pack-10-communications.db": "8b428bf9778bd560019f4e671ebd057cb23b3876dd5a9505383d1b8d4000e7bb",
     "validation_report.json": "7686ac72d286c5fb2dc04ddf6c6c9264464ba42120c63ec6a89902abd21ce151"
   },
-  "manifest_sha256": "36c36ae96736756351381cd0f19f2233c1ba50f35d7a7f5e1f585c95f33269fe",
-  "signature_ed25519": "Xg/Z0+wU2vfXJ7JUtzdo8Y2blVnCC26Umhpmookaf7iQ6wQguKF18xqi7ZwbaymEFMIZQNvBXJe3YEKCY2OsCw==",
+  "manifest_sha256": "d3ed84c077937d9d4d01d11b689926ce866ed766952cbdbdfd72ba74a0abf2b8",
+  "signature_ed25519": "9iRWgG+puur7/H91kmiDtErGIn++pG32zFjwh3R11bpEE0tLDUXJ3X9adPZ9JHZfUEXy2FMxZQOCbW7Lx+x2AQ==",
   "public_key_id": "aegis-ed25519-pub-v1",
   "source_manifest": [
     "ANACOM-PT-RADIO-2024",
