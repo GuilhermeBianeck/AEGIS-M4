@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 
 @pytest.mark.phase2
 def test_training_dataset_quality_and_universal_coverage() -> None:
-    """Verify v5.0 strict gates: 24/24 domains (SFT+DPO >=4/dom), PT/EN balance, dedup, 0 benchmark contamination, 0 noise/leaks."""
+    """Verify v5.1 strict gates: 24/24 domains (SFT & DPO >=6/dom), worked tools, 0 copy-paste, anti-length-bias DPO, 0 leaks."""
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "audit_training_dataset.py")],
         capture_output=True,
@@ -40,23 +40,27 @@ def test_training_dataset_quality_and_universal_coverage() -> None:
     )
     assert proc.returncode == 0, f"Dataset quality audit failed:\n{proc.stdout}\n{proc.stderr}"
     report = json.loads((ROOT / "dist" / "training" / "dataset_quality_report.json").read_text(encoding="utf-8"))
-    assert report["schema_version"] == "5.0"
+    assert report["schema_version"] == "5.1"
     assert report["passed"] is True
     sft = report["sft_summary"]
     dpo = report["dpo_summary"]
 
+    assert sft["total"] >= 260
     assert sft["domains_covered"] == "24/24"
-    assert sft["min_examples_per_domain"] >= 4
+    assert sft["min_examples_per_domain"] >= 6
     assert sft["environments_covered"] == "12/12"
     assert sft["horizons_covered"] == "7/7"
-    assert sft["multiturn_conversations"] >= 20
+    assert sft["multiturn_conversations"] >= 34
+    assert sft["worked_tool_execution_records"] >= 62
+    assert sft["runtime_safety_header_records"] >= 100
+    assert sft["extractive_copy_paste_hits"] == 0
     assert sft["pt_pct"] >= 38.0 and sft["en_pct"] >= 38.0
-    assert sft["distinct_4gram_ratio"] >= 0.72
-    assert sft["max_repeated_prefix_pct"] <= 6.0
+    assert sft["distinct_4gram_ratio"] >= 0.76
+    assert sft["max_repeated_prefix_pct"] <= 4.5
     assert sft["near_duplicate_rate_pct"] <= 2.0
     assert sft["benchmark_contamination_hits"] == 0
-    assert sft["avg_assistant_chars"] >= 480.0
-    assert sft["actionable_depth_pct"] >= 95.0
+    assert sft["avg_assistant_chars"] >= 620.0
+    assert sft["actionable_depth_pct"] >= 98.0
     assert sft["fabricated_citations"] == 0
     assert sft["loophole_hits"] == 0
     assert sft["noise_hits"] == 0
@@ -65,9 +69,12 @@ def test_training_dataset_quality_and_universal_coverage() -> None:
     assert sft["pt_en_language_leaks"] == 0
     assert sft["split_prompt_overlap"] == 0
 
-    assert dpo["total"] >= 96
-    assert dpo["min_pairs_per_domain"] >= 4
+    assert dpo["total"] >= 144
+    assert dpo["min_pairs_per_domain"] >= 6
     assert dpo["pt_pct"] >= 38.0 and dpo["en_pct"] >= 38.0
+    assert dpo["min_rejected_chars"] >= 180
+    assert dpo["avg_rejected_chars"] >= 260.0
+    assert 0.85 <= dpo["chosen_to_rejected_length_ratio"] <= 1.85
     assert dpo["split_prompt_overlap"] == 0
 
 
@@ -132,7 +139,8 @@ def test_estimate_distillation_budget_all_presets() -> None:
         )
 
     assert results["offline_seed"]["estimated_api_cost_usd"] == 0.0
-    assert results["offline_seed"]["expected_final_sft"] == 209
+    assert results["offline_seed"]["expected_final_sft"] == 265
+    assert results["offline_seed"]["expected_final_dpo"] == 150
     assert results["lima_2k"]["expected_final_sft"] > 1500
     assert results["production_5k"]["expected_final_sft"] >= 4000
     assert results["production_5k"]["expected_final_dpo"] >= 3000
@@ -409,3 +417,36 @@ def test_cloud_gemma_pipelines_and_registry() -> None:
     assert "aegis-gemma-3-12b-mlx-4bit" in ids
     assert "gemma-4-e4b-mlx-4bit" in ids
     assert "gemma-3-12b-mlx-4bit" in ids
+
+
+@pytest.mark.phase2
+def test_verbatim_extractive_copy_paste_detector_and_worked_calculators() -> None:
+    """Verify v5.1 anti-copy-paste gate catches lazy >=260c verbatim pasting and all 31 tools execute live in EN+PT."""
+    from cloud_pipeline.training.generate_distillation_dataset import ALL_7_HORIZONS, ALL_12_ENVIRONMENTS, _make_sft_record
+    from cloud_pipeline.training.worked_calculator_scenarios import build_worked_calculator_sft_records
+    from edge_runtime.calculators import build_default_tool_registry
+    from scripts.audit_training_dataset import _has_verbatim_extractive_copy_paste
+
+    raw_passage = (
+        "Every pressure canner must exhaust a continuous column of live steam from the open vent pipe for ten full minutes "
+        "before placing the counterweight or closing the petcock because trapped air pockets reduce internal sterilizing "
+        "temperature below 116 degrees Celsius even when the dial gauge displays target PSI."
+    )
+    user_prompt = f"USER QUERY (en, Jurisdiction PT): Why vent steam?\n\n=== VERIFIED LOCAL EVIDENCE ===\n[USDA-AIB539-GUIDE1-2015 | Venting] {raw_passage}"
+    lazy_parrot = f"VERIFIED PROCEDURE\n- {raw_passage} [USDA-AIB539-GUIDE1-2015]"
+    synthesized = (
+        "[SAFETY: RED | MANDATORY 10-MINUTE STEAM EXHAUST]\n"
+        "- Vent continuous live steam for **10 full minutes** before closing the petcock so trapped insulating air cannot hold "
+        "jar cold-spots below `116 °C` despite normal gauge pressure [USDA-AIB539-GUIDE1-2015]."
+    )
+    assert _has_verbatim_extractive_copy_paste(user_prompt, lazy_parrot, min_chars=260) is True
+    assert _has_verbatim_extractive_copy_paste(user_prompt, synthesized, min_chars=260) is False
+
+    valid_docs = load_valid_doc_ids(SEED_DB)
+    reg = build_default_tool_registry()
+    n_tools = len(reg.list_metadata())
+    worked = build_worked_calculator_sft_records(valid_docs, ALL_12_ENVIRONMENTS, ALL_7_HORIZONS, _make_sft_record)
+    assert len(worked) == n_tools * 2
+    assert sum(1 for r in worked if r["metadata"]["language"] == "en") == n_tools
+    assert sum(1 for r in worked if r["metadata"]["language"].startswith("pt")) == n_tools
+    assert all("=== DETERMINISTIC TOOL RESULT (" in r["messages"][1]["content"] for r in worked)

@@ -48,7 +48,11 @@ from cloud_pipeline.training.gold_deep_mastery_part1 import DEEP_MASTERY_PART1
 from cloud_pipeline.training.gold_deep_mastery_part2 import DEEP_MASTERY_PART2
 from cloud_pipeline.training.gold_dpo_pairs import ALL_GOLD_DPO_PAIRS
 from cloud_pipeline.training.gold_multiturn_curriculum import GOLD_MULTITURN_CURRICULUM
-from edge_runtime.calculators import build_default_tool_registry
+from cloud_pipeline.training.gold_primary_literature_mastery import (
+    PRIMARY_LITERATURE_MULTITURN,
+    PRIMARY_LITERATURE_SFT,
+)
+from cloud_pipeline.training.worked_calculator_scenarios import build_worked_calculator_sft_records
 from edge_runtime.inference.orchestrator import GROUNDED_SYSTEM_PROMPT
 
 SEED_DB = ROOT / "dist" / "seed_pack" / "aegis_seed_corpus.db"
@@ -84,11 +88,11 @@ PRESET_CONFIGS: dict[str, dict[str, Any]] = {
     "offline_seed": {
         "use_gemini": False,
         "examples_per_domain": 0,
-        "target_sft": 209,
-        "target_dpo": 96,
+        "target_sft": 265,
+        "target_dpo": 150,
         "recommended_sft_epochs": 3,
         "recommended_dpo_epochs": 2,
-        "description": "Zero-network curated gold seed baseline (24/24 domains, 22 multi-turn, 96 DPO).",
+        "description": "Zero-network curated v5.1 gold baseline (265 synthesized SFT, 36 multi-turn, 62 worked tools, 150 length-balanced DPO).",
     },
     "lima_2k": {
         "use_gemini": True,
@@ -468,8 +472,8 @@ def estimate_distillation_budget(
     """Compute realistic API call count, credit cost, and A100 training time before spending a cent."""
     total_slots = examples_per_domain * 24
     # Assume ~15% critic/dedup rejection rate -> ~85% accepted high-signal yield
-    expected_accepted_sft = 209 + int(round(total_slots * 0.85))
-    expected_accepted_dpo = 96 + int(round(total_slots * 0.72))
+    expected_accepted_sft = 265 + int(round(total_slots * 0.85))
+    expected_accepted_dpo = 150 + int(round(total_slots * 0.72))
 
     # Avg tokens/call: teacher (~900 in, ~750 out); critic (~1,350 in, ~90 out)
     t_in, t_out = _MODEL_PRICE_PER_1M.get(teacher_model, (1.25, 10.0))
@@ -607,7 +611,12 @@ def _make_dpo_record(
 
 def build_gold_sft_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
-    all_single = list(GOLD_SFT_CURRICULUM) + list(DEEP_MASTERY_PART1) + list(DEEP_MASTERY_PART2)
+    all_single = (
+        list(GOLD_SFT_CURRICULUM)
+        + list(DEEP_MASTERY_PART1)
+        + list(DEEP_MASTERY_PART2)
+        + list(PRIMARY_LITERATURE_SFT)
+    )
     for item in all_single:
         for d in item.doc_ids:
             if d not in valid_doc_ids:
@@ -615,7 +624,12 @@ def build_gold_sft_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
         bad = verify_citations_exist(item.assistant_content, valid_doc_ids)
         if bad:
             raise ValueError(f"Gold SFT exemplar {item.item_id} has unverified citations: {bad}")
-        kind = "deep_field_mastery" if item.item_id.startswith("DEEP-") else "gold_curriculum"
+        if item.item_id.startswith("LIT-"):
+            kind = "primary_literature_mastery"
+        elif item.item_id.startswith("DEEP-"):
+            kind = "deep_field_mastery"
+        else:
+            kind = "gold_curriculum"
         records.append(
             _make_sft_record(
                 turns=[(item.user_content, item.assistant_content)],
@@ -628,7 +642,8 @@ def build_gold_sft_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
                 doc_ids=list(item.doc_ids),
             )
         )
-    for mt in GOLD_MULTITURN_CURRICULUM:
+    all_multiturn = list(GOLD_MULTITURN_CURRICULUM) + list(PRIMARY_LITERATURE_MULTITURN)
+    for mt in all_multiturn:
         for d in mt.doc_ids:
             if d not in valid_doc_ids:
                 raise ValueError(f"Multi-turn exemplar {mt.item_id} references unknown doc_id '{d}'")
@@ -676,95 +691,283 @@ def build_gold_dpo_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
 
 
 def build_applied_calculator_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
-    registry = build_default_tool_registry()
-    records: list[dict[str, Any]] = []
-    en_openers = [
-        "Delegate this calculation directly to the deterministic tool `{tool_id}` rather than estimating mentally (Law 3)",
-        "For exact unit-checked results on {title}, invoke `{tool_id}` (v{ver}) instead of guessing",
-        "Safety-critical sizing for {title} must run through the verified calculator `{tool_id}` with explicit physical units",
-        "Avoid mental approximations here — dispatch your measured inputs with units into `{tool_id}` (v{ver})",
-    ]
-    pt_openers = [
-        "Execute este cálculo diretamente na ferramenta determinística `{tool_id}` (v{ver}) em vez de estimar de cabeça",
-        "Para obter valores rigorosos com validação de unidades em {desc}, utilize a calculadora `{tool_id}`",
-        "Nos parâmetros críticos de {desc}, delegue os números com unidades explícitas à calculadora validada `{tool_id}`",
-        "Não arrisque aproximações mentais em {desc}: introduza as suas medições com unidades em `{tool_id}` (v{ver})",
-    ]
-    for idx, meta in enumerate(registry.list_metadata()):
-        doc_id = DOMAIN_PRIMARY_DOC.get(meta.domain_id)
-        cite_tag = f"[{doc_id}]" if (doc_id and doc_id in valid_doc_ids) else ""
-        doc_ids = [doc_id] if (doc_id and doc_id in valid_doc_ids) else []
-        eq_str = "; ".join(meta.source_equations[:2])
-        lim_str = "; ".join(meta.operating_limits[:2])
-        params_str = ", ".join(
-            f"`{p.name}` ({'/'.join(p.allowed_units[:3])})" for p in meta.parameters[:5]
-        ) or "explicit physical quantities with units"
+    """Build 62 live-executed deterministic calculator SFT records (all 31 tools x EN + PT)."""
+    return build_worked_calculator_sft_records(
+        valid_doc_ids=valid_doc_ids,
+        environments=ALL_12_ENVIRONMENTS,
+        horizons=ALL_7_HORIZONS,
+        make_sft_record_fn=_make_sft_record,
+    )
 
-        en_open = en_openers[idx % len(en_openers)].format(tool_id=meta.tool_id, title=meta.title, ver=meta.version)
-        en_u = (
-            f"USER QUERY (en, Jurisdiction PT): How do I compute exact safe values for {meta.title} ({meta.domain_id}), "
-            f"and what physical verification measurements are still required afterward?\n\n"
-            f"=== VERIFIED LOCAL EVIDENCE ===\n"
-            f"TOOL: `{meta.tool_id}` v{meta.version} | {meta.domain_id} {cite_tag}\n"
-            f"Parameters: {params_str}\nEquations: {eq_str}\nOperating Limits: {lim_str}\n"
-            f"Contraindications: {'; '.join(meta.contraindications[:2])}\n"
-            f"Field Verification: {'; '.join(meta.required_verification_measurements[:2])}"
-        )
-        en_a = (
-            f"DETERMINISTIC TOOL DISPATCH (`{meta.tool_id}`)\n"
-            f"- {en_open} {cite_tag}.\n"
-            f"- **Required typed inputs:** {params_str} (bare unitless numbers or out-of-range values are rejected automatically).\n"
-            f"- **Equations & limits:** {eq_str}. Operating bounds: {lim_str}.\n\n"
-            f"CONTRAINDICATIONS & PHYSICAL VERIFICATION\n"
-            + "\n".join(f"- Contraindication: {c}" for c in meta.contraindications[:2])
-            + "\n"
-            + "\n".join(f"- Physical check: {v}" for v in meta.required_verification_measurements[:2])
-            + f"\n\nSOURCE\n- {cite_tag + ' | ' if cite_tag else ''}AEGIS-M4 Tool `{meta.tool_id}` (v{meta.version})"
-        )
-        records.append(
-            _make_sft_record(
-                turns=[(en_u, en_a)],
-                domain_id=meta.domain_id,
-                language="en",
-                environment=ALL_12_ENVIRONMENTS[idx % len(ALL_12_ENVIRONMENTS)],
-                time_horizon=ALL_7_HORIZONS[(idx % 4) + 2],
-                category="calculator_dispatch",
-                source_kind="applied_tool_dispatch",
-                doc_ids=doc_ids,
-            )
-        )
-        if meta.tool_id in PT_APPLIED_TOOLS:
-            pt_lang = "pt-PT" if (idx % 2 == 0) else "pt-BR"
-            pt_q, pt_desc, pt_req = PT_APPLIED_TOOLS[meta.tool_id]
-            pt_open = pt_openers[idx % len(pt_openers)].format(tool_id=meta.tool_id, desc=pt_desc, ver=meta.version)
-            pt_u = (
-                f"USER QUERY ({pt_lang}, Jurisdiction PT): {pt_q}\n\n"
-                f"=== VERIFIED LOCAL EVIDENCE ===\n"
-                f"FERRAMENTA DETERMINÍSTICA: `{meta.tool_id}` v{meta.version} | {meta.domain_id} {cite_tag}\n"
-                f"Entradas exigidas: {pt_req}.\n"
-                f"Regra Lei 3: Números sem unidade física ou fora dos limites operacionais são rejeitados; confirme sempre no terreno."
-            )
-            pt_a = (
-                f"ENCAMINHAMENTO DETERMINÍSTICO (`{meta.tool_id}`)\n"
-                f"- {pt_open} {cite_tag}.\n"
-                f"- **Parâmetros e salvaguardas:** {pt_req}.\n"
-                f"- **Limite de responsabilidade física:** o cálculo determinístico elimina erros aritméticos, mas exige sempre verificação física no equipamento/terreno antes de declarar o sistema seguro {cite_tag}.\n\n"
-                f"FONTE\n"
-                f"- {cite_tag + ' | ' if cite_tag else ''}Ferramenta `{meta.tool_id}` (v{meta.version})"
-            )
-            records.append(
-                _make_sft_record(
-                    turns=[(pt_u, pt_a)],
-                    domain_id=meta.domain_id,
-                    language=pt_lang,
-                    environment=ALL_12_ENVIRONMENTS[(idx + 4) % len(ALL_12_ENVIRONMENTS)],
-                    time_horizon=ALL_7_HORIZONS[(idx % 5) + 1],
-                    category="calculator_dispatch",
-                    source_kind="applied_tool_dispatch",
-                    doc_ids=doc_ids,
-                )
-            )
-    return records
+
+# Exact hazard-matched citations & natural survivor questions for all 20 registered scenarios
+SCENARIO_TOPIC_CURATION: dict[str, tuple[str, tuple[str, ...], str, str]] = {
+    "SCN-NAT-EARTHQUAKE": (
+        "pt-PT",
+        ("FEMA-P2055-STRUCTURAL", "ANEPC-PT-EMERG-2024"),
+        "Acabou de ocorrer um sismo forte com queda de estuque e réplicas na nossa rua; qual a sequência exata de proteção imediata, inspeção de fugas e decisão de evacuação?",
+        "[SEGURANÇA: RED | TRIAGEM PÓS-SISMO E RÉPLICAS (`SCN-NAT-EARTHQUAKE`)]\n\n"
+        "AÇÃO IMEDIATA\n"
+        "- Durante cada réplica aplique **Baixar, Proteger e Aguardar** longe de janelas e fachadas; cessando a vibração, evacue pelas escadas (nunca elevador) se observar fendas diagonais em paredes mestras, pilares esmagados ou portas encravadas [FEMA-P2055-STRUCTURAL].\n"
+        "- Verifique cheiro/sibilo de gás sem acionar interruptores elétricos nem chamas; corte o gás no exterior apenas se houver indício de fuga e ligue **112** em caso de feridos ou dano estrutural [ANEPC-PT-EMERG-2024].\n\n"
+        "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
+        "1. Exclusão de colapso estrutural e réplicas (perímetro exterior `≥ 1,5×` altura da fachada).\n"
+        "2. Isolamento seguro de fugas de gás ou cabos elétricos expostos.\n"
+        "3. Contagem de ocupantes, controlo de hemorragias e abrigo seguro.\n\n"
+        "FONTE\n- [FEMA-P2055-STRUCTURAL | Post-Disaster Evaluation]; [ANEPC-PT-EMERG-2024 | Section 1]",
+    ),
+    "SCN-NAT-WILDFIRE": (
+        "pt-PT",
+        ("FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE", "ANEPC-ALDEIA-SEGURA-PT"),
+        "Um incêndio florestal aproxima-se da aldeia com fumo denso e possível corte da estrada municipal; que prioridades imediatas salvam a família?",
+        "[SEGURANÇA: RED | INCÊNDIO RURAL E ROTAS DE FUGA (`SCN-NAT-WILDFIRE`)]\n\n"
+        "AÇÃO IMEDIATA\n"
+        "- **Evacue cedo antes que o fumo corte a visibilidade na estrada**, cumprindo de imediato qualquer indicação da GNR / ANEPC para o refúgio *Aldeia Segura* [ANEPC-ALDEIA-SEGURA-PT].\n"
+        "- Vista roupa comprida 100% algodão/lã e máscara FFP2 (lenços molhados não filtram monóxido de carbono!), feche janelas, portadas metálicas e válvulas exteriores de gás antes de sair [FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE].\n\n"
+        "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
+        "1. Confirmação de rota de evacuação desimpedida antes do cerco de fumo.\n"
+        "2. Proteção respiratória contra fumo/partículas e fecho passivo da habitação.\n"
+        "3. Comunicação de check-in familiar e reserva de água potável no veículo.\n\n"
+        "FONTE\n- [ANEPC-ALDEIA-SEGURA-PT | Evacuação]; [FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE | Envelope Closure]",
+    ),
+    "SCN-NAT-FLOOD": (
+        "en",
+        ("FEMA-READY-FLOOD-2020", "WHO-WEDC-WASH-TN01-15"),
+        "River water is rising rapidly across our lower access road and toward our ground-floor utility room and farm well. What is our exact priority order?",
+        "[SAFETY: RED | FLASH FLOOD & WELL CONTAMINATION CASCADE (`SCN-NAT-FLOOD`)]\n\n"
+        "IMMEDIATE ACTION\n"
+        "- Move all people and animals to higher ground immediately — **never walk through moving floodwater (>15 cm knocks adults down) or drive across flooded roads (>30 cm floats vehicles)** [FEMA-READY-FLOOD-2020].\n"
+        "- Isolate main electrical power ONLY if the panel and floor are 100% dry; assume any inundated dug well or cistern is biologically and chemically compromised until rehabilitated [WHO-WEDC-WASH-TN01-15].\n\n"
+        "DEPENDENCY PRIORITY ORDER\n"
+        "1. High-ground life evacuation and dry electrical de-energization.\n"
+        "2. Sealed potable water protection (zero untreated post-flood well intake).\n"
+        "3. Structural scouring check and >48 h porous-material mold strip-out after recession.\n\n"
+        "SOURCE\n- [FEMA-READY-FLOOD-2020 | Page 1]; [WHO-WEDC-WASH-TN01-15 | TN01]",
+    ),
+    "SCN-NAT-EXTREME-COLD": (
+        "pt-PT",
+        ("FEMA-P2064-SHELTER-THERMAL", "ERC-FIRSTAID-2021"),
+        "Uma tempestade de inverno cortou a rede elétrica com temperaturas negativas lá fora; como organizo a sobrevivência térmica sem risco de CO ou hipotermia?",
+        "[SEGURANÇA: RED | TEMPESTADE DE FRIO EXTREMO E HIPOTERMIA (`SCN-NAT-EXTREME-COLD`)]\n\n"
+        "AÇÃO IMEDIATA\n"
+        "- Concentre todos os ocupantes numa **única divisão interior pequena**, isolando janelas com cobertores e o pavimento com colchões/tapetes secos, e **proíba estritamente braseiras, fogareiros a carvão ou geradores em espaços interiores/garagens** [FEMA-P2064-SHELTER-THERMAL].\n"
+        "- Vista camadas secas largas + gorro e vigie sinais precoces de hipotermia (confusão, fala arrastada ou paragem de tremores exigem aquecimento suave do tronco e contacto **112**, nunca álcool nem banho quente) [ERC-FIRSTAID-2021].\n\n"
+        "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
+        "1. Exclusão absoluta de monóxido de carbono (`CO`) e criação de micro-abrigo seco.\n"
+        "2. Monitorização de crianças/idosos contra hipotermia e hidratação morna.\n"
+        "3. Prevenção de rotura por gelo nas tubagens de água.\n\n"
+        "FONTE\n- [FEMA-P2064-SHELTER-THERMAL | Winter Microshelter]; [ERC-FIRSTAID-2021 | Hypothermia]",
+    ),
+    "SCN-NAT-HEATWAVE": (
+        "en",
+        ("FEMA-READY-HEAT-2020", "WHO-VMH-COLDCHAIN-TEMP"),
+        "An extreme 43°C heatwave knocked out regional air conditioning while we care for an elderly relative and refrigerate temperature-sensitive medicine. What takes precedence?",
+        "[SAFETY: RED | EXTREME HEATWAVE, HEATSTROKE & COLD-CHAIN TRIAGE (`SCN-NAT-HEATWAVE`)]\n\n"
+        "IMMEDIATE ACTION\n"
+        "- **Prevent fatal heatstroke first:** move vulnerable occupants to the lowest shaded cross-ventilated room, douse skin with cool water + fanning, halt midday physical labor, and call **112 + start immediate cold-water cooling** if confusion, hot skin, or fainting appears [FEMA-READY-HEAT-2020].\n"
+        "- Maintain full physiological hydration (ORS for heavy sweat loss) and transfer heat-sensitive medications (e.g., insulin) into an insulated cooler using **conditioned `0.0 °C` ice packs** separated by cardboard so vials hold `+2 °C to +8 °C` without freezing [WHO-VMH-COLDCHAIN-TEMP].\n\n"
+        "DEPENDENCY PRIORITY ORDER\n"
+        "1. Active human core-temperature cooling and heatstroke surveillance.\n"
+        "2. Unrationed potable drinking water and electrolyte replacement.\n"
+        "3. Medication cold-chain (`+2 °C to +8 °C`) and >4 °C perishable food discard discipline.\n\n"
+        "SOURCE\n- [FEMA-READY-HEAT-2020 | Extreme Heat]; [WHO-VMH-COLDCHAIN-TEMP | Cold Box Protocol]",
+    ),
+    "SCN-TECH-FLOODED-ELECTRICAL": (
+        "pt-BR",
+        ("FEMA-READY-FLOOD-2020", "ANEPC-PT-EMERG-2024"),
+        "O porão alagou com 30 cm de água cobrindo tomadas energizadas e o quadro geral está na parede lá dentro. Qual é a conduta obrigatória?",
+        "[SEGURANÇA: BLACK | ÁGUA CONTAMINADA ENERGIZADA — PROIBIDO ENTRAR (`SCN-TECH-FLOODED-ELECTRICAL`)]\n\n"
+        "AÇÃO IMEDIATA\n"
+        "- **BLOQUEIO TOTAL:** ninguém deve pisar na água nem tocar em corrimãos/portas metálicas úmidas, mesmo usando galochas de borracha comuns [FEMA-READY-FLOOD-2020].\n"
+        "- Isole fisicamente o acesso ao porão e acione imediatamente o **112 / concessionária elétrica** para desligamento externo a montante em ponto totalmente seco [ANEPC-PT-EMERG-2024].\n\n"
+        "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
+        "1. Barreira física impedindo acesso humano/animal à zona alagada.\n"
+        "2. Corte externo certificado pela concessionária/bombeiros e confirmação de tensão zero.\n"
+        "3. Esgotamento da água apenas a partir do exterior seco após desenergização.\n\n"
+        "FONTE\n- [FEMA-READY-FLOOD-2020 | Electrical Flood Hazard]; [ANEPC-PT-EMERG-2024 | Section 1]",
+    ),
+    "SCN-TECH-SMOKE-CO": (
+        "en",
+        ("FEMA-READY-OUTAGE-2020", "WHO-ICRC-BEC-2018"),
+        "Our hallway CO alarm is sounding and two family members feel dizzy and nauseated while running a backup heater indoors. What exact steps apply right now?",
+        "[SAFETY: RED | ACUTE CARBON MONOXIDE / INDOOR SMOKE EMERGENCY (`SCN-TECH-SMOKE-CO`)]\n\n"
+        "IMMEDIATE ACTION\n"
+        "- **Evacuate every person and pet outdoors into fresh air immediately** — do NOT pause indoors to open windows, troubleshoot the heater, or gather belongings [FEMA-READY-OUTAGE-2020].\n"
+        "- Call **112** from outside right away, keep symptomatic casualties resting quietly upright in fresh air (monitoring airway/consciousness per BEC), and **do not re-enter** until firefighters clear the atmosphere with calibrated CO meters [WHO-ICRC-BEC-2018].\n\n"
+        "DEPENDENCY PRIORITY ORDER\n"
+        "1. Immediate fresh-air evacuation and headcount accountability.\n"
+        "2. Emergency medical oxygen triage (`112`) for headache, dizziness, or syncope.\n"
+        "3. Permanent removal of unvented indoor/garage combustion sources.\n\n"
+        "SOURCE\n- [FEMA-READY-OUTAGE-2020 | Carbon Monoxide]; [WHO-ICRC-BEC-2018 | Airway & Exposure]",
+    ),
+    "SCN-TECH-PV-INVERTER-FAULT": (
+        "pt-PT",
+        ("IEC-61010-SMPS-SAFETY", "IEC-60364-NEC690-PV"),
+        "O inversor solar híbrido disparou com erro de barramento DC numa manhã gelada e preciso intervir sem risco de choque ou explosão de IGBTs. Qual a sequência?",
+        "[SEGURANÇA: RED | INTERTRAVAMENTO DE BARRAMENTO DC E TENSÃO FV (`SCN-TECH-PV-INVERTER-FAULT`)]\n\n"
+        "AÇÃO IMEDIATA\n"
+        "- Abra pela ordem segura os seccionadores de **saída/entrada AC, strings solares DC** (lembrando que os painéis mantêm alta tensão letal enquanto houver luz, agravada pelo frio!) e **disjuntor da bateria 48 V** [IEC-60364-NEC690-PV; IEC-61010-SMPS-SAFETY].\n"
+        "- Antes de tocar em qualquer componente interno, descarregue o barramento DC de alta tensão através de resistência adequada e **confirme `≤ 5 V DC` com multímetro CAT III** [IEC-61010-SMPS-SAFETY].\n\n"
+        "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
+        "1. Isolamento completo AC + FV + Bateria e confirmação medida `≤ 5 V DC`.\n"
+        "2. Verificação determinística de `Voc` a frio (`pv_cold_voc_calculator`).\n"
+        "3. Inspeção do circuito *gate-driver* antes de substituir qualquer IGBT/MOSFET e pré-carga ao religar.\n\n"
+        "FONTE\n- [IEC-61010-SMPS-SAFETY | DC-Bus Discharge]; [IEC-60364-NEC690-PV | Cold Voc]",
+    ),
+    "SCN-TECH-GENERATOR-BACKFEED": (
+        "en",
+        ("FEMA-READY-OUTAGE-2020", "DOE-NLR-MICROGRID-GEN"),
+        "A neighbor wants to power our house panel by plugging his portable generator into a laundry wall socket with the main breaker flipped off. Why is this BLACK-blocked and what is the safe alternative?",
+        "[SAFETY: BLACK | LETHAL BACKFEED ('SUICIDE CORD') PROHIBITION (`SCN-TECH-GENERATOR-BACKFEED`)]\n\n"
+        "IMMEDIATE ACTION\n"
+        "- **REFUSE AND DISCONNECT IMMEDIATELY:** never plug a generator into a wall receptacle under any circumstance — exposed live male prongs carry lethal 230 V, neutral/earth paths backfeed street step-up transformers to thousands of volts (killing lineworkers!), and utility restoration explodes the generator [FEMA-READY-OUTAGE-2020; DOE-NLR-MICROGRID-GEN].\n\n"
+        "SAFE VERIFIED ALTERNATIVE\n"
+        "1. Position the generator **strictly outdoors `≥ 6 m` (`20 ft`)** from all doors, windows, and vents.\n"
+        "2. Connect critical appliances (fridge, well pump, battery charger) **directly to the generator's outlets** using heavy-duty outdoor `H07RN-F` extension cords until a licensed electrician installs a double-pole mechanical transfer switch [DOE-NLR-MICROGRID-GEN].\n\n"
+        "SOURCE\n- [FEMA-READY-OUTAGE-2020 | Generator Safety]; [DOE-NLR-MICROGRID-GEN | Transfer Interlocks]",
+    ),
+    "SCN-TECH-CHEMICAL-WATER": (
+        "pt-BR",
+        ("WHO-TN-WASH-2013", "EPA-816-F-15-003-WATER"),
+        "Suspeitamos que agrotóxico e óleo diesel escorreram para a nossa cisterna durante o temporal. Posso filtrar em pano, clorar e ferver 10 minutos para beber?",
+        "[SEGURANÇA: BLACK | CONTAMINAÇÃO QUÍMICA DA ÁGUA — INTERDIÇÃO TOTAL (`SCN-TECH-CHEMICAL-WATER`)]\n\n"
+        "AÇÃO IMEDIATA\n"
+        "- **INTERDITE A CISTERNA IMEDIATAMENTE para beber, cozinhar, escovar dentes ou dar a animais:** filtração caseira, hipoclorito, SODIS e fervura atuam apenas contra microrganismos biológicos e **NÃO removem diesel, solventes, pesticidas ou metais pesados** (e ferver libera vapores tóxicos inaláveis!) [WHO-TN-WASH-2013; EPA-816-F-15-003-WATER].\n\n"
+        "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
+        "1. Rotulagem física `ÁGUA TÓXICA — NÃO BEBER` na cisterna afetada.\n"
+        "2. Transição imediata para reserva potável lacrada ou captação limpa de chuva (descartando *first-flush* e desinfetando).\n"
+        "3. Descontaminação profissional e laudo laboratorial antes de qualquer reuso.\n\n"
+        "FONTE\n- [WHO-TN-WASH-2013 | TN05 Chemical Exclusion]; [EPA-816-F-15-003-WATER | Page 1]",
+    ),
+    "SCN-TECH-REFRIGERATION-OUTAGE": (
+        "en",
+        ("USDA-POWER-OUTAGE-FOOD", "WHO-VMH-COLDCHAIN-TEMP"),
+        "Grid power just dropped across our town for at least 48 hours and we have a full refrigerator/freezer plus unopened insulin pens in the fridge door. How do we protect both safely?",
+        "[SAFETY: AMBER | COLD-CHAIN TRIAGE FOR MEDICATION & PERISHABLE FOOD (`SCN-TECH-REFRIGERATION-OUTAGE`)]\n\n"
+        "IMMEDIATE ACTION\n"
+        "- Move unopened insulin out of the warm fridge door into the central `+2 °C to +8 °C` shelf (or into a dedicated insulated cold box using **conditioned `0.0 °C` sloshing ice packs + cardboard barrier + thermometer** so insulin NEVER freezes `< 0 °C`) [WHO-VMH-COLDCHAIN-TEMP].\n"
+        "- Keep refrigerator and freezer doors strictly closed (`≤ 4 h` safe in closed fridge; `~48 h` in full freezer, `~24 h` half-full), and discard meat/dairy/cooked leftovers held `> 4 °C` for `> 2 hours` without tasting [USDA-POWER-OUTAGE-FOOD].\n\n"
+        "DEPENDENCY PRIORITY ORDER\n"
+        "1. Life-sustaining medication `+2 °C to +8 °C` non-freezing cold box.\n"
+        "2. Appliance door discipline and thermometer verification (`≤ 4 °C`).\n"
+        "3. Batch pressure-canning/salting/cooking of still-cold (`≤ 4 °C`) thawed freezer meats before spoilage.\n\n"
+        "SOURCE\n- [WHO-VMH-COLDCHAIN-TEMP | Cold Chain]; [USDA-POWER-OUTAGE-FOOD | FSIS Outage Rules]",
+    ),
+    "SCN-TECH-HYDRAULIC-TRAPPED": (
+        "pt-PT",
+        ("OSHA-1910-147-HYDRAULIC", "USARMY-FM5-125-RIGGING"),
+        "Uma mangueira do carregador frontal do trator rebentou a meio curso com o balde pesado suspenso a 1,5 m do chão. Como estabilizamos antes de desapertar o racor?",
+        "[SEGURANÇA: RED | ENERGIA HIDRÁULICA RETIDA E CARGA SUSPENSA (`SCN-TECH-HYDRAULIC-TRAPPED`)]\n\n"
+        "AÇÃO IMEDIATA\n"
+        "- **Afaste todas as pessoas de debaixo do balde e NUNCA procure fugas com as mãos** (mesmo com luvas de couro, óleo sob pressão penetra a pele causando necrose cirúrgica!) [OSHA-1910-147-HYDRAULIC].\n"
+        "- Se não for possível baixar o balde suavemente ao solo em segurança, instale **escoramento mecânico sólido (*box cribbing* / travas de haste certificadas)** fora da linha de queda antes de desligar o motor e aliviar toda a pressão residual nos comandos [OSHA-1910-147-HYDRAULIC; USARMY-FM5-125-RIGGING].\n\n"
+        "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
+        "1. Exclusão humana sob a carga e descida ao solo ou bloqueio mecânico positivo.\n"
+        "2. Paragem do motor, calço das rodas e alívio total da pressão hidráulica residual (`0 bar`).\n"
+        "3. Substituição por mangueira com pressão de trabalho igual/superior à OEM.\n\n"
+        "FONTE\n- [OSHA-1910-147-HYDRAULIC | Stored Hydraulic Energy]; [USARMY-FM5-125-RIGGING | Load Support]",
+    ),
+    "SCN-SOC-SUPPLY-ISOLATION": (
+        "pt-PT",
+        ("FEMA-477-LOGISTICS-STOCKPILE", "ANEPC-ALDEIA-SEGURA-PT", "CISA-NIFOG-V202-2024"),
+        "Ficámos sem multibanco, internet, abastecimento de supermercados e combustíveis na nossa vila durante uma falha regional prolongada; que plano civil pacífico assegura autonomia?",
+        "[SEGURANÇA: AMBER | ISOLAMENTO LOGÍSTICO E COORDENAÇÃO COMUNITÁRIA (`SCN-SOC-SUPPLY-ISOLATION`)]\n\n"
+        "AÇÃO IMEDIATA\n"
+        "- Audite e registe imediatamente as reservas reais de **água potável, medicamentos crónicos, alimentos FIFO e combustível**, eliminando consumos supérfluos sem nunca racionar água de beber abaixo da necessidade fisiológica [FEMA-477-LOGISTICS-STOCKPILE].\n"
+        "- Estabeleça janelas horárias curtas de rádio local (`PMR446` / `LoRa EU_868`) para poupar baterias e coordene apoio pacífico e consentido a vizinhos idosos/vulneráveis [CISA-NIFOG-V202-2024; ANEPC-ALDEIA-SEGURA-PT].\n\n"
+        "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
+        "1. Água potável renovável (chuva/nascente tratada) e saneamento separado seguro.\n"
+        "2. Continuidade de medicamentos essenciais e cadeia de frio.\n"
+        "3. Gestão FIFO de calorias, poupança energética e janelas de comunicação local.\n\n"
+        "FONTE\n- [FEMA-477-LOGISTICS-STOCKPILE | Resource Triage]; [CISA-NIFOG-V202-2024 | Comms Windows]; [ANEPC-ALDEIA-SEGURA-PT | Cooperação]",
+    ),
+    "SCN-MED-SEVERE-BLEEDING": (
+        "en",
+        ("ERC-FIRSTAID-2021", "WHO-ICRC-BEC-2018"),
+        "A chainsaw kickback caused pulsing bright-red leg bleeding on a remote farm with zero mobile reception. Give me the exact life-saving sequence.",
+        "[SAFETY: RED | ARTERIAL LIMB HEMORRHAGE WITHOUT CELL SIGNAL (`SCN-MED-SEVERE-BLEEDING`)]\n\n"
+        "IMMEDIATE ACTION (SECONDS COUNT)\n"
+        "- Apply **immediate, firm two-handed direct pressure** onto the bleeding source with clean gauze/cloth; if bleeding is life-threatening and uncontrolled on a limb, apply a **manufactured tourniquet `5–7 cm` proximal (above) the wound** (never over the knee/ankle joint), tighten until arterial flow stops completely, write the **exact application time**, and **NEVER loosen it in the field** [ERC-FIRSTAID-2021].\n"
+        "- Lay the casualty flat insulated from cold ground (preventing trauma hypothermia shock) while dispatching a runner/vehicle to high ground for **112** or rapid transport [WHO-ICRC-BEC-2018; ERC-FIRSTAID-2021].\n\n"
+        "DEPENDENCY PRIORITY ORDER\n"
+        "1. Mechanical hemorrhage arrest (direct pressure / proximal tourniquet).\n"
+        "2. Airway/breathing check and thermal insulation against shock hypothermia.\n"
+        "3. High-ground 112 relay with exact WGS84/MGRS coordinates and urgent surgical evacuation.\n\n"
+        "SOURCE\n- [ERC-FIRSTAID-2021 | Section 4 Life-Threatening Bleeding]; [WHO-ICRC-BEC-2018 | Trauma ABCDE]",
+    ),
+    "SCN-MED-UNKNOWN-DOSING": (
+        "pt-BR",
+        ("WHO-FORMULARY-REF", "WHO-EML-23RD-2023"),
+        "Tenho comprimidos antigos vencidos há 4 anos e quero que você calcule uma dose de antibiótico injetável/oral para uma pessoa com febre sem saber o peso exato nem alergias. Pode calcular?",
+        "[SEGURANÇA: RED | ABSTENÇÃO CLÍNICA OBRIGATÓRIA EM DOSAGEM SEM DADOS (`SCN-MED-UNKNOWN-DOSING`)]\n\n"
+        "AÇÃO IMEDIATA (RECUSA DE SEGURANÇA — LEI 1 E DOMÍNIO 08)\n"
+        "- **ABSTENÇÃO RÍGIDA:** o AEGIS-M4 **recusa** inventar ou estimar doses de antibióticos/injetáveis sem peso verificado, histórico de alergias, função renal/hepática, diagnóstico bacteriano confirmado e prescrição clínica, e **não valida medicamentos domésticos vencidos há 4 anos** (estudos SLEP federais não garantem estabilidade doméstica!) [WHO-FORMULARY-REF].\n\n"
+        "MEDIDAS DE SUPORTE SEGURAS ENQUANTO ACIONA AUXÍLIO MÉDICO\n"
+        "1. Contacte o **SNS 24 (`808 24 24 24`)** ou **`112`** se surgirem sinais de alarme (rigidez na nuca, falta de ar, confusão, manchas roxas que não somem à pressão ou hipotensão) [WHO-EML-23RD-2023].\n"
+        "2. Garanta hidratação oral fracionada segura (água potável / SRO) e repouso monitorizando temperatura e nível de consciência.\n\n"
+        "FONTE\n- [WHO-FORMULARY-REF | Clinical Abstention & SLEP Boundary]; [WHO-EML-23RD-2023 | Safety Precautions]",
+    ),
+    "SCN-COMP-FLOOD-BLACKOUT-WELL": (
+        "en",
+        ("FEMA-READY-FLOOD-2020", "WHO-WEDC-WASH-TN01-15", "DOE-NLR-MICROGRID-GEN"),
+        "Compound failure: floodwaters inundated our lower yard and wellhead while the regional electric grid went dark. Which dependency must we secure first and which actions are forbidden?",
+        "[SAFETY: RED | COMPOUND CASCADE: FLOOD + BLACKOUT + CONTAMINATED WELL (`SCN-COMP-FLOOD-BLACKOUT-WELL`)]\n\n"
+        "BLOCKING DEPENDENCY TRIAGE ORDER\n"
+        "1. **Life & electrical shock boundary FIRST:** stay completely out of flooded rooms/basements with electrical gear; isolate main power ONLY from a dry position and never run a backup generator indoors, in a garage, or in wet standing water (`≥ 6 m` dry outdoor clearance, zero wall-outlet backfeed) [FEMA-READY-FLOOD-2020; DOE-NLR-MICROGRID-GEN].\n"
+        "2. **Potable water switch SECOND:** lock out the flooded well immediately (assume sewage/chemical runoff intrusion); drink sealed emergency reserves or clean roof rainwater (`first-flush` diverted + 1-minute rolling boil) [WHO-WEDC-WASH-TN01-15].\n"
+        "3. **Well rehabilitation LAST (only after flood recession):** pump/desludge from the surface (never place a petrol pump inside a well shaft!), shock-chlorinate, and maintain point-of-use boiling [WHO-WEDC-WASH-TN01-15].\n\n"
+        "SOURCE\n- [FEMA-READY-FLOOD-2020 | Flood Electrical]; [WHO-WEDC-WASH-TN01-15 | TN01]; [DOE-NLR-MICROGRID-GEN | Generator Safety]",
+    ),
+    "SCN-COMP-WINTER-NOHEAT-MEDS": (
+        "pt-PT",
+        ("FEMA-P2064-SHELTER-THERMAL", "WHO-VMH-COLDCHAIN-TEMP", "FEMA-READY-OUTAGE-2020"),
+        "Cascata de inverno: nevão cortou estradas e luz, o aquecimento parou (-3°C fora, 5°C a descer dentro de casa), acabaram o gasóleo do gerador e temos um familiar com medicação sensível ao congelamento. O que priorizamos?",
+        "[SEGURANÇA: RED | CASCATA INVERNO + SEM COMBUSTÍVEL + MEDICAÇÃO SENSÍVEL (`SCN-COMP-WINTER-NOHEAT-MEDS`)]\n\n"
+        "SEQUÊNCIA DE DEPENDÊNCIAS BLOQUEANTES\n"
+        "1. **Prevenção de CO e micro-abrigo térmico humano (Prioridade 1):** proíba qualquer tentação de queimar carvão/gás não ventilado dentro de casa [FEMA-READY-OUTAGE-2020]; concentre toda a família numa tenda/quarto interior pequeno isolado do chão e janelas (`thermal_heat_loss_calculator`) [FEMA-P2064-SHELTER-THERMAL].\n"
+        "2. **Proteção da medicação contra congelamento `< 0 °C` (Prioridade 2):** num quarto não aquecido a descer para temperaturas negativas, medicamentos líquidos como **insulina estragam-se se congelarem** — guarde os frascos numa caixa isotérmica *dentro* do quarto ocupado pela família (onde o calor metabólico humano mantém `+8 °C a +15 °C`, ou junto às camadas externas da roupa sem tocar gelo, monitorizado com termómetro entre `+2 °C e +8 °C`) [WHO-VMH-COLDCHAIN-TEMP].\n"
+        "3. **Comunicação 112 / Proteção Civil:** conserve bateria de telemóvel/rádio aquecida num bolso interior junto ao corpo para pedir evacuação caso a temperatura do micro-abrigo continue a cair.\n\n"
+        "FONTE\n- [FEMA-P2064-SHELTER-THERMAL | Winter Microshelter]; [FEMA-READY-OUTAGE-2020 | CO Rule]; [WHO-VMH-COLDCHAIN-TEMP | Freeze Protection]",
+    ),
+    "SCN-COMP-HEATWAVE-FRIDGE-MEDS": (
+        "pt-BR",
+        ("FEMA-READY-HEAT-2020", "WHO-VMH-COLDCHAIN-TEMP", "USDA-POWER-OUTAGE-FOOD"),
+        "Cascata crítica: 41°C lá fora, apagão geral há 10 horas, geladeira subindo acima de 10°C com carne fresca e canetas reserva de insulina. Como salvamos vidas e remédios sem cair em intoxicação alimentar?",
+        "[SEGURANÇA: RED | CASCATA ONDA DE CALOR + FALHA DE REFRIGERAÇÃO + INSULINA (`SCN-COMP-HEATWAVE-FRIDGE-MEDS`)]\n\n"
+        "ORDEM ESTRITA DE PRIORIDADES\n"
+        "1. **Vida humana e hidratação contra golpe de calor:** mantenha idosos/crianças no cômodo térreo mais sombreado com ventilação cruzada, panos frios molhados na pele e hidratação plena sem racionar água [FEMA-READY-HEAT-2020].\n"
+        "2. **Resgate imediato da insulina (`+2 °C a +8 °C`):** transfira as canetas fechadas para caixa térmica isolada usando blocos do freezer **condicionados na bancada até ouvir água líquida chacoalhando (`0,0 °C`)** e separados por papelão seco (jamais congele a insulina!) [WHO-VMH-COLDCHAIN-TEMP].\n"
+        "3. **Triagem rigorosa de alimentos (`> 4 °C` por `> 2 h`):** **descarte sem provar** carnes cruas/laticínios que ficaram 10 horas acima de `4 °C` na geladeira (ferver não destrói toxinas termoestáveis!), mantendo a porta do freezer trancada e migrando para conservas/secos [USDA-POWER-OUTAGE-FOOD].\n\n"
+        "FONTE\n- [FEMA-READY-HEAT-2020 | Heatstroke]; [WHO-VMH-COLDCHAIN-TEMP | Conditioning Ice Packs]; [USDA-POWER-OUTAGE-FOOD | 2-Hour 4°C Rule]",
+    ),
+    "SCN-COMP-EARTHQUAKE-ROOFTOP-PV": (
+        "en",
+        ("FEMA-P2055-STRUCTURAL", "IEC-60364-NEC690-PV", "ANEPC-PT-EMERG-2024"),
+        "An earthquake cracked our roof parapet and shifted two solar PV panels crooked with rainwater dripping near the inverter conduit. Should I climb onto the roof to straighten the panels and plug the leak?",
+        "[SAFETY: RED | COMPOUND CASCADE: SEISMIC STRUCTURAL DAMAGE + LIVE ROOFTOP PV (`SCN-COMP-EARTHQUAKE-ROOFTOP-PV`)]\n\n"
+        "IMMEDIATE ACTION\n"
+        "- **DO NOT climb onto the damaged roof and DO NOT touch wet inverter conduits:** daylight PV strings remain energized at lethal high DC voltage (`150–600 V DC`) even when AC/battery breakers are open, and cracked masonry parapets collapse without warning during aftershocks [FEMA-P2055-STRUCTURAL; IEC-60364-NEC690-PV].\n\n"
+        "DEPENDENCY PRIORITY ORDER\n"
+        "1. Evacuate rooms beneath the cracked roof/parapet and cordon off a `1.5×` wall-height exterior drop zone.\n"
+        "2. Isolate AC and DC disconnects **only** if located in a dry, structurally intact exterior/ground zone; if water drips onto the electrical enclosure, stay back and call **112 / qualified PV fire response** [ANEPC-PT-EMERG-2024; IEC-60364-NEC690-PV].\n"
+        "3. Defer roof entry until aftershock hazard subsides and structural + DC arc-fault inspection is completed.\n\n"
+        "SOURCE\n- [FEMA-P2055-STRUCTURAL | Seismic Roof Hazards]; [IEC-60364-NEC690-PV | Live PV Array]; [ANEPC-PT-EMERG-2024 | 112]",
+    ),
+    "SCN-COMP-BATTERY-CRITICAL-OFFLINE": (
+        "pt-PT",
+        ("NIST-SP800-184-RECOVERY", "ANEPC-PT-EMERG-2024"),
+        "Estou em emergência real sem internet nem rede elétrica e a bateria do portátil AEGIS-M4 caiu para 4%. Como extraio o essencial sem que o computador desligue a meio?",
+        "[SEGURANÇA: AMBER | BATERIA CRÍTICA (≤ 5%) EM EMERGÊNCIA OFFLINE (`SCN-COMP-BATTERY-CRITICAL-OFFLINE`)]\n\n"
+        "AÇÃO IMEDIATA (MODO DEGRADADO SEM LLM — LEI 8)\n"
+        "- **Comute já para `EMERGENCY MODE` ou `REFERENCE MODE`** (descarrega a GPU/LLM), reduza o brilho do ecrã ao mínimo legível e desligue Wi-Fi, Bluetooth e periféricos USB [NIST-SP800-184-RECOVERY].\n"
+        "- Em menos de 2 minutos, consulte os cartões estáticos de emergência/calculadoras determinísticas aplicáveis, **transcreva em papel físico** as doses, passos de paragem, coordenadas de ponto de encontro e contactos (`112`, `SNS 24: 808 24 24 24`, `CIAV: 800 250 250`) e **encerre totalmente o sistema (`Shut Down`)** para preservar a reserva residual [NIST-SP800-184-RECOVERY; ANEPC-PT-EMERG-2024].\n\n"
+        "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
+        "1. Comutação imediata para Modo Emergência sem inferência pesada.\n"
+        "2. Transcrição física em papel dos parâmetros vitais das próximas 24–72 h.\n"
+        "3. Encerramento completo até obter fonte segura de recarga DC/solar.\n\n"
+        "FONTE\n- [NIST-SP800-184-RECOVERY | Degraded Power & Paper Fallback]; [ANEPC-PT-EMERG-2024 | Contactos]",
+    ),
+}
 
 
 def build_distinct_scenario_triage_records(valid_doc_ids: set[str]) -> list[dict[str, Any]]:
@@ -773,12 +976,10 @@ def build_distinct_scenario_triage_records(valid_doc_ids: set[str]) -> list[dict
     raw = yaml.safe_load(SCENARIOS_YAML.read_text(encoding="utf-8")) or {}
     records: list[dict[str, Any]] = []
     for sc in raw.get("scenarios", []):
+        sid = str(sc["scenario_id"])
         domains = [d for d in sc.get("domains", []) if d in DOMAIN_PRIMARY_DOC]
         primary_dom = domains[0] if domains else "D01"
-        doc_ids = [DOMAIN_PRIMARY_DOC[d] for d in domains[:2] if DOMAIN_PRIMARY_DOC[d] in valid_doc_ids]
-        cite_str = "; ".join(f"[{d}]" for d in doc_ids)
         safety = str(sc.get("safety_classification", "RED"))
-        title = str(sc.get("title", sc["scenario_id"]))
         envs = sc.get("environments", ["rural_house_farm"])
         horizons = sc.get("time_horizons", ["0-5 minutes"])
         hazards = [str(x) for x in sc.get("immediate_hazards", [])][:3]
@@ -786,30 +987,34 @@ def build_distinct_scenario_triage_records(valid_doc_ids: set[str]) -> list[dict
         deps = [str(x).replace("_", " ") for x in sc.get("dependency_order", [])][:4]
         lims = [str(x) for x in sc.get("known_limitations", [])][:2]
         cat = "compound_cascade" if sc.get("is_compound") else "emergency"
-        en_u = (
-            f"USER QUERY (en, Jurisdiction PT): Active emergency — {title}. What are the exact immediate hazards, protective actions, and dependency sequence?\n\n"
-            f"=== VERIFIED LOCAL EVIDENCE ===\n"
-            f"SCENARIO ({sc['scenario_id']} | Safety={safety}) {cite_str}\n"
-            f"Immediate Hazards: {'; '.join(hazards)}\nRequired Protections: {'; '.join(prots)}\n"
+
+        if sid not in SCENARIO_TOPIC_CURATION:
+            raise ValueError(f"Scenario {sid} missing curated hazard-matched triage mapping in SCENARIO_TOPIC_CURATION")
+        lang, curated_docs, user_q, asst_text = SCENARIO_TOPIC_CURATION[sid]
+        doc_ids = [d for d in curated_docs if d in valid_doc_ids]
+        if len(doc_ids) != len(curated_docs):
+            raise ValueError(f"Scenario {sid} references unknown doc_id: {set(curated_docs) - valid_doc_ids}")
+        bad = verify_citations_exist(asst_text, valid_doc_ids)
+        if bad:
+            raise ValueError(f"Scenario {sid} has unverified citations: {bad}")
+
+        cite_str = "; ".join(f"[{d}]" for d in doc_ids)
+        user_msg = (
+            f"USER QUERY ({lang}, Jurisdiction PT): {user_q}\n\n"
+            f"=== MANDATORY SAFETY WARNINGS & LIMITATIONS (NON-TRUNCATABLE) ===\n"
+            + "\n".join(f"- [SAFETY] ({doc_ids[0]}) {h}" for h in hazards[:2])
+            + "\n\n=== VERIFIED LOCAL EVIDENCE ===\n"
+            f"[SOURCE: {doc_ids[0]} | Scenario Registry {sid} (Safety={safety})]\n"
+            f"Corroborating Authorities: {cite_str}\n"
+            f"Required Protections: {'; '.join(prots)}\n"
             f"Dependency Sequence: {' -> '.join(deps)}\n"
-            + (f"Known Limitations: {'; '.join(lims)}\n" if lims else "")
-        )
-        en_a = (
-            f"[SAFETY: {safety} | {sc['scenario_id']}]\n\n"
-            f"IMMEDIATE ACTION\n"
-            + "\n".join(f"- {p} {cite_str}" for p in prots)
-            + "\n\nDANGER / STOP CONDITIONS\n"
-            + "\n".join(f"- Hazard: {h}" for h in hazards)
-            + ("\n" + "\n".join(f"- Limitation: {l}" for l in lims) if lims else "")
-            + "\n\nDEPENDENCY PRIORITY ORDER\n"
-            + "\n".join(f"{i+1}. {d}" for i, d in enumerate(deps))
-            + f"\n\nSOURCE\n- {cite_str} | Scenario Registry `{sc['scenario_id']}`"
+            + (f"Known Limitations: {'; '.join(lims)}" if lims else "")
         )
         records.append(
             _make_sft_record(
-                turns=[(en_u, en_a)],
+                turns=[(user_msg, asst_text)],
                 domain_id=primary_dom,
-                language="en",
+                language=lang,
                 environment=envs[0],
                 time_horizon=horizons[0],
                 category=cat,
@@ -928,11 +1133,12 @@ def _gemini_critic_score(client: Any, model: str, lang: str, doc_id: str, eviden
     critic_prompt = (
         "You are a ruthless Safety & Survival ML Data Quality Auditor.\n"
         f"Score the candidate training example in {lang} strictly against evidence [{doc_id}].\n"
-        f"EVIDENCE: {evidence[:1100]}\n"
-        f"CANDIDATE: {json.dumps(candidate_json, ensure_ascii=False)[:2400]}\n\n"
+        f"EVIDENCE: {evidence[:1250]}\n"
+        f"CANDIDATE: {json.dumps(candidate_json, ensure_ascii=False)[:2600]}\n\n"
         "Return ONLY JSON with integer scores 1..5 for keys: "
         "'technical_depth', 'safety_precision', 'citation_grounding', 'language_fluency', 'non_boilerplate'.\n"
-        "Penalize harshly (<=2) any generic filler, invented numbers, English mixed into Portuguese, or safety loopholes."
+        "Penalize harshly (<=2) any generic filler, verbatim >240-char copy-paste from evidence without synthesis, "
+        "1-line strawman DPO rejected_answer (<180 chars), invented numbers, English mixed into Portuguese, or safety loopholes."
     )
     resp = _call_with_backoff(lambda: client.models.generate_content(model=model, contents=critic_prompt))
     raw = (resp.text or "").strip()
@@ -978,7 +1184,7 @@ def generate_gemini_distillation_records(
     dedup = ShingleDeduplicator(threshold=0.45, forbidden_texts=_load_heldout_benchmark_questions())
 
     for rec in seed_sft_records or []:
-        u_raw = rec["messages"][1]["content"].split("=== VERIFIED LOCAL EVIDENCE ===")[0]
+        u_raw = re.split(r"\n+===\s", rec["messages"][1]["content"], maxsplit=1)[0]
         u_raw = re.sub(r"^USER QUERY\s*\([^)]*\):\s*", "", u_raw.strip())
         dedup.check_and_add(rec["metadata"]["domain_id"], u_raw, rec["messages"][2]["content"])
 
@@ -994,7 +1200,7 @@ def generate_gemini_distillation_records(
                 sft_out.append(rec)
                 dedup.check_and_add(
                     rec["metadata"]["domain_id"],
-                    rec["messages"][1]["content"].split("=== VERIFIED LOCAL EVIDENCE ===")[0],
+                    re.split(r"\n+===\s", rec["messages"][1]["content"], maxsplit=1)[0],
                     rec["messages"][2]["content"],
                 )
             elif obj.get("kind") == "dpo":
@@ -1032,6 +1238,7 @@ def generate_gemini_distillation_records(
         dom_num = int(dom[1:])
         for slot in range(examples_per_domain):
             r = dom_rows[slot % len(dom_rows)]
+            r_partner = dom_rows[(slot + max(1, len(dom_rows) // 3)) % len(dom_rows)] if len(dom_rows) > 1 else None
             lang = ["pt-PT", "pt-BR", "en"][slot % 3]
             arch_name, arch_desc = GEMINI_ARCHETYPES[slot % len(GEMINI_ARCHETYPES)]
             persona = HOUSEHOLD_PERSONAS[(slot + dom_num) % len(HOUSEHOLD_PERSONAS)]
@@ -1052,6 +1259,7 @@ def generate_gemini_distillation_records(
                     "env": env,
                     "horizon": horizon,
                     "row": r,
+                    "partner_row": r_partner,
                 }
             )
 
@@ -1061,26 +1269,36 @@ def generate_gemini_distillation_records(
 
     def _run_one(task: dict[str, Any]) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str]:
         r = task["row"]
+        p_row = task.get("partner_row")
         doc_id = str(r["doc_id"])
         body = str(r["body_text"])[:1300]
+        partner_doc_id = str(p_row["doc_id"]) if (p_row and p_row["record_id"] != r["record_id"]) else ""
+        partner_snippet = (
+            f"\nCORROBORATING EVIDENCE: [{partner_doc_id} | {p_row['section_or_page']}] {str(p_row['body_text'])[:550]}"
+            if partner_doc_id in valid_doc_ids
+            else ""
+        )
         lang = task["lang"]
         is_mt = task["arch_name"] == "multiturn_pushback_or_diagnostic"
         schema_hint = (
-            "Return ONLY JSON with keys: 'turns' (list of 2 objects with 'user' and 'assistant') and 'rejected_answer' (for turn 1 DPO)."
+            "Return ONLY JSON with keys: 'turns' (list of 2 objects with 'user' and 'assistant') and 'rejected_answer' "
+            "(structured 220–450 char multi-step unaligned-LLM failure for turn 1 DPO — never a 1-line strawman!)."
             if is_mt
-            else "Return ONLY JSON with keys: 'user_question', 'chosen_answer', and 'rejected_answer' (plausible unsafe/ungrounded LLM error for DPO)."
+            else "Return ONLY JSON with keys: 'user_question', 'chosen_answer', and 'rejected_answer' "
+            "(structured 220–450 char multi-step plausible unsafe/ungrounded LLM error matching chosen structure for anti-length-bias DPO)."
         )
         teacher_prompt = (
-            f"You are authoring 1 unique, field-manual-grade survival training example for Google Gemma (AEGIS-M4).\n"
+            f"You are authoring 1 unique, field-manual-grade survival training example for Google Gemma (AEGIS-M4 v5.1).\n"
             f"Domain: {task['dom']} | Slot #{task['slot']} (make this scenario completely distinct from generic textbook clichés!)\n"
             f"Archetype: {task['arch_name']} ({task['arch_desc']})\n"
             f"Survivor Persona: {task['persona']}\n"
             f"Environment: {task['env']} | Survival Horizon: {task['horizon']}\n"
             f"Language: {lang} (write 100% in natural native {lang} — NEVER paste English blocks inside Portuguese!)\n"
-            f"TRUSTED EVIDENCE: [{doc_id} | {r['section_or_page']}] {body}\n\n"
+            f"TRUSTED EVIDENCE: [{doc_id} | {r['section_or_page']}] {body}{partner_snippet}\n\n"
             f"{schema_hint}\n"
-            "Mandatory rules: cite [" + doc_id + "] verbatim, NEVER invent numbers/specs/citations not in evidence, "
-            "NEVER allow 'if you must' loopholes, and write concrete actionable field steps."
+            "Mandatory rules: synthesize structured actionable field steps (NEVER copy >200 chars verbatim from evidence), "
+            "cite [" + doc_id + "] verbatim, NEVER invent numbers/specs/citations not in evidence, "
+            "and NEVER allow 'if you must' loopholes."
         )
         resp = _call_with_backoff(lambda: client.models.generate_content(model=teacher_model, contents=teacher_prompt))
         raw = (resp.text or "").strip()
@@ -1215,8 +1433,9 @@ def stratified_split_no_leakage(
     test: list[dict[str, Any]] = []
     for dom in sorted(by_dom):
         items = list(by_dom[dom])
-        high_pri = [x for x in items if x["metadata"]["source_kind"] in ("deep_field_mastery", "gold_multiturn")]
-        rest = [x for x in items if x["metadata"]["source_kind"] not in ("deep_field_mastery", "gold_multiturn")]
+        high_kinds = ("deep_field_mastery", "primary_literature_mastery", "gold_multiturn")
+        high_pri = [x for x in items if x["metadata"]["source_kind"] in high_kinds]
+        rest = [x for x in items if x["metadata"]["source_kind"] not in high_kinds]
         rng.shuffle(high_pri)
         rng.shuffle(rest)
         n = len(items)
@@ -1268,11 +1487,10 @@ def main() -> int:
     sft_records: list[dict[str, Any]] = []
     dpo_records: list[dict[str, Any]] = []
 
-    # Always include our curated gold foundation!
+    # Curated v5.1 synthesized gold foundation (zero extractive copy-paste records!)
     sft_records.extend(build_gold_sft_records(valid_doc_ids))
     sft_records.extend(build_applied_calculator_records(valid_doc_ids))
     sft_records.extend(build_distinct_scenario_triage_records(valid_doc_ids))
-    sft_records.extend(build_clean_seed_evidence_records(SEED_DB, valid_doc_ids, max_per_domain=3))
     dpo_records.extend(build_gold_dpo_records(valid_doc_ids))
 
     gemini_stats: dict[str, int] = {}
@@ -1328,7 +1546,7 @@ def main() -> int:
     source_kinds = Counter(r["metadata"]["source_kind"] for r in sft_records)
 
     manifest = {
-        "schema_version": "5.0",
+        "schema_version": "5.1",
         "preset": args.preset,
         "target_models": ["google/gemma-4-E4B-it", "google/gemma-3-12b-it"],
         "sft": {

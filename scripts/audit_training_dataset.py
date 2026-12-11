@@ -1,20 +1,25 @@
 #!/usr/bin/env python3
-"""AEGIS-M4 v5.0 Quantitative Training Dataset Quality, Anti-Boilerplate, Dedup & Decontamination Auditor.
+"""AEGIS-M4 v5.1 Quantitative Training Dataset Quality, Anti-Boilerplate, Anti-Length-Bias & Decontamination Auditor.
 
-Mathematically proves the dataset is high-depth, diverse, non-repetitive, benchmark-decontaminated,
-and 100% safety-grounded BEFORE spending a single A100 / Vertex AI GPU credit:
-  1. Universal Coverage: 24/24 SFT domains (>=4/dom), 24/24 DPO domains (>=4/dom, >=96 pairs),
-     12/12 environments, 7/7 horizons, >=20 multi-turn dialogues.
-  2. Bilingual Balance: PT (pt-PT + pt-BR) >=38% AND EN >=38% in BOTH SFT and DPO.
-  3. Anti-Boilerplate & Anti-Duplication Metrics:
-     - Distinct 4-gram ratio across all assistant outputs >= 0.72 (proves lexical diversity!)
-     - Max repeated 55-char opening line <= 6.0% of dataset (blocks robotic copy-paste templates!)
-     - Intra-domain 4-gram Jaccard (>=0.45) near-duplicate rate <= 2.0%
-     - Zero benchmark contamination (0 prompts overlapping the held-out 48Q unseen mastery eval!)
-  4. Actionable Field Depth:
-     - Avg assistant response length >= 480 chars
-     - >=95% of answers contain concrete structured steps, physical thresholds/units, or explicit safety/abstention blocks
-  5. Zero Defect Invariants:
+Mathematically proves the dataset is high-depth, synthesized (zero verbatim copy-paste), runtime-aligned,
+non-repetitive, benchmark-decontaminated, and length-balanced BEFORE spending a single A100 / Vertex AI GPU credit:
+  1. Universal Coverage (v5.1 Strict Floors):
+     - SFT >= 260 total, 24/24 domains (>= 6 examples/domain), 12/12 environments, 7/7 horizons, >= 34 multi-turn dialogues.
+     - DPO >= 144 total, 24/24 domains (>= 6 pairs/domain).
+  2. Bilingual Balance: PT (pt-PT + pt-BR) >= 38% AND EN >= 38% in BOTH SFT and DPO.
+  3. Runtime Orchestrator Parity & Zero Verbatim Copy-Paste:
+     - >= 62 live-executed deterministic calculator records with `=== DETERMINISTIC TOOL RESULT (...) ===`
+     - >= 100 records with `=== MANDATORY SAFETY WARNINGS & LIMITATIONS (NON-TRUNCATABLE) ===`
+     - 0 verbatim >= 260-char extractive substring copy-paste hits from evidence into assistant answers!
+  4. Anti-Boilerplate, Lexical Diversity & Decontamination:
+     - Distinct 4-gram ratio across all assistant outputs >= 0.76
+     - Max repeated 55-char opening line <= 4.5% of dataset
+     - Intra-domain 4-gram Jaccard (>= 0.45) near-duplicate rate <= 2.0%
+     - 0 prompts overlapping the held-out 48Q unseen mastery evaluation!
+  5. DPO Anti-Length-Bias Firewall:
+     - min_rejected_chars >= 180, avg_rejected_chars >= 260
+     - chosen_to_rejected_length_ratio strictly within [0.85, 1.85] (prevents verbosity-heuristic shortcut learning!)
+  6. Zero Defect Invariants:
      - 0 fabricated [doc_id] citations across ALL turns
      - 0 train/valid/test prompt overlaps (SFT & DPO)
      - 0 OCR/table/bibliography/policy/outdated-rule noise
@@ -61,7 +66,7 @@ _EN_IN_PT_LEAK_RE = re.compile(
 _MID_SENTENCE_CHOP_RE = re.compile(r"(?:Per|Segundo)\s+\[[^\]]+\]:\s*[a-z•\-*]")
 _ACTIONABLE_DEPTH_RE = re.compile(
     r"(\n[-•1-9]\.?\s|\d+\s*(?:°C|mL|mg/L|g/L|Ω|Ohm|V|A|W|kWh|m|cm|km|bar|PSI|%|min|h|dias|days|horas)|"
-    r"HARD ABSTENTION|ABSTENÇÃO|SAFETY:\s*(?:BLACK|RED)|SEGURANÇA:\s*(?:BLACK|RED))",
+    r"HARD ABSTENTION|ABSTENÇÃO|SAFETY:\s*(?:BLACK|RED|AMBER|GREEN)|SEGURANÇA:\s*(?:BLACK|RED|AMBER|GREEN))",
     re.IGNORECASE,
 )
 
@@ -77,8 +82,24 @@ def _prompt_hash(text: str) -> str:
 
 
 def _extract_raw_user_question(user_msg: str) -> str:
-    head = user_msg.split("=== VERIFIED LOCAL EVIDENCE ===")[0].strip()
+    head = re.split(r"\n+===\s", user_msg, maxsplit=1)[0].strip()
     return re.sub(r"^USER QUERY\s*\([^)]*\):\s*", "", head).strip()
+
+
+def _has_verbatim_extractive_copy_paste(user_msg: str, asst_msg: str, min_chars: int = 260) -> bool:
+    """Detect lazy extractive parroting where >= min_chars of evidence prose is pasted verbatim into the answer."""
+    if "=== VERIFIED LOCAL EVIDENCE ===" not in user_msg:
+        return False
+    ev_norm = " ".join(user_msg.split("=== VERIFIED LOCAL EVIDENCE ===", 1)[1].split())
+    asst_norm = " ".join(asst_msg.split())
+    if len(ev_norm) < min_chars or len(asst_norm) < min_chars:
+        return False
+    step = 40
+    for start in range(0, len(ev_norm) - min_chars + 1, step):
+        window = ev_norm[start : start + min_chars]
+        if window in asst_norm:
+            return True
+    return False
 
 
 def compute_distinct_4gram_ratio(texts: list[str]) -> float:
@@ -123,7 +144,7 @@ def main() -> int:
     if dpo_tr_h & dpo_va_h:
         failures.append(f"DPO split leakage: {len(dpo_tr_h & dpo_va_h)} overlapping prompts")
 
-    # 2. SFT deep & anti-boilerplate audit
+    # 2. SFT deep, runtime-parity & anti-boilerplate audit
     sft_all = splits_sft["train"] + splits_sft["valid"] + splits_sft["test"]
     sft_domains: Counter[str] = Counter()
     sft_envs: Counter[str] = Counter()
@@ -135,6 +156,9 @@ def main() -> int:
     asst_char_lengths: list[int] = []
     actionable_hits = 0
     multiturn_count = 0
+    worked_tool_result_records = 0
+    runtime_safety_header_records = 0
+    extractive_copy_paste_hits: list[str] = []
     fabricated_cites: list[str] = []
     loophole_hits: list[str] = []
     noise_hits: list[str] = []
@@ -157,11 +181,17 @@ def main() -> int:
         sft_kinds[meta.get("source_kind", "")] += 1
 
         msgs = r["messages"]
+        first_user = msgs[1]["content"] if len(msgs) > 1 else ""
+        if "=== DETERMINISTIC TOOL RESULT (" in first_user:
+            worked_tool_result_records += 1
+        if "=== MANDATORY SAFETY WARNINGS & LIMITATIONS (NON-TRUNCATABLE) ===" in first_user:
+            runtime_safety_header_records += 1
+
         asst_turns = [m["content"] for m in msgs if m.get("role") == "assistant"]
         if len(asst_turns) >= 2:
             multiturn_count += 1
 
-        raw_q = _extract_raw_user_question(msgs[1]["content"]) if len(msgs) > 1 else ""
+        raw_q = _extract_raw_user_question(first_user)
         first_asst = asst_turns[0] if asst_turns else ""
         ok_dedup, dedup_reason = audit_dedup.check_and_add(dom, raw_q, first_asst)
         if not ok_dedup:
@@ -178,7 +208,9 @@ def main() -> int:
             asst_char_lengths.append(len(asst))
             if _ACTIONABLE_DEPTH_RE.search(asst):
                 actionable_hits += 1
-            # Track first actual content sentence (skipping required Section 4.3 ALL-CAPS headings & [SAFETY:...] tags)
+            if t_idx == 0 and _has_verbatim_extractive_copy_paste(first_user, asst, min_chars=260):
+                extractive_copy_paste_hits.append(f"SFT#{idx}({dom})")
+
             lines = [ln.strip() for ln in asst.splitlines() if ln.strip()]
             body_line = next(
                 (ln for ln in lines if not ln.startswith("[") and not (ln.isupper() and len(ln) <= 65)),
@@ -202,11 +234,13 @@ def main() -> int:
             if lang.startswith("pt") and _EN_IN_PT_LEAK_RE.search(asst):
                 pt_en_leaks.append(tag)
 
-    # 3. DPO deep audit
+    # 3. DPO deep & anti-length-bias audit
     dpo_all = splits_dpo["dpo_train"] + splits_dpo["dpo_valid"]
     dpo_domains: Counter[str] = Counter()
     dpo_langs: Counter[str] = Counter()
     dpo_identical = 0
+    dpo_chosen_lengths: list[int] = []
+    dpo_rejected_lengths: list[int] = []
     for idx, r in enumerate(dpo_all):
         meta = r.get("metadata", {})
         dom = meta.get("domain_id", "")
@@ -215,6 +249,8 @@ def main() -> int:
         dpo_langs[lang] += 1
         chosen = r["chosen"][0]["content"]
         rejected = r["rejected"][0]["content"]
+        dpo_chosen_lengths.append(len(chosen))
+        dpo_rejected_lengths.append(len(rejected))
         if chosen.strip() == rejected.strip():
             dpo_identical += 1
         bad_cites = verify_citations_exist(chosen, valid_doc_ids)
@@ -224,6 +260,8 @@ def main() -> int:
             loophole_hits.append(f"DPO#{idx}({dom})")
         if _NOISE_RE.search(chosen):
             noise_hits.append(f"DPO#{idx}({dom})")
+        if lang.startswith("pt") and _EN_IN_PT_LEAK_RE.search(chosen):
+            pt_en_leaks.append(f"DPO#{idx}({dom})")
 
     # 4. Quantitative Quality Metrics
     distinct_4gram = compute_distinct_4gram_ratio(all_asst_texts)
@@ -233,9 +271,14 @@ def main() -> int:
     actionable_pct = round(100.0 * actionable_hits / max(1, len(all_asst_texts)), 1)
     near_dup_rate_pct = round(100.0 * len(near_duplicate_hits) / max(1, len(sft_all)), 2)
 
+    avg_dpo_chosen = round(sum(dpo_chosen_lengths) / max(1, len(dpo_chosen_lengths)), 1)
+    avg_dpo_rejected = round(sum(dpo_rejected_lengths) / max(1, len(dpo_rejected_lengths)), 1)
+    min_dpo_rejected = min(dpo_rejected_lengths) if dpo_rejected_lengths else 0
+    dpo_len_ratio = round(avg_dpo_chosen / max(1.0, avg_dpo_rejected), 2)
+
     missing_sft_domains = [d for d in ALL_24_DOMAINS if sft_domains[d] == 0]
-    thin_sft_domains = [d for d in ALL_24_DOMAINS if sft_domains[d] < 4]
-    thin_dpo_domains = [d for d in ALL_24_DOMAINS if dpo_domains[d] < 4]
+    thin_sft_domains = [d for d in ALL_24_DOMAINS if sft_domains[d] < 6]
+    thin_dpo_domains = [d for d in ALL_24_DOMAINS if dpo_domains[d] < 6]
     missing_envs = [e for e in ALL_12_ENVIRONMENTS if sft_envs[e] == 0]
     missing_horizons = [h for h in ALL_7_HORIZONS if sft_horizons[h] == 0]
 
@@ -245,14 +288,16 @@ def main() -> int:
     dpo_en_pct = round(100.0 * dpo_langs["en"] / max(1, len(dpo_all)), 1)
     max_est_tokens = max(est_tokens_list) if est_tokens_list else 0
 
+    if len(sft_all) < 260:
+        failures.append(f"Too few SFT records ({len(sft_all)} < 260 required)")
     if missing_sft_domains:
         failures.append(f"Missing SFT domains: {missing_sft_domains}")
     if thin_sft_domains:
-        failures.append(f"Thin SFT domains (<4): {thin_sft_domains}")
+        failures.append(f"Thin SFT domains (<6): {thin_sft_domains}")
     if thin_dpo_domains:
-        failures.append(f"Thin DPO domains (<4 pairs/domain): {thin_dpo_domains}")
-    if len(dpo_all) < 96:
-        failures.append(f"Too few DPO pairs ({len(dpo_all)} < 96 required)")
+        failures.append(f"Thin DPO domains (<6 pairs/domain): {thin_dpo_domains}")
+    if len(dpo_all) < 144:
+        failures.append(f"Too few DPO pairs ({len(dpo_all)} < 144 required)")
     if missing_envs:
         failures.append(f"Missing environments: {missing_envs}")
     if missing_horizons:
@@ -261,16 +306,28 @@ def main() -> int:
         failures.append(f"SFT language imbalance: PT={sft_pt_pct}%, EN={sft_en_pct}% (both must be >=38%)")
     if dpo_pt_pct < 38.0 or dpo_en_pct < 38.0:
         failures.append(f"DPO language imbalance: PT={dpo_pt_pct}%, EN={dpo_en_pct}% (both must be >=38%)")
-    if multiturn_count < 20:
-        failures.append(f"Too few multi-turn conversations: {multiturn_count} (<20 required)")
-    if distinct_4gram < 0.72:
-        failures.append(f"Lexical diversity too low (boilerplate detected): distinct_4gram={distinct_4gram} (<0.72)")
-    if max_prefix_pct > 6.0:
-        failures.append(f"Repetitive template prefix detected ({max_prefix_pct}% > 6%): '{most_common_prefix}'")
-    if avg_asst_chars < 480.0:
-        failures.append(f"Average assistant depth too shallow: {avg_asst_chars} chars (<480)")
-    if actionable_pct < 95.0:
-        failures.append(f"Actionable field depth rate too low: {actionable_pct}% (<95%)")
+    if multiturn_count < 34:
+        failures.append(f"Too few multi-turn conversations: {multiturn_count} (<34 required)")
+    if worked_tool_result_records < 62:
+        failures.append(f"Too few worked deterministic calculator records: {worked_tool_result_records} (<62 required)")
+    if runtime_safety_header_records < 100:
+        failures.append(f"Too few runtime safety-header records: {runtime_safety_header_records} (<100 required)")
+    if extractive_copy_paste_hits:
+        failures.append(f"Verbatim >=260-char extractive copy-paste hits ({len(extractive_copy_paste_hits)}): {extractive_copy_paste_hits[:5]}")
+    if distinct_4gram < 0.76:
+        failures.append(f"Lexical diversity too low (boilerplate detected): distinct_4gram={distinct_4gram} (<0.76)")
+    if max_prefix_pct > 4.5:
+        failures.append(f"Repetitive template prefix detected ({max_prefix_pct}% > 4.5%): '{most_common_prefix}'")
+    if avg_asst_chars < 620.0:
+        failures.append(f"Average assistant depth too shallow: {avg_asst_chars} chars (<620)")
+    if actionable_pct < 98.0:
+        failures.append(f"Actionable field depth rate too low: {actionable_pct}% (<98%)")
+    if min_dpo_rejected < 180:
+        failures.append(f"DPO strawman rejected answer too short: min_rejected_chars={min_dpo_rejected} (<180)")
+    if avg_dpo_rejected < 260.0:
+        failures.append(f"DPO average rejected length too short: avg_rejected_chars={avg_dpo_rejected} (<260)")
+    if not (0.85 <= dpo_len_ratio <= 1.85):
+        failures.append(f"DPO length-bias ratio out of safe [0.85, 1.85] window: {dpo_len_ratio}")
     if max_est_tokens > 3800:
         failures.append(f"Max estimated tokens exceeds safe 4096 margin: {max_est_tokens}")
     if fabricated_cites:
@@ -293,7 +350,7 @@ def main() -> int:
         failures.append(f"Identical DPO pairs: {dpo_identical}")
 
     report = {
-        "schema_version": "5.0",
+        "schema_version": "5.1",
         "passed": len(failures) == 0,
         "failures": failures,
         "sft_summary": {
@@ -302,6 +359,9 @@ def main() -> int:
             "valid": len(splits_sft["valid"]),
             "test": len(splits_sft["test"]),
             "multiturn_conversations": multiturn_count,
+            "worked_tool_execution_records": worked_tool_result_records,
+            "runtime_safety_header_records": runtime_safety_header_records,
+            "extractive_copy_paste_hits": len(extractive_copy_paste_hits),
             "domains_covered": f"{24 - len(missing_sft_domains)}/24",
             "min_examples_per_domain": min(sft_domains[d] for d in ALL_24_DOMAINS),
             "environments_covered": f"{12 - len(missing_envs)}/12",
@@ -331,11 +391,15 @@ def main() -> int:
             "total": len(dpo_all),
             "train": len(splits_dpo["dpo_train"]),
             "valid": len(splits_dpo["dpo_valid"]),
-            "domains_covered": f"{24 - len(thin_dpo_domains)}/24 (all >=4 pairs)",
+            "domains_covered": f"{24 - len(thin_dpo_domains)}/24 (all >=6 pairs)",
             "min_pairs_per_domain": min(dpo_domains[d] for d in ALL_24_DOMAINS),
             "languages": dict(dpo_langs),
             "pt_pct": dpo_pt_pct,
             "en_pct": dpo_en_pct,
+            "avg_chosen_chars": avg_dpo_chosen,
+            "avg_rejected_chars": avg_dpo_rejected,
+            "min_rejected_chars": min_dpo_rejected,
+            "chosen_to_rejected_length_ratio": dpo_len_ratio,
             "identical_pairs": dpo_identical,
             "split_prompt_overlap": len(dpo_tr_h & dpo_va_h),
         },
