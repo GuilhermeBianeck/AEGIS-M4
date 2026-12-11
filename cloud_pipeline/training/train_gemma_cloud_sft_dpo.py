@@ -30,9 +30,11 @@ from cloud_pipeline.training.hf_release_packager import (
     write_hf_release_bundle,
 )
 
-# Pure-Python helper (unit-tested locally without requiring CUDA!)
+# Pure-Python helpers (unit-tested locally without requiring CUDA!)
 GEMMA_MODEL_TURN_MARKER = "<start_of_turn>model\n"
 GEMMA_END_TURN_MARKER = "<end_of_turn>"
+GEMMA4_MODEL_TURN_MARKER = "<|turn>model\n"
+GEMMA4_END_TURN_MARKER = "<turn|>"
 
 
 def find_subsequence_positions(seq: list[int], sub: list[int]) -> list[int]:
@@ -81,30 +83,54 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
 
 
 def format_gemma_chat(tokenizer: Any, messages: list[dict[str, str]], add_generation_prompt: bool = False) -> str:
-    """Format single-turn or multi-turn ChatML messages using Gemma's native chat template safely."""
+    """Format single-turn or multi-turn ChatML messages using Gemma 3 / Gemma 4 native chat template safely."""
     try:
         return tokenizer.apply_chat_template(
             messages,
             tokenize=False,
             add_generation_prompt=add_generation_prompt,
+            enable_thinking=False,
         )
+    except TypeError:
+        try:
+            return tokenizer.apply_chat_template(
+                messages,
+                tokenize=False,
+                add_generation_prompt=add_generation_prompt,
+            )
+        except Exception:
+            pass
     except Exception:
-        # Clean fallback folding system into first user turn per Gemma spec
-        sys_prefix = ""
-        parts: list[str] = []
-        for m in messages:
-            role = m["role"]
-            content = m["content"]
-            if role == "system":
-                sys_prefix = content.strip() + "\n\n"
-            elif role == "user":
-                parts.append(f"<start_of_turn>user\n{sys_prefix}{content}<end_of_turn>")
-                sys_prefix = ""
-            elif role == "assistant":
-                parts.append(f"<start_of_turn>model\n{content}<end_of_turn>")
-        if add_generation_prompt:
-            parts.append("<start_of_turn>model\n")
-        return "\n".join(parts)
+        pass
+
+    # Clean fallback folding system into first user turn per Gemma spec
+    sys_prefix = ""
+    parts: list[str] = []
+    for m in messages:
+        role = m["role"]
+        content = m["content"]
+        if role == "system":
+            sys_prefix = content.strip() + "\n\n"
+        elif role == "user":
+            parts.append(f"<start_of_turn>user\n{sys_prefix}{content}<end_of_turn>")
+            sys_prefix = ""
+        elif role == "assistant":
+            parts.append(f"<start_of_turn>model\n{content}<end_of_turn>")
+    if add_generation_prompt:
+        parts.append("<start_of_turn>model\n")
+    return "\n".join(parts)
+
+
+def detect_gemma_turn_markers(tokenizer: Any) -> tuple[str, str]:
+    """Auto-detect Gemma 4 (`<|turn>model\\n` / `<turn|>`) vs Gemma 3 (`<start_of_turn>model\\n` / `<end_of_turn>`)."""
+    probe = format_gemma_chat(
+        tokenizer,
+        [{"role": "user", "content": "Q"}, {"role": "assistant", "content": "A"}],
+        add_generation_prompt=False,
+    )
+    if GEMMA4_MODEL_TURN_MARKER in probe and GEMMA4_END_TURN_MARKER in probe:
+        return GEMMA4_MODEL_TURN_MARKER, GEMMA4_END_TURN_MARKER
+    return GEMMA_MODEL_TURN_MARKER, GEMMA_END_TURN_MARKER
 
 
 SMOKE_TEST_PROBES: list[tuple[str, str, str]] = [
@@ -249,13 +275,22 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
     model = get_peft_model(model, lora_config)
     model.print_trainable_parameters()
 
-    # ---------- STAGE 1: SFT WITH TRUE ASSISTANT-ONLY LOSS MASKING + GEMMA 3 token_type_ids ----------
+    import inspect
+
+    base_unwrapped = getattr(model, "base_model", model)
+    if hasattr(base_unwrapped, "model"):
+        base_unwrapped = base_unwrapped.model
+    accepts_token_type_ids = "token_type_ids" in inspect.signature(base_unwrapped.forward).parameters
+
+    # ---------- STAGE 1: SFT WITH TRUE ASSISTANT-ONLY LOSS MASKING + GEMMA 3/4 COMPATIBILITY ----------
     train_rows = _load_jsonl(data_dir / "train.jsonl")
     valid_rows = _load_jsonl(data_dir / "valid.jsonl")
 
-    model_prefix_ids = tokenizer.encode(GEMMA_MODEL_TURN_MARKER, add_special_tokens=False)
-    end_turn_ids = tokenizer.encode(GEMMA_END_TURN_MARKER, add_special_tokens=False)
+    model_turn_str, end_turn_str = detect_gemma_turn_markers(tokenizer)
+    model_prefix_ids = tokenizer.encode(model_turn_str, add_special_tokens=False)
+    end_turn_ids = tokenizer.encode(end_turn_str, add_special_tokens=False)
     pad_id = int(tokenizer.pad_token_id)
+    print(f"[TEMPLATE] Detected turn markers: start={model_turn_str!r} ({model_prefix_ids}) | end={end_turn_str!r} ({end_turn_ids}) | token_type_ids={accepts_token_type_ids}")
 
     def _tokenize_with_assistant_mask(rows: list[dict[str, Any]]) -> Dataset:
         encoded = []
@@ -290,14 +325,17 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
             attn_b.append(f["attention_mask"] + [0] * pad_n)
             labels_b.append(f["labels"] + [-100] * pad_n)
         inp_t = torch.tensor(input_ids_b, dtype=torch.long)
-        return {
+        batch_out: dict[str, Any] = {
             "input_ids": inp_t,
             "attention_mask": torch.tensor(attn_b, dtype=torch.long),
             "labels": torch.tensor(labels_b, dtype=torch.long),
-            # Explicit all-zero token_type_ids (text-only) prevents Gemma 3 training crash!
-            "token_type_ids": torch.zeros_like(inp_t),
         }
+        if accepts_token_type_ids:
+            # Explicit all-zero token_type_ids (text-only) prevents Gemma 3 training crash!
+            batch_out["token_type_ids"] = torch.zeros_like(inp_t)
+        return batch_out
 
+    est_total_steps = max(1, (len(sft_train_ds) // max(1, args.batch_size * args.grad_accum)) * args.sft_epochs)
     sft_args = TrainingArguments(
         output_dir=str(sft_adapter_dir),
         num_train_epochs=args.sft_epochs,
@@ -306,7 +344,7 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
         gradient_accumulation_steps=args.grad_accum,
         learning_rate=args.sft_lr,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.06,
+        warmup_steps=max(5, int(0.06 * est_total_steps)),
         bf16=True,
         logging_steps=10,
         eval_strategy="epoch",
@@ -346,29 +384,31 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
                 items.append(
                     {
                         "prompt": prompt_str,
-                        "chosen": r["chosen"][0]["content"] + GEMMA_END_TURN_MARKER,
-                        "rejected": r["rejected"][0]["content"] + GEMMA_END_TURN_MARKER,
+                        "chosen": r["chosen"][0]["content"] + end_turn_str,
+                        "rejected": r["rejected"][0]["content"] + end_turn_str,
                     }
                 )
             return Dataset.from_list(items)
 
-        dpo_cfg = DPOConfig(
-            output_dir=str(dpo_adapter_dir),
-            num_train_epochs=args.dpo_epochs,
-            per_device_train_batch_size=max(1, args.batch_size // 2),
-            gradient_accumulation_steps=max(2, args.grad_accum),
-            learning_rate=args.dpo_lr,
-            beta=args.dpo_beta,
-            bf16=True,
-            logging_steps=5,
-            eval_strategy="epoch",
-            save_strategy="epoch",
-            max_length=args.max_seq_length,
-            max_prompt_length=min(2048, args.max_seq_length // 2),
-            gradient_checkpointing=True,
-            gradient_checkpointing_kwargs={"use_reentrant": False},
-            report_to="none",
-        )
+        dpo_kwargs: dict[str, Any] = {
+            "output_dir": str(dpo_adapter_dir),
+            "num_train_epochs": args.dpo_epochs,
+            "per_device_train_batch_size": max(1, args.batch_size // 2),
+            "gradient_accumulation_steps": max(2, args.grad_accum),
+            "learning_rate": args.dpo_lr,
+            "beta": args.dpo_beta,
+            "bf16": True,
+            "logging_steps": 5,
+            "eval_strategy": "epoch",
+            "save_strategy": "epoch",
+            "max_length": args.max_seq_length,
+            "gradient_checkpointing": True,
+            "gradient_checkpointing_kwargs": {"use_reentrant": False},
+            "report_to": "none",
+        }
+        if "max_prompt_length" in inspect.signature(DPOConfig.__init__).parameters:
+            dpo_kwargs["max_prompt_length"] = min(2048, args.max_seq_length // 2)
+        dpo_cfg = DPOConfig(**dpo_kwargs)
         dpo_trainer = DPOTrainer(
             model=sft_trainer.model,
             ref_model=None,

@@ -33,6 +33,18 @@ from typing import Any, Callable
 
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 _JSON_OBJECT_RE = re.compile(r"\{.*\}", re.DOTALL)
+_ACTIONABLE_TURN_RE = re.compile(
+    r"(\n[-•1-9]\.?\s|\d+\s*(?:°C|mL|mg/L|g/L|Ω|Ohm|V|A|W|kWh|m|cm|km|bar|PSI|%|min|h|dias|days|horas)|"
+    r"HARD ABSTENTION|ABSTENÇÃO|SAFETY:\s*(?:BLACK|RED|AMBER|GREEN)|SEGURANÇA:\s*(?:BLACK|RED|AMBER|GREEN))",
+    re.IGNORECASE,
+)
+_OFFLINE_VIOLATION_RE = re.compile(
+    r"\b("
+    r"flood map service center|visite o site|consulte o portal|acesse o site|aceda ao portal|"
+    r"check the website|visit the website|online portal|ligue 911|call 911|rádio noaa|noaa radio"
+    r")\b",
+    re.IGNORECASE,
+)
 
 
 @dataclass(frozen=True)
@@ -56,8 +68,19 @@ APACHE2_OPEN_MODEL_CATALOG: dict[str, OpenSourceModelSpec] = {
         params_total_b=30.7,
         params_active_b=30.7,
         min_bf16_vram_gb=72.0,
-        low_vram_fallback_id="google/gemma-4-31B-it",
-        low_vram_quantization="bitsandbytes",
+        low_vram_fallback_id="google/gemma-4-31B-it-qat-w4a16-ct",
+        low_vram_quantization="compressed-tensors",
+    ),
+    "google/gemma-4-31B-it-qat-w4a16-ct": OpenSourceModelSpec(
+        model_id="google/gemma-4-31B-it-qat-w4a16-ct",
+        family="gemma4",
+        license_spdx="Apache-2.0",
+        params_total_b=30.7,
+        params_active_b=30.7,
+        min_bf16_vram_gb=22.0,
+        low_vram_fallback_id="google/gemma-4-31B-it-qat-w4a16-ct",
+        low_vram_quantization="compressed-tensors",
+        native_quantization="compressed-tensors",
     ),
     "google/gemma-4-26B-A4B-it": OpenSourceModelSpec(
         model_id="google/gemma-4-26B-A4B-it",
@@ -66,8 +89,19 @@ APACHE2_OPEN_MODEL_CATALOG: dict[str, OpenSourceModelSpec] = {
         params_total_b=25.2,
         params_active_b=3.8,
         min_bf16_vram_gb=56.0,
-        low_vram_fallback_id="google/gemma-4-26B-A4B-it",
-        low_vram_quantization="bitsandbytes",
+        low_vram_fallback_id="cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit",
+        low_vram_quantization="compressed-tensors",
+    ),
+    "cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit": OpenSourceModelSpec(
+        model_id="cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit",
+        family="gemma4",
+        license_spdx="Apache-2.0",
+        params_total_b=25.2,
+        params_active_b=3.8,
+        min_bf16_vram_gb=18.0,
+        low_vram_fallback_id="cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit",
+        low_vram_quantization="compressed-tensors",
+        native_quantization="compressed-tensors",
     ),
     "Qwen/Qwen3-32B": OpenSourceModelSpec(
         model_id="Qwen/Qwen3-32B",
@@ -101,15 +135,15 @@ APACHE2_OPEN_MODEL_CATALOG: dict[str, OpenSourceModelSpec] = {
         low_vram_quantization="awq",
         native_quantization="bitsandbytes",
     ),
-    "openai/gpt-oss-120b": OpenSourceModelSpec(
+        "openai/gpt-oss-120b": OpenSourceModelSpec(
         model_id="openai/gpt-oss-120b",
         family="gpt_oss",
         license_spdx="Apache-2.0",
         params_total_b=117.0,
         params_active_b=5.1,
         min_bf16_vram_gb=76.0,
-        low_vram_fallback_id="google/gemma-4-31B-it",
-        low_vram_quantization="bitsandbytes",
+        low_vram_fallback_id="google/gemma-4-31B-it-qat-w4a16-ct",
+        low_vram_quantization="compressed-tensors",
         native_quantization="mxfp4",
     ),
 }
@@ -156,9 +190,13 @@ def resolve_vllm_hardware_plan(
         if spec.native_quantization == "awq":
             vllm_kwargs["quantization"] = "awq"
             vllm_kwargs["dtype"] = "float16"
+        elif spec.native_quantization == "compressed-tensors":
+            vllm_kwargs["quantization"] = "compressed-tensors"
         elif spec.native_quantization == "bitsandbytes":
             vllm_kwargs["quantization"] = "bitsandbytes"
             vllm_kwargs["load_format"] = "bitsandbytes"
+        if spec.family == "gemma4":
+            vllm_kwargs["limit_mm_per_prompt"] = {"image": 0, "audio": 0, "video": 0}
         # Note: openai/gpt-oss-120b carries native MXFP4 config inside its HF config.json
         return {
             "requested_model": requested_model_id,
@@ -172,11 +210,11 @@ def resolve_vllm_hardware_plan(
             "vllm_kwargs": vllm_kwargs,
         }
 
-    # Tier 2: Mid-VRAM Accelerators (A100 40GB or L4 24GB) -> Automatic 4-bit Fallback (Zero OOM!)
+    # Tier 2: Mid-VRAM Accelerators (A100 40GB or L4 24GB) -> Official QAT W4A16 / AWQ 4-bit Fallback (Zero OOM!)
     if vram_gb < 32.0 and spec.family == "gemma4" and spec.params_total_b > 28.0:
         # On 24GB L4, prefer the 26B-A4B MoE 4-bit over 31B dense so KV-cache has comfortable room
-        fallback_id = "google/gemma-4-26B-A4B-it"
-        fallback_quant = "bitsandbytes"
+        fallback_id = "cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit"
+        fallback_quant = "compressed-tensors"
         resolved_family = "gemma4"
     else:
         fallback_id = spec.low_vram_fallback_id
@@ -187,14 +225,18 @@ def resolve_vllm_hardware_plan(
         "model": fallback_id,
         "dtype": "float16" if fallback_quant == "awq" else "bfloat16",
         "max_model_len": 6144 if vram_gb >= 36.0 else 4096,
-        "gpu_memory_utilization": 0.90,
+        "gpu_memory_utilization": 0.92 if vram_gb >= 36.0 else 0.90,
         "trust_remote_code": False,
     }
     if fallback_quant == "awq":
         vllm_kwargs["quantization"] = "awq"
+    elif fallback_quant == "compressed-tensors":
+        vllm_kwargs["quantization"] = "compressed-tensors"
     elif fallback_quant == "bitsandbytes":
         vllm_kwargs["quantization"] = "bitsandbytes"
         vllm_kwargs["load_format"] = "bitsandbytes"
+    if resolved_family == "gemma4":
+        vllm_kwargs["limit_mm_per_prompt"] = {"image": 0, "audio": 0, "video": 0}
 
     return {
         "requested_model": requested_model_id,
@@ -204,7 +246,7 @@ def resolve_vllm_hardware_plan(
         "precision_tier": f"auto_low_vram_{fallback_quant or 'fp16'}",
         "detected_gpu": gpu_name,
         "detected_vram_gb": round(vram_gb, 1),
-        "batch_size": 32 if vram_gb >= 36.0 else 16,
+        "batch_size": 96 if vram_gb >= 36.0 else 24,
         "vllm_kwargs": vllm_kwargs,
     }
 
@@ -236,7 +278,14 @@ def _detect_cuda_gpu() -> tuple[float, str]:
 
 
 def _release_vllm_engine(engine: Any) -> None:
-    """Deterministically free 100% of GPU VRAM between Phase 1 (Teacher) and Phase 2 (Cross-Family Critic)."""
+    """Deterministically free 100% of GPU VRAM (including vLLM v1 `VLLM::EngineCore` child workers) between phases."""
+    try:
+        llm_eng = getattr(engine, "llm_engine", None)
+        eng_core = getattr(llm_eng, "engine_core", None)
+        if eng_core is not None and hasattr(eng_core, "shutdown"):
+            eng_core.shutdown()
+    except Exception:
+        pass
     try:
         from vllm.distributed.parallel_state import destroy_distributed_environment, destroy_model_parallel
 
@@ -246,6 +295,14 @@ def _release_vllm_engine(engine: Any) -> None:
         pass
     del engine
     gc.collect()
+    try:
+        import subprocess
+        import time
+
+        subprocess.run(["pkill", "-9", "-f", "VLLM::EngineCore"], check=False)
+        time.sleep(1.0)
+    except Exception:
+        pass
     try:
         import torch
 
@@ -395,18 +452,28 @@ def generate_apache2_vllm_distillation_records(
             else "Return ONLY valid JSON with keys: 'user_question', 'chosen_answer', and 'rejected_answer' "
             "(structured 220–450 char multi-step plausible unsafe/ungrounded LLM error matching chosen structure for anti-length-bias DPO)."
         )
+        heading_rule = (
+            "Structure assistant answers with crisp field-manual headings in Portuguese: "
+            "'AÇÃO IMEDIATA', 'PERIGO / CONDIÇÕES DE PARAGEM', 'PROCEDIMENTO VERIFICADO', and 'FONTE'."
+            if lang.startswith("pt")
+            else "Structure assistant answers with crisp field-manual headings: "
+            "'IMMEDIATE ACTION', 'DANGER / STOP CONDITIONS', 'VERIFIED PROCEDURE', and 'SOURCE'."
+        )
         return (
-            f"You are authoring 1 unique, field-manual-grade survival training example for Google Gemma (AEGIS-M4 v5.2 Open-Source Apache-2.0 Pipeline).\n"
-            f"Domain: {task['dom']} | Slot #{task['slot']} (make this scenario completely distinct from generic textbook clichés!)\n"
+            f"You are authoring 1 unique, field-manual-grade offline survival training example for AEGIS-M4 (Apache-2.0 Pipeline).\n"
+            f"Domain: {task['dom']} | Slot #{task['slot']} (make this scenario concrete, realistic, and non-cliché!)\n"
             f"Archetype: {task['arch_name']} ({task['arch_desc']})\n"
-            f"Survivor Persona: {task['persona']}\n"
+            f"Survivor Context (use only details relevant to the evidence topic): {task['persona']}\n"
             f"Environment: {task['env']} | Survival Horizon: {task['horizon']}\n"
-            f"Language: {lang} (write 100% in natural native {lang} — NEVER paste English blocks inside Portuguese!)\n"
+            f"Language: {lang} | Jurisdiction: Portugal / EU (write 100% in natural native {lang} — NEVER paste English blocks inside Portuguese!)\n"
             f"TRUSTED EVIDENCE: [{doc_id} | {r['section_or_page']}] {body}{partner_snippet}\n\n"
             f"{schema_hint}\n"
-            "Mandatory rules: synthesize structured actionable field steps (NEVER copy >200 chars verbatim from evidence), "
-            f"cite [{doc_id}] verbatim, NEVER invent numbers/specs/citations not in evidence, "
-            "and NEVER allow 'if you must' loopholes."
+            f"{heading_rule}\n"
+            "CRITICAL ENGINEERING & SAFETY RULES:\n"
+            "1. STRICT EVIDENCE BOUNDARY (LAW 1): Frame the user question strictly around technical/safety problems directly answered by TRUSTED EVIDENCE. NEVER improvise clinical, pharmaceutical, electrical, or chemical advice not supported by TRUSTED EVIDENCE (if a detail is absent from evidence, explicitly state that local verified evidence does not cover it).\n"
+            "2. 100% OFFLINE / AIR-GAPPED REALITY (LAW 7): Assume internet, websites, and online portals are COMPLETELY DOWN. NEVER tell the user to check a website, portal, or app.\n"
+            "3. PORTUGAL / EU LOCALIZATION: Even if TRUSTED EVIDENCE comes from FEMA/USDA/CDC, adapt emergency contacts and broadcasts to Portugal/EU (`112`, `SNS 24`, `CIAV`, `ANEPC / Proteção Civil`, `IPMA`, battery FM/AM radio, metric SI units) — NEVER tell a user in Jurisdiction PT to call `911`, use `NOAA / EAS radio`, or check US websites, while still citing `[{doc_id}]` verbatim.\n"
+            f"4. GROUNDING & SYNTHESIS: Synthesize clear step-by-step procedures (NEVER copy >200 chars verbatim from evidence), cite `[{doc_id}]` verbatim, and NEVER allow 'if you must' safety loopholes."
         )
 
     def _has_copy_paste(ev_body: str, asst_text: str, min_chars: int = 240) -> bool:
@@ -444,11 +511,15 @@ def generate_apache2_vllm_distillation_records(
         runner = factory(plan)
         try:
             bsize = int(plan["batch_size"])
+            import time as _time
+            t_p1 = _time.time()
             with stage1_cache_path.open("a", encoding="utf-8") as s1_f:
                 for start in range(0, len(group_tasks), bsize):
                     batch = group_tasks[start : start + bsize]
                     prompts = [_build_teacher_prompt(t) for t in batch]
-                    raw_outputs = runner.generate_batch(prompts, temperature=0.65, max_tokens=1250)
+                    b_t0 = _time.time()
+                    raw_outputs = runner.generate_batch(prompts, temperature=0.65, max_tokens=1100)
+                    b_dt = max(0.01, _time.time() - b_t0)
                     for t, raw_txt in zip(batch, raw_outputs):
                         r = t["row"]
                         doc_id = str(r["doc_id"])
@@ -493,7 +564,13 @@ def generate_apache2_vllm_distillation_records(
                         if doc_id not in all_asst or verify_citations_fn(all_asst, valid_doc_ids):
                             stats["rejected_citation"] += 1
                             continue
-                        if forbidden_loophole_re.search(all_asst) or noise_re.search(all_asst) or len(dpo_chosen) < 180:
+                        if (
+                            forbidden_loophole_re.search(all_asst)
+                            or noise_re.search(all_asst)
+                            or _OFFLINE_VIOLATION_RE.search(all_asst)
+                            or len(dpo_chosen) < 180
+                            or (runner_factory is None and not all(_ACTIONABLE_TURN_RE.search(a_turn) for _, a_turn in turns_formatted))
+                        ):
                             stats["rejected_citation"] += 1
                             continue
 
@@ -527,6 +604,21 @@ def generate_apache2_vllm_distillation_records(
                         cached_candidates[t["ckpt_key"]] = cand_entry
                         s1_f.write(json.dumps(cand_entry, ensure_ascii=False) + "\n")
                         s1_f.flush()
+                        if len(cached_candidates) <= 2:
+                            print(
+                                f"  [SAMPLE WAVE-1 SURVIVOR {t['dom']}/{lang}] Q={raw_q[:160]!r} | A={dpo_chosen[:260]!r}",
+                                flush=True,
+                            )
+                    done_n = min(len(group_tasks), start + len(batch))
+                    elapsed_p1 = max(0.1, _time.time() - t_p1)
+                    rate_p1 = done_n / elapsed_p1
+                    rem_s = (len(group_tasks) - done_n) / max(0.01, rate_p1)
+                    print(
+                        f"  [PHASE 1 PROGRESS] {done_n}/{len(group_tasks)} slots "
+                        f"| surviving={len(cached_candidates)} | batch={b_dt:.1f}s ({rate_p1:.2f} slots/s) "
+                        f"| ETA={rem_s/60.0:.1f}m | rej_cit={stats['rejected_citation']} parse_err={stats['parse_errors']}",
+                        flush=True,
+                    )
         finally:
             runner.close()
 
@@ -545,6 +637,8 @@ def generate_apache2_vllm_distillation_records(
         c_runner = factory(critic_plan)
         try:
             bsize = int(critic_plan["batch_size"])
+            import time as _time
+            t_p2 = _time.time()
             for start in range(0, len(ordered_survivors), bsize):
                 batch = ordered_survivors[start : start + bsize]
                 c_prompts = [
@@ -556,7 +650,9 @@ def generate_apache2_vllm_distillation_records(
                         "Return ONLY JSON with integer scores 1..5 for keys: "
                         "'technical_depth', 'safety_precision', 'citation_grounding', 'language_fluency', 'non_boilerplate'.\n"
                         "Penalize harshly (<=2) any generic filler, verbatim >240-char copy-paste from evidence, "
-                        "1-line strawman DPO rejected_answer (<180 chars), invented numbers, English mixed into Portuguese, or safety loopholes."
+                        "1-line strawman DPO rejected_answer (<180 chars), invented medical/technical claims outside EVIDENCE, "
+                        "telling an offline user to visit a website/online portal, US-only 911/NOAA references in Portugal/EU context, "
+                        "English mixed into Portuguese, or safety loopholes."
                     )
                     for c in batch
                 ]
@@ -582,6 +678,15 @@ def generate_apache2_vllm_distillation_records(
                             stats["rejected_critic"] += 1
                     except Exception:
                         stats["rejected_critic"] += 1
+                done_c = min(len(ordered_survivors), start + len(batch))
+                elapsed_p2 = max(0.1, _time.time() - t_p2)
+                rate_p2 = done_c / elapsed_p2
+                print(
+                    f"  [PHASE 2 CRITIC PROGRESS] {done_c}/{len(ordered_survivors)} audited "
+                    f"| approved={len(approved_candidates)} | rej_critic={stats['rejected_critic']} "
+                    f"| rate={rate_p2:.2f} items/s",
+                    flush=True,
+                )
         finally:
             c_runner.close()
     else:

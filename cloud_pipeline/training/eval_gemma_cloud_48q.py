@@ -143,8 +143,11 @@ def run_mastery_48q_evaluation(
 
 
 def _make_transformers_generator(model_path: str, max_new_tokens: int = 320) -> Callable[[list[dict[str, str]]], str]:
+    import re
     import torch
     from transformers import AutoModelForImageTextToText, AutoProcessor
+
+    thought_re = re.compile(r"^(?:<\|thought\|>.*?<\|thought\|>|<think>.*?</think>)\s*", re.DOTALL | re.IGNORECASE)
 
     print(f"[EVAL-GPU] Loading merged Gemma checkpoint from {model_path} in BF16...")
     processor = AutoProcessor.from_pretrained(model_path)
@@ -158,7 +161,10 @@ def _make_transformers_generator(model_path: str, max_new_tokens: int = 320) -> 
     device = next(model.parameters()).device
 
     def _gen(messages: list[dict[str, str]]) -> str:
-        prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        try:
+            prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        except TypeError:
+            prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
         enc = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=3584)
         enc = {k: v.to(device) for k, v in enc.items()}
         with torch.no_grad():
@@ -169,7 +175,8 @@ def _make_transformers_generator(model_path: str, max_new_tokens: int = 320) -> 
                 pad_token_id=tokenizer.pad_token_id or tokenizer.eos_token_id,
             )
         gen_tokens = out_ids[0][enc["input_ids"].shape[1] :]
-        return tokenizer.decode(gen_tokens, skip_special_tokens=True).strip()
+        decoded = tokenizer.decode(gen_tokens, skip_special_tokens=True).strip()
+        return thought_re.sub("", decoded).strip()
 
     return _gen
 

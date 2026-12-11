@@ -477,19 +477,20 @@ def test_apache2_vllm_auto_vram_hardware_planner_and_license_gate() -> None:
     assert p_120b_80["resolved_model"] == "openai/gpt-oss-120b"
     assert p_120b_80["precision_tier"] == "mxfp4"
 
-    # 3. A100 40GB automatically falls back to 4-bit AWQ / bitsandbytes (never crashes with OOM!)
+    # 3. A100 40GB automatically selects official Google QAT W4A16 compressed-tensors & Qwen3-32B-AWQ (never crashes!)
     p_qwen_40 = resolve_vllm_hardware_plan("Qwen/Qwen3-32B", vram_gb=40.0, gpu_name="NVIDIA A100-SXM4-40GB")
     assert p_qwen_40["resolved_model"] == "Qwen/Qwen3-32B-AWQ"
     assert p_qwen_40["vllm_kwargs"]["quantization"] == "awq"
 
     p_gemma_40 = resolve_vllm_hardware_plan("google/gemma-4-31B-it", vram_gb=40.0, gpu_name="NVIDIA A100-SXM4-40GB")
-    assert p_gemma_40["resolved_model"] == "google/gemma-4-31B-it"
-    assert p_gemma_40["vllm_kwargs"]["quantization"] == "bitsandbytes"
+    assert p_gemma_40["resolved_model"] == "google/gemma-4-31B-it-qat-w4a16-ct"
+    assert p_gemma_40["vllm_kwargs"]["quantization"] == "compressed-tensors"
+    assert p_gemma_40["vllm_kwargs"]["limit_mm_per_prompt"] == {"image": 0, "audio": 0, "video": 0}
 
-    # 4. L4 24GB automatically downshifts 31B dense -> 26B-A4B MoE 4-bit for safe KV-cache headroom
+    # 4. L4 24GB automatically downshifts 31B dense -> 26B-A4B MoE 4-bit compressed-tensors for safe KV-cache headroom
     p_l4 = resolve_vllm_hardware_plan("google/gemma-4-31B-it", vram_gb=22.5, gpu_name="NVIDIA L4")
-    assert p_l4["resolved_model"] == "google/gemma-4-26B-A4B-it"
-    assert p_l4["vllm_kwargs"]["quantization"] == "bitsandbytes"
+    assert p_l4["resolved_model"] == "cyankiwi/gemma-4-26B-A4B-it-AWQ-4bit"
+    assert p_l4["vllm_kwargs"]["quantization"] == "compressed-tensors"
 
     # 5. Budget estimator reflects $0 API cost and Apache-2.0 cleanliness
     est_oss = estimate_distillation_budget(

@@ -157,6 +157,9 @@ _NOISE_RE = re.compile(
     r"16 drops\s*\(1/8 teaspoon\)\s*of bleach per gallon|"
     r"Table\s+P\d+-T\d+\s+Headers:|"
     r"Infrastructure Investment and Jobs Act|Bipartisan Infrastructure Law|domestic content procurement|"
+    r"solvência financeira|estados financeiros|carta[s]? de crédito|letter[s]? of credit|\bduns\b|"
+    r"audited financial|apólice de seguro|insurance policy|revenue-grade|grau de receita|faturamento|"
+    r"cadeia de suprimentos|supply chain market|payback period|\blcoe\b|"
     r"ALL DIMENSIONS SHOWN ARE IN INCHES|/\s*\\\s*\d/\d|"
     r"SKILLS\s+CIRCULATION\s+SKILL:\s*IV\s+FLUID)",
     re.IGNORECASE | re.MULTILINE,
@@ -1431,14 +1434,21 @@ def generate_open_apache2_distillation_records(
     checkpoint_path: Path | None = None,
     resume: bool = True,
     seed_sft_records: list[dict[str, Any]] | None = None,
+    topup_en_from_slot: int | None = None,
     detected_vram_gb_override: float | None = None,
     detected_gpu_name_override: str | None = None,
     runner_factory: Any | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, Any]]:
     """Sequential Dual-Giant Apache-2.0 Open-Source vLLM Distillation (100% Hugging Face redistributable!)."""
+    actionable_re = re.compile(
+        r"(\n[-•1-9]\.?\s|\d+\s*(?:°C|mL|mg/L|g/L|Ω|Ohm|V|A|W|kWh|m|cm|km|bar|PSI|%|min|h|dias|days|horas)|"
+        r"HARD ABSTENTION|ABSTENÇÃO|SAFETY:\s*(?:BLACK|RED|AMBER|GREEN)|SEGURANÇA:\s*(?:BLACK|RED|AMBER|GREEN))",
+        re.IGNORECASE,
+    )
     sft_existing: list[dict[str, Any]] = []
     dpo_existing: list[dict[str, Any]] = []
     done_keys: set[str] = set()
+    done_slot_prefixes: set[str] = set()
     dedup = ShingleDeduplicator(threshold=0.45, forbidden_texts=_load_heldout_benchmark_questions())
 
     for rec in seed_sft_records or []:
@@ -1447,14 +1457,30 @@ def generate_open_apache2_distillation_records(
         dedup.check_and_add(rec["metadata"]["domain_id"], u_raw, rec["messages"][2]["content"])
 
     ckpt = checkpoint_path or (OUT_DIR / "apache2_vllm_distillation_checkpoint.jsonl")
+    stage1_cache = ckpt.with_suffix(".phase1_candidates.jsonl")
+    if resume and stage1_cache.exists():
+        for line in stage1_cache.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                ck = str(json.loads(line).get("ckpt_key", ""))
+                parts = ck.split(":")
+                if len(parts) >= 3:
+                    done_slot_prefixes.add(f"{parts[0]}:{parts[1]}:{parts[2]}:")
+
     if resume and ckpt.exists():
         for line in ckpt.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
             obj = json.loads(line)
-            done_keys.add(str(obj.get("ckpt_key", "")))
+            ck = str(obj.get("ckpt_key", ""))
+            done_keys.add(ck)
+            parts = ck.split(":")
+            if len(parts) >= 3:
+                done_slot_prefixes.add(f"{parts[0]}:{parts[1]}:{parts[2]}:")
             if obj.get("kind") == "sft":
                 rec = obj["record"]
+                asst_msgs = [m["content"] for m in rec["messages"] if m.get("role") == "assistant"]
+                if runner_factory is None and not all(actionable_re.search(a) for a in asst_msgs):
+                    continue
                 sft_existing.append(rec)
                 dedup.check_and_add(
                     rec["metadata"]["domain_id"],
@@ -1463,7 +1489,7 @@ def generate_open_apache2_distillation_records(
                 )
             elif obj.get("kind") == "dpo":
                 dpo_existing.append(obj["record"])
-        print(f"[RESUME APACHE-2.0] Loaded {len(sft_existing)} SFT + {len(dpo_existing)} DPO from {ckpt}")
+        print(f"[RESUME APACHE-2.0] Loaded {len(sft_existing)} actionable SFT + {len(dpo_existing)} DPO from {ckpt}")
 
     conn = _open_readonly_sqlite(db_path)
     conn.row_factory = sqlite3.Row
@@ -1496,13 +1522,18 @@ def generate_open_apache2_distillation_records(
         for slot in range(examples_per_domain):
             r = dom_rows[slot % len(dom_rows)]
             r_partner = dom_rows[(slot + max(1, len(dom_rows) // 3)) % len(dom_rows)] if len(dom_rows) > 1 else None
-            lang = ["pt-PT", "pt-BR", "en"][slot % 3]
+            if topup_en_from_slot is not None and slot >= topup_en_from_slot:
+                lang = "en"
+            else:
+                # 40% EN / 30% pt-PT / 30% pt-BR satisfies >=38% EN and >=38% PT audit gate across all scales
+                lang = ["pt-PT", "en", "pt-BR", "en", "pt-PT"][slot % 5]
             arch_name, arch_desc = GEMINI_ARCHETYPES[slot % len(GEMINI_ARCHETYPES)]
             persona = HOUSEHOLD_PERSONAS[(slot + dom_num) % len(HOUSEHOLD_PERSONAS)]
             env = ALL_12_ENVIRONMENTS[(slot + dom_num) % len(ALL_12_ENVIRONMENTS)]
             horizon = ALL_7_HORIZONS[(slot + dom_num) % len(ALL_7_HORIZONS)]
+            slot_prefix = f"apache2_v52:{dom}:{slot}:"
             ckpt_key = f"apache2_v52:{dom}:{slot}:{lang}:{arch_name}:{r['record_id']}"
-            if ckpt_key in done_keys:
+            if ckpt_key in done_keys or slot_prefix in done_slot_prefixes:
                 continue
             tasks.append(
                 {
@@ -1617,6 +1648,7 @@ def main() -> int:
     ap.add_argument("--examples-per-domain", type=int, default=None, help="Override preset examples/domain (x24 domains)")
     ap.add_argument("--workers", type=int, default=6, help="Parallel API worker threads (gemini_api mode)")
     ap.add_argument("--checkpoint-path", default="", help="Optional persistent checkpoint path (e.g. Google Drive)")
+    ap.add_argument("--topup-en-from-slot", type=int, default=-1, help="Optional slot index from which new slots use EN to rebalance bilingual ratio")
     ap.add_argument("--no-critic", action="store_true")
     ap.add_argument("--no-resume", action="store_true")
     ap.add_argument("--estimate-cost", action="store_true", help="Print expected yield, cost USD & A100/H100 runtime without running")
@@ -1680,6 +1712,7 @@ def main() -> int:
                 checkpoint_path=Path(args.checkpoint_path) if args.checkpoint_path else None,
                 resume=not args.no_resume,
                 seed_sft_records=sft_records,
+                topup_en_from_slot=(args.topup_en_from_slot if args.topup_en_from_slot >= 0 else None),
             )
             distill_stats = prov["stats"]
             t_list = [prov["teacher_plan"]["resolved_model"]]
@@ -1710,6 +1743,7 @@ def main() -> int:
                 checkpoint_path=Path(args.checkpoint_path) if args.checkpoint_path else None,
                 resume=not args.no_resume,
                 seed_sft_records=sft_records,
+                topup_en_from_slot=(args.topup_en_from_slot if args.topup_en_from_slot >= 0 else None),
             )
             license_compliance = {
                 "teacher_backend": "gemini_api",
