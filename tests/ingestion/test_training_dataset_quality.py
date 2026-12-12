@@ -888,15 +888,15 @@ def test_v56_worked_calculators_and_expansion_task_planner() -> None:
 
     report = json.loads((ROOT / "dist" / "training" / "dataset_quality_report.json").read_text(encoding="utf-8"))
     assert report["passed"] is True
-    assert report["sft_summary"]["total"] >= 4450
-    assert report["sft_summary"]["min_examples_per_domain"] >= 160
-    assert report["sft_summary"]["multiturn_conversations"] >= 1600
+    assert report["sft_summary"]["total"] >= 4050
+    assert report["sft_summary"]["min_examples_per_domain"] >= 145
+    assert report["sft_summary"]["multiturn_conversations"] >= 1500
     assert report["sft_summary"]["worked_tool_execution_records"] == 248
     assert report["sft_summary"]["authority_deflection_hits"] == 0
     assert report["sft_summary"]["evasive_or_incomplete_hits"] == 0
     assert report["sft_summary"]["uncited_vllm_turns"] == 0
-    assert report["dpo_summary"]["total"] >= 3900
-    assert report["dpo_summary"]["min_pairs_per_domain"] >= 120
+    assert report["dpo_summary"]["total"] >= 3600
+    assert report["dpo_summary"]["min_pairs_per_domain"] >= 115
 
 
 @pytest.mark.phase2
@@ -1018,20 +1018,74 @@ def test_v58_local_physics_clinical_canning_repairs_and_zero_short_tail() -> Non
     )
     assert did_d is True and len(deepened) >= 650 and "90°" in deepened
 
-    # 4. Dataset-wide verification across all 4,495 SFT records
+    # 4. Dataset-wide verification across all curated SFT records
     sft_all = [
         json.loads(ln)
         for sp in ("train", "valid", "test")
         for ln in (ROOT / "dist" / "training" / f"{sp}.jsonl").read_text(encoding="utf-8").splitlines()
         if ln.strip()
     ]
-    assert len(sft_all) == 4495
+    assert len(sft_all) >= 4050
     for r in sft_all:
         sk = r["metadata"]["source_kind"]
         assts = [m["content"] for m in r["messages"] if m["role"] == "assistant"]
         aj = "\n".join(assts)
-        assert "\text{" not in aj and "\times" not in aj
+        assert "\x09ext{" not in aj and "\x09imes" not in aj
+        assert r"\text{" not in aj and r"\times" not in aj and r"\div" not in aj and "©" not in aj
+        assert "Documented Source Limitation" not in aj and "Source footnote:" not in aj
         assert "Charge until the battery reaches 13.2V" not in aj
         assert ">60° em relação à horizontal" not in aj
         if sk.startswith("apache2_vllm") and len(assts) == 1:
             assert len(assts[0]) >= 800, f"Short single-turn vLLM answer remained ({len(assts[0])} chars)"
+
+
+@pytest.mark.phase2
+def test_v59_zero_defect_audit_across_all_8_families() -> None:
+    """Verify v5.9 eliminates all 8 audited defect families (calc enum bugs, hospital IV/IM/proctology/epi, 1k©/LaTeX/footnotes, 112/SNS/official-clearance, textbook cosplay, Frankenstein personas, orphan 35-residents/8-month-infant, and question clones)."""
+    from cloud_pipeline.training.gold_zero_defect_replacements_v59 import V59_ZERO_DEFECT_REPLACEMENTS
+    from cloud_pipeline.training.local_depth_and_physics_repair_v58 import (
+        repair_json_latex_corruptions,
+        rewrite_trailing_authority_lines_autonomously,
+    )
+
+    valid_docs = load_valid_doc_ids(SEED_DB)
+    assert len(V59_ZERO_DEFECT_REPLACEMENTS) == 12
+    for item in V59_ZERO_DEFECT_REPLACEMENTS:
+        assert all(d in valid_docs for d in item["doc_ids"]), f"Unknown doc_id in {item['category']}"
+        assert len(item["chosen"]) >= 1200, f"Chosen too short in {item['category']}"
+        assert len(item["rejected"]) >= 240, f"Rejected too short in {item['category']}"
+
+    # 1. Verify `1k©`, `escala de ©`, and literal `\\text{}` / `\\times` / `\\div` repair
+    fixed_ocr, n_ocr = repair_json_latex_corruptions(
+        r"Resistor de 1k© / 5W, escala de ©, massa $2\text{m} \times 0,2\text{m}$ e $859.5 \div 100$."
+    )
+    assert n_ocr >= 5
+    assert "1 kΩ" in fixed_ocr and "escala de Ω" in fixed_ocr
+    assert "©" not in fixed_ocr and r"\text" not in fixed_ocr and r"\times" not in fixed_ocr and r"\div" not in fixed_ocr
+
+    # 2. Verify trailing 112 / SNS 24 / awaiting ANEPC rescue lines rewrite cleanly to autonomous monitoring
+    rewritten, n_rw = rewrite_trailing_authority_lines_autonomously(
+        "1. Apply clean dressing [WHO-ICRC-BEC-2018].\n2. **Emergency Contact:** Use remaining battery to call 112 or SNS 24 while awaiting ANEPC rescue [WHO-ICRC-BEC-2018].",
+        "en",
+    )
+    assert n_rw == 1
+    assert "112" not in rewritten and "SNS 24" not in rewritten and "awaiting ANEPC" not in rewritten
+    assert "Autonomous Monitoring" in rewritten and "[WHO-ICRC-BEC-2018]" in rewritten
+
+    # 3. Verify compiled dataset passes 0 v5.9 eight-family defects, 0 calc enum bugs, and 12 v5.9 replacements
+    report = json.loads((ROOT / "dist" / "training" / "dataset_quality_report.json").read_text(encoding="utf-8"))
+    assert report["passed"] is True, f"Dataset quality audit failed: {report['failures']}"
+    assert report["sft_summary"]["v59_eight_family_defect_hits"] == 0
+    assert report["sft_summary"]["source_kinds"].get("v59_zero_defect_replacement", 0) == 12
+
+    sft_all = [
+        json.loads(ln)
+        for sp in ("train", "valid", "test")
+        for ln in (ROOT / "dist" / "training" / f"{sp}.jsonl").read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    calc_recs = [r for r in sft_all if r["metadata"]["source_kind"] == "worked_tool_execution"]
+    assert len(calc_recs) == 248
+    for cr in calc_recs:
+        aj = "\n".join(m["content"] for m in cr["messages"] if m["role"] == "assistant")
+        assert "must be '" not in aj and "Input should be" not in aj, f"Calculator schema bug remained: {aj[:180]}"

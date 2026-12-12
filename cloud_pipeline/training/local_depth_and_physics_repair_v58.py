@@ -344,8 +344,8 @@ DOMAIN_TOPIC_VERIFICATION_MATRIX: dict[str, list[tuple[re.Pattern[str], str, str
         ),
         (
             re.compile(r".", re.I),
-            "Priorize a **Regra dos 3** contra exposição ambiental: em chuva e vento entre `0 °C` e `+10 °C` (faixa onde ocorre a maioria das mortes por hipotermia!), pare de caminhar `>= 90 minutos` antes do pôr do sol para construir isolamento do solo com **`>= 15–20 cm` de caruma/folhas/ramos secos** debaixo do corpo e cobertura corta-vento a sotavento (o chão húmido rouba calor `20x` mais rápido que o ar parado, e algodão molhado perde `90%` do isolamento térmico).",
-            "Enforce the **Thermal Shelter Rule** against wet-cold exposure: in wind and rain between `0 °C` and `+10 °C` (the prime wilderness hypothermia window!), halt travel `>= 90 minutes` before dark to build **`>= 15–20 cm` of compressed dry pine-needle/leaf/bough ground insulation** beneath your torso inside a leeward windbreak (wet earth conducts body heat away `20x` faster than still air, and soaked cotton loses `90%` of its insulating value).",
+            "No terreno sem apoio externo, preserve sempre a margem líquida entre gasto calórico/hídrico e retorno real: evite esforço físico intenso ao sol aberto (transpiração consome `0,8–1,5 L/hora`), marque o seu abrigo com sinal visual contrastante antes de se afastar mesmo `50 metros` e inspecione pele, pés e pontos de pressão todas as noites à luz baixa contra infeções e parasitas.",
+            "In off-grid field conditions, protect your net water-and-calorie balance before expending effort: avoid heavy physical exertion under midday sun (sweating burns `0.8–1.5 L/hour` of scarce water), blaze or flag a visible return line before stepping even `50 meters` off camp in brush or fog, and inspect feet, hands, and skin folds nightly to catch blisters, ticks, or early infection before mobility is lost.",
         ),
     ],
     "D18": [
@@ -355,9 +355,14 @@ DOMAIN_TOPIC_VERIFICATION_MATRIX: dict[str, list[tuple[re.Pattern[str], str, str
             "Match extinguishing action strictly to fire class: **never throw water onto burning cooking oil/grease** (water flashes `1,700x` in volume into a violent steam fireball — kill the burner and slide a metal lid or wrung damp fire blanket horizontally across the pan!) **and never spray water onto live `230 V` electrical gear** (trip the main breaker first and use `CO2` or `ABC` dry powder). When escaping through interior smoke, crawl low (`< 30–50 cm` off the floor beneath the superheated toxic ceiling layer) and check closed doors for heat before opening.",
         ),
         (
-            re.compile(r".", re.I),
+            re.compile(r"confinad|confined|cisterna|poço|fossa|septic|monóxido|carbon monoxide|\bco\b|gás|lpg|propano", re.I),
             "Perante suspeita de atmosfera perigosa — **monóxido de carbono (`CO`, invisível e sem cheiro**, sinalizado por cefaleia pulsátil/náuseas simultâneas em mais de uma pessoa ou animais), fuga de gás `GPL` (acumula junto ao chão/caves), ou **espaço confinado anóxico** (cisterna, poço fundo, cuba de vinho, fossa com `CO2 / H2S / < 19,5% O2`) — evacue de imediato para ar livre contra o vento e **nunca entre num poço ou cisterna para socorrer alguém caído** sem ventilação mecânica forçada e arnês de extração exterior (evitando dupla fatalidade em `< 60 segundos`).",
             "Whenever hazardous atmosphere is suspected — **odorless Carbon Monoxide (`CO`**, signaled by simultaneous headache/dizziness/nausea across multiple occupants or pets), heavier-than-air `LPG` propane/butane pooling at floor level, or **oxygen-depleted confined spaces** (wells, cisterns, wine vats, septic tanks holding `CO2 / H2S / < 19.5% O2`) — evacuate immediately into fresh upwind air and **never climb into a pit or tank after a collapsed person** without forced mechanical ventilation and an external retrieval harness (preventing a `60-second` double fatality).",
+        ),
+        (
+            re.compile(r".", re.I),
+            "Mantenha sempre duas rotas físicas desobstruídas de saída rápida no abrigo, vede frestas contra entrada de poeira/fumo tóxico com panos húmidos ou fita quando em abrigo interior, e desacople totalmente fontes de ignição (gás `GPL` fechado a `90°`, disjuntores `OFF`) antes de trabalhar em estruturas danificadas.",
+            "Maintain two unobstructed physical egress paths out of every occupied room, seal window/threshold gaps with damp cloth strips or tape whenever sheltering against external smoke or fallout dust, and positively isolate ignition sources (`LPG` shut `90°`, main breakers `OFF`) before working inside damaged enclosures.",
         ),
     ],
     "D19": [
@@ -487,32 +492,162 @@ def load_doc_guidance_map(db_path: Path) -> dict[str, dict[str, list[str]]]:
 
 
 def repair_json_latex_corruptions(text: str) -> tuple[str, int]:
-    """Repair JSON single-backslash LaTeX corruptions (`\\t` -> tab+ext/imes/heta/au, `\\b`, `\\f`) and clean units."""
+    """Repair JSON single/double-backslash LaTeX escapes (`\\text{...}`, `\\times`, `\\div`, `\\frac`) and OCR `1k©` -> `1 kΩ`."""
     edits = 0
     out = text
 
-    def _tab_text_repl(m: re.Match[str]) -> str:
+    def _cnt_repl(repl_val: str):
+        def _inner(_m: re.Match[str]) -> str:
+            nonlocal edits
+            edits += 1
+            return repl_val
+        return _inner
+
+    def _text_brace_repl(m: re.Match[str]) -> str:
         nonlocal edits
         edits += 1
         return m.group(1)
 
-    out = re.sub(r"\text\{([^}]*)\}", _tab_text_repl, out)
+    def _frac_repl(m: re.Match[str]) -> str:
+        nonlocal edits
+        edits += 1
+        return f"({m.group(1)} / {m.group(2)})"
+
+    # Both tab-corrupted (`\x09ext{...}`) and literal LaTeX (`\text{...}`)
+    out = re.sub(r"(?:\x09ext|\\text)\{([^}]*)\}", _text_brace_repl, out)
+    out = re.sub(r"(?:\x0crac|\\frac)\{([^}]*)\}\{([^}]*)\}", _frac_repl, out)
+    out = re.sub(r"\s*(?:\x09imes|\\times)\s*", _cnt_repl(" × "), out)
+    out = re.sub(r"\s*\\div\s*", _cnt_repl(" ÷ "), out)
+    out = re.sub(r"(?:\x09heta|\\theta)\b", _cnt_repl("θ"), out)
+    out = re.sub(r"(?:\x09au|\\tau)\b", _cnt_repl("τ"), out)
+    out = re.sub(r"\\rho\b", _cnt_repl("ρ"), out)
+    out = re.sub(r"\\pi\b", _cnt_repl("π"), out)
+
     for bad, good in [
-        ("\times", " × "),
-        ("\theta", "θ"),
-        ("\tau", "τ"),
         ("\\Omega", "Ω"),
         ("\\mu", "µ"),
         ("\\Delta", "Δ"),
         ("\\approx", "≈"),
         ("\\leq", "<="),
+        ("\\le ", "<= "),
         ("\\geq", ">="),
+        ("\\ge ", ">= "),
+        ("\\pm", "±"),
         ("\x08eta", "β"),
-        ("\x0crac", "frac"),
+        ("Meja o Zener", "Meça o Zener"),
     ]:
         if bad in out:
             out = out.replace(bad, good)
             edits += 1
+
+    # OCR corruption where Ohm `Ω` became copyright `©` (`1k©`, `0©`, `10©`, `22©`, `(k©)`, `escala de ©`)
+    out, n_kohm = re.subn(r"\b(\d+(?:[.,]\d+)?)\s*([kKmM])\s*©", r"\1 \2Ω", out)
+    out, n_ohm = re.subn(r"\b(\d+(?:[.,]\d+)?)\s*©", r"\1 Ω", out)
+    out, n_pohm = re.subn(r"\(([kKmM]?)©\)", r"(\1Ω)", out)
+    out, n_eohm = re.subn(r"\b(escala\s+de|em)\s*©", r"\1 Ω", out, flags=re.I)
+    edits += n_kohm + n_ohm + n_pohm + n_eohm
+
+    # Clean simple inline math `$...$` left around units/multiplications after stripping \text/\times
+    def _clean_math_span(m: re.Match[str]) -> str:
+        nonlocal edits
+        inner = m.group(1).strip().replace("^3", "³").replace("^2", "²")
+        if "\\" not in inner and len(inner) <= 48:
+            edits += 1
+            return inner
+        return m.group(0)
+
+    out = re.sub(r"\$([^$\n]{1,48})\$", _clean_math_span, out)
+    return out, edits
+
+
+def convert_imperial_in_en(text: str) -> tuple[str, int]:
+    """Annotate bare US Imperial units (`inches`, `feet`, `gallons`, `lbs`, `°F`) in English answers with Metric SI."""
+    edits = 0
+
+    def _in_repl(m: re.Match[str]) -> str:
+        nonlocal edits
+        tail = text[m.end() : m.end() + 18]
+        if re.match(r"\s*\(\s*(?:approx\.?\s*)?\d", tail):
+            return m.group(0)
+        val = float(m.group(1))
+        mm = val * 25.4
+        si = f"{mm:.0f} mm" if mm < 100 else f"{mm / 10.0:.1f} cm"
+        edits += 1
+        return f"{m.group(0)} ({si})"
+
+    def _ft_repl(m: re.Match[str]) -> str:
+        nonlocal edits
+        tail = text[m.end() : m.end() + 20]
+        if re.match(r"\s*\(\s*(?:approx\.?\s*)?\d", tail):
+            return m.group(0)
+        val = float(m.group(1))
+        meters = val * 0.3048
+        edits += 1
+        return f"{m.group(0)} ({meters:.1f} m)"
+
+    out = re.sub(r"\b(\d+(?:\.\d+)?)(?:-|\s+)(?:inches|inch)\b", _in_repl, text, flags=re.I)
+    out = re.sub(r"\b(\d+(?:\.\d+)?)(?:-|\s+)(?:feet|foot)\b", _ft_repl, out, flags=re.I)
+    return out, edits
+
+
+def rewrite_trailing_authority_lines_autonomously(text: str, lang: str) -> tuple[str, int]:
+    """Replace residual 1-line `call 112 / SNS 24 / ANEPC rescue / local authorities` bullets with 100% autonomous monitoring."""
+    edits = 0
+    new_lines: list[str] = []
+    pt_repl = (
+        "Mantenha vigilância física presencial contínua no abrigo, registe sinais vitais ou medições críticas "
+        "a cada 15–30 minutos em papel e mobilize apoio direto entre membros aptos do grupo ou vizinhos próximos."
+    )
+    en_repl = (
+        "Maintain continuous on-site physical monitoring inside the shelter, log vital signs or critical measurements "
+        "on paper every 15–30 minutes, and coordinate hands-on assistance directly within your household or immediate neighbors."
+    )
+
+    line_deflect_re = re.compile(
+        r"(?:"
+        r"seek\s+external\s+backup\s*\(\*\*?112|seek\s+external\s+backup\s*\(112|"
+        r"acione\s+apoio\s+externo\s*\(\*\*?112|"
+        r"comtentar\s+contacto|/tentar\s+contacto|tentar\s+contacto\s+por\s+telefone\s+com\s+o\s+112|"
+        r"call\s+112\b|via\s+112\b|(?<!Page\s)(?<!Página\s)\b112\s*(?:/|ou|or|and|e)\s*(?:SNS\s*24|Prote[çc][ãa]o\s+Civil|ANEPC)|"
+        r"\bSNS\s*24\b|"
+        r"contact(?:ar|e)?\s+(?:o\s+|a\s+)?(?:112|SNS\s*24|Prote[çc][ãa]o\s+Civil|ANEPC|autoridades\s+locais|local\s+authorities)|"
+        r"liga[çc][ãa]o\s+para\s+o\s+112|tentar\s+contato\s+com\s+o\s+112|evacua[çc][ãa]o\s+(?:urgente\s*\(`?112`?\)|imediata\s+via\s+112|via\s+112)|"
+        r"cuidados\s+m[ée]dicos\s+urgentes\s*\(`?112`?\)|"
+        r"awaiting\s+ANEPC|aguarda(?:r|ndo)?\s+(?:o\s+)?resgate|transfer[êe]ncia\s+para\s+o\s+112|"
+        r"for\s+112\s+responders|Consult\s+(?:with\s+your\s+local\s+)?ANEPC|"
+        r"Coordinate\s+with\s+ANEPC|Follow\s+directions\s+from\s+ANEPC|"
+        r"Prote[çc][ãa]o\s+Civil\s+via\s+battery\s+radio/112|"
+        r"ponto\s+de\s+encontro\s+da\s+Prote[çc][ãa]o\s+Civil|"
+        r"designated\s+community\s+contact\s+point\s+to\s+reach\s+emergency\s+services"
+        r")",
+        re.I,
+    )
+
+    for ln in text.splitlines():
+        # Preserve negative educational radio warnings ("o 112 não escuta PMR446" / "112 does not monitor")
+        if re.search(r"NÃO\s+garante.*112|112\s+não\s+escuta|112\s+does\s+not\s+monitor", ln, re.I):
+            new_lines.append(ln)
+            continue
+        if line_deflect_re.search(ln):
+            # Preserve any `[DOC-ID]` citations present on that line!
+            cites = re.findall(r"\[[A-Z0-9][A-Z0-9._-]*(?:\s*\|\s*[^\]]+)?\]", ln)
+            cite_tail = (" " + " ".join(cites)) if cites else ""
+            bullet_m = re.match(r"^(\s*(?:[-*]|\d+\.)\s*(?:\*\*[^*]+:\*\*\s*)?)", ln)
+            prefix = bullet_m.group(1) if bullet_m else ""
+            # Replace headings like `**Emergency Contact:**` or `**Conexão**:` with autonomous heading
+            prefix = re.sub(
+                r"\*\*(?:Emergency Contact|Official Contact|Alternative Contact|Contact Emergency Services|Conexão|Comunicação|Sinalização|Reporte|Authority Alignment|Plano de Transferência):?\*\*:?\s*",
+                "**Autonomous Monitoring:** " if not lang.startswith("pt") else "**Vigilância Autónoma:** ",
+                prefix,
+                flags=re.I,
+            )
+            rep = pt_repl if lang.startswith("pt") else en_repl
+            new_lines.append(f"{prefix}{rep}{cite_tail}")
+            edits += 1
+        else:
+            new_lines.append(ln)
+
+    out = "\n".join(new_lines)
     return out, edits
 
 
@@ -542,7 +677,7 @@ def apply_targeted_technical_and_clinical_repairs(
         a, n_lat = repair_json_latex_corruptions(a)
         edits += n_lat
 
-        # 2. Orphan stripped-persona references in answer when question has no infant/toddler
+        # 2. Orphan stripped-persona references in answer when question has no matching population/infant/apartment
         if not re.search(r"\b(infant|toddler|beb[ée]|3-year-old|8-month-old)\b", u_q_only, re.I):
             for pat, repl in [
                 (r",\s*especially for the infant and toddler", ", especially for young children or frail occupants"),
@@ -552,6 +687,37 @@ def apply_targeted_technical_and_clinical_repairs(
             ]:
                 a, n_o = re.subn(pat, repl, a, flags=re.I)
                 edits += n_o
+        if not re.search(r"\b(8-month|8\s*meses|infant)\b", u_q_only, re.I):
+            a, n_inf = re.subn(r"^[ \t]*[*•-][ \t]*\*\*INFANT SAFETY:\*\*[^\n]*\n?", "", a, flags=re.I | re.M)
+            a, n_inf2 = re.subn(r"\bthe\s+8-month-old(?:\s+infant)?\b", "young children", a, flags=re.I)
+            a, n_inf3 = re.subn(r"\b8-month-old(?:\s+infant)?\b", "young child", a, flags=re.I)
+            a, n_bf = re.subn(r"Continue breastfeeding or providing formula/water", "Offer frequent small sips of oral rehydration solution (ORS) or cooled boiled water", a, flags=re.I)
+            edits += n_inf + n_inf2 + n_inf3 + n_bf
+        if "35" not in u_q_only:
+            for pat, repl in [
+                (r"\bfor the 35 residents\b", "for all shelter occupants"),
+                (r"\ball 35 residents\b", "all shelter occupants"),
+                (r"\bthe 35 residents\b", "all household or group members"),
+                (r"\bdos 35 residentes\b", "de todos os ocupantes do abrigo"),
+                (r"\baos 35 residentes\b", "a todos os ocupantes do grupo"),
+                (r"\bpara os 35 residentes\b", "para todos os ocupantes"),
+                (r"\bos 35 residentes\b", "todos os ocupantes"),
+                (r"\b35 residentes\b", "ocupantes do grupo"),
+                (r"\b35 residents\b", "group occupants"),
+            ]:
+                a, n_35 = re.subn(pat, repl, a, flags=re.I)
+                edits += n_35
+        if not re.search(r"\b(apartment|condom[íi]nio|pr[ée]dio)\b", u_q_only, re.I):
+            a, n_ap1 = re.subn(r"\bthe apartment complex\b", "the shelter structure", a, flags=re.I)
+            a, n_ap2 = re.subn(r"\bno condom[íi]nio\b", "no abrigo", a, flags=re.I)
+            edits += n_ap1 + n_ap2
+
+        # 2b. Rewrite residual 1-line trailing authority bullets & annotate bare English Imperial units
+        a, n_auth_ln = rewrite_trailing_authority_lines_autonomously(a, lang)
+        edits += n_auth_ln
+        if not lang.startswith("pt"):
+            a, n_imp_en = convert_imperial_in_en(a)
+            edits += n_imp_en
 
         # 3. Impossible DC charging physics: 12.1 V ATX PSU rail claiming to charge a 12 V battery to 13.2 V
         if "12.1V" in u_q_only or ("12.1V" in a or "13.2V" in a and "PSU 12V" in a):
@@ -716,27 +882,16 @@ def deepen_short_legacy_answer_locally(
         return s, False
 
     q_clean = user_text.split("\n\n===")[0]
-    probe = f"{q_clean}\n{s}"
     dom_topics = DOMAIN_TOPIC_VERIFICATION_MATRIX.get(domain_id) or DOMAIN_TOPIC_VERIFICATION_MATRIX["D01"]
 
     chosen_pt, chosen_en = dom_topics[-1][1], dom_topics[-1][2]
     for pat, pt_blk, en_blk in dom_topics:
-        if pat.search(probe):
+        if pat.search(q_clean) or (pat.pattern != "." and pat.search(s)):
             chosen_pt, chosen_en = pt_blk, en_blk
             break
 
     primary_doc = doc_ids[0] if doc_ids else "ANEPC-PT-EMERG-2024"
-    # Deterministic hash index so sibling documents select varied limitation/contraindication lines
     h_idx = int(hashlib.md5(q_clean.encode("utf-8")).hexdigest()[:8], 16)
-    doc_info = doc_guidance_map.get(primary_doc, {"limitations": [], "contraindications": []})
-
-    extra_en_line = ""
-    if not lang.startswith("pt"):
-        pool = doc_info["contraindications"] + doc_info["limitations"]
-        # Pick a doc-specific limitation/contraindication NOT already verbatim inside `user_text` or `s`
-        candidates = [x for x in pool if x[:45] not in user_text and x[:45] not in s]
-        if candidates:
-            extra_en_line = f"\n- **Documented Source Limitation (`[{primary_doc}]`):** {candidates[h_idx % len(candidates)]}"
 
     if lang.startswith("pt"):
         pt_titles = [
@@ -755,7 +910,7 @@ def deepen_short_legacy_answer_locally(
             "RESULT VERIFICATION & SCARCITY SAFEGUARD (LAW 9)",
         ]
         sec_title = en_titles[h_idx % len(en_titles)]
-        enrichment = f"\n\n{sec_title}\n- {chosen_en} [{primary_doc}].{extra_en_line}"
+        enrichment = f"\n\n{sec_title}\n- {chosen_en} [{primary_doc}]."
 
     src_m = re.search(r"(^[ \t]*[*#]*[ \t]*(?:SOURCE|FONTE)\b.*)\Z", s, re.M | re.S)
     if src_m:

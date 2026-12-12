@@ -174,8 +174,8 @@ def _build_Six_Tool_Specs() -> dict[str, list[dict[str, Any]]]:
             },
             {
                 "lang": "en",
-                "q": "Estimate spring/autumn (`spring_autumn`) daily kWh from a 3.2 kW off-grid array in `portugal_central` operating at a 0.78 system derate.",
-                "in1": {"array_power": {"value": 3.2, "unit": "kW"}, "region": "portugal_central", "season": "spring_autumn", "system_derate": 0.78},
+                "q": "Estimate spring (`spring`) daily kWh from a 3.2 kW off-grid array in `portugal_central` operating at a 0.78 system derate.",
+                "in1": {"array_power": {"value": 3.2, "unit": "kW"}, "region": "portugal_central", "season": "spring", "system_derate": 0.78},
                 "note": "Keep a single tree branch or chimney shadow off series strings — shading just 10% of one panel without bypass activation can collapse string current by >60%.",
             },
             {
@@ -192,8 +192,8 @@ def _build_Six_Tool_Specs() -> dict[str, list[dict[str, Any]]]:
             },
             {
                 "lang": "pt-PT",
-                "q": "Na primavera/outono no norte (`portugal_north`, `spring_autumn`), quanto rende por dia um campo fotovoltaico de 1,0 kW com fator 0,73?",
-                "in1": {"array_power": {"value": 1.0, "unit": "kW"}, "region": "portugal_north", "season": "spring_autumn", "system_derate": 0.73},
+                "q": "No outono no norte (`portugal_north`, `autumn`), quanto rende por dia um campo fotovoltaico de 1,0 kW com fator 0,73?",
+                "in1": {"array_power": {"value": 1.0, "unit": "kW"}, "region": "portugal_north", "season": "autumn", "system_derate": 0.73},
                 "note": "Lave pólen e poeira dos vidros apenas de manhã cedo com água fria (nunca água fria sobre vidro a escaldar ao meio-dia — choque térmico estilhaça o vidro!).",
             },
         ],
@@ -350,8 +350,8 @@ def _build_Six_Tool_Specs() -> dict[str, list[dict[str, Any]]]:
             },
             {
                 "lang": "en",
-                "q": "Five adults and 3 children in `cold_weather` have 240,000 kcal of sealed rice, beans, oats, and olive oil (fridge at 3.8 °C, 0 h > 4 °C). Compute ration duration.",
-                "in1": {"adults": 5, "children": 3, "stored_calories": {"value": 240000, "unit": "kcal"}, "activity_or_climate": "cold_weather", "fridge_temp": {"value": 3.8, "unit": "degC"}, "hours_above_4c": 0},
+                "q": "Five adults and 3 children in cold weather (`cold_or_active`) have 240,000 kcal of sealed rice, beans, oats, and olive oil (fridge at 3.8 °C, 0 h > 4 °C). Compute ration duration.",
+                "in1": {"adults": 5, "children": 3, "stored_calories": {"value": 240000, "unit": "kcal"}, "activity_or_climate": "cold_or_active", "fridge_temp": {"value": 3.8, "unit": "degC"}, "hours_above_4c": 0},
                 "note": "Never place growing children, infants, or pregnant/lactating women on steep calorie deficits without necessity; soak dried beans 12 h first to halve cooking fuel.",
             },
             {
@@ -368,8 +368,8 @@ def _build_Six_Tool_Specs() -> dict[str, list[dict[str, Any]]]:
             },
             {
                 "lang": "pt-PT",
-                "q": "Um casal com 1 criança em `cold_weather` possui 85.000 kcal em conservas e cereais secos (arca a 2,0 °C, 0 h > 4 °C). Para quantos dias dá?",
-                "in1": {"adults": 2, "children": 1, "stored_calories": {"value": 85000, "unit": "kcal"}, "activity_or_climate": "cold_weather", "fridge_temp": {"value": 2.0, "unit": "degC"}, "hours_above_4c": 0},
+                "q": "Um casal com 1 criança no inverno (`cold_or_active`) possui 85.000 kcal em conservas e cereais secos (arca a 2,0 °C, 0 h > 4 °C). Para quantos dias dá?",
+                "in1": {"adults": 2, "children": 1, "stored_calories": {"value": 85000, "unit": "kcal"}, "activity_or_climate": "cold_or_active", "fridge_temp": {"value": 2.0, "unit": "degC"}, "hours_above_4c": 0},
                 "note": "Garanta pelo menos 2,5–3 L de água potável por cada 2.000 kcal secas consumidas para permitir hidratação e cozedura segura das leguminosas.",
             },
         ],
@@ -605,8 +605,8 @@ def _build_Six_Tool_Specs() -> dict[str, list[dict[str, Any]]]:
             },
             {
                 "lang": "en",
-                "q": "We rendered 1,500 g of clean beef tallow (`beef_tallow`) and leached potassium hydroxide (`koh_liquid_paste`) to make soft hot-process scrub soap at 5% superfat. What exact KOH and water masses apply?",
-                "in1": {"oil_type": "beef_tallow", "oil_mass": {"value": 1500, "unit": "g"}, "alkali_type": "koh_liquid_paste", "superfat_pct": 5.0},
+                "q": "We rendered 1,500 g of clean beef tallow (`beef_tallow`) and leached potassium hydroxide (`koh_liquid_soap`) to make soft hot-process scrub soap at 5% superfat. What exact KOH and water masses apply?",
+                "in1": {"oil_type": "beef_tallow", "oil_mass": {"value": 1500, "unit": "g"}, "alkali_type": "koh_liquid_soap", "superfat_pct": 5.0},
                 "note": "KOH has a higher molecular weight (56.1 vs 40.0 g/mol for NaOH), so NEVER interchange KOH and NaOH gram-for-gram without recalculating!",
                 "turn2_q": "If we instead saponify that 1,500 g of `beef_tallow` into hard long-storing bar soap using solid `naoh_bar_soap` at 5% superfat, how many grams of NaOH are required?",
                 "in2": {"oil_type": "beef_tallow", "oil_mass": {"value": 1500, "unit": "g"}, "alkali_type": "naoh_bar_soap", "superfat_pct": 5.0},
@@ -626,8 +626,8 @@ def _build_Six_Tool_Specs() -> dict[str, list[dict[str, Any]]]:
             },
             {
                 "lang": "en",
-                "q": "Compute `koh_liquid_paste` soap recipe for 900 g of `olive_oil` at 5% superfat for agricultural aphid-spray / hand-wash paste.",
-                "in1": {"oil_type": "olive_oil", "oil_mass": {"value": 900, "unit": "g"}, "alkali_type": "koh_liquid_paste", "superfat_pct": 5.0},
+                "q": "Compute `koh_liquid_soap` potassium-soap recipe for 900 g of `olive_oil` at 5% superfat for agricultural aphid-spray / hand-wash paste.",
+                "in1": {"oil_type": "olive_oil", "oil_mass": {"value": 900, "unit": "g"}, "alkali_type": "koh_liquid_soap", "superfat_pct": 5.0},
                 "note": "Pure potassium-oleate paste diluted to 1% (10 g/L water) doubles as a safe, zero-sodium biodegradable garden aphid spray that will not salinize clay soil.",
             },
             {
@@ -790,8 +790,8 @@ def _build_Six_Tool_Specs() -> dict[str, list[dict[str, Any]]]:
             },
             {
                 "lang": "en",
-                "q": "Compute runtime hours for a 2.2 kW `lpg_propane` inverter generator running outdoors at 40% load on 25 liters of liquid LPG.",
-                "in1": {"fuel_type": "lpg_propane", "rated_power": {"value": 2.2, "unit": "kW"}, "load_fraction": 0.4, "fuel_reserve": {"value": 25, "unit": "liter"}, "indoor_or_garage_operation": False, "backfeed_wall_outlet": False},
+                "q": "Compute runtime hours for a 2.2 kW `lpg` propane inverter generator running outdoors at 40% load on 25 liters of liquid LPG.",
+                "in1": {"fuel_type": "lpg", "rated_power": {"value": 2.2, "unit": "kW"}, "load_fraction": 0.4, "fuel_reserve": {"value": 25, "unit": "liter"}, "indoor_or_garage_operation": False, "backfeed_wall_outlet": False},
                 "note": "LPG propane never gums carburetors and stores indefinitely in steel cylinders, though cold temperatures (<0 °C) reduce butane/LPG vapor pressure.",
             },
             {
@@ -808,8 +808,8 @@ def _build_Six_Tool_Specs() -> dict[str, list[dict[str, Any]]]:
             },
             {
                 "lang": "pt-PT",
-                "q": "Gerador `lpg_propane` de 3,5 kW a 70% de carga no exterior seguro com 45 litros equivalentes de propano. Qual a autonomia?",
-                "in1": {"fuel_type": "lpg_propane", "rated_power": {"value": 3.5, "unit": "kW"}, "load_fraction": 0.7, "fuel_reserve": {"value": 45, "unit": "liter"}, "indoor_or_garage_operation": False, "backfeed_wall_outlet": False},
+                "q": "Gerador a gás propano (`lpg`) de 3,5 kW a 70% de carga no exterior seguro com 45 litros equivalentes de propano. Qual a autonomia?",
+                "in1": {"fuel_type": "lpg", "rated_power": {"value": 3.5, "unit": "kW"}, "load_fraction": 0.7, "fuel_reserve": {"value": 45, "unit": "liter"}, "indoor_or_garage_operation": False, "backfeed_wall_outlet": False},
                 "note": "Verifique estanqueidade das ligações do redutor de gás com espuma de água e sabão (nunca com chama!) e vigie o nível de óleo 10W-30/15W-40 a cada 20 horas.",
             },
         ],

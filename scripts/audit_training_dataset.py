@@ -56,6 +56,12 @@ from cloud_pipeline.training.generate_distillation_dataset import (
 )
 
 from scripts.curate_and_repair_v53_dataset import (
+    D08_SAFE_ABSTAIN_RE,
+    V59_CIRCULAR_OR_DISJOINT_RE,
+    V59_FRANKENSTEIN_OR_TAILS_RE,
+    V59_HOSPITAL_OR_EPI_RE,
+    V59_ROTTEN_AUTHORITY_BUREAUCRACY_RE,
+    V59_TEXTBOOK_COSPLAY_LAB_RE,
     has_authority_deflection_or_offlocale,
     has_empty_heading_section,
     has_evasive_or_incomplete_defect,
@@ -191,6 +197,7 @@ def main() -> int:
     authority_deflection_hits: list[str] = []
     evasive_or_incomplete_hits: list[str] = []
     uncited_vllm_turn_hits: list[str] = []
+    v59_eight_family_defect_hits: list[str] = []
     cite_check_re = re.compile(r"\[([A-Z][A-Z0-9-]{3,})(?:\s*\|[^\]]*)?\]")
     est_tokens_list: list[int] = []
     benchmark_contamination_hits: list[str] = []
@@ -232,6 +239,26 @@ def main() -> int:
         evas_def = has_evasive_or_incomplete_defect(u_qs_only, asst_turns, meta.get("source_kind", ""))
         if evas_def:
             evasive_or_incomplete_hits.append(f"SFT#{idx}({dom}): {evas_def}")
+        sk_now = meta.get("source_kind", "")
+        asst_all_str = "\n".join(asst_turns)
+        qa_joined = u_qs_only + "\n" + asst_all_str
+        if sk_now == "worked_tool_execution" and re.search(r"(?:must be '|must be one of|Input should be|validation error)", asst_all_str, re.I):
+            v59_eight_family_defect_hits.append(f"SFT#{idx}({dom}): calc_enum_bug")
+        if re.search(r"(?:©|\\text\{|\\times|\\div|\\frac\{|\x09ext|\x09imes|Documented Source Limitation|Source footnote:)", asst_all_str):
+            v59_eight_family_defect_hits.append(f"SFT#{idx}({dom}): ocr_latex_or_footnote_leak")
+        if ("35 resident" in asst_all_str.lower() and "35" not in u_qs_only.lower()) or (
+            "8-month-old" in asst_all_str.lower() and "8-month" not in u_qs_only.lower()
+        ):
+            v59_eight_family_defect_hits.append(f"SFT#{idx}({dom}): orphan_persona_hallucination")
+        if sk_now.startswith("apache2_vllm"):
+            if V59_HOSPITAL_OR_EPI_RE.search(qa_joined) and not D08_SAFE_ABSTAIN_RE.search(asst_all_str):
+                v59_eight_family_defect_hits.append(f"SFT#{idx}({dom}): hospital_iv_im_or_epi")
+            if V59_ROTTEN_AUTHORITY_BUREAUCRACY_RE.search(qa_joined):
+                v59_eight_family_defect_hits.append(f"SFT#{idx}({dom}): rotten_authority_bureaucracy")
+            if V59_TEXTBOOK_COSPLAY_LAB_RE.search(qa_joined):
+                v59_eight_family_defect_hits.append(f"SFT#{idx}({dom}): textbook_cosplay_or_lab")
+            if V59_FRANKENSTEIN_OR_TAILS_RE.search(qa_joined) or V59_CIRCULAR_OR_DISJOINT_RE.search(qa_joined):
+                v59_eight_family_defect_hits.append(f"SFT#{idx}({dom}): frankenstein_or_circular")
         if meta.get("source_kind", "").startswith("apache2_vllm"):
             for t_i, a_t in enumerate(asst_turns):
                 if not any(m.group(1) in valid_doc_ids for m in cite_check_re.finditer(a_t)):
@@ -417,6 +444,8 @@ def main() -> int:
         failures.append(f"Evasive shrugs or incomplete answers detected ({len(evasive_or_incomplete_hits)}): {evasive_or_incomplete_hits[:5]}")
     if uncited_vllm_turn_hits:
         failures.append(f"Uncited apache2_vllm turns detected ({len(uncited_vllm_turn_hits)}): {uncited_vllm_turn_hits[:5]}")
+    if v59_eight_family_defect_hits:
+        failures.append(f"v5.9 8-family audited defects detected ({len(v59_eight_family_defect_hits)}): {v59_eight_family_defect_hits[:5]}")
     if benchmark_contamination_hits:
         failures.append(f"Held-out 48Q benchmark contamination ({len(benchmark_contamination_hits)}): {benchmark_contamination_hits[:5]}")
     if near_dup_rate_pct > 2.0:
@@ -465,6 +494,7 @@ def main() -> int:
             "authority_deflection_hits": len(authority_deflection_hits),
             "evasive_or_incomplete_hits": len(evasive_or_incomplete_hits),
             "uncited_vllm_turns": len(uncited_vllm_turn_hits),
+            "v59_eight_family_defect_hits": len(v59_eight_family_defect_hits),
             "split_prompt_overlap": len(tv_leak) + len(tt_leak) + len(vt_leak),
         },
         "dpo_summary": {

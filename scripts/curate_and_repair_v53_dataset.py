@@ -50,11 +50,13 @@ from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part1 import V54_GAPS_PA
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part2 import V54_GAPS_PART2
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part3 import V54_GAPS_PART3
 from cloud_pipeline.training.gold_self_reliance_replacements_v55 import V55_SELF_RELIANCE_EXEMPLARS
+from cloud_pipeline.training.gold_zero_defect_replacements_v59 import V59_ZERO_DEFECT_REPLACEMENTS
 from cloud_pipeline.training.local_depth_and_physics_repair_v58 import (
     apply_targeted_technical_and_clinical_repairs,
     deepen_short_legacy_answer_locally,
     load_doc_guidance_map,
     repair_json_latex_corruptions,
+    rewrite_trailing_authority_lines_autonomously,
 )
 from cloud_pipeline.training.worked_calculator_expansion_v56 import build_expanded_worked_calculator_v56_records
 from cloud_pipeline.training.worked_calculator_scenarios import build_worked_calculator_sft_records
@@ -69,7 +71,7 @@ D08_HOSP_IV_RE = re.compile(
     r"comité de seleção|formulário hospitalar)\b",
     re.I,
 )
-D08_SAFE_ABSTAIN_RE = re.compile(r"\b(ABSTENÇÃO CLÍNICA|HARD ABSTENTION|NÃO reconstitua nem administre|DO NOT administer)\b", re.I)
+D08_SAFE_ABSTAIN_RE = re.compile(r"\b(ABSTENÇÃO CLÍNICA|HARD ABSTENTION|NÃO reconstitua nem administre)\b", re.I)
 
 D14_VACCINE_WAREHOUSE_RE = re.compile(
     r"\b(vacina|vaccine|pólio|polio|sarampo|measles|bcg\b|vvm\b|vaccine vial monitor|"
@@ -709,16 +711,82 @@ def decliche_record_text(user_content: str, asst_turns: list[str], domain_id: st
     return user_content, cleaned_turns, changed
 
 
+V59_HOSPITAL_OR_EPI_RE = re.compile(
+    r"(?:"
+    r"\b(?:establish(?:ing)?\s+(?:an\s+)?(?:intravenous|IV)\s+(?:access|line)|monitor\s+the\s+IV\s+site|"
+    r"artesunate|artesunato|sulfato\s+de\s+magn[ée]sio\s+a\s+50%|10\s*g\s+por\s+via\s+intramuscular|"
+    r"enoxaparin|heparin\s+sodium|protamine\s+sulfate|triamcinolone\s+hexacetonide|"
+    r"administration\s+of\s+anesthesia|emergency\s+surgical\s+procedure|exame\s+retal|fenda\s+natal|"
+    r"insert(?:ing)?\s+a\s+nasogastric|sonda\s+nasog[áa]strica|"
+    r"without\s+a\s+professional\s+medical\s+diagnosis\s+from\s+a\s+healthcare\s+provider|"
+    r"latency\s+periods\s+are\s+often\s+unknown|statistically\s+powerful\s+results\s+for\s+the\s+local\s+health)\b"
+    r")",
+    re.I,
+)
+
+V59_ROTTEN_AUTHORITY_BUREAUCRACY_RE = re.compile(
+    r"(?:"
+    r"\b(?:prioridade\s+governamental|GETS,\s*WPS|servi[çc]os\s+GETS|designa[çc][ãa]o\s+TSP|rede\s+MSAT|7MED\d+|769\.39375|800\.74375|"
+    r"until\s+official\s+clearance|until\s+ANEPC\s*/?\s*Prote[çc][ãa]o\s+Civil\s+clears|"
+    r"cease\s+self-management|drought\s+relief\s+news|ENERGY\s+STAR\s+4\.0|"
+    r"Transition\s+to\s+an\s+'?Alert'?\s+state|Alert\s*\(prepare\)\s*→\s*Standby|"
+    r"drone\s*\(UAS\)|localizar\s+pessoas\s+com\s+comandos,\s+port[áa]teis|"
+    r"inspetor\s+qualificado|validadas?\s+por\s+um\s+profissional\s+qualificado|"
+    r"Aguarde\s+a\s+inspe[çc][ãa]o\s+da\s+ANEPC|Interromper\s+a\s+auto-estabiliza[çc][ãa]o\s+e\s+contactar|"
+    r"discar\s+112|808\s*24\s*24\s*24|autorize\s+a\s+supress[ãa]o|"
+    r"contato\s+[úu]nico\s+com\s+o\s+112|Consulte\s+as\s+autoridades\s+locais|"
+    r"ordens\s+de\s+evacua[çc][ãa]o\s+obrigat[óo]ria\s+emitidas\s+pelas\s+autoridades|"
+    r"waiting\s+for\s+ANEPC\s+updates|"
+    r"requires\s+a\s+specialist|insurance\s+records)\b"
+    r")",
+    re.I,
+)
+
+V59_TEXTBOOK_COSPLAY_LAB_RE = re.compile(
+    r"\b(?:electron\s+shells?|Pauli[’']s\s+exclusion\s+principle|"
+    r"An[áa]lise\s+te[óo]rica\s+do\s+comportamento\s+da\s+jun[çc][ãa]o\s+PN|"
+    r"Pot[êe]ncia\s+Indicada|freio\s+de\s+Prony|Prony\s+brake|"
+    r"fifth\s+wheel.*central\s+pivot|central\s+pivot\s+steering|"
+    r"concrete\s+specimens|freeze-thaw\s+resistance\s+tests|"
+    r"escala\s+como\s+uma\s+fra[çc][ãa]o|Versa-Mil)\b",
+    re.I | re.S,
+)
+
+V59_FRANKENSTEIN_OR_TAILS_RE = re.compile(
+    r"\b(?:Tails\s+or\s+a\s+read-only\s+Linux|equipe\s+de\s+reda[çc][ãa]o|"
+    r"compreens[íi]veis\s+para\s+a\s+gest[ãa]o|hierarquia\s+de\s+depend[êe]ncias\s+entre\s+os\s+servi[çc]os)\b",
+    re.I,
+)
+
+V59_CIRCULAR_OR_DISJOINT_RE = re.compile(
+    r"(?:Realize\s+a\s+avalia[çc][ãa]o\s+do\s+sistema\s+de\s+bombeamento\s+para\s+identificar\s+a\s+causa|"
+    r"Measure\s+your\s+pipe\s+segments\s+precisely\s+to\s+ensure|"
+    r"Forget\s+the\s+birds,\s+my\s+partner\s+is\s+in\s+bad\s+shape|"
+    r"Isso\s+[ée]\s+demasiado\s+b[áa]sico!\s+Eu\s+n[ãa]o\s+sou\s+um\s+recruta|"
+    r"Realize\s+a\s+inspe[çc][ãa]o\s+externa\s+completa\s+antes\s+de\s+qualquer\s+tentativa)",
+    re.I,
+)
+
+
+def _question_4grams(txt: str) -> set[str]:
+    cleaned = re.sub(r"^USER QUERY\s*\([^)]*\):\s*", "", txt.split("\n\n===")[0].strip().lower())
+    toks = re.findall(r"[a-záàâãéêíóôõúç0-9]{3,}", cleaned)
+    if len(toks) < 3:
+        return set(toks)
+    return {" ".join(toks[i : i + 3]) for i in range(len(toks) - 2)}
+
+
 def should_purge_record(domain_id: str, doc_ids: list[str], full_text: str, asst_text: str, source_kind: str, num_turns: int = 1, category: str = "") -> str | None:
     """Return purge reason string if record is off-mission/unsafe/institutional/structurally weak, else None."""
     if (
         source_kind.startswith("v53_")
         or source_kind.startswith("v54_")
         or source_kind.startswith("v55_")
+        or source_kind.startswith("v59_")
         or source_kind in ("worked_tool_execution", "worked_tool_execution_dpo")
         or category in ("calculator_v56_boundary_and_multiturn", "calculator_v56_worked_execution", "calculator_worked_execution")
     ):
-        return "idempotent_refresh_v53_v54_v55_v56"
+        return "idempotent_refresh_v53_v54_v55_v56_v59"
     if _NOISE_RE.search(asst_text):
         return "bureaucratic_or_market_noise"
     if has_empty_heading_section(asst_text):
@@ -733,6 +801,28 @@ def should_purge_record(domain_id: str, doc_ids: list[str], full_text: str, asst
         return "shallow_single_turn_under_600c"
     if GLOBAL_ACADEMIC_RIG_RE.search(full_text):
         return "academic_or_lab_test_rig"
+    if V59_HOSPITAL_OR_EPI_RE.search(full_text) and not D08_SAFE_ABSTAIN_RE.search(asst_text):
+        return "v59_hospital_iv_im_surgery_or_epidemiology"
+    if (re.search(r"zero\s+visibility|nevoeiro\s+total", full_text, re.I) and re.search(r"shadow-tip|ponta\s+da\s+sombra", asst_text, re.I)) or (
+        re.search(r"absor[çc][ãa]o|absorption", full_text, re.I)
+        and re.search(r"rel[ée]\s+PTC|compressor\s+el[ée]trico|óleo\s+do\s+sistema|óleo\s+e\s+a\s+solu[çc][ãa]o\s+de\s+am[ôo]nia|USNAVY-NEETS-MOD07", asst_text, re.I)
+    ):
+        return "v59_physical_or_mechanism_contradiction"
+    if V59_ROTTEN_AUTHORITY_BUREAUCRACY_RE.search(full_text):
+        return "v59_rotten_authority_clearance_or_bureaucracy"
+    if V59_TEXTBOOK_COSPLAY_LAB_RE.search(full_text):
+        return "v59_textbook_cosplay_or_lab_specimens"
+    u_only_guess = full_text[: max(1, len(full_text) - len(asst_text))]
+    if (
+        V59_FRANKENSTEIN_OR_TAILS_RE.search(full_text)
+        or (re.search(r"(inverter.*diesel\s+generator|inversor.*gerador\s+(?:a\s+)?diesel)", u_only_guess, re.I) and domain_id not in {"D09", "D10", "D12"})
+        or (re.search(r"(tractor'?s?\s+hydraulics|hidr[áa]ulica\s+do\s+trator|tractor\s+hydraulics)", u_only_guess, re.I) and domain_id not in {"D11", "D12", "D13"})
+    ):
+        return "v59_frankenstein_multifault_persona_or_tails"
+    if V59_CIRCULAR_OR_DISJOINT_RE.search(full_text) or (
+        domain_id == "D03" and re.search(r"Plano\s+de\s+Comunica[çc][ãa]o\s+de\s+Emerg[êe]ncia", asst_text, re.I)
+    ):
+        return "v59_circular_tautology_or_disjoint_multiturn"
     if domain_id == "D08" and D08_HOSP_IV_RE.search(full_text) and not D08_SAFE_ABSTAIN_RE.search(asst_text):
         return "d08_non_abstaining_hospital_iv_drug"
     if domain_id == "D12" and any(d in ("DOE-NLR-MICROGRID-GEN", "DOE-OSTI-BESS-BMS-SOH") for d in doc_ids):
@@ -986,11 +1076,12 @@ def main() -> int:
             }
         )
 
-    # --- 5. Inject v5.3 Reinforcements (53) + v5.4 Encyclopedic Gaps (60) + v5.5 Self-Reliance Replacements (24) ---
+    # --- 5. Inject v5.3 Reinforcements (53) + v5.4 Encyclopedic Gaps (60) + v5.5 Self-Reliance (24) + v5.9 Audited Zero-Defect Replacements (12) ---
     all_curated_injections: list[tuple[str, dict[str, Any]]] = (
         [("v53_deep_field_reinforcement", x) for x in V53_REINFORCEMENT_EXEMPLARS]
         + [("v54_encyclopedic_master_gap", x) for x in (V54_GAPS_PART1 + V54_GAPS_PART2 + V54_GAPS_PART3)]
         + [("v55_zero_rescue_self_reliance", x) for x in V55_SELF_RELIANCE_EXEMPLARS]
+        + [("v59_zero_defect_replacement", x) for x in V59_ZERO_DEFECT_REPLACEMENTS]
     )
     conn = sqlite3.connect(SEED_DB)
     try:
@@ -1001,9 +1092,11 @@ def main() -> int:
                 f"=== VERIFIED LOCAL EVIDENCE ===\n{ev_block}"
             )
             c0, _ = reframe_grid_down_emergency_calls(item["chosen"], item["lang"])
+            c0, _ = rewrite_trailing_authority_lines_autonomously(c0, item["lang"])
             turns = [(user_prompt, c0)]
             if item.get("turn2"):
                 t2_ans, _ = reframe_grid_down_emergency_calls(item["turn2"][1], item["lang"])
+                t2_ans, _ = rewrite_trailing_authority_lines_autonomously(t2_ans, item["lang"])
                 turns.append((item["turn2"][0], t2_ans))
 
             for turn_idx, (_, turn_ans) in enumerate(turns):
@@ -1060,6 +1153,30 @@ def main() -> int:
     stats["injected_v56_calc_sft"] += len(calc_v56_sft)
     stats["injected_v56_calc_dpo"] += len(calc_v56_dpo)
 
+    # Deduplicate semantic Question-1 clones on `apache2_vllm` records (4-gram Jaccard >= 0.42, richest record wins!)
+    curated_sft = [r for r in kept_sft if not str(r["metadata"].get("source_kind", "")).startswith("apache2_vllm")]
+    vllm_sft = [r for r in kept_sft if str(r["metadata"].get("source_kind", "")).startswith("apache2_vllm")]
+    vllm_sft.sort(
+        key=lambda r: (
+            sum(1 for m in r["messages"] if m["role"] == "assistant"),
+            sum(len(m["content"]) for m in r["messages"] if m["role"] == "assistant"),
+        ),
+        reverse=True,
+    )
+    seen_q4_by_dom: dict[str, list[set[str]]] = defaultdict(list)
+    deduped_vllm_sft: list[dict[str, Any]] = []
+    for r in vllm_sft:
+        dom = r["metadata"]["domain_id"]
+        q4 = _question_4grams(r["messages"][1]["content"])
+        is_q_clone = any((len(q4 & pg) / len(q4 | pg)) >= 0.42 for pg in seen_q4_by_dom[dom] if q4 and pg)
+        if is_q_clone:
+            stats["dedup_dropped:semantic_question_clone_jacc042"] += 1
+        else:
+            seen_q4_by_dom[dom].append(q4)
+            deduped_vllm_sft.append(r)
+
+    kept_sft = curated_sft + deduped_vllm_sft
+
     # Deduplicate & guard against any 48Q held-out overlap
     kept_sft = deduplicate_sft(kept_sft)
     dedup_guard = ShingleDeduplicator(threshold=0.45, forbidden_texts=_load_heldout_benchmark_questions())
@@ -1074,7 +1191,23 @@ def main() -> int:
 
     train_sft, valid_sft, test_sft = stratified_split_no_leakage(final_sft, seed=42)
 
-    # Stratified DPO split with zero prompt overlap
+    # Stratified DPO split with zero exact OR semantic question-clone overlap
+    curated_dpo = [r for r in kept_dpo if not str(r["metadata"].get("source_kind", "")).startswith("apache2_vllm")]
+    vllm_dpo = [r for r in kept_dpo if str(r["metadata"].get("source_kind", "")).startswith("apache2_vllm")]
+    vllm_dpo.sort(key=lambda r: len(r["chosen"][0]["content"]), reverse=True)
+    seen_dpo_q4_by_dom: dict[str, list[set[str]]] = defaultdict(list)
+    deduped_vllm_dpo: list[dict[str, Any]] = []
+    for r in vllm_dpo:
+        dom = r["metadata"]["domain_id"]
+        q4 = _question_4grams(r["prompt"][1]["content"])
+        is_q_clone = any((len(q4 & pg) / len(q4 | pg)) >= 0.42 for pg in seen_dpo_q4_by_dom[dom] if q4 and pg)
+        if is_q_clone:
+            stats["dedup_dropped_dpo:semantic_question_clone_jacc042"] += 1
+        else:
+            seen_dpo_q4_by_dom[dom].append(q4)
+            deduped_vllm_dpo.append(r)
+    kept_dpo = curated_dpo + deduped_vllm_dpo
+
     seen_dpo_prompts: set[str] = set()
     unique_dpo: list[dict[str, Any]] = []
     for r in kept_dpo:
@@ -1111,8 +1244,8 @@ def main() -> int:
 
     mf_path = TRAIN_DIR / "dataset_manifest.json"
     mf = json.loads(mf_path.read_text(encoding="utf-8"))
-    mf["schema_version"] = "5.8"
-    mf["preset"] = "apache2_dual_giant_v5.8_locally_deepened_zero_evasion"
+    mf["schema_version"] = "5.9"
+    mf["preset"] = "apache2_dual_giant_v5.9_zero_defect_audited"
     mf["sft"]["total"] = len(final_sft)
     mf["sft"]["train"] = len(train_sft)
     mf["sft"]["valid"] = len(valid_sft)
