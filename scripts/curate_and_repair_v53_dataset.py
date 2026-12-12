@@ -148,7 +148,12 @@ _IMPERIAL_TOKEN_RE = re.compile(
     r"(?![A-Za-zÀ-ÿ])",
     re.I,
 )
-_ALREADY_METRIC_NEAR_RE = re.compile(r"\b(\d+(?:[.,]\d+)?\s*(?:mm|cm|m|km|kg|g|L|mL|°C|kPa|bar))\b", re.I)
+_ALREADY_METRIC_NEAR_RE = re.compile(
+    r"(?:\b\d+(?:[.,]\d+)?\s*\$?\s*(?:mm|cm|m|km|kg|g|L|mL|°C|kPa|bar|"
+    r"milímetros?|centímetros?|metros?|quil[óo]metros?|quilogramas?|quilos?|gramas?|litros?|mililitros?|graus\s*celsius)\b|"
+    r"/\s*\d+(?:[.,]\d+)?\s*°C)",
+    re.I,
+)
 
 
 def convert_imperial_in_pt(text: str) -> tuple[str, int]:
@@ -157,16 +162,19 @@ def convert_imperial_in_pt(text: str) -> tuple[str, int]:
     def _repl(m: re.Match[str]) -> str:
         nonlocal edits
         start, end = m.span()
-        before = text[max(0, start - 18) : start]
-        after = text[end : min(len(text), end + 18)]
-        # Skip if already inside parentheses after a metric unit or followed immediately by metric parens
-        if ("(" in before and _ALREADY_METRIC_NEAR_RE.search(before)) or (
-            after.lstrip().startswith("(") and _ALREADY_METRIC_NEAR_RE.search(after)
-        ):
+        before = text[max(0, start - 26) : start]
+        after = text[end : min(len(text), end + 26)]
+        # Skip if already preceded/followed by an equivalent metric measurement
+        if ("(" in before and _ALREADY_METRIC_NEAR_RE.search(before)) or _ALREADY_METRIC_NEAR_RE.search(after):
             return m.group(0)
+        # Skip compound denominator units like 'por pé quadrado' if preceded by converted weight, or handle range 'X a Y unit'
+        range_m = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:a|até|-|–)\s*$", before, re.I)
 
         val = _parse_num_pt(m.group(1))
         if val is None:
+            return m.group(0)
+        if range_m and _parse_num_pt(range_m.group(1)) not in (None, 0.0):
+            # Avoid converting only the right half of '2 a 3 polegadas' into '2 a 76 mm (3 polegadas)'
             return m.group(0)
         unit = m.group(2).lower()
         orig = m.group(0)
