@@ -727,3 +727,29 @@ def test_hf_release_packager_apache2_bundle_and_public_firewall(tmp_path: Path) 
         visibility="private",
     )
     assert priv_bundle["safe_for_public_hf_redistribution"] is False
+
+
+@pytest.mark.phase2
+def test_v53_forensic_curation_metric_conversion_and_domain_reinforcements() -> None:
+    """Verify v5.3 metric SI conversion, PT comms repair, and all 43 D08/D12/D14/D16/D23 DIY exemplars."""
+    from cloud_pipeline.training.gold_domain_reinforcements_v53 import V53_REINFORCEMENT_EXEMPLARS
+    from scripts.curate_and_repair_v53_dataset import convert_imperial_in_pt, repair_comms_conflation
+
+    valid_docs = load_valid_doc_ids(SEED_DB)
+    assert len(V53_REINFORCEMENT_EXEMPLARS) >= 33
+    covered_doms = {x["domain_id"] for x in V53_REINFORCEMENT_EXEMPLARS}
+    assert {"D08", "D12", "D14", "D16", "D23"}.issubset(covered_doms)
+    for item in V53_REINFORCEMENT_EXEMPLARS:
+        assert all(d in valid_docs for d in item["doc_ids"])
+        assert len(item["chosen"]) >= 350
+        assert len(item["rejected"]) >= 190
+
+    conv_txt, n_conv = convert_imperial_in_pt("Corte tubos menores de 5 pés com parede de 4 polegadas sob 10 lb de pressão.")
+    assert n_conv == 3
+    assert "1,5 m (5 pés)" in conv_txt
+    assert "10,2 cm (4 polegadas)" in conv_txt
+    assert "69 kPa (10 PSI)" in conv_txt
+
+    fixed_comms, n_comms = repair_comms_conflation("Contacte o SNS 24 ou o 112 via rádio a pilhas.", "pt-PT")
+    assert n_comms == 1
+    assert "por telefone" in fixed_comms and "ANEPC via rádio FM/AM" in fixed_comms

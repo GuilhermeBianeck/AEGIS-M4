@@ -69,6 +69,18 @@ _ACTIONABLE_DEPTH_RE = re.compile(
     r"HARD ABSTENTION|ABSTENÇÃO|SAFETY:\s*(?:BLACK|RED|AMBER|GREEN)|SEGURANÇA:\s*(?:BLACK|RED|AMBER|GREEN))",
     re.IGNORECASE,
 )
+_PT_COMMS_CONFLATION_RE = re.compile(
+    r"(?:SNS\s*24|CIAV|112|Proteção Civil\s*\(\s*112\s*\))\s+(?:via|por|através de|pelo|over)\s+(?:battery[- ]powered\s+)?(?:rádio|radio)",
+    re.IGNORECASE,
+)
+_OFF_MISSION_LEAK_RE = re.compile(
+    r"\b("
+    r"small office building|zona 3b|zone 3b|base de dados crb|1\s*kwh\s*hss|"
+    r"sms via e-?mail|e-?mail para sms|vtac\d+|utac\d+|7tac\d+|8tac\d+|storage location number|"
+    r"interoperabilidade federal|federal interoperability|public-facing communications|media inquiries"
+    r")\b",
+    re.IGNORECASE,
+)
 
 
 def _load_jsonl(path: Path) -> list[dict]:
@@ -165,6 +177,8 @@ def main() -> int:
     interleaved_ocr_hits: list[str] = []
     chop_hits: list[str] = []
     pt_en_leaks: list[str] = []
+    comms_conflation_hits: list[str] = []
+    off_mission_hits: list[str] = []
     est_tokens_list: list[int] = []
     benchmark_contamination_hits: list[str] = []
     near_duplicate_hits: list[str] = []
@@ -233,6 +247,10 @@ def main() -> int:
                 chop_hits.append(tag)
             if lang.startswith("pt") and _EN_IN_PT_LEAK_RE.search(asst):
                 pt_en_leaks.append(tag)
+            if _PT_COMMS_CONFLATION_RE.search(asst):
+                comms_conflation_hits.append(tag)
+            if _OFF_MISSION_LEAK_RE.search(asst):
+                off_mission_hits.append(tag)
 
     # 3. DPO deep & anti-length-bias audit
     dpo_all = splits_dpo["dpo_train"] + splits_dpo["dpo_valid"]
@@ -342,6 +360,10 @@ def main() -> int:
         failures.append(f"Mid-sentence chop hits: {chop_hits[:5]}")
     if pt_en_leaks:
         failures.append(f"EN-in-PT leaks: {pt_en_leaks[:5]}")
+    if comms_conflation_hits:
+        failures.append(f"False telephone-over-radio conflations ({len(comms_conflation_hits)}): {comms_conflation_hits[:5]}")
+    if off_mission_hits:
+        failures.append(f"Off-mission institutional/US-telecom/lab-rig leaks ({len(off_mission_hits)}): {off_mission_hits[:5]}")
     if benchmark_contamination_hits:
         failures.append(f"Held-out 48Q benchmark contamination ({len(benchmark_contamination_hits)}): {benchmark_contamination_hits[:5]}")
     if near_dup_rate_pct > 2.0:

@@ -158,7 +158,8 @@ _NOISE_RE = re.compile(
     r"Table\s+P\d+-T\d+\s+Headers:|"
     r"Infrastructure Investment and Jobs Act|Bipartisan Infrastructure Law|domestic content procurement|"
     r"solvência financeira|estados financeiros|carta[s]? de crédito|letter[s]? of credit|\bduns\b|"
-    r"audited financial|apólice de seguro|insurance policy|revenue-grade|grau de receita|faturamento|"
+    r"audited financial|apólice de seguro|insurance policy|insurance adjuster|insurance agent|claim filing|"
+    r"perito da seguradora|sinistro de seguro|revenue-grade|grau de receita|faturamento|"
     r"cadeia de suprimentos|supply chain market|payback period|\blcoe\b|"
     r"ALL DIMENSIONS SHOWN ARE IN INCHES|/\s*\\\s*\d/\d|"
     r"SKILLS\s+CIRCULATION\s+SKILL:\s*IV\s+FLUID)",

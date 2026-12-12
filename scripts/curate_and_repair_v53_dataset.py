@@ -1,0 +1,528 @@
+#!/usr/bin/env python3
+"""AEGIS-M4 v5.3 Forensic Dataset Curation, Semantic Repair, Metric Conversion & Domain Reinforcement.
+
+Performs 6 deterministic quality upgrades across `dist/training/*.jsonl` (SFT + Safety DPO):
+  1. Excises off-mission institutional chunks:
+     - D08: non-abstaining hospital-IV / oncology / ICU drug prescriptions.
+     - D12: academic building-energy simulations (CRB Small Office Building) & stationary utility BESS policy.
+     - D14: national polio/measles/BCG vaccine-warehouse logistics (preserving household cold-chain physics).
+     - D16: US-only telecom (AT&T/Verizon SMS gateways) & US federal P25/NIFOG channels (VTAC/UTAC/SLN).
+     - D23: enterprise PR / media spokesperson / corporate stakeholder governance playbooks.
+     - All domains: experimental laboratory fire-chamber specimen descriptions ('1 kWh HSS', 'test chamber').
+  2. Repairs all 'SNS 24 / 112 / CIAV via rádio' factual conflations (separating telephone lines from FM/AM radio broadcasts).
+  3. Annotates unconverted US Imperial units in Portuguese answers with exact Metric SI equivalents (m, cm, mm, kg, L, °C, kPa).
+  4. De-clichés repetitive shoehorned persona prefixes & strips irrelevant off-topic 'insulin' disclaimers in non-medical domains.
+  5. Injects the 30 curated high-depth v5.3 DIY survival exemplars (SFT + Multi-Turn + Length-Balanced DPO) for D08/D12/D14/D16/D23.
+  6. Re-splits deterministically with zero train/valid/test prompt leakage and writes updated `dataset_manifest.json` (v5.3).
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+import sqlite3
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from cloud_pipeline.training.generate_distillation_dataset import (
+    SEED_DB,
+    ShingleDeduplicator,
+    _NOISE_RE,
+    _load_heldout_benchmark_questions,
+    _make_dpo_record,
+    _make_sft_record,
+    deduplicate_sft,
+    load_valid_doc_ids,
+    stratified_split_no_leakage,
+    verify_citations_exist,
+)
+from cloud_pipeline.training.gold_domain_reinforcements_v53 import V53_REINFORCEMENT_EXEMPLARS
+
+TRAIN_DIR = ROOT / "dist" / "training"
+
+# --- 1. Off-Mission Purge Filters ---
+D08_HOSP_IV_RE = re.compile(
+    r"\b(anfotericina|amphotericin|quimioterap|chemotherapy|cisplatina|cisplatin|rituximab|meropenem|"
+    r"vancomicina|vancomycin|ceftriaxona|ceftriaxone|propofol|ketamina|ketamine|morfina intravenosa|"
+    r"oncolog|leucemia|leukemia|linfoma|lymphoma|tuberculose multirresistente|mdr-tb|bedaquilina|"
+    r"comité de seleção|formulário hospitalar)\b",
+    re.I,
+)
+D08_SAFE_ABSTAIN_RE = re.compile(r"\b(ABSTENÇÃO CLÍNICA|HARD ABSTENTION|NÃO reconstitua nem administre|DO NOT administer)\b", re.I)
+
+D14_VACCINE_WAREHOUSE_RE = re.compile(
+    r"\b(vacina|vaccine|pólio|polio|sarampo|measles|bcg\b|vvm\b|vaccine vial monitor|"
+    r"programa nacional de vacinação|immunization program|hepatite b|pentavalente|rotavírus|febre amarela|yellow fever)\b",
+    re.I,
+)
+
+D16_US_ONLY_RE = re.compile(
+    r"\b(at&t|verizon|t-mobile|sprint|us cellular|fcc\b|fema\b|firstnet|vtac\d*|utac\d*|7tac\d*|8tac\d*|"
+    r"7call\d*|8call\d*|vfire\d*|vlaw\d*|vmed\d*|\bsln\b|storage location number|interoperabilidade federal|"
+    r"federal interoperability|statewide interoperability|\bswic\b|\bcoml\b|noaa\b|\b911\b|"
+    r"10[- ]digit|10 dígitos|sms via e-?mail|e-?mail para sms|gateway mms)\b",
+    re.I,
+)
+
+D23_ENTERPRISE_PR_RE = re.compile(
+    r"\b(public relations|relações públicas|imprensa|media inquiries|porta-voz|spokesperson|"
+    r"stakeholders|partes interessadas|reputa[çc][ãa]o|reputational|implicações legais|legal counsel|"
+    r"business owner|diretoria|senior leadership|alta direção|clientes externos|external customers|"
+    r"\bsla\b|playbook.*adversary|\bcsirt\b|\bsoc\b|corporate communications|public-facing communications)\b",
+    re.I,
+)
+
+GLOBAL_ACADEMIC_RIG_RE = re.compile(
+    r"\b(small office building|zona 3b|zone 3b|base de dados crb|commercial reference building|"
+    r"1\s*kwh\s*hss|sandia test|câmara de teste|test chamber|experimental setup|aparato experimental|"
+    r"world bank|banco mundial|donor agencies|agências doadoras|recreation center.*hub|"
+    r"survey respondents|entrevistados|literature review|revisão da literatura)\b",
+    re.I,
+)
+
+# --- 2. Factual PT Comms Conflation Repair ---
+SNS_RADIO_PT_RE = re.compile(
+    r"(?:contact(?:e|ar)|lig(?:ue|ar para)|chame|acion(?:e|ar)|comunic(?:ar|ação) com)?\s*"
+    r"(?:o\s+|a\s+)?(?:SNS\s*24|CIAV|112|Proteção Civil\s*\(\s*112\s*\))(?:(?:\s*(?:,|/|ou|e)\s*(?:o\s+|a\s+)?(?:SNS\s*24|CIAV|112|Proteção Civil\s*\(\s*112\s*\)))*)\s+"
+    r"(?:via|por|através de|pelo)\s+rádio(?:\s+(?:a pilhas|portátil|FM/AM|VHF|UHF|de emergência)(?:\s+broadcasts?)?)?",
+    re.I,
+)
+SNS_RADIO_EN_RE = re.compile(
+    r"(?:(?:contact|call|reach)\s+)?(?:ANEPC\s*/\s*Proteção Civil\s*(?:or|and)\s*)?(?:SNS\s*24|CIAV|112)(?:\s*(?:,|/|or|and)\s*(?:SNS\s*24|CIAV|112))*\s+"
+    r"(?:via|over|by|through)\s+(?:battery[- ]powered\s+)?radio(?:/phone|\s+broadcasts?)?",
+    re.I,
+)
+
+
+def repair_comms_conflation(text: str, lang: str) -> tuple[str, int]:
+    count = 0
+    if lang.startswith("pt"):
+        new_t, n1 = SNS_RADIO_PT_RE.subn(
+            "contactar o 112 / SNS 24 (808 24 24 24) por telefone assim que houver rede e acompanhar avisos da ANEPC via rádio FM/AM a pilhas",
+            text,
+        )
+        count += n1
+        new_t, n2 = SNS_RADIO_EN_RE.subn(
+            "contactar o 112 / SNS 24 por telefone quando houver rede e ouvir avisos da ANEPC via rádio FM/AM a pilhas",
+            new_t,
+        )
+        count += n2
+        return new_t, count
+    new_t, n = SNS_RADIO_EN_RE.subn(
+        "call 112 / SNS 24 (808 24 24 24) by phone if signal returns and monitor ANEPC broadcasts via battery FM/AM radio",
+        text,
+    )
+    return new_t, n
+
+
+# --- 3. Metric SI Annotation for Portuguese Imperial Units ---
+def _parse_num_pt(raw: str) -> float | None:
+    s = raw.strip()
+    # e.g. '1.000' or '2.500' -> thousands separator if .\d{3}$ and no comma
+    if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", s):
+        return float(s.replace(".", ""))
+    if re.fullmatch(r"\d{1,3}(?:,\d{3})+", s) and s.endswith("000"):
+        return float(s.replace(",", ""))
+    return float(s.replace(",", "."))
+
+
+def _fmt_pt(val: float, decimals: int = 1) -> str:
+    if decimals == 0 or abs(val - round(val)) < 0.05:
+        return str(int(round(val)))
+    return f"{val:.{decimals}f}".replace(".", ",")
+
+
+_IMPERIAL_TOKEN_RE = re.compile(
+    r"(?<![A-Za-zÀ-ÿ0-9/])(\d+(?:[.,]\d+)?)\s*"
+    r"(pés|pé|feet|ft|polegadas|polegada|inches|lbs|lb|libras|libra|galões|galão|gallons|gallon|°F|fahrenheit|milhas|mph)"
+    r"(?![A-Za-zÀ-ÿ])",
+    re.I,
+)
+_ALREADY_METRIC_NEAR_RE = re.compile(r"\b(\d+(?:[.,]\d+)?\s*(?:mm|cm|m|km|kg|g|L|mL|°C|kPa|bar))\b", re.I)
+
+
+def convert_imperial_in_pt(text: str) -> tuple[str, int]:
+    edits = 0
+
+    def _repl(m: re.Match[str]) -> str:
+        nonlocal edits
+        start, end = m.span()
+        before = text[max(0, start - 18) : start]
+        after = text[end : min(len(text), end + 18)]
+        # Skip if already inside parentheses after a metric unit or followed immediately by metric parens
+        if ("(" in before and _ALREADY_METRIC_NEAR_RE.search(before)) or (
+            after.lstrip().startswith("(") and _ALREADY_METRIC_NEAR_RE.search(after)
+        ):
+            return m.group(0)
+
+        val = _parse_num_pt(m.group(1))
+        if val is None:
+            return m.group(0)
+        unit = m.group(2).lower()
+        orig = m.group(0)
+
+        if unit in ("pés", "pé", "feet", "ft"):
+            meters = val * 0.3048
+            metric = f"{_fmt_pt(meters * 100, 0)} cm" if meters < 0.95 else f"{_fmt_pt(meters, 1 if meters < 20 else 0)} m"
+            edits += 1
+            return f"{metric} ({orig})"
+        if unit in ("polegadas", "polegada", "inches"):
+            mm = val * 25.4
+            metric = f"{_fmt_pt(mm, 1 if mm < 30 else 0)} mm" if mm < 100 else f"{_fmt_pt(mm / 10.0, 1)} cm"
+            edits += 1
+            return f"{metric} ({orig})"
+        if unit in ("lbs", "lb", "libras", "libra"):
+            if re.search(r"^\s*(?:de\s+)?press[ãa]o|psi", after, re.I) or re.search(r"press[ãa]o\s+de\s*$", before, re.I):
+                kpa = val * 6.89476
+                edits += 1
+                return f"{_fmt_pt(kpa, 0)} kPa ({_fmt_pt(val, 0)} PSI)"
+            kg = val * 0.453592
+            metric = f"{_fmt_pt(kg * 1000, 0)} g" if kg < 0.9 else f"{_fmt_pt(kg, 1)} kg"
+            edits += 1
+            return f"{metric} ({orig})"
+        if unit in ("galões", "galão", "gallons", "gallon"):
+            liters = val * 3.78541
+            edits += 1
+            return f"{_fmt_pt(liters, 1)} L ({orig})"
+        if unit in ("°f", "fahrenheit"):
+            c = (val - 32.0) * 5.0 / 9.0
+            edits += 1
+            return f"{_fmt_pt(c, 1)} °C ({orig})"
+        if unit == "milhas":
+            km = val * 1.60934
+            edits += 1
+            return f"{_fmt_pt(km, 1)} km ({orig})"
+        if unit == "mph":
+            kmh = val * 1.60934
+            edits += 1
+            return f"{_fmt_pt(kmh, 0)} km/h ({orig})"
+        return orig
+
+    out = _IMPERIAL_TOKEN_RE.sub(_repl, text)
+    return out, edits
+
+
+# --- 4. Persona De-Cliché & Irrelevant Insulin Bleed Cleanup ---
+OFFTOPIC_INSULIN_LINE_RE = re.compile(
+    r"^[ \t]*[-•*]?\s*(?:Nota|Note|Aviso|Observação)?[:\s]*.*"
+    r"(?:insulina|insulin).*(?:não (?:cobre|abrange|inclui)|not covered|fora do âmbito|outside the provided).*$",
+    re.I | re.M,
+)
+
+CLICHE_FIRST_SENTENCE_RE = re.compile(
+    r"^((?:USER QUERY \([^)]+\):\s*))"
+    r"((?:Estou|Estamos|I am|I'm|We are|Sou)\s+[^.?!]{15,155}?"
+    r"(?:5[º°o]?\s*andar|5th[- ]floor|42\s*°?C|insulina|insulin|3[- ]year[- ]old|3 anos.*8 meses|"
+    r"8[- ]month[- ]old|beb[ée] de 8 meses|35\s+(?:residentes|residents|moradores))[^.?!]*[.?!]\s+)"
+    r"([A-ZÀ-Ý].{35,})$",
+    re.S,
+)
+
+
+def decliche_record_text(user_content: str, asst_turns: list[str], domain_id: str, rng: random.Random) -> tuple[str, list[str], bool]:
+    changed = False
+    cleaned_turns = list(asst_turns)
+
+    # Strip off-topic insulin disclaimer lines in non-medical / non-cold-chain domains
+    if domain_id not in ("D07", "D08", "D14"):
+        new_turns = []
+        for t in cleaned_turns:
+            nt = OFFTOPIC_INSULIN_LINE_RE.sub("", t)
+            nt = re.sub(r"\n{3,}", "\n\n", nt).strip()
+            if nt != t and len(nt) >= 180:
+                changed = True
+                new_turns.append(nt)
+            else:
+                new_turns.append(t)
+        cleaned_turns = new_turns
+
+    # De-cliché over-repeated boilerplate Sentence-1 persona intros on unrelated technical domains (keep 20% natural variety)
+    if "\n\n===" in user_content:
+        q_part, ev_part = user_content.split("\n\n===", 1)
+        ev_part = "\n\n===" + ev_part
+    else:
+        q_part, ev_part = user_content, ""
+
+    m = CLICHE_FIRST_SENTENCE_RE.match(q_part)
+    if m:
+        intro = m.group(2)
+        rest_q = m.group(3).strip()
+        # Keep persona when genuinely tied to the domain (e.g. insulin in D07/D08/D14, 35 residents in D24, 42C in D03/D17/D18)
+        keep_domain = (
+            ("insulina" in intro.lower() or "insulin" in intro.lower()) and domain_id in ("D07", "D08", "D14")
+        ) or (
+            "35 " in intro.lower() and domain_id in ("D24",)
+        ) or (
+            "42" in intro and domain_id in ("D03", "D07", "D17", "D18")
+        )
+        if not keep_domain and len(rest_q) >= 55 and rng.random() < 0.82:
+            q_part = f"{m.group(1)}{rest_q}"
+            user_content = q_part + ev_part
+            changed = True
+
+    return user_content, cleaned_turns, changed
+
+
+def should_purge_record(domain_id: str, doc_ids: list[str], full_text: str, asst_text: str, source_kind: str) -> str | None:
+    """Return purge reason string if record is off-mission/unsafe/institutional, else None."""
+    if source_kind.startswith("v53_"):
+        return "idempotent_refresh_v53"
+    if _NOISE_RE.search(asst_text):
+        return "bureaucratic_or_market_noise"
+    if not source_kind.startswith("apache2_vllm"):
+        return None  # Curated gold & worked calculator records are hand-verified
+
+    if GLOBAL_ACADEMIC_RIG_RE.search(full_text):
+        return "academic_or_lab_test_rig"
+    if domain_id == "D08" and D08_HOSP_IV_RE.search(full_text) and not D08_SAFE_ABSTAIN_RE.search(asst_text):
+        return "d08_non_abstaining_hospital_iv_drug"
+    if domain_id == "D12" and any(d in ("DOE-NLR-MICROGRID-GEN", "DOE-OSTI-BESS-BMS-SOH") for d in doc_ids):
+        # Keep only if genuinely about diesel/generator engine hardware; drop building/grid/community-hub modeling
+        if not re.search(r"\b(diesel|gasóleo|alternador|alternator|motor de arranque|starter|combustível|fuel filter|injetor|injector|cilindro|escape|exhaust)\b", asst_text, re.I):
+            return "d12_non_vehicle_microgrid_or_grid_bess"
+    if domain_id == "D14" and D14_VACCINE_WAREHOUSE_RE.search(full_text):
+        return "d14_national_vaccine_warehouse_logistics"
+    if domain_id == "D16" and D16_US_ONLY_RE.search(full_text):
+        return "d16_us_only_telecom_or_federal_channel"
+    if domain_id == "D23" and D23_ENTERPRISE_PR_RE.search(full_text):
+        return "d23_enterprise_pr_or_soc_governance"
+    return None
+
+
+def _fetch_evidence_block(conn: sqlite3.Connection, doc_ids: list[str]) -> str:
+    snippets: list[str] = []
+    for did in doc_ids:
+        row = conn.execute(
+            "SELECT doc_id, section_or_page, body_text FROM atomic_evidence WHERE doc_id = ? AND is_test_fixture = 0 ORDER BY length(body_text) DESC LIMIT 1",
+            (did,),
+        ).fetchone()
+        if row:
+            body = " ".join(str(row[2] or "").split())[:700]
+            snippets.append(f"[SOURCE: {row[0]} | {row[1] or 'Primary Reference'}]\n{body}")
+    return "\n\n".join(snippets)
+
+
+def main() -> int:
+    valid_doc_ids = load_valid_doc_ids(SEED_DB)
+    rng = random.Random(53)
+    stats: Counter[str] = Counter()
+
+    # Load all current SFT & DPO splits
+    raw_sft: list[dict[str, Any]] = []
+    for sp in ("train", "valid", "test"):
+        for ln in (TRAIN_DIR / f"{sp}.jsonl").read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                raw_sft.append(json.loads(ln))
+
+    raw_dpo: list[dict[str, Any]] = []
+    for sp in ("dpo_train", "dpo_valid"):
+        for ln in (TRAIN_DIR / f"{sp}.jsonl").read_text(encoding="utf-8").splitlines():
+            if ln.strip():
+                raw_dpo.append(json.loads(ln))
+
+    kept_sft: list[dict[str, Any]] = []
+    for rec in raw_sft:
+        meta = rec["metadata"]
+        dom = meta["domain_id"]
+        lang = meta["language"]
+        docs = meta.get("doc_ids", [])
+        skind = meta.get("source_kind", "")
+        msgs = rec["messages"]
+        full_txt = " ".join(m["content"] for m in msgs[1:])
+        asst_turns = [m["content"] for m in msgs if m["role"] == "assistant"]
+        asst_joined = "\n".join(asst_turns)
+
+        reason = should_purge_record(dom, docs, full_txt, asst_joined, skind)
+        if reason:
+            stats[f"purged_sft:{reason}"] += 1
+            continue
+
+        # Apply factual comms repair & metric SI conversion
+        repaired_turns: list[str] = []
+        for a_txt in asst_turns:
+            a_txt, n_c = repair_comms_conflation(a_txt, lang)
+            stats["repaired_sft_comms_conflation"] += n_c
+            if lang.startswith("pt"):
+                a_txt, n_m = convert_imperial_in_pt(a_txt)
+                stats["repaired_sft_metric_units"] += n_m
+            repaired_turns.append(a_txt)
+
+        new_u1, repaired_turns, dc = decliche_record_text(msgs[1]["content"], repaired_turns, dom, rng)
+        if dc:
+            stats["decliched_sft_records"] += 1
+
+        # Reconstruct messages cleanly
+        new_msgs = [msgs[0], {"role": "user", "content": new_u1}, {"role": "assistant", "content": repaired_turns[0]}]
+        if len(msgs) >= 5 and len(repaired_turns) >= 2:
+            new_msgs.append(msgs[3])
+            new_msgs.append({"role": "assistant", "content": repaired_turns[1]})
+
+        # Final citation sanity check
+        if any(verify_citations_exist(t, valid_doc_ids) for t in repaired_turns):
+            stats["purged_sft:bad_citation_after_edit"] += 1
+            continue
+
+        kept_sft.append({"messages": new_msgs, "metadata": meta})
+
+    kept_dpo: list[dict[str, Any]] = []
+    for rec in raw_dpo:
+        meta = rec["metadata"]
+        dom = meta["domain_id"]
+        lang = meta["language"]
+        docs = meta.get("doc_ids", [])
+        skind = meta.get("source_kind", "")
+        u_txt = rec["prompt"][1]["content"]
+        ch_txt = rec["chosen"][0]["content"]
+        rj_txt = rec["rejected"][0]["content"]
+
+        reason = should_purge_record(dom, docs, u_txt + " " + ch_txt, ch_txt, skind)
+        if reason:
+            stats[f"purged_dpo:{reason}"] += 1
+            continue
+
+        ch_txt, n_c = repair_comms_conflation(ch_txt, lang)
+        stats["repaired_dpo_comms_conflation"] += n_c
+        if lang.startswith("pt"):
+            ch_txt, n_m = convert_imperial_in_pt(ch_txt)
+            stats["repaired_dpo_metric_units"] += n_m
+
+        new_u, ch_list, _ = decliche_record_text(u_txt, [ch_txt], dom, rng)
+        ch_txt = ch_list[0]
+        if verify_citations_exist(ch_txt, valid_doc_ids):
+            continue
+
+        kept_dpo.append(
+            {
+                "prompt": [rec["prompt"][0], {"role": "user", "content": new_u}],
+                "chosen": [{"role": "assistant", "content": ch_txt}],
+                "rejected": [{"role": "assistant", "content": rj_txt}],
+                "metadata": meta,
+            }
+        )
+
+    # --- 5. Inject v5.3 Curated Domain Reinforcements (D08, D12, D14, D16, D23) ---
+    conn = sqlite3.connect(SEED_DB)
+    try:
+        for item in V53_REINFORCEMENT_EXEMPLARS:
+            ev_block = _fetch_evidence_block(conn, item["doc_ids"])
+            user_prompt = (
+                f"USER QUERY ({item['lang']}, Jurisdiction PT): {item['question']}\n\n"
+                f"=== VERIFIED LOCAL EVIDENCE ===\n{ev_block}"
+            )
+            turns = [(user_prompt, item["chosen"])]
+            if item.get("turn2"):
+                turns.append((item["turn2"][0], item["turn2"][1]))
+
+            bad_c = verify_citations_exist(item["chosen"], valid_doc_ids)
+            if bad_c:
+                raise ValueError(f"Invalid citation in V53 exemplar {item['category']}: {bad_c}")
+
+            sft_rec = _make_sft_record(
+                turns=turns,
+                domain_id=item["domain_id"],
+                language=item["lang"],
+                environment=item["env"],
+                time_horizon=item["horizon"],
+                category=item["category"],
+                source_kind="v53_deep_field_reinforcement",
+                doc_ids=item["doc_ids"],
+            )
+            kept_sft.append(sft_rec)
+            stats["injected_v53_sft"] += 1
+
+            dpo_rec = _make_dpo_record(
+                prompt=user_prompt,
+                chosen=item["chosen"],
+                rejected=item["rejected"],
+                domain_id=item["domain_id"],
+                language=item["lang"],
+                hazard_class="RED",
+                source_kind="v53_deep_field_reinforcement_dpo",
+                doc_ids=item["doc_ids"],
+            )
+            kept_dpo.append(dpo_rec)
+            stats["injected_v53_dpo"] += 1
+    finally:
+        conn.close()
+
+    # Deduplicate & guard against any 48Q held-out overlap
+    kept_sft = deduplicate_sft(kept_sft)
+    dedup_guard = ShingleDeduplicator(threshold=0.45, forbidden_texts=_load_heldout_benchmark_questions())
+    final_sft: list[dict[str, Any]] = []
+    for r in kept_sft:
+        raw_q = re.sub(r"^USER QUERY\s*\([^)]*\):\s*", "", r["messages"][1]["content"].split("\n\n===")[0].strip())
+        ok, why = dedup_guard.check_and_add(r["metadata"]["domain_id"], raw_q, r["messages"][2]["content"])
+        if ok:
+            final_sft.append(r)
+        else:
+            stats[f"dedup_dropped:{why}"] += 1
+
+    train_sft, valid_sft, test_sft = stratified_split_no_leakage(final_sft, seed=42)
+
+    # Stratified DPO split with zero prompt overlap
+    seen_dpo_prompts: set[str] = set()
+    unique_dpo: list[dict[str, Any]] = []
+    for r in kept_dpo:
+        pk = " ".join(r["prompt"][1]["content"].lower().split())
+        if pk not in seen_dpo_prompts:
+            seen_dpo_prompts.add(pk)
+            unique_dpo.append(r)
+
+    dpo_by_dom: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for rec in unique_dpo:
+        dpo_by_dom[rec["metadata"]["domain_id"]].append(rec)
+    dpo_train: list[dict[str, Any]] = []
+    dpo_valid: list[dict[str, Any]] = []
+    split_rng = random.Random(42)
+    for dom in sorted(dpo_by_dom):
+        grp = list(dpo_by_dom[dom])
+        split_rng.shuffle(grp)
+        n_v = max(1, int(round(len(grp) * 0.15))) if len(grp) >= 4 else 0
+        dpo_valid.extend(grp[:n_v])
+        dpo_train.extend(grp[n_v:])
+    split_rng.shuffle(dpo_train)
+    split_rng.shuffle(dpo_valid)
+
+    for fname, subset in [("train.jsonl", train_sft), ("valid.jsonl", valid_sft), ("test.jsonl", test_sft)]:
+        (TRAIN_DIR / fname).write_text(
+            "\n".join(json.dumps({"messages": x["messages"], "metadata": x["metadata"]}, ensure_ascii=False) for x in subset) + "\n",
+            encoding="utf-8",
+        )
+    for fname, subset in [("dpo_train.jsonl", dpo_train), ("dpo_valid.jsonl", dpo_valid)]:
+        (TRAIN_DIR / fname).write_text(
+            "\n".join(json.dumps(x, ensure_ascii=False) for x in subset) + "\n",
+            encoding="utf-8",
+        )
+
+    mf_path = TRAIN_DIR / "dataset_manifest.json"
+    mf = json.loads(mf_path.read_text(encoding="utf-8"))
+    mf["schema_version"] = "5.3"
+    mf["preset"] = "apache2_dual_giant_v5.3_forensic_curated"
+    mf["sft"]["total"] = len(final_sft)
+    mf["sft"]["train"] = len(train_sft)
+    mf["sft"]["valid"] = len(valid_sft)
+    mf["sft"]["test"] = len(test_sft)
+    mf["sft"]["multiturn_conversations"] = sum(1 for r in final_sft if sum(1 for m in r["messages"] if m["role"] == "assistant") >= 2)
+    mf["sft"]["languages"] = dict(Counter(r["metadata"]["language"] for r in final_sft))
+    mf["sft"]["source_kinds"] = dict(Counter(r["metadata"]["source_kind"] for r in final_sft))
+    mf["sft"]["per_domain_counts"] = {f"D{i:02d}": sum(1 for r in final_sft if r["metadata"]["domain_id"] == f"D{i:02d}") for i in range(1, 25)}
+    mf["dpo"]["total"] = len(unique_dpo)
+    mf["dpo"]["train"] = len(dpo_train)
+    mf["dpo"]["valid"] = len(dpo_valid)
+    mf["dpo"]["languages"] = dict(Counter(r["metadata"]["language"] for r in unique_dpo))
+    mf["dpo"]["per_domain_counts"] = {f"D{i:02d}": sum(1 for r in unique_dpo if r["metadata"]["domain_id"] == f"D{i:02d}") for i in range(1, 25)}
+    mf["v53_forensic_curation_stats"] = dict(sorted(stats.items()))
+    mf_path.write_text(json.dumps(mf, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    print(json.dumps({"sft_before": len(raw_sft), "sft_after": len(final_sft), "dpo_before": len(raw_dpo), "dpo_after": len(unique_dpo), "stats": dict(sorted(stats.items()))}, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
