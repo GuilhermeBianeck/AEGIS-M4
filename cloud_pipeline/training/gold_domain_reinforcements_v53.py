@@ -1345,14 +1345,14 @@ V53_REINFORCEMENT_EXEMPLARS: list[dict[str, Any]] = [
         "chosen": (
             "IMMEDIATE ACTION\n"
             "- **EVACUATE UPWIND IMMEDIATELY — DO NOT ENTER WITH A WET CLOTH (`[SAFETY: BLACK]` — LETHAL TOXIC & EXPLOSIVE `R717` AMMONIA ATMOSPHERE):** Anhydrous ammonia (`R717`, ASHRAE Class **`B2L` — Toxic & Flammable `15–28%` LEL**) causes **immediate laryngospasm, blinding corneal burns, and fatal pulmonary edema** at concentrations (`>= 300 ppm` IDLH) where a wet rag saturates in seconds and forms caustic ammonium hydroxide on your face [ASHRAE34-EU-FGAS-2024]!\n"
-            "- Call **`112` (HazMat / Bombeiros)** from upwind/crosswind high ground.\n\n"
+            "- Establish a **`>= 100–300 m` upwind/crosswind exclusion perimeter** on high ground (ammonia vapor pockets in damp low areas) and alert all nearby occupants immediately.\n\n"
             "DANGER / STOP CONDITIONS\n"
             "- Entry into an active `R717` release requires **positive-pressure `SCBA` breathing apparatus + full chemical encapsulating suit** — never filter masks or wet cloths.\n"
             "- **Material Incompatibility Law:** **NEVER use copper, brass, or bronze fittings/tubing in an `R717` ammonia refrigeration system** — ammonia in the presence of trace moisture rapidly corrodes copper alloys causing catastrophic burst failure (only certified steel/aluminum alloys are compatible) [ASHRAE34-EU-FGAS-2024]!\n"
             "- Eliminate all ignition sources (do not toggle non-explosion-proof light switches inside the vapor cloud).\n\n"
             "VERIFIED PROCEDURE\n"
             "1. **Exterior Isolation Only If Outside the Plume:** Trip the **external emergency refrigeration power shutoff / king-valve remote actuator** ONLY if located outdoors in clean upwind air.\n"
-            "2. **Exposure First Aid:** If anyone's eyes or skin contacted ammonia vapor/liquid, flush continuously with **copious clean water for `>= 15–30 minutes`** (remove contact lenses; never apply neutralizing acids) and seek urgent `112` medical transport [ASHRAE34-EU-FGAS-2024].\n\n"
+            "2. **Exposure First Aid:** If anyone's eyes or skin contacted ammonia vapor/liquid, flush continuously with **copious clean water for `>= 15–30 minutes`** holding eyelids open (remove contact lenses; never apply neutralizing acids or ointments) and monitor airway closely in fresh upright air for delayed laryngeal swelling [ASHRAE34-EU-FGAS-2024].\n\n"
             "SOURCE\n"
             "[ASHRAE34-EU-FGAS-2024]"
         ),

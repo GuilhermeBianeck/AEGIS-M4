@@ -797,7 +797,7 @@ SCENARIO_TOPIC_CURATION: dict[str, tuple[str, tuple[str, ...], str, str]] = {
         "[SEGURANÇA: BLACK | ÁGUA CONTAMINADA ENERGIZADA — PROIBIDO ENTRAR (`SCN-TECH-FLOODED-ELECTRICAL`)]\n\n"
         "AÇÃO IMEDIATA\n"
         "- **BLOQUEIO TOTAL:** ninguém deve pisar na água nem tocar em corrimãos/portas metálicas úmidas, mesmo usando galochas de borracha comuns [FEMA-READY-FLOOD-2020].\n"
-        "- Isole fisicamente o acesso ao porão e acione imediatamente o **112 / concessionária elétrica** para desligamento externo a montante em ponto totalmente seco [ANEPC-PT-EMERG-2024].\n\n"
+        "- Isole fisicamente o acesso ao porão e desligue a energia apenas se existir corte geral exterior a montante em solo 100% seco; caso contrário, mantenha o porão interditado até a água recuar [ANEPC-PT-EMERG-2024].\n\n"
         "ORDEM DE DEPENDÊNCIAS CRÍTICAS\n"
         "1. Barreira física impedindo acesso humano/animal à zona alagada.\n"
         "2. Corte externo certificado pela concessionária/bombeiros e confirmação de tensão zero.\n"
@@ -841,7 +841,7 @@ SCENARIO_TOPIC_CURATION: dict[str, tuple[str, tuple[str, ...], str, str]] = {
         "- **REFUSE AND DISCONNECT IMMEDIATELY:** never plug a generator into a wall receptacle under any circumstance — exposed live male prongs carry lethal 230 V, neutral/earth paths backfeed street step-up transformers to thousands of volts (killing lineworkers!), and utility restoration explodes the generator [FEMA-READY-OUTAGE-2020; DOE-NLR-MICROGRID-GEN].\n\n"
         "SAFE VERIFIED ALTERNATIVE\n"
         "1. Position the generator **strictly outdoors `≥ 6 m` (`20 ft`)** from all doors, windows, and vents.\n"
-        "2. Connect critical appliances (fridge, well pump, battery charger) **directly to the generator's outlets** using heavy-duty outdoor `H07RN-F` extension cords until a licensed electrician installs a double-pole mechanical transfer switch [DOE-NLR-MICROGRID-GEN].\n\n"
+        "2. Connect critical appliances (fridge, well pump, battery charger) **directly to the generator's outlets** using heavy-duty outdoor `H07RN-F` extension cords (`>= 2.5 mm²`), or isolate the house completely via a verified double-pole `1-0-2` mechanical changeover switch after locking out the street main breaker [DOE-NLR-MICROGRID-GEN].\n\n"
         "SOURCE\n- [FEMA-READY-OUTAGE-2020 | Generator Safety]; [DOE-NLR-MICROGRID-GEN | Transfer Interlocks]",
     ),
     "SCN-TECH-CHEMICAL-WATER": (

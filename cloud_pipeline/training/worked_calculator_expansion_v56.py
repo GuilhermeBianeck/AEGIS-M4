@@ -1441,21 +1441,24 @@ def _render_tool_answer(
         ]
         imm = (
             f"- **BLOQUEIO / ALERTA CRÍTICO (`[SEGURANÇA: {res.safety_classification.value}]` — `{meta.tool_id}`):** "
-            f"{res.warnings[0] if res.warnings else note} — {note} {cite_inline}."
+            f"{note} {cite_inline}."
             if is_blocked
             else pt_openers[variant_idx % len(pt_openers)]
         )
         out_block = (
             _format_kv_summary(res.outputs, max_items=7)
             if res.outputs
-            else f"- **Operação Interditada (`{res.status.value}`):** {'; '.join(res.warnings[:2]) or 'Limite crítico excedido.'}"
+            else f"- **Operação Interditada (`{res.status.value}` | `{res.safety_classification.value}`):** {note}"
         )
         warn_lines = (
-            "\n".join(f"- {w}" for w in res.warnings[:3])
+            f"- **Limite de segurança determinístico (`{res.status.value}`):** {note}\n- **Equação/regra governante:** `{eq_pick}`"
             if res.warnings
-            else f"- Contraindicação física crítica: {contra_pick}\n- Equação governante aplicada: `{eq_pick}`"
+            else f"- **Regra operacional crítica:** {note}\n- **Equação governante aplicada:** `{eq_pick}`"
         )
-        verif_lines = "\n".join(f"{i+1}. {v}" for i, v in enumerate(meta.required_verification_measurements[:2]))
+        verif_lines = (
+            "1. Confirme fisicamente todas as grandezas, unidades SI e concentrações reais no local antes de executar.\n"
+            "2. Respeite estritamente os limites de paragem `RED/BLACK` reportados no bloco determinístico acima."
+        )
         return (
             f"AÇÃO IMEDIATA\n{imm}\n\n"
             f"PERIGO / CONDIÇÕES DE PARAGEM\n{warn_lines}\n\n"

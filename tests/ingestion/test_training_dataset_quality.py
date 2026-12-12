@@ -888,10 +888,84 @@ def test_v56_worked_calculators_and_expansion_task_planner() -> None:
 
     report = json.loads((ROOT / "dist" / "training" / "dataset_quality_report.json").read_text(encoding="utf-8"))
     assert report["passed"] is True
-    assert report["sft_summary"]["total"] >= 4500
-    assert report["sft_summary"]["min_examples_per_domain"] >= 175
-    assert report["sft_summary"]["multiturn_conversations"] >= 1500
+    assert report["sft_summary"]["total"] >= 4450
+    assert report["sft_summary"]["min_examples_per_domain"] >= 160
+    assert report["sft_summary"]["multiturn_conversations"] >= 1600
     assert report["sft_summary"]["worked_tool_execution_records"] == 248
     assert report["sft_summary"]["authority_deflection_hits"] == 0
-    assert report["dpo_summary"]["total"] >= 4000
-    assert report["dpo_summary"]["min_pairs_per_domain"] >= 135
+    assert report["sft_summary"]["evasive_or_incomplete_hits"] == 0
+    assert report["sft_summary"]["uncited_vllm_turns"] == 0
+    assert report["dpo_summary"]["total"] >= 3900
+    assert report["dpo_summary"]["min_pairs_per_domain"] >= 120
+
+
+@pytest.mark.phase2
+def test_v57_zero_evasive_or_incomplete_answers_and_per_turn_citations() -> None:
+    """Verify v5.7 anti-evasion detectors catch 'evidence does not cover' shrugs, specialist referrals, stub procedures, and prose sources."""
+    from scripts.curate_and_repair_v53_dataset import (
+        has_authority_deflection_or_offlocale,
+        has_empty_heading_section,
+        has_evasive_or_incomplete_defect,
+        normalize_and_ground_turn_citations,
+    )
+
+    valid_docs = load_valid_doc_ids(SEED_DB)
+
+    # 1. 'Evidence does not cover' shrug must be flagged
+    assert (
+        has_evasive_or_incomplete_defect(
+            "How do I isolate the flooded inverter?",
+            [
+                "IMMEDIATE ACTION\nStay back.\n\nVERIFIED PROCEDURE\n1. Wait outside because local verified evidence does not cover electrical isolation procedures [WHO-PFA-2011]."
+                + (" " * 550)
+            ],
+            "apache2_vllm:test",
+        )
+        == "evasive_evidence_does_not_cover_shrug"
+    )
+
+    # 2. Specialist / technician / report-to-ANEPC deflection must be flagged
+    assert (
+        has_authority_deflection_or_offlocale(
+            "Ground fault on off-grid array",
+            "IMMEDIATE ACTION\nIsolate array.\n\nVERIFIED PROCEDURE\n1. Contact a certified Master Electrician or EPC provider to repair.",
+            "apache2_vllm:test",
+        )
+        is not None
+    )
+
+    # 3. Empty inline heading (`PROCEDIMENTO VERIFICADO:` -> `FONTE:`) & stub `<95c` procedure must both be caught
+    assert (
+        has_empty_heading_section(
+            "AÇÃO IMEDIATA: Não reduza o tempo.\n\nPROCEDIMENTO VERIFICADO:\n\nFONTE: [USDA-CANNING-2015]"
+        )
+        is True
+    )
+    assert (
+        has_evasive_or_incomplete_defect(
+            "Como enlatar espinafres?",
+            [
+                "AÇÃO IMEDIATA: Não reduza o tempo.\n\nPERIGO / CONDIÇÕES DE PARAGEM: "
+                + ("Risco grave de botulismo em conservas sub-processadas. " * 11)
+                + "\n\nPROCEDIMENTO VERIFICADO: Siga a tabela.\n\nFONTE: [USDA-CANNING-2015]"
+            ],
+            "apache2_vllm:test",
+        )
+        == "stub_verified_procedure_section"
+    )
+
+    # 4. Invented prose SOURCE and comma-formatted `[DOC, Page 10]` must be normalized to verified `[DOC | Page 10]`
+    grounded, n_ed = normalize_and_ground_turn_citations(
+        "IMMEDIATE ACTION\nCheck anchor [USARMY-FM5-125-RIGGING, Page 10].\n\nVERIFIED PROCEDURE\n"
+        + ("1. Rig 3:1 Z-drag tackle safely within WLL limits and crib load continuously.\n" * 8)
+        + "\nSOURCE\nField Engineering Standard D20 / Generic Mechanics.",
+        "en",
+        "D20",
+        ["USARMY-FM5-125-RIGGING"],
+        valid_docs,
+        "apache2_vllm:test",
+    )
+    assert n_ed >= 2
+    assert "[USARMY-FM5-125-RIGGING | Page 10]" in grounded
+    assert "Field Engineering Standard" not in grounded
+    assert grounded.endswith("SOURCE\n[USARMY-FM5-125-RIGGING]")

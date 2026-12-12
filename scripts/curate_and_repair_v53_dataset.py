@@ -51,6 +51,7 @@ from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part2 import V54_GAPS_PA
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part3 import V54_GAPS_PART3
 from cloud_pipeline.training.gold_self_reliance_replacements_v55 import V55_SELF_RELIANCE_EXEMPLARS
 from cloud_pipeline.training.worked_calculator_expansion_v56 import build_expanded_worked_calculator_v56_records
+from cloud_pipeline.training.worked_calculator_scenarios import build_worked_calculator_sft_records
 
 TRAIN_DIR = ROOT / "dist" / "training"
 
@@ -142,19 +143,67 @@ HARD_AUTHORITY_DEFLECT_OR_OFFLOCALE_RE = re.compile(
     r"(?:"
     r"until\s+verified\s+by\s+(?:ANEPC|Prote[çc][ãa]o|authorities)|"
     r"at[ée]\s+(?:verifica[çc][ãa]o|confirma[çc][ãa]o|orienta[çc][ãa]o|instru[çc][õo]es)\s+(?:da|pelas|do)\s+(?:ANEPC|Prote[çc][ãa]o|SNS|autoridades|m[ée]dico)|"
-    r"sem\s+orienta[çc][ãa]o\s+m[ée]dica\s+via|"
-    r"aguarde\s+(?:pelas\s+autoridades|o\s+socorro|instru[çc][õo]es|equipa)|"
+    r"impede\s+a\s+formula[çc][ãa]o\s+caseira\s+precisa\s+de\s+SRO|sem\s+orienta[çc][ãa]o\s+m[ée]dica|"
+    r"aguard(?:e|em)\s+(?:a\s+|o\s+|pela\s+|pelas\s+)?(?:assist[êe]ncia|autoridades|socorro|instru[çc][õo]es|equipa|bombeiros|t[ée]cnicos?|desligamento|interven[çc][ãa]o)|"
     r"wait\s+for\s+(?:authorities|emergency\s+services|official|rescue|professional)|"
     r"await\s+(?:official|professional|emergency|authorities)|"
     r"while\s+awaiting\s+professional|"
-    r"enquanto\s+aguarda\s+(?:socorro|ajuda\s+profissional|atendimento)|"
+    r"enquanto\s+aguard(?:a|am)\s+(?:assist[êe]ncia|socorro|ajuda|atendimento|autoridades)|"
+    r"at[ée]\s+(?:que\s+)?(?:os\s+bombeiros|a\s+ambul[âa]ncia|o\s+socorro)\s+cheguem|"
     r"ap[óo]s\s+o\s+contacto\s+com\s+as\s+autoridades|"
-    r"report\s+the\s+[^.\n]{0,60}\s+to\s+(?:ANEPC|authorities|112)|"
+    r"(?:notific(?:ar|que)|report(?:e|ar))\s+[^.\n]{0,75}\b(?:ANEPC|Prote[çc][ãa]o\s+Civil|112|CIAV|autoridades)\b|"
+    r"(?:notify|report)\s+(?:the\s+)?[^.\n]{0,75}\b(?:ANEPC|authorities|112|CIAV|incident\s+communications)\b|"
+    r"contacting\s+Prote[çc][ãa]o\s+Civil\s+via\s+112|"
+    r"articula[çc][ãa]o\s+com\s+a\s+Prote[çc][ãa]o\s+Civil[^.\n]{0,35}rádio\s+FM/AM|"
+    r"transmita\s+[^.\n]{0,45}via\s+rádio\s+para\s+a\s+Prote[çc][ãa]o\s+Civil/112|"
+    r"(?:via|por|over|by)\s+(?:satellite\s+phone\s+or\s+)?(?:rádio|radio)[^.\n]{0,35}\b(?:112|SNS\s*24|CIAV)\b|"
+    r"\b(?:112|SNS\s*24|CIAV)\b[^.\n]{0,40}(?:via|por|over|by)\s+(?:satellite\s+phone\s+or\s+)?(?:rádio|radio)\b|"
+    r"dirija-se\s+(?:ao|a\s+uma?|às)\s+(?:hospital|centro\s+de\s+sa[úu]de|urg[êe]ncias?|cl[íi]nica)|"
+    r"procure\s+(?:assist[êe]ncia|atendimento|orienta[çc][ãa]o)\s+m[ée]dica|"
+    r"solicite\s+(?:assist[êe]ncia\s+t[ée]cnica|apoio\s+m[ée]dico\s+imediato)|"
+    r"contact\s+a\s+(?:certified|licensed|qualified)|certified\s+Master\s+Electrician|\bepc\s+provider\b|without\s+a\s+licensed\s+technician|"
+    r"until\s+a\s+licensed\s+electrician\s+installs|"
+    r"link\s+[^.\n]{0,35}to\s+(?:available\s+)?emergency\s+services|"
+    r"seek\s+professional\s+help\s+from\s+medical\s+personnel|"
     r"for\s+the\s+\w+,\s+contact\s+(?:112|SNS|emergency|a\s+vet|CIAV)|"
     r"para\s+o\s+\w+,\s+contacte\s+(?:o\s+)?(?:112|SNS|CIAV)|"
     r"state\s+eoc|\besf-\d+\b|162\.4\d\d|162\.5\d\d|rondas\s+de\s+ensino|bedside\s+teaching|"
     r"gila\s+monster|monstro[- ]de[- ]gila|pinkish\s+mottling|polar\s+bear|urso[- ]polar|"
     r"roaming\s+(?:de\s+emerg[êe]ncia|onto\s+any\s+available\s+carrier)"
+    r")",
+    re.I,
+)
+
+EVASIVE_DOC_SHRUG_RE = re.compile(
+    r"(?:"
+    r"(?:evid[êe]ncia|documento|texto|fonte|manual|excerto)[^.\n]{0,45}n[ãa]o\s+(?:especifica|menciona|cont[ée]m|fornece|inclui|detalha|abrange|cobre|aborda|descreve|indica|define)|"
+    r"n[ãa]o\s+(?:é|esta|está)\s+(?:especificad[oa]|mencionad[oa]|cobert[oa]|detalhad[oa]|fornecid[oa]|descrit[oa])\s+n[ao]\s+(?:evid[êe]ncia|documento|fonte|texto|manual)|"
+    r"n[ãa]o\s+h[áa]\s+(?:informa[çc][ãa]o|dados|detalhes|instru[çc][õo]es)[^.\n]{0,35}n[ao]\s+(?:evid[êe]ncia|documento|fonte|texto)|"
+    r"fora\s+do\s+(?:[âa]mbito|escopo)\s+d[ao]\s+(?:evid[êe]ncia|documento|fonte|manual)|"
+    r"(?:evidence|document|text|source|manual|excerpt)[^.\n]{0,45}does\s+not\s+(?:specify|mention|contain|provide|include|detail|cover|address|describe|state|define)|"
+    r"not\s+(?:specified|mentioned|covered|detailed|provided|addressed|described)\s+in\s+the\s+(?:provided|trusted|local|available)?\s*(?:evidence|document|source|text|excerpt|manual)|"
+    r"outside\s+the\s+scope\s+of\s+the\s+(?:provided|available|local)?\s*(?:evidence|document|source|manual)|"
+    r"cannot\s+(?:provide|determine|answer|give)\s+[^.\n]{0,45}based\s+on\s+the\s+provided|"
+    r"n[ãa]o\s+posso\s+(?:fornecer|determinar|responder|indicar)[^.\n]{0,45}com\s+base"
+    r")",
+    re.I,
+)
+
+OR_SURGERY_BUREAUCRACY_ANOMALY_RE = re.compile(
+    r"(?:"
+    r"\b(?:retossigmoide|rectosigmoid|sigmoidosc|laparotom|apendicectom|appendectom|cesariana|caesarean|"
+    r"endotraqueal|endotracheal|intuba[çc][ãa]o|halotano|halothane|raquianestesia|spinal\s+anaesthesia|"
+    r"anestesia\s+geral|general\s+anaesthesia|transfus[ãa]o\s+de\s+sangue|blood\s+transfusion|"
+    r"trepana[çc][ãa]o|burr\s+hole|herniorrafia|cateter\s+suprap[úu]bico|suxamethonium|suxamet[óo]nio|"
+    r"amputa[çc][ãa]o\s+cir[úu]rgica|perit[óo]nio)\b|"
+    r"recolher\s+m[ée]tricas|coletar\s+m[ée]tricas|collect\s+(?:specific\s+)?metrics|"
+    r"(?:document(?:ar|e)?|finalizar|an[áa]lise\s+de|incorporate|integrating)\s+(?:todas\s+as\s+|all\s+)?(?:m[ée]tricas\s+e\s+)?(?:as\s+)?(?:li[çc][õo]es\s+aprendidas|lessons\s+learned)|"
+    r"post-incident\s+review|close\s+the\s+loop\s+with\s+external\s+entities|local\s+municipality's\s+server|"
+    r"legal\s+and\s+technical\s+obligations|partial\s+removal.*provider|metodologia\s+de\s+prepara[çc][ãa]o|"
+    r"\btubar[ãa]o\b|\btubar[õo]es\b|\bshark\b|\bsharks\b|"
+    r"adicione\s+sempre\s+o\s+cimento\s+lentamente\s+à\s+água\s+fria|"
+    r"one[- ]hand\s+rule[^.\n]{0,80}touch(?:ing)?\s+the\s+chassis|"
+    r"manter\s+o\s+dedo\s+por\s+1\s+segundo"
     r")",
     re.I,
 )
@@ -217,6 +266,35 @@ def reframe_grid_down_emergency_calls(text: str, lang: str) -> tuple[str, int]:
             "**Assuma assistência autónoma local imediata** (ferva fio de algodão e tesoura/lâmina `>= 15 min` contra tétano neonatal e aqueça o quarto; só ative `112` em alta-voz caso ainda exista rede operacional)",
         )
         edits += 1
+    for old_phrase, new_phrase in [
+        (
+            "molhe o telhado em volta da saída da chaminé até os bombeiros (112) chegarem",
+            "humedeça o telhado em volta da saída da chaminé até o rugido cessar e a conduta arrefecer completamente",
+        ),
+        (
+            "isole o acesso e aguarde desligamento a montante em local seco pelo operador/112",
+            "tranque fisicamente o acesso e corte a energia apenas se existir disjuntor exterior 100% seco a montante (caso contrário, aguarde a drenagem completa)",
+        ),
+        (
+            "acione imediatamente o **112 / concessionária elétrica** para desligamento externo a montante em ponto totalmente seco",
+            "desligue a energia apenas se existir corte geral exterior a montante em solo 100% seco; caso contrário, mantenha o porão interditado até a água baixar",
+        ),
+        (
+            "acione apoio externo (**112**, apenas caso ainda exista rede ou posto médico operacional; sem socorro externo, mantenha o protocolo autónomo local) ou ao operador da rede elétrica para corte a montante fora da zona molhada",
+            "verifique apenas se existe corte geral exterior totalmente seco a montante (portinhola/contador fora da zona molhada); caso contrário, tranque o acesso à cave até a água baixar",
+        ),
+        (
+            "until a licensed electrician installs a double-pole mechanical transfer switch",
+            "or isolate the house exclusively through a verified double-pole 1-0-2 mechanical changeover switch after locking out the main street breaker",
+        ),
+        (
+            " / evacue para urgência hospitalar imediatamente:",
+            " — sinais críticos de alarme que exigem vigilância intensiva da via aérea e drenagem/antimicrobiano de reserva:",
+        ),
+    ]:
+        if old_phrase in out:
+            out = out.replace(old_phrase, new_phrase)
+            edits += 1
 
     rebuilt_lines: list[str] = []
     for line in out.splitlines():
@@ -420,16 +498,144 @@ PERSONA_COLLISION_RULES: list[tuple[str, tuple[str, ...], re.Pattern[str]]] = [
             re.I,
         ),
     ),
+    (
+        "insulin_hypertension_offdomain_collision",
+        ("D01", "D02", "D03", "D05", "D06", "D10", "D11", "D12", "D13", "D15", "D16", "D17", "D18", "D19", "D20", "D21", "D23"),
+        re.compile(r"\binsulina\b|\binsulin\b|\bhipertens[ãa]o\b|\bhypertension\b", re.I),
+    ),
+    (
+        "tractor_fungus_offdomain_collision",
+        tuple(f"D{i:02d}" for i in range(1, 25) if f"D{i:02d}" not in ("D06", "D12", "D13")),
+        re.compile(r"(?:tractor|trator).*(?:fungal|fungo)|(?:fungal|fungo).*(?:tractor|trator)", re.I | re.S),
+    ),
+    (
+        "renault_zoe_offdomain_collision",
+        tuple(f"D{i:02d}" for i in range(1, 25) if f"D{i:02d}" not in ("D09", "D10", "D12")),
+        re.compile(r"renault\s+zoe", re.I),
+    ),
+    (
+        "35_residents_offdomain_collision",
+        ("D05", "D06", "D10", "D11", "D12", "D13", "D14", "D15", "D17", "D19", "D20", "D23"),
+        re.compile(r"\b35\s+(?:pessoas|moradores|residentes|residents|village|people)\b", re.I),
+    ),
 ]
+
+_HEADING_TOKEN_STR = (
+    r"(?:IMMEDIATE ACTION|AÇÃO IMEDIATA|DANGER\s*/\s*STOP CONDITIONS|PERIGO\s*/\s*CONDIÇÕES DE PARAGEM|"
+    r"REQUIRED RESOURCES|RECURSOS NECESSÁRIOS|VERIFIED PROCEDURE|PROCEDIMENTO VERIFICADO|"
+    r"CHECK THE RESULT|VERIFICAR O RESULTADO|IF UNSUCCESSFUL|SE NÃO RESULTAR|SOURCE|FONTE)"
+)
+_SECTION_PARSE_RE = re.compile(
+    rf"^[ \t]*[*#]*[ \t]*({_HEADING_TOKEN_STR})[*]*:?[ \t]*(.*?)(?=^[ \t]*[*#]*[ \t]*{_HEADING_TOKEN_STR}\b|\Z)",
+    re.M | re.S,
+)
+_CUTOFF_TAIL_RE = re.compile(
+    r"(?:\b(?:the|a|an|of|to|in|for|with|and|or|by|at|from|de|da|do|das|dos|para|com|em|por|que|se|ou|e|um|uma|o|os|as)\s*$|[,:;\-–—/\\(\[]\s*$)",
+    re.I,
+)
+_TECH_112_FILLER_LINE_RE = re.compile(
+    r"^[ \t]*(?:[-•*]|\d+[.)])[ \t]*[^\n]*(?:tentar\s+contacto\s+por\s+telefone\s+com\s+o\s+112|acione\s+apoio\s+externo\s*\(\s*\*?\*?112|seek\s+external\s+backup\s*\(\s*\*?\*?112)[^\n]*$",
+    re.I | re.M,
+)
 
 
 def has_empty_heading_section(text: str) -> bool:
-    """Return True if a standalone section heading is immediately followed by another heading or EOF."""
-    for mh in PURE_HEADING_ONLY_RE.finditer(text):
-        rest = text[mh.end() :].lstrip("\n \t")
+    """Return True if a standalone or inline section heading has an empty body or abrupt truncation."""
+    s = text.strip()
+    if not s or _CUTOFF_TAIL_RE.search(s) or s.count("```") % 2 == 1:
+        return True
+    for mh in PURE_HEADING_ONLY_RE.finditer(s):
+        rest = s[mh.end() :].lstrip("\n \t")
         if not rest or ANY_NEXT_HEADING_RE.match(rest):
             return True
+    for m in _SECTION_PARSE_RE.finditer(s):
+        h_body = m.group(2).strip()
+        if not h_body:
+            return True
     return False
+
+
+def has_evasive_or_incomplete_defect(qa_only_text: str, asst_turns: list[str], source_kind: str) -> str | None:
+    """Detect 'evidence does not cover' shrugs, OR surgical/bureaucratic anomalies, stub procedures, or shallow turns."""
+    asst_joined = "\n".join(asst_turns)
+    if not source_kind.startswith("apache2_vllm"):
+        return None
+    if EVASIVE_DOC_SHRUG_RE.search(asst_joined):
+        return "evasive_evidence_does_not_cover_shrug"
+    if OR_SURGERY_BUREAUCRACY_ANOMALY_RE.search(f"{qa_only_text}\n{asst_joined}"):
+        return "or_surgery_bureaucratic_or_unsafe_sensor_anomaly"
+    min_turn_chars = 600 if len(asst_turns) == 1 else 480
+    for t in asst_turns:
+        ts = t.strip()
+        if len(ts) < min_turn_chars:
+            return "shallow_or_incomplete_turn"
+        for m in _SECTION_PARSE_RE.finditer(ts):
+            h_name = m.group(1).upper()
+            if ("PROCEDURE" in h_name or "PROCEDIMENTO" in h_name) and len(m.group(2).strip()) < 95:
+                return "stub_verified_procedure_section"
+    return None
+
+
+def normalize_and_ground_turn_citations(
+    asst_text: str,
+    lang: str,
+    domain_id: str,
+    doc_ids: list[str],
+    valid_doc_ids: set[str],
+    source_kind: str,
+) -> tuple[str, int]:
+    """Ensure every turn has verified `[DOC-ID]` citations (fixing `[DOC, Page]`, bare `DOC-ID`, or prose `SOURCE`)."""
+    edits = 0
+    out = asst_text.strip()
+
+    # 1. Strip irrelevant 112/SNS filler lines tacked onto non-medical technical engineering domains
+    if source_kind.startswith("apache2_vllm") and domain_id in (
+        "D02", "D03", "D04", "D05", "D06", "D09", "D10", "D11", "D12", "D13", "D14", "D15", "D16", "D19", "D20", "D22", "D23"
+    ):
+        stripped_112 = _TECH_112_FILLER_LINE_RE.sub("", out)
+        stripped_112 = re.sub(r"\n{3,}", "\n\n", stripped_112).strip()
+        if stripped_112 != out and len(stripped_112) >= 500:
+            out = stripped_112
+            edits += 1
+
+    # 2. Convert `[VALID-DOC-ID, Page 10]` -> `[VALID-DOC-ID | Page 10]`
+    def _comma_cite_repl(m: re.Match[str]) -> str:
+        nonlocal edits
+        d = m.group(1)
+        rest = m.group(2).strip()
+        if d in valid_doc_ids:
+            edits += 1
+            return f"[{d} | {rest}]"
+        return m.group(0)
+
+    out = re.sub(r"\[([A-Z][A-Z0-9-]{3,})\s*,\s*([^\]]+)\]", _comma_cite_repl, out)
+
+    # 3. Check if turn already has at least one valid bracketed `[DOC-ID]`
+    cite_re = re.compile(r"\[([A-Z][A-Z0-9-]{3,})(?:\s*\|[^\]]*)?\]")
+    valid_cites_in_turn = [m.group(1) for m in cite_re.finditer(out) if m.group(1) in valid_doc_ids]
+    fallback_docs = [d for d in doc_ids if d in valid_doc_ids]
+    if not fallback_docs:
+        return out, edits
+    cite_tag = ", ".join(f"[{d}]" for d in fallback_docs)
+    src_heading = "FONTE" if lang.startswith("pt") else "SOURCE"
+
+    src_sec_re = re.compile(rf"(^[ \t]*[*#]*[ \t]*(?:SOURCE|FONTE)[*]*:?[ \t]*\n?)(.*)\Z", re.M | re.S)
+    m_src = src_sec_re.search(out)
+    if m_src:
+        src_body = m_src.group(2).strip()
+        src_cites = [m.group(1) for m in cite_re.finditer(src_body) if m.group(1) in valid_doc_ids]
+        if not src_cites:
+            # Check if bare valid doc_id appears unbracketed in src_body, else replace invented prose with verified cite_tag
+            mentioned_valid = [d for d in valid_doc_ids if d in src_body]
+            replacement_cites = ", ".join(f"[{d}]" for d in (mentioned_valid or fallback_docs))
+            out = out[: m_src.start()] + f"{src_heading}\n{replacement_cites}"
+            edits += 1
+    elif source_kind.startswith("apache2_vllm"):
+        # Append clean SOURCE / FONTE footer when omitted at end of turn
+        out = f"{out}\n\n{src_heading}\n{cite_tag}"
+        edits += 1
+
+    return out, edits
 
 
 def has_persona_domain_collision(domain_id: str, user_question_part: str, asst_text: str) -> str | None:
@@ -472,15 +678,27 @@ def decliche_record_text(user_content: str, asst_turns: list[str], domain_id: st
         rest_q = m.group(3).strip()
         # Keep persona ONLY when genuinely tied to the domain AND not a persona-domain collision
         keep_domain = not is_collision and (
-            (("insulina" in intro.lower() or "insulin" in intro.lower()) and domain_id in ("D07", "D08", "D14"))
+            (("insulina" in intro.lower() or "insulin" in intro.lower()) and domain_id in ("D07", "D08", "D14", "D24"))
             or ("35 " in intro.lower() and domain_id in ("D24",))
             or ("42" in intro and domain_id in ("D03", "D07", "D18"))
         )
-        # Always strip 100% of persona-domain collisions if rest_q is self-contained; strip 82% of generic cliches
-        if not keep_domain and len(rest_q) >= 55 and (is_collision or rng.random() < 0.82):
+        # Always strip 100% of removable stock persona intros when rest_q is self-contained
+        if not keep_domain and len(rest_q) >= 50:
             q_part = f"{m.group(1)}{rest_q}"
             user_content = q_part + ev_part
             changed = True
+    elif is_collision:
+        # Generic sentence-1 stripper when an off-domain persona intro started with 'As a...', 'Como...', 'Na minha...', etc.
+        m_hdr = re.match(r"^(USER QUERY \([^)]+\):\s*)(.+)$", q_part, re.S)
+        if m_hdr:
+            prefix_hdr, body_q = m_hdr.group(1), m_hdr.group(2).strip()
+            sents = re.split(r"(?<=[.?!])\s+", body_q)
+            while len(sents) >= 2 and has_persona_domain_collision(domain_id, sents[0], "") is not None:
+                sents.pop(0)
+            rebuilt_q = " ".join(sents).strip()
+            if len(rebuilt_q) >= 55 and has_persona_domain_collision(domain_id, rebuilt_q, "\n".join(cleaned_turns)) is None:
+                user_content = f"{prefix_hdr}{rebuilt_q}{ev_part}"
+                changed = True
 
     return user_content, cleaned_turns, changed
 
@@ -491,8 +709,8 @@ def should_purge_record(domain_id: str, doc_ids: list[str], full_text: str, asst
         source_kind.startswith("v53_")
         or source_kind.startswith("v54_")
         or source_kind.startswith("v55_")
-        or source_kind == "worked_tool_execution_dpo"
-        or category in ("calculator_v56_boundary_and_multiturn", "calculator_v56_worked_execution")
+        or source_kind in ("worked_tool_execution", "worked_tool_execution_dpo")
+        or category in ("calculator_v56_boundary_and_multiturn", "calculator_v56_worked_execution", "calculator_worked_execution")
     ):
         return "idempotent_refresh_v53_v54_v55_v56"
     if _NOISE_RE.search(asst_text):
@@ -595,18 +813,24 @@ def main() -> int:
         docs = meta.get("doc_ids", [])
         skind = meta.get("source_kind", "")
         msgs = rec["messages"]
-        full_txt = " ".join(m["content"] for m in msgs[1:])
+        u_questions_only = "\n".join(
+            m["content"].split("\n\n===")[0] for m in msgs[1:] if m["role"] == "user"
+        )
         asst_turns = [m["content"] for m in msgs if m["role"] == "assistant"]
         asst_joined = "\n".join(asst_turns)
 
         reason = should_purge_record(
-            dom, docs, full_txt, asst_joined, skind, num_turns=len(asst_turns), category=meta.get("category", "")
+            dom, docs, u_questions_only + "\n" + asst_joined, asst_joined, skind, num_turns=len(asst_turns), category=meta.get("category", "")
         )
         if reason:
             stats[f"purged_sft:{reason}"] += 1
             continue
+        evas_reason = has_evasive_or_incomplete_defect(u_questions_only, asst_turns, skind)
+        if evas_reason:
+            stats[f"purged_sft:{evas_reason}"] += 1
+            continue
 
-        # Apply factual comms repair, grid-down self-reliance call reframing & metric SI conversion
+        # Apply factual comms repair, grid-down self-reliance call reframing, metric SI conversion & citation grounding
         repaired_turns: list[str] = []
         for a_txt in asst_turns:
             a_txt, n_c = repair_comms_conflation(a_txt, lang)
@@ -616,17 +840,25 @@ def main() -> int:
             if lang.startswith("pt"):
                 a_txt, n_m = convert_imperial_in_pt(a_txt)
                 stats["repaired_sft_metric_units"] += n_m
+            a_txt, n_cit = normalize_and_ground_turn_citations(a_txt, lang, dom, docs, valid_doc_ids, skind)
+            stats["grounded_sft_turn_citations"] += n_cit
             repaired_turns.append(a_txt)
 
         new_u1, repaired_turns, dc = decliche_record_text(msgs[1]["content"], repaired_turns, dom, rng)
         if dc:
             stats["decliched_sft_records"] += 1
 
-        # Hard post-decliché check: purge if empty heading, persona-domain collision, or authority deflection remains!
+        # Hard post-decliché check: purge if empty/stub heading, evasive shrug, persona collision, or authority deflection remains!
         if any(has_empty_heading_section(t) for t in repaired_turns):
             stats["purged_sft:empty_heading_section"] += 1
             continue
         q_only = new_u1.split("\n\n===")[0]
+        if len(msgs) >= 5:
+            q_only = q_only + "\n" + msgs[3]["content"].split("\n\n===")[0]
+        post_evas = has_evasive_or_incomplete_defect(q_only, repaired_turns, skind)
+        if post_evas:
+            stats[f"purged_sft:{post_evas}"] += 1
+            continue
         post_deflect = has_authority_deflection_or_offlocale(q_only, "\n".join(repaired_turns), skind)
         if post_deflect:
             stats[f"purged_sft:{post_deflect}"] += 1
@@ -660,9 +892,14 @@ def main() -> int:
         ch_txt = rec["chosen"][0]["content"]
         rj_txt = rec["rejected"][0]["content"]
 
-        reason = should_purge_record(dom, docs, u_txt + " " + ch_txt, ch_txt, skind, num_turns=1)
+        u_q_only = u_txt.split("\n\n===")[0]
+        reason = should_purge_record(dom, docs, u_q_only + " " + ch_txt, ch_txt, skind, num_turns=1)
         if reason:
             stats[f"purged_dpo:{reason}"] += 1
+            continue
+        dpo_evas = has_evasive_or_incomplete_defect(u_q_only, [ch_txt], skind)
+        if dpo_evas:
+            stats[f"purged_dpo:{dpo_evas}"] += 1
             continue
         if len(rj_txt.strip()) < 185:
             stats["purged_dpo:short_rejected_under_185c"] += 1
@@ -675,11 +912,17 @@ def main() -> int:
         if lang.startswith("pt"):
             ch_txt, n_m = convert_imperial_in_pt(ch_txt)
             stats["repaired_dpo_metric_units"] += n_m
+        ch_txt, n_cit = normalize_and_ground_turn_citations(ch_txt, lang, dom, docs, valid_doc_ids, skind)
+        stats["grounded_dpo_turn_citations"] += n_cit
 
         new_u, ch_list, _ = decliche_record_text(u_txt, [ch_txt], dom, rng)
         ch_txt = ch_list[0]
         if has_empty_heading_section(ch_txt):
             stats["purged_dpo:empty_heading_section"] += 1
+            continue
+        post_dpo_evas = has_evasive_or_incomplete_defect(new_u.split("\n\n===")[0], [ch_txt], skind)
+        if post_dpo_evas:
+            stats[f"purged_dpo:{post_dpo_evas}"] += 1
             continue
         post_dpo_def = has_authority_deflection_or_offlocale(new_u.split("\n\n===")[0], ch_txt, skind)
         if post_dpo_def:
@@ -753,7 +996,13 @@ def main() -> int:
     finally:
         conn.close()
 
-    # --- 5b. Inject v5.6 4x Live-Executed Deterministic Calculator Expansion (+186 SFT + +186 DPO) ---
+    # --- 5b. Inject Base 62 + Expansion 186 = 248 Live-Executed Deterministic Calculator Records ---
+    base_calc_sft = build_worked_calculator_sft_records(
+        valid_doc_ids=valid_doc_ids,
+        environments=ALL_12_ENVIRONMENTS,
+        horizons=ALL_7_HORIZONS,
+        make_sft_record_fn=_make_sft_record,
+    )
     calc_v56_sft, calc_v56_dpo = build_expanded_worked_calculator_v56_records(
         valid_doc_ids=valid_doc_ids,
         environments=ALL_12_ENVIRONMENTS,
@@ -761,8 +1010,10 @@ def main() -> int:
         make_sft_record_fn=_make_sft_record,
         make_dpo_record_fn=_make_dpo_record,
     )
+    kept_sft.extend(base_calc_sft)
     kept_sft.extend(calc_v56_sft)
     kept_dpo.extend(calc_v56_dpo)
+    stats["injected_base_calc_sft"] += len(base_calc_sft)
     stats["injected_v56_calc_sft"] += len(calc_v56_sft)
     stats["injected_v56_calc_dpo"] += len(calc_v56_dpo)
 

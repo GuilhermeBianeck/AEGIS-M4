@@ -136,7 +136,7 @@ class FermentationBrineAndSalineCalculator(BaseCalculator):
                 preconditions=["Use ONLY commercial WHO low-osmolarity ORS packets if available; homemade formula is emergency fallback ONLY."],
                 contraindications=self.metadata.contraindications,
                 required_verification_measurements=["CRITICAL SAFETY CHECK: Taste solution before giving — it MUST taste NO saltier than tears! Discard unused ORS after 24 hours."],
-                warnings=["Too much salt causes fatal hypernatremia; seek clinical care immediately if vomiting prevents drinking, bloody stool, lethargy, or sunken eyes."],
+                warnings=["Too much salt causes fatal hypernatremia (taste check: NEVER saltier than tears); if vomiting occurs, pause 10 min then give 5 mL spoonfuls every 1-2 min, and NEVER give anti-motility drugs if fever or bloody stool is present."],
                 citations=[_WHO_WASH_CIT],
                 uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
             )

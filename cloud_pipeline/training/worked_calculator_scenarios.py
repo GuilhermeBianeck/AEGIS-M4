@@ -1003,7 +1003,7 @@ WORKED_CALCULATOR_CASES: list[WorkedCalcCase] = [
             "booby_trap_or_electrified_hazard": False,
         },
         pt_context_note=(
-            "90% das ignições de habitações em fogos rurais resultam de projeção de fagulhas (brasas): limpe imediatamente caleiras/telhado, instale rede metálica incombustível de 3 mm nos respiradouros, alargue a faixa de gestão de combustível para `≥ 50 m` (DL 82/2021) e evacue cedo se ordenado pela ANEPC/GNR."
+            "90% das ignições de habitações em fogos rurais resultam de projeção de fagulhas (brasas): limpe imediatamente caleiras/telhado, instale rede metálica incombustível de 3 mm nos respiradouros, alargue a faixa de gestão de combustível para `≥ 50 m` (DL 82/2021) e evacue preventivamente por rota limpa antes que o fumo corte a visibilidade, sem aguardar alertas externos."
         ),
     ),
     WorkedCalcCase(

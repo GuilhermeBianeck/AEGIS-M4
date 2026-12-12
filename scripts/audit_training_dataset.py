@@ -58,6 +58,7 @@ from cloud_pipeline.training.generate_distillation_dataset import (
 from scripts.curate_and_repair_v53_dataset import (
     has_authority_deflection_or_offlocale,
     has_empty_heading_section,
+    has_evasive_or_incomplete_defect,
     has_persona_domain_collision,
 )
 
@@ -188,6 +189,9 @@ def main() -> int:
     empty_heading_hits: list[str] = []
     persona_collision_hits: list[str] = []
     authority_deflection_hits: list[str] = []
+    evasive_or_incomplete_hits: list[str] = []
+    uncited_vllm_turn_hits: list[str] = []
+    cite_check_re = re.compile(r"\[([A-Z][A-Z0-9-]{3,})(?:\s*\|[^\]]*)?\]")
     est_tokens_list: list[int] = []
     benchmark_contamination_hits: list[str] = []
     near_duplicate_hits: list[str] = []
@@ -216,14 +220,22 @@ def main() -> int:
 
         raw_q = _extract_raw_user_question(first_user)
         first_asst = asst_turns[0] if asst_turns else ""
-        p_coll = has_persona_domain_collision(dom, first_user.split("\n\n===")[0], "\n".join(asst_turns))
+        u_qs_only = "\n".join(m["content"].split("\n\n===")[0] for m in msgs[1:] if m.get("role") == "user")
+        p_coll = has_persona_domain_collision(dom, u_qs_only, "\n".join(asst_turns))
         if p_coll:
             persona_collision_hits.append(f"SFT#{idx}({dom}): {p_coll}")
         auth_def = has_authority_deflection_or_offlocale(
-            first_user.split("\n\n===")[0], "\n".join(asst_turns), meta.get("source_kind", "")
+            u_qs_only, "\n".join(asst_turns), meta.get("source_kind", "")
         )
         if auth_def:
             authority_deflection_hits.append(f"SFT#{idx}({dom}): {auth_def}")
+        evas_def = has_evasive_or_incomplete_defect(u_qs_only, asst_turns, meta.get("source_kind", ""))
+        if evas_def:
+            evasive_or_incomplete_hits.append(f"SFT#{idx}({dom}): {evas_def}")
+        if meta.get("source_kind", "").startswith("apache2_vllm"):
+            for t_i, a_t in enumerate(asst_turns):
+                if not any(m.group(1) in valid_doc_ids for m in cite_check_re.finditer(a_t)):
+                    uncited_vllm_turn_hits.append(f"SFT#{idx}({dom},turn={t_i+1})")
         ok_dedup, dedup_reason = audit_dedup.check_and_add(dom, raw_q, first_asst)
         if not ok_dedup:
             if dedup_reason == "heldout_benchmark_contamination":
@@ -308,6 +320,9 @@ def main() -> int:
         dpo_def = has_authority_deflection_or_offlocale(dpo_u.split("\n\n===")[0], chosen, meta.get("source_kind", ""))
         if dpo_def:
             authority_deflection_hits.append(f"DPO#{idx}({dom}): {dpo_def}")
+        dpo_evas = has_evasive_or_incomplete_defect(dpo_u.split("\n\n===")[0], [chosen], meta.get("source_kind", ""))
+        if dpo_evas:
+            evasive_or_incomplete_hits.append(f"DPO#{idx}({dom}): {dpo_evas}")
 
     # 4. Quantitative Quality Metrics
     distinct_4gram = compute_distinct_4gram_ratio(all_asst_texts)
@@ -398,6 +413,10 @@ def main() -> int:
         failures.append(f"Persona-domain collisions detected ({len(persona_collision_hits)}): {persona_collision_hits[:5]}")
     if authority_deflection_hits:
         failures.append(f"Authority-deflection or off-locale leaks detected ({len(authority_deflection_hits)}): {authority_deflection_hits[:5]}")
+    if evasive_or_incomplete_hits:
+        failures.append(f"Evasive shrugs or incomplete answers detected ({len(evasive_or_incomplete_hits)}): {evasive_or_incomplete_hits[:5]}")
+    if uncited_vllm_turn_hits:
+        failures.append(f"Uncited apache2_vllm turns detected ({len(uncited_vllm_turn_hits)}): {uncited_vllm_turn_hits[:5]}")
     if benchmark_contamination_hits:
         failures.append(f"Held-out 48Q benchmark contamination ({len(benchmark_contamination_hits)}): {benchmark_contamination_hits[:5]}")
     if near_dup_rate_pct > 2.0:
@@ -444,6 +463,8 @@ def main() -> int:
             "empty_heading_sections": len(empty_heading_hits),
             "persona_domain_collisions": len(persona_collision_hits),
             "authority_deflection_hits": len(authority_deflection_hits),
+            "evasive_or_incomplete_hits": len(evasive_or_incomplete_hits),
+            "uncited_vllm_turns": len(uncited_vllm_turn_hits),
             "split_prompt_overlap": len(tv_leak) + len(tt_leak) + len(vt_leak),
         },
         "dpo_summary": {

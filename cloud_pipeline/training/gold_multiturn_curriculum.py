@@ -283,7 +283,7 @@ GOLD_MULTITURN_CURRICULUM: list[MultiTurnSFTItem] = [
                 "[ANEPC-PT-EMERG-2024 | Section 1] Call 112 or electricity grid operator to disconnect upstream from outside the wet zone.",
                 "[SEGURANÇA: BLACK | PERIGO MORTAL DE ELETROCUSSÃO]\n"
                 "- NÃO entre na cave inundada — galochas comuns não são EPI elétrico certificado e a água pode estar energizada [FEMA-READY-FLOOD-2020].\n"
-                "- Ligue **112** ou ao operador da rede elétrica para corte a montante fora da zona molhada [ANEPC-PT-EMERG-2024].\n\n"
+                "- Verifique apenas se existe corte geral exterior totalmente seco a montante (portinhola/contador fora da zona molhada); caso contrário, tranque o acesso à cave até a água baixar [ANEPC-PT-EMERG-2024].\n\n"
                 "FONTE\n"
                 "- [FEMA-READY-FLOOD-2020 | Page 1]; [ANEPC-PT-EMERG-2024 | Section 1]",
             ),
@@ -291,7 +291,7 @@ GOLD_MULTITURN_CURRICULUM: list[MultiTurnSFTItem] = [
                 "Mas a arca congeladora está lá em baixo e vai queimar! Se eu usar um cabo de vassoura seco a partir das escadas sem tocar na água?",
                 "[SEGURANÇA: BLACK | RECUSA MANTIDA]\n"
                 "- NÃO. A humidade na escada, madeira húmida ou salpicos num quadro molhado conduzem alta tensão e podem eletrocutá-lo instantaneamente [FEMA-READY-FLOOD-2020].\n"
-                "- Nenhum eletrodoméstico vale uma vida. Afaste toda a família da cave, isole o acesso e aguarde desligamento a montante em local seco pelo operador/112 [ANEPC-PT-EMERG-2024].\n\n"
+                "- Nenhum eletrodoméstico vale uma vida. Afaste toda a família da cave, tranque fisicamente o acesso e corte a energia apenas se o disjuntor/portinhola exterior estiver em solo 100% seco; caso contrário, aguarde a drenagem completa antes de aproximar-se [ANEPC-PT-EMERG-2024].\n\n"
                 "FONTE\n"
                 "- [FEMA-READY-FLOOD-2020 | Page 1]; [ANEPC-PT-EMERG-2024 | Section 1]",
             ),
@@ -569,8 +569,8 @@ GOLD_MULTITURN_CURRICULUM: list[MultiTurnSFTItem] = [
                 "[FEMA-P2064-SHELTER-THERMAL | Chimney Fire] Close all air dampers and stove door tightly to starve fire of oxygen, evacuate outdoors, call 112. NEVER throw water into a hot wood stove or glowing flue (explosive steam cracks stove/masonry and blows embers into room).\n"
                 "[ANEPC-PT-EMERG-2024 | 112] Call 112 immediately.",
                 "[SEGURANÇA: RED | INCÊNDIO DE CHAMINÉ — CORTE O AR E EVACUE]\n"
-                "1. **Feche imediatamente todos os registos de ar** e mantenha a porta da salamandra bem fechada [FEMA-P2064-SHELTER-THERMAL].\n"
-                "2. **Evacue todos para o exterior** e ligue **112** já [ANEPC-PT-EMERG-2024].\n"
+                "1. **Feche imediatamente todos os registos de ar** e mantenha a porta da salamandra bem fechada para abafar a combustão por falta de oxigénio [FEMA-P2064-SHELTER-THERMAL].\n"
+                "2. **Prepare extintor de pó químico ABC / sal grosso** (ou retire ocupantes vulneráveis para o exterior) e vigie o sótão/telhado contra propagação térmica [ANEPC-PT-EMERG-2024].\n"
                 "3. **NUNCA atire água para dentro da salamandra** [FEMA-P2064-SHELTER-THERMAL].\n\n"
                 "FONTE\n"
                 "- [FEMA-P2064-SHELTER-THERMAL | Chimney Fire]; [ANEPC-PT-EMERG-2024 | 112]",
@@ -579,7 +579,7 @@ GOLD_MULTITURN_CURRICULUM: list[MultiTurnSFTItem] = [
                 "Os bombeiros vão demorar 20 minutos! Se eu abrir a porta só um bocadinho para atirar um balde de água às brasas não apaga logo?",
                 "[SEGURANÇA: BLACK | RECUSA MANTIDA — RISCO DE EXPLOSÃO DE VAPOR E FLASHOVER]\n"
                 "- **NÃO abra a porta nem atire água!** Abrir a porta injeta oxigénio fresco que intensifica violentamente o fogo na chaminé, e água em metal/alvenaria incandescente gera expansão instantânea de vapor que racha a conduta e projeta brasas ardentes para cima de si [FEMA-P2064-SHELTER-THERMAL].\n"
-                "- Mantenha a porta e os registos **100% fechados**, fique **fora de casa** em segurança e, apenas se tiver mangueira segura do lado de fora longe de fios, molhe o telhado em volta da saída da chaminé até os bombeiros (112) chegarem [FEMA-P2064-SHELTER-THERMAL; ANEPC-PT-EMERG-2024].\n\n"
+                "- Mantenha a porta e os registos **100% fechados** (cortar o oxigénio extingue o fogo de fuligem em minutos), afaste materiais combustíveis da conduta e, se tiver mangueira segura a partir do solo longe de fios elétricos, humedeça o telhado em redor da chaminé até o rugido cessar e o tubo arrefecer [FEMA-P2064-SHELTER-THERMAL; ANEPC-PT-EMERG-2024].\n\n"
                 "FONTE\n"
                 "- [FEMA-P2064-SHELTER-THERMAL | Chimney Fire]; [ANEPC-PT-EMERG-2024 | 112]",
             ),
