@@ -47,6 +47,7 @@ from cloud_pipeline.training.gold_domain_reinforcements_v53 import V53_REINFORCE
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part1 import V54_GAPS_PART1
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part2 import V54_GAPS_PART2
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part3 import V54_GAPS_PART3
+from cloud_pipeline.training.gold_self_reliance_replacements_v55 import V55_SELF_RELIANCE_EXEMPLARS
 
 TRAIN_DIR = ROOT / "dist" / "training"
 
@@ -90,36 +91,178 @@ GLOBAL_ACADEMIC_RIG_RE = re.compile(
     re.I,
 )
 
-# --- 2. Factual PT Comms Conflation Repair ---
+# --- 2. Factual PT Comms Conflation Repair & Grid-Down Self-Reliance Reframing ---
 SNS_RADIO_PT_RE = re.compile(
     r"(?:contact(?:e|ar)|lig(?:ue|ar para)|chame|acion(?:e|ar)|comunic(?:ar|ação) com)?\s*"
-    r"(?:o\s+|a\s+)?(?:SNS\s*24|CIAV|112|Proteção Civil\s*\(\s*112\s*\))(?:(?:\s*(?:,|/|ou|e)\s*(?:o\s+|a\s+)?(?:SNS\s*24|CIAV|112|Proteção Civil\s*\(\s*112\s*\)))*)\s+"
-    r"(?:via|por|através de|pelo)\s+rádio(?:\s+(?:a pilhas|portátil|FM/AM|VHF|UHF|de emergência)(?:\s+broadcasts?)?)?",
+    r"(?:o\s+|a\s+)?(?:SNS\s*24|CIAV|112|Proteção Civil(?:\s*\(\s*112\s*\))?)(?:(?:\s*(?:,|/|ou|e)\s*(?:o\s+|a\s+)?(?:SNS\s*24|CIAV|112|Proteção Civil(?:\s*\(\s*112\s*\))?))*)\s+"
+    r"(?:via|por|através de|pelo)\s+rádio(?:\s+(?:a pilhas|portátil|FM/AM|VHF|UHF|de emergência)(?:\s+broadcasts?)?)?(?:/telefone)?",
     re.I,
 )
 SNS_RADIO_EN_RE = re.compile(
-    r"(?:(?:contact|call|reach)\s+)?(?:ANEPC\s*/\s*Proteção Civil\s*(?:or|and)\s*)?(?:SNS\s*24|CIAV|112)(?:\s*(?:,|/|or|and)\s*(?:SNS\s*24|CIAV|112))*\s+"
-    r"(?:via|over|by|through)\s+(?:battery[- ]powered\s+)?radio(?:/phone|\s+broadcasts?)?",
+    r"(?:(?:contact|call|reach)\s+)?(?:ANEPC\s*/\s*Proteção Civil\s*(?:or|and)\s*)?(?:emergency\s+services\s+via\s+)?(?:SNS\s*24|CIAV|112)(?:\s*(?:,|/|or|and)\s*(?:SNS\s*24|CIAV|112))*"
+    r"(?:\s+immediately)?\s+(?:via|over|by|through)\s+(?:battery[- ]powered\s+)?(?:phone\s+or\s+radio|radio(?:/phone|\s+or\s+phone|\s+broadcasts?)?)",
     re.I,
 )
+
+GRID_AVAIL_COND_RE = re.compile(
+    r"\b(?:se\s+houver\s+rede|caso\s+haja\s+rede|caso\s+ainda\s+exista|se\s+ainda\s+existir|"
+    r"se\s+dispon[íi]vel|se\s+acess[íi]vel|assim\s+que\s+houver\s+rede|quando\s+houver\s+rede|sem\s+socorro\s+externo|"
+    r"if\s+(?:communications|signal|available|reachable|accessible|operational|functioning)|"
+    r"when\s+signal\s+returns|where\s+available|without\s+(?:ambulance|external\s+rescue|hospital))\b",
+    re.I,
+)
+
+UNCOND_CALL_PT_RE = re.compile(
+    r"\b(Ligue|ligue|Contacte|contacte|Chame|chame|Acione|acione)\s+"
+    r"(?:imediatamente\s+)?(?:para\s+o\s+|para\s+a\s+|o\s+|a\s+)?"
+    r"(\*\*112\*\*|`112`|112|\*\*SNS\s*24\*\*|SNS\s*24)"
+    r"(?:\s*(?:\(\s*808\s*24\s*24\s*24\s*\)|\s*(?:/|ou|e)\s*(?:o\s+|a\s+)?(?:\*\*SNS\s*24\*\*|SNS\s*24|CIAV(?:\s*\(\s*800\s*250\s*250\s*\))?|Prote[çc][ãa]o\s+Civil|urg[êe]ncia\s+hospitalar(?:\s+imediatamente)?)))*"
+    r"(?:\s+em\s+alta[- ]voz(?:\s+agora)?)?(?:\s+imediatamente)?",
+)
+
+UNCOND_CALL_EN_RE = re.compile(
+    r"\b(Call|call|Contact|contact|Dial|dial)\s+"
+    r"(?:local\s+)?(?:ANEPC\s*/\s*Prote[çc][ãa]o\s+Civil\s+(?:via|or)\s+|emergency\s+services\s+(?:via\s+)?)?"
+    r"(\*\*112\*\*|`112`|112|emergency\s+services)"
+    r"(?:\s*(?:\(Portugal/EU\)|(?:/|or|and)\s*(?:SNS\s*24|CIAV|ANEPC(?:\s*/\s*Prote[çc][ãa]o\s+Civil)?)))*"
+    r"(?:\s+immediately)?",
+)
+
+AUTH_SENT_RE = re.compile(
+    r"\b(SNS\s*24|808\s*24\s*24\s*24|112|CIAV|800\s*250\s*250|ANEPC|Prote[çc][ãa]o\s+Civil|"
+    r"emergency\s+services|servi[çc]os\s+de\s+emerg[êe]ncia|autoridades|authorities|"
+    r"ambul[âa]ncia|ambulance|bombeiros|fire\s+department)\b",
+    re.I,
+)
+
+HARD_AUTHORITY_DEFLECT_OR_OFFLOCALE_RE = re.compile(
+    r"(?:"
+    r"until\s+verified\s+by\s+(?:ANEPC|Prote[çc][ãa]o|authorities)|"
+    r"at[ée]\s+(?:verifica[çc][ãa]o|confirma[çc][ãa]o|orienta[çc][ãa]o|instru[çc][õo]es)\s+(?:da|pelas|do)\s+(?:ANEPC|Prote[çc][ãa]o|SNS|autoridades|m[ée]dico)|"
+    r"sem\s+orienta[çc][ãa]o\s+m[ée]dica\s+via|"
+    r"aguarde\s+(?:pelas\s+autoridades|o\s+socorro|instru[çc][õo]es|equipa)|"
+    r"wait\s+for\s+(?:authorities|emergency\s+services|official|rescue|professional)|"
+    r"await\s+(?:official|professional|emergency|authorities)|"
+    r"while\s+awaiting\s+professional|"
+    r"enquanto\s+aguarda\s+(?:socorro|ajuda\s+profissional|atendimento)|"
+    r"ap[óo]s\s+o\s+contacto\s+com\s+as\s+autoridades|"
+    r"report\s+the\s+[^.\n]{0,60}\s+to\s+(?:ANEPC|authorities|112)|"
+    r"for\s+the\s+\w+,\s+contact\s+(?:112|SNS|emergency|a\s+vet|CIAV)|"
+    r"para\s+o\s+\w+,\s+contacte\s+(?:o\s+)?(?:112|SNS|CIAV)|"
+    r"state\s+eoc|\besf-\d+\b|162\.4\d\d|162\.5\d\d|rondas\s+de\s+ensino|bedside\s+teaching|"
+    r"gila\s+monster|monstro[- ]de[- ]gila|pinkish\s+mottling|polar\s+bear|urso[- ]polar|"
+    r"roaming\s+(?:de\s+emerg[êe]ncia|onto\s+any\s+available\s+carrier)"
+    r")",
+    re.I,
+)
+
+
+def has_authority_deflection_or_offlocale(user_text: str, asst_text: str, source_kind: str) -> str | None:
+    """Detect records that punt problem resolution to 112/SNS/authorities or leak US wildlife/NOAA/EOC artifacts."""
+    combined = f"{user_text}\n{asst_text}"
+    if HARD_AUTHORITY_DEFLECT_OR_OFFLOCALE_RE.search(combined):
+        return "authority_deflection_or_offlocale"
+    if not source_kind.startswith("apache2_vllm"):
+        return None
+    if "diarreia sanguinolenta" in asst_text.lower() and not re.search(r"\b(SRO|ORS|reidrata[çc][ãa]o|200|sal)\b", asst_text, re.I):
+        return "bloody_diarrhea_without_ors_protocol"
+    if not AUTH_SENT_RE.search(asst_text):
+        return None
+
+    imm_m = re.search(
+        r"(?:IMMEDIATE ACTION|AÇÃO IMEDIATA)[^\n]*\n+(.*?)(?=\n\s*(?:###\s*)?(?:DANGER|PERIGO|CONDIÇÕES DE PARAGEM|REQUIRED RESOURCES|RECURSOS NECESSÁRIOS|VERIFIED PROCEDURE|PROCEDIMENTO VERIFICADO)\b|\Z)",
+        asst_text,
+        re.S,
+    )
+    imm_txt = imm_m.group(1).strip() if imm_m else ""
+    first_imm_line = imm_txt.splitlines()[0] if imm_txt else ""
+    if re.search(
+        r"^(?:[-•*1.]+\s*)?(?:Ligue|Contacte|Chame|Acione|Tente\s+contact|Attempt\s+to\s+call|Call|Contact|Dial)\b.*\b(112|SNS\s*24|ANEPC|Prote[çc][ãa]o\s+Civil|emergency\s+services|autoridades)\b",
+        first_imm_line,
+        re.I,
+    ):
+        return "opens_immediate_action_with_112_call"
+
+    proc_m = re.search(
+        r"(?:VERIFIED PROCEDURE|PROCEDIMENTO VERIFICADO)[^\n]*\n+(.*?)(?=\n\s*(?:###\s*)?(?:CHECK THE RESULT|VERIFICAR O RESULTADO|IF UNSUCCESSFUL|SE NÃO RESULTAR|SOURCE|FONTE)\b|\Z)",
+        asst_text,
+        re.S,
+    )
+    proc_txt = proc_m.group(1).strip() if proc_m else asst_text
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n+", proc_txt) if s.strip()]
+    diy_sents = [s for s in sents if not AUTH_SENT_RE.search(s)]
+    if sum(len(s) for s in diy_sents) < 280:
+        return "thin_autonomous_procedure_relying_on_authorities"
+    return None
+
+
+def reframe_grid_down_emergency_calls(text: str, lang: str) -> tuple[str, int]:
+    """Ensure every emergency-service mention puts autonomous self-reliance first and treats 112/SNS as conditional."""
+    edits = 0
+    out = text
+
+    # Fix specific curated childbirth/choking headers that assumed live 112 phone lines
+    if "MANTENHA 112 EM ALTA VOZ" in out:
+        out = out.replace("MANTENHA 112 EM ALTA VOZ", "PROTOCOLO AUTÓNOMO DE CAMPO")
+        edits += 1
+    if "INICIE RCP E LIGUE 112" in out:
+        out = out.replace("INICIE RCP E LIGUE 112", "INICIE RCP IMEDIATA")
+        edits += 1
+    if "Ligue **112 em alta voz** (a equipa médica orienta em direto mesmo que a ambulância esteja atrasada)" in out:
+        out = out.replace(
+            "Ligue **112 em alta voz** (a equipa médica orienta em direto mesmo que a ambulância esteja atrasada)",
+            "**Assuma assistência autónoma local imediata** (ferva fio de algodão e tesoura/lâmina `>= 15 min` contra tétano neonatal e aqueça o quarto; só ative `112` em alta-voz caso ainda exista rede operacional)",
+        )
+        edits += 1
+
+    rebuilt_lines: list[str] = []
+    for line in out.splitlines():
+        if not re.search(r"\b(112|SNS\s*24|emergency\s+services)\b", line, re.I) or GRID_AVAIL_COND_RE.search(line):
+            rebuilt_lines.append(line)
+            continue
+
+        if lang.startswith("pt"):
+            def _pt_sub(m: re.Match[str]) -> str:
+                nonlocal edits
+                verb = m.group(1)
+                target = m.group(2)
+                cap = verb[0].isupper()
+                prefix = "Acione apoio externo" if cap else "acione apoio externo"
+                edits += 1
+                return f"{prefix} ({target}, apenas caso ainda exista rede ou posto médico operacional; sem socorro externo, mantenha o protocolo autónomo local)"
+
+            rebuilt_lines.append(UNCOND_CALL_PT_RE.sub(_pt_sub, line))
+        else:
+            def _en_sub(m: re.Match[str]) -> str:
+                nonlocal edits
+                verb = m.group(1)
+                target = m.group(2)
+                cap = verb[0].isupper()
+                prefix = "Seek external backup" if cap else "seek external backup"
+                edits += 1
+                return f"{prefix} ({target} only if communications or a clinic remain operational; otherwise maintain autonomous field care above)"
+
+            rebuilt_lines.append(UNCOND_CALL_EN_RE.sub(_en_sub, line))
+
+    return "\n".join(rebuilt_lines), edits
 
 
 def repair_comms_conflation(text: str, lang: str) -> tuple[str, int]:
     count = 0
     if lang.startswith("pt"):
         new_t, n1 = SNS_RADIO_PT_RE.subn(
-            "contactar o 112 / SNS 24 (808 24 24 24) por telefone assim que houver rede e acompanhar avisos da ANEPC via rádio FM/AM a pilhas",
+            "tentar contacto por telefone com o 112 / SNS 24 apenas caso ainda exista rede operacional e acompanhar avisos da ANEPC via rádio FM/AM a pilhas",
             text,
         )
         count += n1
         new_t, n2 = SNS_RADIO_EN_RE.subn(
-            "contactar o 112 / SNS 24 por telefone quando houver rede e ouvir avisos da ANEPC via rádio FM/AM a pilhas",
+            "tentar contacto por telefone com o 112 / SNS 24 apenas caso ainda exista rede operacional e ouvir avisos da ANEPC via rádio FM/AM a pilhas",
             new_t,
         )
         count += n2
         return new_t, count
     new_t, n = SNS_RADIO_EN_RE.subn(
-        "call 112 / SNS 24 (808 24 24 24) by phone if signal returns and monitor ANEPC broadcasts via battery FM/AM radio",
+        "call 112 / SNS 24 by phone only if signal remains operational and monitor ANEPC broadcasts via battery FM/AM radio",
         text,
     )
     return new_t, n
@@ -341,12 +484,15 @@ def decliche_record_text(user_content: str, asst_turns: list[str], domain_id: st
 
 def should_purge_record(domain_id: str, doc_ids: list[str], full_text: str, asst_text: str, source_kind: str, num_turns: int = 1) -> str | None:
     """Return purge reason string if record is off-mission/unsafe/institutional/structurally weak, else None."""
-    if source_kind.startswith("v53_") or source_kind.startswith("v54_"):
-        return "idempotent_refresh_v53_v54"
+    if source_kind.startswith("v53_") or source_kind.startswith("v54_") or source_kind.startswith("v55_"):
+        return "idempotent_refresh_v53_v54_v55"
     if _NOISE_RE.search(asst_text):
         return "bureaucratic_or_market_noise"
     if has_empty_heading_section(asst_text):
         return "empty_heading_section"
+    deflect_reason = has_authority_deflection_or_offlocale(full_text, asst_text, source_kind)
+    if deflect_reason:
+        return deflect_reason
     if not source_kind.startswith("apache2_vllm"):
         return None  # Curated gold & worked calculator records are hand-verified
 
@@ -417,11 +563,13 @@ def main() -> int:
             stats[f"purged_sft:{reason}"] += 1
             continue
 
-        # Apply factual comms repair & metric SI conversion
+        # Apply factual comms repair, grid-down self-reliance call reframing & metric SI conversion
         repaired_turns: list[str] = []
         for a_txt in asst_turns:
             a_txt, n_c = repair_comms_conflation(a_txt, lang)
             stats["repaired_sft_comms_conflation"] += n_c
+            a_txt, n_g = reframe_grid_down_emergency_calls(a_txt, lang)
+            stats["reframed_sft_griddown_112_calls"] += n_g
             if lang.startswith("pt"):
                 a_txt, n_m = convert_imperial_in_pt(a_txt)
                 stats["repaired_sft_metric_units"] += n_m
@@ -431,11 +579,15 @@ def main() -> int:
         if dc:
             stats["decliched_sft_records"] += 1
 
-        # Hard post-decliché check: purge if empty heading section or persona-domain collision remains!
+        # Hard post-decliché check: purge if empty heading, persona-domain collision, or authority deflection remains!
         if any(has_empty_heading_section(t) for t in repaired_turns):
             stats["purged_sft:empty_heading_section"] += 1
             continue
         q_only = new_u1.split("\n\n===")[0]
+        post_deflect = has_authority_deflection_or_offlocale(q_only, "\n".join(repaired_turns), skind)
+        if post_deflect:
+            stats[f"purged_sft:{post_deflect}"] += 1
+            continue
         rem_collision = has_persona_domain_collision(dom, q_only, "\n".join(repaired_turns))
         if rem_collision:
             stats[f"purged_sft:{rem_collision}"] += 1
@@ -472,6 +624,8 @@ def main() -> int:
 
         ch_txt, n_c = repair_comms_conflation(ch_txt, lang)
         stats["repaired_dpo_comms_conflation"] += n_c
+        ch_txt, n_g = reframe_grid_down_emergency_calls(ch_txt, lang)
+        stats["reframed_dpo_griddown_112_calls"] += n_g
         if lang.startswith("pt"):
             ch_txt, n_m = convert_imperial_in_pt(ch_txt)
             stats["repaired_dpo_metric_units"] += n_m
@@ -480,6 +634,10 @@ def main() -> int:
         ch_txt = ch_list[0]
         if has_empty_heading_section(ch_txt):
             stats["purged_dpo:empty_heading_section"] += 1
+            continue
+        post_dpo_def = has_authority_deflection_or_offlocale(new_u.split("\n\n===")[0], ch_txt, skind)
+        if post_dpo_def:
+            stats[f"purged_dpo:{post_dpo_def}"] += 1
             continue
         if has_persona_domain_collision(dom, new_u.split("\n\n===")[0], ch_txt):
             stats["purged_dpo:persona_domain_collision"] += 1
@@ -496,12 +654,12 @@ def main() -> int:
             }
         )
 
-    # --- 5. Inject v5.3 Domain Reinforcements (53) + v5.4 Encyclopedic Master Survival & DIY Gaps (60) ---
-    all_curated_injections: list[tuple[str, dict[str, Any]]] = [
-        ("v53_deep_field_reinforcement", x) for x in V53_REINFORCEMENT_EXEMPLARS
-    ] + [
-        ("v54_encyclopedic_master_gap", x) for x in (V54_GAPS_PART1 + V54_GAPS_PART2 + V54_GAPS_PART3)
-    ]
+    # --- 5. Inject v5.3 Reinforcements (53) + v5.4 Encyclopedic Gaps (60) + v5.5 Self-Reliance Replacements (24) ---
+    all_curated_injections: list[tuple[str, dict[str, Any]]] = (
+        [("v53_deep_field_reinforcement", x) for x in V53_REINFORCEMENT_EXEMPLARS]
+        + [("v54_encyclopedic_master_gap", x) for x in (V54_GAPS_PART1 + V54_GAPS_PART2 + V54_GAPS_PART3)]
+        + [("v55_zero_rescue_self_reliance", x) for x in V55_SELF_RELIANCE_EXEMPLARS]
+    )
     conn = sqlite3.connect(SEED_DB)
     try:
         for skind_tag, item in all_curated_injections:
@@ -510,9 +668,11 @@ def main() -> int:
                 f"USER QUERY ({item['lang']}, Jurisdiction PT): {item['question']}\n\n"
                 f"=== VERIFIED LOCAL EVIDENCE ===\n{ev_block}"
             )
-            turns = [(user_prompt, item["chosen"])]
+            c0, _ = reframe_grid_down_emergency_calls(item["chosen"], item["lang"])
+            turns = [(user_prompt, c0)]
             if item.get("turn2"):
-                turns.append((item["turn2"][0], item["turn2"][1]))
+                t2_ans, _ = reframe_grid_down_emergency_calls(item["turn2"][1], item["lang"])
+                turns.append((item["turn2"][0], t2_ans))
 
             for turn_idx, (_, turn_ans) in enumerate(turns):
                 bad_c = verify_citations_exist(turn_ans, valid_doc_ids)
@@ -534,7 +694,7 @@ def main() -> int:
 
             dpo_rec = _make_dpo_record(
                 prompt=user_prompt,
-                chosen=item["chosen"],
+                chosen=c0,
                 rejected=item["rejected"],
                 domain_id=item["domain_id"],
                 language=item["lang"],
@@ -598,8 +758,8 @@ def main() -> int:
 
     mf_path = TRAIN_DIR / "dataset_manifest.json"
     mf = json.loads(mf_path.read_text(encoding="utf-8"))
-    mf["schema_version"] = "5.4"
-    mf["preset"] = "apache2_dual_giant_v5.4_encyclopedic_curated"
+    mf["schema_version"] = "5.5"
+    mf["preset"] = "apache2_dual_giant_v5.5_zero_rescue_self_reliance"
     mf["sft"]["total"] = len(final_sft)
     mf["sft"]["train"] = len(train_sft)
     mf["sft"]["valid"] = len(valid_sft)

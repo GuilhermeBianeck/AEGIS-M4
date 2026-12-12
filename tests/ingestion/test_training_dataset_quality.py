@@ -789,3 +789,51 @@ def test_v54_encyclopedic_survival_gaps_and_zero_structural_defects() -> None:
     assert report["sft_summary"]["avg_assistant_chars"] >= 950.0
     assert report["sft_summary"]["source_kinds"].get("v54_encyclopedic_master_gap", 0) == 60
     assert report["sft_summary"]["source_kinds"].get("v53_deep_field_reinforcement", 0) == 53
+
+
+@pytest.mark.phase2
+def test_v55_zero_rescue_self_reliance_and_anti_deflection_gate() -> None:
+    """Verify v5.5 purges 112/SNS buck-passing records, reframes calls to self-reliance first, and injects 24 autonomous guides."""
+    from cloud_pipeline.training.gold_self_reliance_replacements_v55 import V55_SELF_RELIANCE_EXEMPLARS
+    from scripts.curate_and_repair_v53_dataset import (
+        has_authority_deflection_or_offlocale,
+        reframe_grid_down_emergency_calls,
+    )
+
+    valid_docs = load_valid_doc_ids(SEED_DB)
+    assert len(V55_SELF_RELIANCE_EXEMPLARS) == 24
+    for item in V55_SELF_RELIANCE_EXEMPLARS:
+        assert all(d in valid_docs for d in item["doc_ids"]), f"Unknown doc_id in {item['category']}"
+        assert len(item["chosen"]) >= 1200
+        assert len(item["rejected"]) >= 240
+        assert has_authority_deflection_or_offlocale(item["question"], item["chosen"], "v55_zero_rescue_self_reliance") is None
+
+    # Detector must catch buck-passing / waiting for authorities / opening with Call 112 / US NOAA / Gila monster
+    assert (
+        has_authority_deflection_or_offlocale(
+            "Suspected well contamination",
+            "IMMEDIATE ACTION\nCall 112 immediately.\n\nVERIFIED PROCEDURE\n1. Wait for authorities.",
+            "apache2_vllm:test",
+        )
+        is not None
+    )
+    assert (
+        has_authority_deflection_or_offlocale(
+            "Radio weather",
+            "VERIFIED PROCEDURE\n1. Tune to 162.400 MHz NOAA broadcast.",
+            "apache2_vllm:test",
+        )
+        is not None
+    )
+
+    reframed_pt, n_pt = reframe_grid_down_emergency_calls("Ligue imediatamente para o 112.", "pt-PT")
+    assert n_pt == 1 and "caso ainda exista rede" in reframed_pt and "protocolo autónomo local" in reframed_pt
+
+    reframed_en, n_en = reframe_grid_down_emergency_calls("Call 112 immediately.", "en")
+    assert n_en == 1 and "only if communications" in reframed_en and "autonomous field care" in reframed_en
+
+    report = json.loads((ROOT / "dist" / "training" / "dataset_quality_report.json").read_text(encoding="utf-8"))
+    assert report["passed"] is True
+    assert report["sft_summary"]["authority_deflection_hits"] == 0
+    assert report["sft_summary"]["source_kinds"].get("v55_zero_rescue_self_reliance", 0) == 24
+    assert report["sft_summary"]["avg_assistant_chars"] >= 1000.0

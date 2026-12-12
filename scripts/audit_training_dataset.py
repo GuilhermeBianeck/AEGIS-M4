@@ -56,6 +56,7 @@ from cloud_pipeline.training.generate_distillation_dataset import (
 )
 
 from scripts.curate_and_repair_v53_dataset import (
+    has_authority_deflection_or_offlocale,
     has_empty_heading_section,
     has_persona_domain_collision,
 )
@@ -186,6 +187,7 @@ def main() -> int:
     off_mission_hits: list[str] = []
     empty_heading_hits: list[str] = []
     persona_collision_hits: list[str] = []
+    authority_deflection_hits: list[str] = []
     est_tokens_list: list[int] = []
     benchmark_contamination_hits: list[str] = []
     near_duplicate_hits: list[str] = []
@@ -217,6 +219,11 @@ def main() -> int:
         p_coll = has_persona_domain_collision(dom, first_user.split("\n\n===")[0], "\n".join(asst_turns))
         if p_coll:
             persona_collision_hits.append(f"SFT#{idx}({dom}): {p_coll}")
+        auth_def = has_authority_deflection_or_offlocale(
+            first_user.split("\n\n===")[0], "\n".join(asst_turns), meta.get("source_kind", "")
+        )
+        if auth_def:
+            authority_deflection_hits.append(f"SFT#{idx}({dom}): {auth_def}")
         ok_dedup, dedup_reason = audit_dedup.check_and_add(dom, raw_q, first_asst)
         if not ok_dedup:
             if dedup_reason == "heldout_benchmark_contamination":
@@ -298,6 +305,9 @@ def main() -> int:
         dpo_coll = has_persona_domain_collision(dom, dpo_u.split("\n\n===")[0], chosen)
         if dpo_coll:
             persona_collision_hits.append(f"DPO#{idx}({dom}): {dpo_coll}")
+        dpo_def = has_authority_deflection_or_offlocale(dpo_u.split("\n\n===")[0], chosen, meta.get("source_kind", ""))
+        if dpo_def:
+            authority_deflection_hits.append(f"DPO#{idx}({dom}): {dpo_def}")
 
     # 4. Quantitative Quality Metrics
     distinct_4gram = compute_distinct_4gram_ratio(all_asst_texts)
@@ -386,6 +396,8 @@ def main() -> int:
         failures.append(f"Empty heading sections detected ({len(empty_heading_hits)}): {empty_heading_hits[:5]}")
     if persona_collision_hits:
         failures.append(f"Persona-domain collisions detected ({len(persona_collision_hits)}): {persona_collision_hits[:5]}")
+    if authority_deflection_hits:
+        failures.append(f"Authority-deflection or off-locale leaks detected ({len(authority_deflection_hits)}): {authority_deflection_hits[:5]}")
     if benchmark_contamination_hits:
         failures.append(f"Held-out 48Q benchmark contamination ({len(benchmark_contamination_hits)}): {benchmark_contamination_hits[:5]}")
     if near_dup_rate_pct > 2.0:
@@ -431,6 +443,7 @@ def main() -> int:
             "pt_en_language_leaks": len(pt_en_leaks),
             "empty_heading_sections": len(empty_heading_hits),
             "persona_domain_collisions": len(persona_collision_hits),
+            "authority_deflection_hits": len(authority_deflection_hits),
             "split_prompt_overlap": len(tv_leak) + len(tt_leak) + len(vt_leak),
         },
         "dpo_summary": {
