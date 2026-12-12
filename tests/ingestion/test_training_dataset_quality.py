@@ -1089,3 +1089,46 @@ def test_v59_zero_defect_audit_across_all_8_families() -> None:
     for cr in calc_recs:
         aj = "\n".join(m["content"] for m in cr["messages"] if m["role"] == "assistant")
         assert "must be '" not in aj and "Input should be" not in aj, f"Calculator schema bug remained: {aj[:180]}"
+
+
+@pytest.mark.phase2
+def test_v60_100pct_manual_rewrite_zero_template_footers_and_high_diversity() -> None:
+    """Verify AEGIS v6.0 manually rewrote all 1,832 weak/legacy records with 0 template footers, >=950c single-turn depth, and >=0.80 4-gram diversity."""
+    report = json.loads((ROOT / "dist" / "training" / "dataset_quality_report.json").read_text(encoding="utf-8"))
+    assert report["passed"] is True, f"v6.0 quality audit failed: {report['failures']}"
+    assert report["sft_summary"]["total"] >= 4200
+    assert report["sft_summary"]["source_kinds"].get("manual_expert_rewrite_v60", 0) == 1832
+    assert report["sft_summary"]["distinct_4gram_ratio"] >= 0.80
+    assert report["sft_summary"]["avg_assistant_chars"] >= 1350.0
+    assert report["sft_summary"]["v59_eight_family_defect_hits"] == 0
+    assert report["sft_summary"]["noise_hits"] == 0
+
+    old_template_headers = (
+        "VERIFICAÇÃO NO TERRENO E ALTERNATIVA SEM INSTRUMENTOS",
+        "CONTROLO FÍSICO DO RESULTADO E SALVAGUARDA DE CAMPO",
+        "VALIDAÇÃO PRÁTICA E CONTINGÊNCIA DE BAIXO RECURSO",
+        "CRITÉRIO DE SUCESSO E FALLBACK AUTÓNOMO (LEI 9)",
+        "PHYSICAL VERIFICATION & LOW-RESOURCE FALLBACK",
+        "FIELD VALIDATION & NO-INSTRUMENT CONTINGENCY",
+        "OPERATIONAL CHECKPOINT & AUTONOMOUS FALLBACK",
+        "RESULT VERIFICATION & SCARCITY SAFEGUARD (LAW 9)",
+    )
+    sft_all = [
+        json.loads(ln)
+        for sp in ("train", "valid", "test")
+        for ln in (ROOT / "dist" / "training" / f"{sp}.jsonl").read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    manual_recs = [r for r in sft_all if r["metadata"]["source_kind"] == "manual_expert_rewrite_v60"]
+    assert len(manual_recs) == 1832
+    for r in sft_all:
+        assts = [m["content"] for m in r["messages"] if m["role"] == "assistant"]
+        aj = "\n".join(assts)
+        for th in old_template_headers:
+            assert th not in aj, f"Bolted-on v5.8 template header remained: {th}"
+    for r in manual_recs:
+        assts = [m["content"] for m in r["messages"] if m["role"] == "assistant"]
+        if len(assts) == 1:
+            assert len(assts[0]) >= 950, f"Short manual single-turn record ({len(assts[0])} chars)"
+        else:
+            assert all(len(t) >= 820 for t in assts), "Short manual multi-turn record"
