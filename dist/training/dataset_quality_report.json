@@ -17,31 +17,31 @@
     "horizons_covered": "7/7",
     "languages": {
       "en": 1978,
-      "pt-PT": 1338,
-      "pt-BR": 1179
+      "pt-BR": 1179,
+      "pt-PT": 1338
     },
     "pt_pct": 56.0,
     "en_pct": 44.0,
     "source_kinds": {
       "apache2_vllm:google/gemma-4-31B-it-qat-w4a16-ct": 3914,
-      "deep_field_mastery": 40,
+      "primary_literature_mastery": 48,
+      "gold_curriculum": 58,
       "v54_encyclopedic_master_gap": 60,
       "worked_tool_execution": 248,
       "v55_zero_rescue_self_reliance": 24,
-      "primary_literature_mastery": 48,
-      "gold_curriculum": 58,
+      "deep_field_mastery": 40,
+      "scenario_registry": 16,
       "v53_deep_field_reinforcement": 53,
-      "gold_multiturn": 34,
-      "scenario_registry": 16
+      "gold_multiturn": 34
     },
-    "distinct_4gram_ratio": 0.7816,
+    "distinct_4gram_ratio": 0.765,
     "max_repeated_prefix_pct": 0.5,
     "near_duplicate_hits": 0,
     "near_duplicate_rate_pct": 0.0,
     "benchmark_contamination_hits": 0,
-    "avg_assistant_chars": 1274.3,
+    "avg_assistant_chars": 1318.2,
     "actionable_depth_pct": 100.0,
-    "avg_est_tokens": 1118.7,
+    "avg_est_tokens": 1136.5,
     "max_est_tokens": 3040,
     "fabricated_citations": 0,
     "loophole_hits": 0,
@@ -64,15 +64,15 @@
     "min_pairs_per_domain": 126,
     "languages": {
       "en": 1662,
-      "pt-BR": 1117,
-      "pt-PT": 1192
+      "pt-PT": 1192,
+      "pt-BR": 1117
     },
     "pt_pct": 58.1,
     "en_pct": 41.9,
-    "avg_chosen_chars": 1211.0,
-    "avg_rejected_chars": 736.9,
+    "avg_chosen_chars": 1285.2,
+    "avg_rejected_chars": 760.8,
     "min_rejected_chars": 190,
-    "chosen_to_rejected_length_ratio": 1.64,
+    "chosen_to_rejected_length_ratio": 1.69,
     "identical_pairs": 0,
     "split_prompt_overlap": 0
   }

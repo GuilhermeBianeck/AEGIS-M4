@@ -1,6 +1,6 @@
 {
-  "schema_version": "5.6",
-  "preset": "apache2_dual_giant_v5.6_zero_rescue_full_scale",
+  "schema_version": "5.8",
+  "preset": "apache2_dual_giant_v5.8_locally_deepened_zero_evasion",
   "target_models": [
     "google/gemma-4-E4B-it",
     "google/gemma-3-12b-it"
@@ -15,17 +15,17 @@
     "environments_covered": 12,
     "horizons_covered": 7,
     "languages": {
-      "pt-BR": 1179,
+      "en": 1978,
       "pt-PT": 1338,
-      "en": 1978
+      "pt-BR": 1179
     },
     "source_kinds": {
       "apache2_vllm:google/gemma-4-31B-it-qat-w4a16-ct": 3914,
-      "gold_multiturn": 34,
       "deep_field_mastery": 40,
-      "gold_curriculum": 58,
-      "scenario_registry": 16,
       "primary_literature_mastery": 48,
+      "gold_curriculum": 58,
+      "gold_multiturn": 34,
+      "scenario_registry": 16,
       "v53_deep_field_reinforcement": 53,
       "v54_encyclopedic_master_gap": 60,
       "v55_zero_rescue_self_reliance": 24,
@@ -64,9 +64,9 @@
     "valid": 595,
     "domains_covered": 24,
     "languages": {
+      "en": 1662,
       "pt-BR": 1117,
-      "pt-PT": 1192,
-      "en": 1662
+      "pt-PT": 1192
     },
     "per_domain_counts": {
       "D01": 157,
@@ -161,9 +161,10 @@
   },
   "out_dir": "/content/AEGIS-M4/dist/training",
   "v53_forensic_curation_stats": {
-    "decliched_sft_records": 61,
-    "grounded_dpo_turn_citations": 201,
-    "grounded_sft_turn_citations": 301,
+    "deepened_dpo_short_legacy_records": 461,
+    "deepened_sft_short_legacy_records": 404,
+    "grounded_dpo_turn_citations": 0,
+    "grounded_sft_turn_citations": 0,
     "injected_base_calc_sft": 62,
     "injected_v53_dpo": 53,
     "injected_v53_sft": 53,
@@ -173,28 +174,15 @@
     "injected_v55_sft": 24,
     "injected_v56_calc_dpo": 186,
     "injected_v56_calc_sft": 186,
-    "purged_dpo:authority_deflection_or_offlocale": 41,
-    "purged_dpo:empty_heading_section": 2,
-    "purged_dpo:evasive_evidence_does_not_cover_shrug": 100,
     "purged_dpo:idempotent_refresh_v53_v54_v55_v56": 323,
-    "purged_dpo:or_surgery_bureaucratic_or_unsafe_sensor_anomaly": 23,
-    "purged_dpo:persona_domain_collision": 100,
-    "purged_sft:35_residents_offdomain_collision": 14,
-    "purged_sft:5th_floor_apartment_collision": 2,
-    "purged_sft:authority_deflection_or_offlocale": 50,
-    "purged_sft:empty_heading_section": 2,
-    "purged_sft:evasive_evidence_does_not_cover_shrug": 141,
     "purged_sft:idempotent_refresh_v53_v54_v55_v56": 385,
-    "purged_sft:insulin_hypertension_offdomain_collision": 64,
-    "purged_sft:or_surgery_bureaucratic_or_unsafe_sensor_anomaly": 24,
-    "purged_sft:renault_zoe_offdomain_collision": 13,
-    "purged_sft:shallow_or_incomplete_turn": 1,
-    "purged_sft:tractor_fungus_offdomain_collision": 20,
     "reframed_dpo_griddown_112_calls": 0,
-    "reframed_sft_griddown_112_calls": 3,
+    "reframed_sft_griddown_112_calls": 0,
     "repaired_dpo_comms_conflation": 0,
     "repaired_dpo_metric_units": 0,
+    "repaired_dpo_physics_clinical_canning": 60,
     "repaired_sft_comms_conflation": 0,
-    "repaired_sft_metric_units": 0
+    "repaired_sft_metric_units": 0,
+    "repaired_sft_physics_clinical_canning": 92
   }
 }

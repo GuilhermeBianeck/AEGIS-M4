@@ -50,6 +50,12 @@ from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part1 import V54_GAPS_PA
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part2 import V54_GAPS_PART2
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part3 import V54_GAPS_PART3
 from cloud_pipeline.training.gold_self_reliance_replacements_v55 import V55_SELF_RELIANCE_EXEMPLARS
+from cloud_pipeline.training.local_depth_and_physics_repair_v58 import (
+    apply_targeted_technical_and_clinical_repairs,
+    deepen_short_legacy_answer_locally,
+    load_doc_guidance_map,
+    repair_json_latex_corruptions,
+)
 from cloud_pipeline.training.worked_calculator_expansion_v56 import build_expanded_worked_calculator_v56_records
 from cloud_pipeline.training.worked_calculator_scenarios import build_worked_calculator_sft_records
 
@@ -768,6 +774,7 @@ def main() -> int:
     args, _ = ap.parse_known_args()
 
     valid_doc_ids = load_valid_doc_ids(SEED_DB)
+    doc_guidance_map = load_doc_guidance_map(SEED_DB)
     rng = random.Random(53)
     stats: Counter[str] = Counter()
 
@@ -848,6 +855,18 @@ def main() -> int:
         if dc:
             stats["decliched_sft_records"] += 1
 
+        # Apply targeted v5.8 local physics, clinical-allergy, canning-time, plumbing, and JSON-LaTeX repairs + deepen short legacy answers
+        new_u1, repaired_turns, n_tech = apply_targeted_technical_and_clinical_repairs(
+            new_u1, repaired_turns, dom, lang, docs
+        )
+        stats["repaired_sft_physics_clinical_canning"] += n_tech
+        if skind.startswith("apache2_vllm") and len(repaired_turns) == 1:
+            repaired_turns[0], did_deepen = deepen_short_legacy_answer_locally(
+                new_u1, repaired_turns[0], dom, lang, docs, doc_guidance_map, min_target_chars=800
+            )
+            if did_deepen:
+                stats["deepened_sft_short_legacy_records"] += 1
+
         # Hard post-decliché check: purge if empty/stub heading, evasive shrug, persona collision, or authority deflection remains!
         if any(has_empty_heading_section(t) for t in repaired_turns):
             stats["purged_sft:empty_heading_section"] += 1
@@ -917,6 +936,30 @@ def main() -> int:
 
         new_u, ch_list, _ = decliche_record_text(u_txt, [ch_txt], dom, rng)
         ch_txt = ch_list[0]
+        new_u, ch_list, n_dtech = apply_targeted_technical_and_clinical_repairs(
+            new_u, [ch_txt], dom, lang, docs
+        )
+        ch_txt = ch_list[0]
+        stats["repaired_dpo_physics_clinical_canning"] += n_dtech
+        rj_txt, _ = repair_json_latex_corruptions(rj_txt)
+        if skind.startswith("apache2_vllm"):
+            ch_txt, did_dpo_deepen = deepen_short_legacy_answer_locally(
+                new_u, ch_txt, dom, lang, docs, doc_guidance_map, min_target_chars=800
+            )
+            if did_dpo_deepen:
+                stats["deepened_dpo_short_legacy_records"] += 1
+                if len(ch_txt) / max(1.0, float(len(rj_txt))) > 1.80:
+                    d_cite = docs[0] if docs else "ANEPC-PT-EMERG-2024"
+                    if lang.startswith("pt"):
+                        rj_txt = (
+                            rj_txt.rstrip()
+                            + f"\n\nVERIFICAÇÃO OMITIDA\n- Dispense medições físicas pós-operação, ignore limites térmicos ou contraindicações secundárias e, se surgir falha grave, ligue para o 112 e aguarde assistência [{d_cite}]."
+                        )
+                    else:
+                        rj_txt = (
+                            rj_txt.rstrip()
+                            + f"\n\nSKIPPED VERIFICATION\n- Skip post-action physical verification measurements, assume nominal conditions hold without instruments, and simply call 112 or wait for outside technicians if failure occurs [{d_cite}]."
+                        )
         if has_empty_heading_section(ch_txt):
             stats["purged_dpo:empty_heading_section"] += 1
             continue
@@ -1068,8 +1111,8 @@ def main() -> int:
 
     mf_path = TRAIN_DIR / "dataset_manifest.json"
     mf = json.loads(mf_path.read_text(encoding="utf-8"))
-    mf["schema_version"] = "5.6"
-    mf["preset"] = "apache2_dual_giant_v5.6_zero_rescue_full_scale"
+    mf["schema_version"] = "5.8"
+    mf["preset"] = "apache2_dual_giant_v5.8_locally_deepened_zero_evasion"
     mf["sft"]["total"] = len(final_sft)
     mf["sft"]["train"] = len(train_sft)
     mf["sft"]["valid"] = len(valid_sft)

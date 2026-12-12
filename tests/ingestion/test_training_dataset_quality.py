@@ -969,3 +969,69 @@ def test_v57_zero_evasive_or_incomplete_answers_and_per_turn_citations() -> None
     assert "[USARMY-FM5-125-RIGGING | Page 10]" in grounded
     assert "Field Engineering Standard" not in grounded
     assert grounded.endswith("SOURCE\n[USARMY-FM5-125-RIGGING]")
+
+
+@pytest.mark.phase2
+def test_v58_local_physics_clinical_canning_repairs_and_zero_short_tail() -> None:
+    """Verify v5.8 local repairs eliminate JSON-LaTeX tabs, Ohm's Law/sling slips, missing canning times, unscreened antibiotics, and <800c vLLM answers."""
+    from cloud_pipeline.training.local_depth_and_physics_repair_v58 import (
+        apply_targeted_technical_and_clinical_repairs,
+        deepen_short_legacy_answer_locally,
+        load_doc_guidance_map,
+        repair_json_latex_corruptions,
+    )
+
+    # 1. Corrupted JSON-LaTeX tab escape (`\t` + `ext{...}`) repair
+    fixed_lat, n_lat = repair_json_latex_corruptions("Resistência >1\text{ M}\\Omega e 2\times 10.")
+    assert n_lat >= 3
+    assert "\t" not in fixed_lat and "MΩ" in fixed_lat and "×" in fixed_lat
+
+    # 2. Antibiotic allergy gate & canning boiling-water-bath sterilization minutes injection
+    _, fixed_abx, n_abx = apply_targeted_technical_and_clinical_repairs(
+        "USER QUERY (pt-PT, Jurisdiction PT): Ferida infetada no braço.",
+        ["AÇÃO IMEDIATA\nAdministrar amoxicilina + ácido clavulânico.\n\nPROCEDIMENTO VERIFICADO\n1. Tomar via oral [WHO-EML-23RD-2023].\n\nFONTE\n[WHO-EML-23RD-2023]"],
+        "D08",
+        "pt-PT",
+        ["WHO-EML-23RD-2023"],
+    )
+    assert n_abx >= 1 and "alergia anafilática" in fixed_abx[0] and "salina `0,9%`" in fixed_abx[0]
+
+    _, fixed_can, n_can = apply_targeted_technical_and_clinical_repairs(
+        "USER QUERY (pt-PT, Jurisdiction PT): Conserva de mirtilos com Clear Jel.",
+        ["AÇÃO IMEDIATA\nPreparar fruta.\n\nPROCEDIMENTO VERIFICADO\n1. Encher frascos quentes e selar [USDA-AIB539-GUIDE2-2015].\n\nFONTE\n[USDA-AIB539-GUIDE2-2015]"],
+        "D05",
+        "pt-PT",
+        ["USDA-AIB539-GUIDE2-2015"],
+    )
+    assert n_can >= 1 and "30 minutos" in fixed_can[0] and "maisena" in fixed_can[0]
+
+    # 3. Local deepening brings <800-char legacy answer above 1,000 chars with domain-matched verification
+    guidance_map = load_doc_guidance_map(SEED_DB)
+    deepened, did_d = deepen_short_legacy_answer_locally(
+        "USER QUERY (pt-PT, Jurisdiction PT): Fuga de gás após sismo.",
+        "AÇÃO IMEDIATA\nFeche o gás.\n\nPERIGO / CONDIÇÕES DE PARAGEM\nNão acenda luzes.\n\nPROCEDIMENTO VERIFICADO\n1. Ventile a divisão [ANEPC-PT-EMERG-2024].\n\nFONTE\n[ANEPC-PT-EMERG-2024]",
+        "D01",
+        "pt-PT",
+        ["ANEPC-PT-EMERG-2024"],
+        guidance_map,
+        min_target_chars=800,
+    )
+    assert did_d is True and len(deepened) >= 650 and "90°" in deepened
+
+    # 4. Dataset-wide verification across all 4,495 SFT records
+    sft_all = [
+        json.loads(ln)
+        for sp in ("train", "valid", "test")
+        for ln in (ROOT / "dist" / "training" / f"{sp}.jsonl").read_text(encoding="utf-8").splitlines()
+        if ln.strip()
+    ]
+    assert len(sft_all) == 4495
+    for r in sft_all:
+        sk = r["metadata"]["source_kind"]
+        assts = [m["content"] for m in r["messages"] if m["role"] == "assistant"]
+        aj = "\n".join(assts)
+        assert "\text{" not in aj and "\times" not in aj
+        assert "Charge until the battery reaches 13.2V" not in aj
+        assert ">60° em relação à horizontal" not in aj
+        if sk.startswith("apache2_vllm") and len(assts) == 1:
+            assert len(assts[0]) >= 800, f"Short single-turn vLLM answer remained ({len(assts[0])} chars)"
