@@ -32,6 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from cloud_pipeline.training.generate_distillation_dataset import (
+    ALL_7_HORIZONS,
+    ALL_12_ENVIRONMENTS,
     SEED_DB,
     ShingleDeduplicator,
     _NOISE_RE,
@@ -48,6 +50,7 @@ from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part1 import V54_GAPS_PA
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part2 import V54_GAPS_PART2
 from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part3 import V54_GAPS_PART3
 from cloud_pipeline.training.gold_self_reliance_replacements_v55 import V55_SELF_RELIANCE_EXEMPLARS
+from cloud_pipeline.training.worked_calculator_expansion_v56 import build_expanded_worked_calculator_v56_records
 
 TRAIN_DIR = ROOT / "dist" / "training"
 
@@ -482,10 +485,16 @@ def decliche_record_text(user_content: str, asst_turns: list[str], domain_id: st
     return user_content, cleaned_turns, changed
 
 
-def should_purge_record(domain_id: str, doc_ids: list[str], full_text: str, asst_text: str, source_kind: str, num_turns: int = 1) -> str | None:
+def should_purge_record(domain_id: str, doc_ids: list[str], full_text: str, asst_text: str, source_kind: str, num_turns: int = 1, category: str = "") -> str | None:
     """Return purge reason string if record is off-mission/unsafe/institutional/structurally weak, else None."""
-    if source_kind.startswith("v53_") or source_kind.startswith("v54_") or source_kind.startswith("v55_"):
-        return "idempotent_refresh_v53_v54_v55"
+    if (
+        source_kind.startswith("v53_")
+        or source_kind.startswith("v54_")
+        or source_kind.startswith("v55_")
+        or source_kind == "worked_tool_execution_dpo"
+        or category in ("calculator_v56_boundary_and_multiturn", "calculator_v56_worked_execution")
+    ):
+        return "idempotent_refresh_v53_v54_v55_v56"
     if _NOISE_RE.search(asst_text):
         return "bureaucratic_or_market_noise"
     if has_empty_heading_section(asst_text):
@@ -529,6 +538,17 @@ def _fetch_evidence_block(conn: sqlite3.Connection, doc_ids: list[str]) -> str:
 
 
 def main() -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="AEGIS-M4 v5.6 Forensic Dataset Curation & Expansion Merger")
+    ap.add_argument(
+        "--v56-bundle",
+        type=Path,
+        default=ROOT / "dist" / "checkpoints" / "aegis_v56_new_records_bundle.json",
+        help="Optional v5.6 A100 raw expansion bundle JSON (or JSONL checkpoint) to merge and curate.",
+    )
+    args, _ = ap.parse_known_args()
+
     valid_doc_ids = load_valid_doc_ids(SEED_DB)
     rng = random.Random(53)
     stats: Counter[str] = Counter()
@@ -546,6 +566,27 @@ def main() -> int:
             if ln.strip():
                 raw_dpo.append(json.loads(ln))
 
+    if args.v56_bundle and args.v56_bundle.exists():
+        if args.v56_bundle.suffix == ".jsonl":
+            for ln in args.v56_bundle.read_text(encoding="utf-8").splitlines():
+                if not ln.strip():
+                    continue
+                obj = json.loads(ln)
+                if obj.get("kind") == "sft" and obj.get("record"):
+                    raw_sft.append(obj["record"])
+                    stats["loaded_v56_a100_sft"] += 1
+                elif obj.get("kind") == "dpo" and obj.get("record"):
+                    raw_dpo.append(obj["record"])
+                    stats["loaded_v56_a100_dpo"] += 1
+        else:
+            bdata = json.loads(args.v56_bundle.read_text(encoding="utf-8"))
+            new_a100_sft = bdata.get("new_a100_sft", [])
+            new_a100_dpo = bdata.get("new_a100_dpo", [])
+            raw_sft.extend(new_a100_sft)
+            raw_dpo.extend(new_a100_dpo)
+            stats["loaded_v56_a100_sft"] += len(new_a100_sft)
+            stats["loaded_v56_a100_dpo"] += len(new_a100_dpo)
+
     kept_sft: list[dict[str, Any]] = []
     for rec in raw_sft:
         meta = rec["metadata"]
@@ -558,7 +599,9 @@ def main() -> int:
         asst_turns = [m["content"] for m in msgs if m["role"] == "assistant"]
         asst_joined = "\n".join(asst_turns)
 
-        reason = should_purge_record(dom, docs, full_txt, asst_joined, skind, num_turns=len(asst_turns))
+        reason = should_purge_record(
+            dom, docs, full_txt, asst_joined, skind, num_turns=len(asst_turns), category=meta.get("category", "")
+        )
         if reason:
             stats[f"purged_sft:{reason}"] += 1
             continue
@@ -620,6 +663,9 @@ def main() -> int:
         reason = should_purge_record(dom, docs, u_txt + " " + ch_txt, ch_txt, skind, num_turns=1)
         if reason:
             stats[f"purged_dpo:{reason}"] += 1
+            continue
+        if len(rj_txt.strip()) < 185:
+            stats["purged_dpo:short_rejected_under_185c"] += 1
             continue
 
         ch_txt, n_c = repair_comms_conflation(ch_txt, lang)
@@ -707,6 +753,19 @@ def main() -> int:
     finally:
         conn.close()
 
+    # --- 5b. Inject v5.6 4x Live-Executed Deterministic Calculator Expansion (+186 SFT + +186 DPO) ---
+    calc_v56_sft, calc_v56_dpo = build_expanded_worked_calculator_v56_records(
+        valid_doc_ids=valid_doc_ids,
+        environments=ALL_12_ENVIRONMENTS,
+        horizons=ALL_7_HORIZONS,
+        make_sft_record_fn=_make_sft_record,
+        make_dpo_record_fn=_make_dpo_record,
+    )
+    kept_sft.extend(calc_v56_sft)
+    kept_dpo.extend(calc_v56_dpo)
+    stats["injected_v56_calc_sft"] += len(calc_v56_sft)
+    stats["injected_v56_calc_dpo"] += len(calc_v56_dpo)
+
     # Deduplicate & guard against any 48Q held-out overlap
     kept_sft = deduplicate_sft(kept_sft)
     dedup_guard = ShingleDeduplicator(threshold=0.45, forbidden_texts=_load_heldout_benchmark_questions())
@@ -758,8 +817,8 @@ def main() -> int:
 
     mf_path = TRAIN_DIR / "dataset_manifest.json"
     mf = json.loads(mf_path.read_text(encoding="utf-8"))
-    mf["schema_version"] = "5.5"
-    mf["preset"] = "apache2_dual_giant_v5.5_zero_rescue_self_reliance"
+    mf["schema_version"] = "5.6"
+    mf["preset"] = "apache2_dual_giant_v5.6_zero_rescue_full_scale"
     mf["sft"]["total"] = len(final_sft)
     mf["sft"]["train"] = len(train_sft)
     mf["sft"]["valid"] = len(valid_sft)

@@ -837,3 +837,61 @@ def test_v55_zero_rescue_self_reliance_and_anti_deflection_gate() -> None:
     assert report["sft_summary"]["authority_deflection_hits"] == 0
     assert report["sft_summary"]["source_kinds"].get("v55_zero_rescue_self_reliance", 0) == 24
     assert report["sft_summary"]["avg_assistant_chars"] >= 1000.0
+
+
+@pytest.mark.phase2
+def test_v56_worked_calculators_and_expansion_task_planner() -> None:
+    """Verify v5.6 +186 live-executed calculator SFT/DPO records and surgical A100 zero-rescue domain task planner."""
+    from collections import Counter
+    from cloud_pipeline.training.expand_v56_zero_rescue_a100 import (
+        build_v56_expansion_tasks,
+        load_clean_evidence_by_domain,
+    )
+    from cloud_pipeline.training.generate_distillation_dataset import (
+        ALL_7_HORIZONS,
+        ALL_12_ENVIRONMENTS,
+        ALL_24_DOMAINS,
+        _make_dpo_record,
+        _make_sft_record,
+        verify_citations_exist,
+    )
+    from cloud_pipeline.training.worked_calculator_expansion_v56 import (
+        build_expanded_worked_calculator_v56_records,
+    )
+    from scripts.curate_and_repair_v53_dataset import has_persona_domain_collision
+
+    valid_docs = load_valid_doc_ids(SEED_DB)
+    calc_sft, calc_dpo = build_expanded_worked_calculator_v56_records(
+        valid_docs, ALL_12_ENVIRONMENTS, ALL_7_HORIZONS, _make_sft_record, _make_dpo_record
+    )
+    assert len(calc_sft) == 186
+    assert len(calc_dpo) == 186
+    assert sum(1 for r in calc_sft if sum(1 for m in r["messages"] if m["role"] == "assistant") == 2) == 62
+    for rec in calc_sft:
+        for m in rec["messages"]:
+            if m["role"] == "assistant":
+                assert not verify_citations_exist(m["content"], valid_docs)
+
+    clean_by_dom = load_clean_evidence_by_domain(SEED_DB, Counter())
+    assert all(len(clean_by_dom[d]) >= 15 for d in ALL_24_DOMAINS)
+    tasks = build_v56_expansion_tasks(
+        clean_by_dom=clean_by_dom,
+        current_domain_counts=Counter({d: 100 for d in ALL_24_DOMAINS}),
+        target_per_domain=190,
+        oversample=1.3,
+    )
+    assert len({t["dom"] for t in tasks}) == 24
+    mt_ratio = sum(1 for t in tasks if t["arch_name"].startswith("multiturn")) / len(tasks)
+    assert mt_ratio >= 0.55
+    for t in tasks:
+        assert has_persona_domain_collision(t["dom"], t["persona"] + " " + t["sub_focus"], "") is None
+
+    report = json.loads((ROOT / "dist" / "training" / "dataset_quality_report.json").read_text(encoding="utf-8"))
+    assert report["passed"] is True
+    assert report["sft_summary"]["total"] >= 4500
+    assert report["sft_summary"]["min_examples_per_domain"] >= 175
+    assert report["sft_summary"]["multiturn_conversations"] >= 1500
+    assert report["sft_summary"]["worked_tool_execution_records"] == 248
+    assert report["sft_summary"]["authority_deflection_hits"] == 0
+    assert report["dpo_summary"]["total"] >= 4000
+    assert report["dpo_summary"]["min_pairs_per_domain"] >= 135

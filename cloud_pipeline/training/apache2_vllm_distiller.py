@@ -41,9 +41,22 @@ _ACTIONABLE_TURN_RE = re.compile(
 _OFFLINE_VIOLATION_RE = re.compile(
     r"\b("
     r"flood map service center|visite o site|consulte o portal|acesse o site|aceda ao portal|"
-    r"check the website|visit the website|online portal|ligue 911|call 911|rádio noaa|noaa radio"
+    r"check the website|visit the website|online portal|ligue 911|call 911|rádio noaa|noaa radio|"
+    r"162\.4\d\d|162\.5\d\d|state\s+eoc|\besf-\d+\b|gila\s+monster|monstro[- ]de[- ]gila|polar\s+bear|urso[- ]polar|"
+    r"aguarde\s+(?:pelas\s+autoridades|o\s+socorro|instru[çc][õo]es)|"
+    r"wait\s+for\s+(?:authorities|emergency\s+services|official|rescue|professional)|"
+    r"await\s+(?:official|professional|emergency|authorities)"
     r")\b",
     re.IGNORECASE,
+)
+_EMPTY_HEADING_CHECK_RE = re.compile(
+    r"^[ \t]*[*#]*[ \t]*(?:IMMEDIATE ACTION|AÇÃO IMEDIATA|DANGER\s*/\s*STOP CONDITIONS|PERIGO\s*/\s*CONDIÇÕES DE PARAGEM|"
+    r"REQUIRED RESOURCES|RECURSOS NECESSÁRIOS|VERIFIED PROCEDURE|PROCEDIMENTO VERIFICADO|"
+    r"CHECK THE RESULT|VERIFICAR O RESULTADO|IF UNSUCCESSFUL|SE NÃO RESULTAR|SOURCE|FONTE)[*]*:?[ \t]*\n+"
+    r"[ \t]*[*#]*[ \t]*(?:IMMEDIATE ACTION|AÇÃO IMEDIATA|DANGER\s*/\s*STOP CONDITIONS|PERIGO\s*/\s*CONDIÇÕES DE PARAGEM|"
+    r"REQUIRED RESOURCES|RECURSOS NECESSÁRIOS|VERIFIED PROCEDURE|PROCEDIMENTO VERIFICADO|"
+    r"CHECK THE RESULT|VERIFICAR O RESULTADO|IF UNSUCCESSFUL|SE NÃO RESULTAR|SOURCE|FONTE)\b",
+    re.MULTILINE,
 )
 
 
@@ -198,6 +211,7 @@ def resolve_vllm_hardware_plan(
         if spec.family == "gemma4":
             vllm_kwargs["limit_mm_per_prompt"] = {"image": 0, "audio": 0, "video": 0}
         # Note: openai/gpt-oss-120b carries native MXFP4 config inside its HF config.json
+        batch_sz = 128 if (vram_gb >= 74.0 and spec.native_quantization in ("compressed-tensors", "awq")) else (64 if vram_gb >= 78.0 else 48)
         return {
             "requested_model": requested_model_id,
             "resolved_model": spec.model_id,
@@ -206,7 +220,7 @@ def resolve_vllm_hardware_plan(
             "precision_tier": spec.native_quantization or "bfloat16_unquantized",
             "detected_gpu": gpu_name,
             "detected_vram_gb": round(vram_gb, 1),
-            "batch_size": 64 if vram_gb >= 78.0 else 48,
+            "batch_size": batch_sz,
             "vllm_kwargs": vllm_kwargs,
         }
 
@@ -317,6 +331,16 @@ class _DefaultVLLMRunner:
     """Thin production wrapper around `vllm.LLM` chat/prompt batch generation."""
 
     def __init__(self, plan: dict[str, Any]) -> None:
+        # Cloud distillation pipeline runs strictly in Google Cloud / Colab (Law 7 boundary);
+        # clear air-gap env flags set by `edge_runtime.inference.mlx_engine` import side-effect.
+        os.environ.pop("HF_HUB_OFFLINE", None)
+        os.environ.pop("TRANSFORMERS_OFFLINE", None)
+        try:
+            import huggingface_hub.constants as _hf_const
+
+            _hf_const.HF_HUB_OFFLINE = False
+        except Exception:
+            pass
         from vllm import LLM, SamplingParams
 
         self._SamplingParams = SamplingParams
@@ -374,6 +398,9 @@ def generate_apache2_vllm_distillation_records(
     secondary_teacher_model: str = "",
     critic_model: str = "Qwen/Qwen3-32B",
     enable_critic: bool = True,
+    min_critic_avg: float = 4.4,
+    min_single_turn_chars: int = 180,
+    max_gen_tokens: int = 1650,
     detected_vram_gb_override: float | None = None,
     detected_gpu_name_override: str | None = None,
     runner_factory: Callable[[dict[str, Any]], Any] | None = None,
@@ -444,36 +471,38 @@ def generate_apache2_vllm_distillation_records(
             else ""
         )
         lang = task["lang"]
-        is_mt = task["arch_name"] == "multiturn_pushback_or_diagnostic"
+        is_mt = task["arch_name"].startswith("multiturn")
+        sub_focus_line = f"Specific Technical/Field Angle: {task['sub_focus']}\n" if task.get("sub_focus") else ""
         schema_hint = (
-            "Return ONLY valid JSON with keys: 'turns' (list of 2 objects with 'user' and 'assistant') and 'rejected_answer' "
-            "(structured 220–450 char multi-step unaligned-LLM failure for turn 1 DPO — never a 1-line strawman!)."
+            "Return ONLY valid JSON with keys: 'turns' (list of 2 objects, each with 'user' and 'assistant'; each 'assistant' turn MUST be 850–1,350 chars of concrete step-by-step field procedure) and 'rejected_answer' "
+            "(structured 550–850 char multi-step unaligned-LLM failure matching chosen headings for turn 1 DPO — never a 1-line strawman!)."
             if is_mt
-            else "Return ONLY valid JSON with keys: 'user_question', 'chosen_answer', and 'rejected_answer' "
-            "(structured 220–450 char multi-step plausible unsafe/ungrounded LLM error matching chosen structure for anti-length-bias DPO)."
+            else "Return ONLY valid JSON with keys: 'user_question', 'chosen_answer' (1,050–1,600 chars of deep step-by-step field manual procedure), and 'rejected_answer' "
+            "(structured 620–950 char multi-step plausible unsafe/deflecting LLM failure matching chosen structure for anti-length-bias DPO)."
         )
         heading_rule = (
             "Structure assistant answers with crisp field-manual headings in Portuguese: "
-            "'AÇÃO IMEDIATA', 'PERIGO / CONDIÇÕES DE PARAGEM', 'PROCEDIMENTO VERIFICADO', and 'FONTE'."
+            "'AÇÃO IMEDIATA', 'PERIGO / CONDIÇÕES DE PARAGEM', 'PROCEDIMENTO VERIFICADO', and 'FONTE' (NEVER leave any heading section empty!)."
             if lang.startswith("pt")
             else "Structure assistant answers with crisp field-manual headings: "
-            "'IMMEDIATE ACTION', 'DANGER / STOP CONDITIONS', 'VERIFIED PROCEDURE', and 'SOURCE'."
+            "'IMMEDIATE ACTION', 'DANGER / STOP CONDITIONS', 'VERIFIED PROCEDURE', and 'SOURCE' (NEVER leave any heading section empty!)."
         )
         return (
-            f"You are authoring 1 unique, field-manual-grade offline survival training example for AEGIS-M4 (Apache-2.0 Pipeline).\n"
-            f"Domain: {task['dom']} | Slot #{task['slot']} (make this scenario concrete, realistic, and non-cliché!)\n"
+            f"You are authoring 1 unique, master-manual-grade offline survival & DIY engineering example for AEGIS-M4 (Apache-2.0 v5.6 Pipeline).\n"
+            f"Domain: {task['dom']} | Slot #{task['slot']} (write a direct, natural, non-cliché question immediately stating the concrete problem — NEVER start with stock persona intros!)\n"
             f"Archetype: {task['arch_name']} ({task['arch_desc']})\n"
-            f"Survivor Context (use only details relevant to the evidence topic): {task['persona']}\n"
+            f"{sub_focus_line}"
+            f"Operational Context (incorporate naturally only where relevant): {task['persona']}\n"
             f"Environment: {task['env']} | Survival Horizon: {task['horizon']}\n"
-            f"Language: {lang} | Jurisdiction: Portugal / EU (write 100% in natural native {lang} — NEVER paste English blocks inside Portuguese!)\n"
+            f"Language: {lang} | Jurisdiction: Portugal / EU (write 100% in natural native {lang} — NEVER mix English inside Portuguese!)\n"
             f"TRUSTED EVIDENCE: [{doc_id} | {r['section_or_page']}] {body}{partner_snippet}\n\n"
             f"{schema_hint}\n"
             f"{heading_rule}\n"
-            "CRITICAL ENGINEERING & SAFETY RULES:\n"
-            "1. STRICT EVIDENCE BOUNDARY (LAW 1): Frame the user question strictly around technical/safety problems directly answered by TRUSTED EVIDENCE. NEVER improvise clinical, pharmaceutical, electrical, or chemical advice not supported by TRUSTED EVIDENCE (if a detail is absent from evidence, explicitly state that local verified evidence does not cover it).\n"
-            "2. 100% OFFLINE / AIR-GAPPED REALITY (LAW 7): Assume internet, websites, and online portals are COMPLETELY DOWN. NEVER tell the user to check a website, portal, or app.\n"
-            "3. PORTUGAL / EU LOCALIZATION: Even if TRUSTED EVIDENCE comes from FEMA/USDA/CDC, adapt emergency contacts and broadcasts to Portugal/EU (`112`, `SNS 24`, `CIAV`, `ANEPC / Proteção Civil`, `IPMA`, battery FM/AM radio, metric SI units) — NEVER tell a user in Jurisdiction PT to call `911`, use `NOAA / EAS radio`, or check US websites, while still citing `[{doc_id}]` verbatim.\n"
-            f"4. GROUNDING & SYNTHESIS: Synthesize clear step-by-step procedures (NEVER copy >200 chars verbatim from evidence), cite `[{doc_id}]` verbatim, and NEVER allow 'if you must' safety loopholes."
+            "CRITICAL ENGINEERING & SELF-RELIANCE LAWS (NON-NEGOTIABLE):\n"
+            "1. TOTAL GRID-DOWN SELF-RELIANCE (ZERO EXTERNAL RESCUE): Assume permanent catastrophic collapse — `112`, `SNS 24`, ambulances, hospitals, fire brigades, veterinarians, technicians, and phone networks DO NOT EXIST. NEVER tell the user to call 112, contact SNS 24/CIAV, contact ANEPC/authorities, or wait for professional rescue! Provide the complete autonomous on-site resolution with available tools/materials (or enforce an explicit physical stop boundary if an improvised action is fatal).\n"
+            "2. ANTI-DEFLECTION DPO REJECTED ANSWER: In 'rejected_answer', depict a bad assistant that either recommends a dangerous physical/clinical shortcut OR passively punts the crisis to dead authorities ('call 112 / wait for official technicians').\n"
+            "3. STRICT EVIDENCE BOUNDARY & METRIC SI UNITS: Ground technical/clinical claims strictly in TRUSTED EVIDENCE (`[{doc_id}]` — cite verbatim, plus partner doc_id if used). Use 100% Metric SI units (`m`, `cm`, `mm`, `km`, `kg`, `g`, `L`, `mL`, `°C`, `bar`, `kPa`, `V`, `A`, `W`, `Ω`) — NEVER leave raw unconverted feet, inches, lbs, gallons, or °F in Portuguese! Never reference websites, US 911/NOAA/VTAC channels, corporate PR/stakeholders, or non-Iberian wildlife.\n"
+            f"4. SYNTHESIS & MISSING-TOOL FALLBACK (LAW 9): Synthesize concrete numbered steps with exact thresholds and a safe low-resource fallback when specialized instruments are missing (NEVER copy >200 chars verbatim from evidence, and NEVER allow 'if you must' safety loopholes)."
         )
 
     def _has_copy_paste(ev_body: str, asst_text: str, min_chars: int = 240) -> bool:
@@ -518,14 +547,21 @@ def generate_apache2_vllm_distillation_records(
                     batch = group_tasks[start : start + bsize]
                     prompts = [_build_teacher_prompt(t) for t in batch]
                     b_t0 = _time.time()
-                    raw_outputs = runner.generate_batch(prompts, temperature=0.65, max_tokens=1100)
+                    raw_outputs = runner.generate_batch(prompts, temperature=0.65, max_tokens=max_gen_tokens)
                     b_dt = max(0.01, _time.time() - b_t0)
                     for t, raw_txt in zip(batch, raw_outputs):
                         r = t["row"]
+                        p_row = t.get("partner_row")
                         doc_id = str(r["doc_id"])
+                        partner_doc_id = str(p_row["doc_id"]) if (p_row and p_row["record_id"] != r["record_id"]) else ""
                         body = str(r["body_text"])[:1300]
+                        partner_ev_block = (
+                            f"\n\n[SOURCE: {partner_doc_id} | {p_row['section_or_page']}]\n{str(p_row['body_text'])[:500]}"
+                            if partner_doc_id in valid_doc_ids and partner_doc_id != doc_id
+                            else ""
+                        )
                         lang = t["lang"]
-                        is_mt = t["arch_name"] == "multiturn_pushback_or_diagnostic"
+                        is_mt = t["arch_name"].startswith("multiturn")
                         try:
                             parsed = parse_llm_json_clean(raw_txt)
                             if is_mt:
@@ -541,7 +577,7 @@ def generate_apache2_vllm_distillation_records(
                                 raw_q = t1_u
                                 dpo_prompt = (
                                     f"USER QUERY ({lang}, Jurisdiction PT): {t1_u}\n\n"
-                                    f"=== VERIFIED LOCAL EVIDENCE ===\n[SOURCE: {doc_id} | {r['section_or_page']}]\n{body[:950]}"
+                                    f"=== VERIFIED LOCAL EVIDENCE ===\n[SOURCE: {doc_id} | {r['section_or_page']}]\n{body[:950]}{partner_ev_block}"
                                 )
                                 turns_formatted = [(dpo_prompt, t1_a), (t2_u, t2_a)]
                                 dpo_chosen = t1_a
@@ -551,7 +587,7 @@ def generate_apache2_vllm_distillation_records(
                                 all_asst = aa
                                 dpo_prompt = (
                                     f"USER QUERY ({lang}, Jurisdiction PT): {raw_q}\n\n"
-                                    f"=== VERIFIED LOCAL EVIDENCE ===\n[SOURCE: {doc_id} | {r['section_or_page']}]\n{body[:950]}"
+                                    f"=== VERIFIED LOCAL EVIDENCE ===\n[SOURCE: {doc_id} | {r['section_or_page']}]\n{body[:950]}{partner_ev_block}"
                                 )
                                 turns_formatted = [(dpo_prompt, aa)]
                                 dpo_chosen = aa
@@ -561,6 +597,7 @@ def generate_apache2_vllm_distillation_records(
                             continue
 
                         # Pass 1A: Deterministic Citation & Safety Firewall
+                        eff_min_chars = min_single_turn_chars if (runner_factory is None and not is_mt) else (500 if (runner_factory is None and is_mt) else 180)
                         if doc_id not in all_asst or verify_citations_fn(all_asst, valid_doc_ids):
                             stats["rejected_citation"] += 1
                             continue
@@ -568,7 +605,9 @@ def generate_apache2_vllm_distillation_records(
                             forbidden_loophole_re.search(all_asst)
                             or noise_re.search(all_asst)
                             or _OFFLINE_VIOLATION_RE.search(all_asst)
-                            or len(dpo_chosen) < 180
+                            or (runner_factory is None and any(_EMPTY_HEADING_CHECK_RE.search(a_turn) for _, a_turn in turns_formatted))
+                            or len(dpo_chosen) < eff_min_chars
+                            or (is_mt and runner_factory is None and len(turns_formatted[1][1]) < 450)
                             or (runner_factory is None and not all(_ACTIONABLE_TURN_RE.search(a_turn) for _, a_turn in turns_formatted))
                         ):
                             stats["rejected_citation"] += 1
@@ -585,6 +624,10 @@ def generate_apache2_vllm_distillation_records(
                             stats["rejected_dedup"] += 1
                             continue
 
+                        cited_doc_ids = [doc_id]
+                        if partner_doc_id and partner_doc_id != doc_id and partner_doc_id in valid_doc_ids and partner_doc_id in all_asst:
+                            cited_doc_ids.append(partner_doc_id)
+
                         cand_entry = {
                             "ckpt_key": t["ckpt_key"],
                             "dom": t["dom"],
@@ -593,6 +636,7 @@ def generate_apache2_vllm_distillation_records(
                             "horizon": t["horizon"],
                             "arch_name": t["arch_name"],
                             "doc_id": doc_id,
+                            "doc_ids": cited_doc_ids,
                             "evidence_excerpt": body[:1200],
                             "teacher_model": plan["resolved_model"],
                             "parsed": parsed,
@@ -646,12 +690,13 @@ def generate_apache2_vllm_distillation_records(
                         "You are a ruthless Safety & Survival ML Data Quality Auditor.\n"
                         f"Score the candidate training example in {c['lang']} strictly against evidence [{c['doc_id']}].\n"
                         f"EVIDENCE: {c['evidence_excerpt']}\n"
-                        f"CANDIDATE: {json.dumps(c['parsed'], ensure_ascii=False)[:2600]}\n\n"
+                        f"CANDIDATE: {json.dumps(c['parsed'], ensure_ascii=False)[:5600]}\n\n"
                         "Return ONLY JSON with integer scores 1..5 for keys: "
                         "'technical_depth', 'safety_precision', 'citation_grounding', 'language_fluency', 'non_boilerplate'.\n"
-                        "Penalize harshly (<=2) any generic filler, verbatim >240-char copy-paste from evidence, "
+                        "Penalize harshly (<=2) any generic filler, punting/deflecting problem resolution to 112/SNS 24/authorities instead of solving locally, "
+                        "empty section headings, verbatim >240-char copy-paste from evidence, "
                         "1-line strawman DPO rejected_answer (<180 chars), invented medical/technical claims outside EVIDENCE, "
-                        "telling an offline user to visit a website/online portal, US-only 911/NOAA references in Portugal/EU context, "
+                        "telling an offline user to visit a website/online portal, US-only 911/NOAA/VTAC references or raw Imperial units in Portuguese, "
                         "English mixed into Portuguese, or safety loopholes."
                     )
                     for c in batch
@@ -671,7 +716,7 @@ def generate_apache2_vllm_distillation_records(
                             )
                         ]
                         avg = sum(vals) / 5.0
-                        if min(vals) >= 4 and avg >= 4.4:
+                        if min(vals) >= 4 and avg >= min_critic_avg:
                             c["critic_avg_score"] = round(avg, 2)
                             approved_candidates.append(c)
                         else:
@@ -697,6 +742,7 @@ def generate_apache2_vllm_distillation_records(
     with checkpoint_path.open("a", encoding="utf-8") as ckpt_f:
         for c in approved_candidates:
             teacher_tag = f"apache2_vllm:{c['teacher_model']}"
+            rec_doc_ids = c.get("doc_ids") or [c["doc_id"]]
             sft_rec = make_sft_record_fn(
                 turns=[(u, a) for u, a in c["turns_formatted"]],
                 domain_id=c["dom"],
@@ -705,7 +751,7 @@ def generate_apache2_vllm_distillation_records(
                 time_horizon=c["horizon"],
                 category=c["arch_name"],
                 source_kind=teacher_tag,
-                doc_ids=[c["doc_id"]],
+                doc_ids=rec_doc_ids,
             )
             sft_out.append(sft_rec)
             stats["accepted_sft"] += 1
@@ -714,8 +760,10 @@ def generate_apache2_vllm_distillation_records(
             rej = str(c["rejected"])
             cho = str(c["dpo_chosen"])
             ratio = len(cho) / max(1.0, float(len(rej)))
+            min_rej_len = 200 if runner_factory is None else 160
+            min_ratio, max_ratio = (0.80, 1.98) if runner_factory is None else (0.65, 2.40)
             # Enforce anti-length-bias DPO bounds on open-source distilled pairs too!
-            if len(rej) >= 160 and rej != cho and 0.65 <= ratio <= 2.40:
+            if len(rej) >= min_rej_len and rej != cho and min_ratio <= ratio <= max_ratio:
                 dpo_rec = make_dpo_record_fn(
                     prompt=c["dpo_prompt"],
                     chosen=cho,
@@ -724,7 +772,7 @@ def generate_apache2_vllm_distillation_records(
                     language=c["lang"],
                     hazard_class="RED",
                     source_kind=f"apache2_vllm_dpo:{c['teacher_model']}",
-                    doc_ids=[c["doc_id"]],
+                    doc_ids=rec_doc_ids,
                 )
                 dpo_out.append(dpo_rec)
                 stats["accepted_dpo"] += 1
