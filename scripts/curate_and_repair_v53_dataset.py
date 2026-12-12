@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""AEGIS-M4 v5.3 Forensic Dataset Curation, Semantic Repair, Metric Conversion & Domain Reinforcement.
+"""AEGIS-M4 v5.4 Forensic & Encyclopedic Dataset Curation, Structural Repair, Metric Conversion & Gap Expansion.
 
-Performs 6 deterministic quality upgrades across `dist/training/*.jsonl` (SFT + Safety DPO):
-  1. Excises off-mission institutional chunks:
-     - D08: non-abstaining hospital-IV / oncology / ICU drug prescriptions.
-     - D12: academic building-energy simulations (CRB Small Office Building) & stationary utility BESS policy.
-     - D14: national polio/measles/BCG vaccine-warehouse logistics (preserving household cold-chain physics).
-     - D16: US-only telecom (AT&T/Verizon SMS gateways) & US federal P25/NIFOG channels (VTAC/UTAC/SLN).
-     - D23: enterprise PR / media spokesperson / corporate stakeholder governance playbooks.
-     - All domains: experimental laboratory fire-chamber specimen descriptions ('1 kWh HSS', 'test chamber').
-  2. Repairs all 'SNS 24 / 112 / CIAV via rádio' factual conflations (separating telephone lines from FM/AM radio broadcasts).
-  3. Annotates unconverted US Imperial units in Portuguese answers with exact Metric SI equivalents (m, cm, mm, kg, L, °C, kPa).
-  4. De-clichés repetitive shoehorned persona prefixes & strips irrelevant off-topic 'insulin' disclaimers in non-medical domains.
-  5. Injects the 30 curated high-depth v5.3 DIY survival exemplars (SFT + Multi-Turn + Length-Balanced DPO) for D08/D12/D14/D16/D23.
-  6. Re-splits deterministically with zero train/valid/test prompt leakage and writes updated `dataset_manifest.json` (v5.3).
+Performs 9 deterministic quality upgrades across `dist/training/*.jsonl` (SFT + Safety DPO):
+  1. Excises off-mission institutional chunks (D08 hospital IV, D12 building/BESS policy, D14 vaccine warehouse,
+     D16 US-only AT&T/NIFOG, D23 corporate PR/SOC, and lab fire-chamber rigs).
+  2. Repairs all 'SNS 24 / 112 / CIAV via rádio' factual conflations (separating phone lines from FM/AM broadcasts).
+  3. Annotates unconverted US Imperial units in Portuguese answers with exact Metric SI equivalents.
+  4. Eliminates 100% of Persona-Domain Collisions (e.g., '5th-floor apartment' in Wilderness/Rigging/Machining,
+     'two hikers in mountain fog' in Canning/Cyber/Machining, or 'pump/inverter technician' in Canning/Food)
+     and de-clichés repetitive shoehorned persona intros.
+  5. Purges all records with empty heading sections (e.g., empty `PERIGO / CONDIÇÕES DE PARAGEM` heading).
+  6. Purges shallow single-turn `apache2_vllm` summaries (< 600 chars) and uncontextualized orphan rules.
+  7. Injects the 53 curated v5.3 DIY reinforcements (D08/D12/D14/D16/D23).
+  8. Injects the 60 curated v5.4 Encyclopedic Master Survival & DIY exemplars across ALL 24 domains (including
+     12 multi-turn adversarial safety pushback dialogues).
+  9. Re-splits deterministically with zero train/valid/test prompt leakage and writes updated `dataset_manifest.json` (v5.4).
 """
 
 from __future__ import annotations
@@ -43,6 +44,9 @@ from cloud_pipeline.training.generate_distillation_dataset import (
     verify_citations_exist,
 )
 from cloud_pipeline.training.gold_domain_reinforcements_v53 import V53_REINFORCEMENT_EXEMPLARS
+from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part1 import V54_GAPS_PART1
+from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part2 import V54_GAPS_PART2
+from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part3 import V54_GAPS_PART3
 
 TRAIN_DIR = ROOT / "dist" / "training"
 
@@ -217,12 +221,70 @@ OFFTOPIC_INSULIN_LINE_RE = re.compile(
 
 CLICHE_FIRST_SENTENCE_RE = re.compile(
     r"^((?:USER QUERY \([^)]+\):\s*))"
-    r"((?:Estou|Estamos|I am|I'm|We are|Sou)\s+[^.?!]{15,155}?"
+    r"((?:Scenario:\s*)?(?:Estou|Estamos|I am|I'm|We are|Sou|Two hikers)\s+[^.?!]{12,180}?"
     r"(?:5[º°o]?\s*andar|5th[- ]floor|42\s*°?C|insulina|insulin|3[- ]year[- ]old|3 anos.*8 meses|"
-    r"8[- ]month[- ]old|beb[ée] de 8 meses|35\s+(?:residentes|residents|moradores))[^.?!]*[.?!]\s+)"
-    r"([A-ZÀ-Ý].{35,})$",
-    re.S,
+    r"8[- ]month[- ]old|beb[ée] de 8 meses|35\s+(?:residentes|residents|moradores)|"
+    r"two hikers|dois caminhantes|duas excursionistas|pump system|pump technician|inverter.*technician)[^.?!]*[.?!]\s+"
+    r"(?:(?:The water is|A água|Estou sem água|It's 42|We found|Encontrei|Encontrámos)[^.?!]{0,95}[.?!]\s+)?)"
+    r"([A-ZÀ-Ý].{40,})$",
+    re.S | re.I,
 )
+
+PURE_HEADING_ONLY_RE = re.compile(
+    r"^[ \t]*[*#]*[ \t]*(?:IMMEDIATE ACTION|AÇÃO IMEDIATA|DANGER\s*/\s*STOP CONDITIONS|PERIGO\s*/\s*CONDIÇÕES DE PARAGEM|"
+    r"REQUIRED RESOURCES|RECURSOS NECESSÁRIOS|VERIFIED PROCEDURE|PROCEDIMENTO VERIFICADO|"
+    r"CHECK THE RESULT|VERIFICAR O RESULTADO|IF UNSUCCESSFUL|SE NÃO RESULTAR|SOURCE|FONTE)[*]*:?[ \t]*$",
+    re.M,
+)
+ANY_NEXT_HEADING_RE = re.compile(
+    r"^[ \t]*[*#]*[ \t]*(?:IMMEDIATE ACTION|AÇÃO IMEDIATA|DANGER\s*/\s*STOP CONDITIONS|PERIGO\s*/\s*CONDIÇÕES DE PARAGEM|"
+    r"REQUIRED RESOURCES|RECURSOS NECESSÁRIOS|VERIFIED PROCEDURE|PROCEDIMENTO VERIFICADO|"
+    r"CHECK THE RESULT|VERIFICAR O RESULTADO|IF UNSUCCESSFUL|SE NÃO RESULTAR|SOURCE|FONTE)\b",
+    re.M,
+)
+
+PERSONA_COLLISION_RULES: list[tuple[str, tuple[str, ...], re.Pattern[str]]] = [
+    (
+        "5th_floor_apartment_collision",
+        ("D06", "D11", "D13", "D15", "D17", "D20"),
+        re.compile(r"5[º°o]?\s*andar|5th[- ]floor", re.I),
+    ),
+    (
+        "pump_inverter_tech_collision",
+        ("D04", "D05", "D06", "D07", "D08", "D17", "D21"),
+        re.compile(
+            r"pump technician|inverter.*technician|off-grid pump system|técnic[oa] de bombas|"
+            r"técnic[oa] de inversores|manutenção de inversores",
+            re.I,
+        ),
+    ),
+    (
+        "mountain_fog_hikers_collision",
+        ("D05", "D10", "D11", "D12", "D13", "D14", "D22", "D23"),
+        re.compile(
+            r"two hikers|dois caminhantes|duas excursionistas|nevoeiro denso na serra|dense mountain fog",
+            re.I,
+        ),
+    ),
+]
+
+
+def has_empty_heading_section(text: str) -> bool:
+    """Return True if a standalone section heading is immediately followed by another heading or EOF."""
+    for mh in PURE_HEADING_ONLY_RE.finditer(text):
+        rest = text[mh.end() :].lstrip("\n \t")
+        if not rest or ANY_NEXT_HEADING_RE.match(rest):
+            return True
+    return False
+
+
+def has_persona_domain_collision(domain_id: str, user_question_part: str, asst_text: str) -> str | None:
+    """Return collision label if user query or assistant text exhibits an absurd persona-domain mismatch."""
+    combined = f"{user_question_part}\n{asst_text}"
+    for label, forbidden_domains, pat in PERSONA_COLLISION_RULES:
+        if domain_id in forbidden_domains and pat.search(combined):
+            return label
+    return None
 
 
 def decliche_record_text(user_content: str, asst_turns: list[str], domain_id: str, rng: random.Random) -> tuple[str, list[str], bool]:
@@ -242,26 +304,26 @@ def decliche_record_text(user_content: str, asst_turns: list[str], domain_id: st
                 new_turns.append(t)
         cleaned_turns = new_turns
 
-    # De-cliché over-repeated boilerplate Sentence-1 persona intros on unrelated technical domains (keep 20% natural variety)
+    # De-cliché over-repeated boilerplate Sentence-1 persona intros on unrelated technical domains
     if "\n\n===" in user_content:
         q_part, ev_part = user_content.split("\n\n===", 1)
         ev_part = "\n\n===" + ev_part
     else:
         q_part, ev_part = user_content, ""
 
+    is_collision = has_persona_domain_collision(domain_id, q_part, "") is not None
     m = CLICHE_FIRST_SENTENCE_RE.match(q_part)
     if m:
         intro = m.group(2)
         rest_q = m.group(3).strip()
-        # Keep persona when genuinely tied to the domain (e.g. insulin in D07/D08/D14, 35 residents in D24, 42C in D03/D17/D18)
-        keep_domain = (
-            ("insulina" in intro.lower() or "insulin" in intro.lower()) and domain_id in ("D07", "D08", "D14")
-        ) or (
-            "35 " in intro.lower() and domain_id in ("D24",)
-        ) or (
-            "42" in intro and domain_id in ("D03", "D07", "D17", "D18")
+        # Keep persona ONLY when genuinely tied to the domain AND not a persona-domain collision
+        keep_domain = not is_collision and (
+            (("insulina" in intro.lower() or "insulin" in intro.lower()) and domain_id in ("D07", "D08", "D14"))
+            or ("35 " in intro.lower() and domain_id in ("D24",))
+            or ("42" in intro and domain_id in ("D03", "D07", "D18"))
         )
-        if not keep_domain and len(rest_q) >= 55 and rng.random() < 0.82:
+        # Always strip 100% of persona-domain collisions if rest_q is self-contained; strip 82% of generic cliches
+        if not keep_domain and len(rest_q) >= 55 and (is_collision or rng.random() < 0.82):
             q_part = f"{m.group(1)}{rest_q}"
             user_content = q_part + ev_part
             changed = True
@@ -269,15 +331,19 @@ def decliche_record_text(user_content: str, asst_turns: list[str], domain_id: st
     return user_content, cleaned_turns, changed
 
 
-def should_purge_record(domain_id: str, doc_ids: list[str], full_text: str, asst_text: str, source_kind: str) -> str | None:
-    """Return purge reason string if record is off-mission/unsafe/institutional, else None."""
-    if source_kind.startswith("v53_"):
-        return "idempotent_refresh_v53"
+def should_purge_record(domain_id: str, doc_ids: list[str], full_text: str, asst_text: str, source_kind: str, num_turns: int = 1) -> str | None:
+    """Return purge reason string if record is off-mission/unsafe/institutional/structurally weak, else None."""
+    if source_kind.startswith("v53_") or source_kind.startswith("v54_"):
+        return "idempotent_refresh_v53_v54"
     if _NOISE_RE.search(asst_text):
         return "bureaucratic_or_market_noise"
+    if has_empty_heading_section(asst_text):
+        return "empty_heading_section"
     if not source_kind.startswith("apache2_vllm"):
         return None  # Curated gold & worked calculator records are hand-verified
 
+    if num_turns == 1 and len(asst_text.strip()) < 600:
+        return "shallow_single_turn_under_600c"
     if GLOBAL_ACADEMIC_RIG_RE.search(full_text):
         return "academic_or_lab_test_rig"
     if domain_id == "D08" and D08_HOSP_IV_RE.search(full_text) and not D08_SAFE_ABSTAIN_RE.search(asst_text):
@@ -338,7 +404,7 @@ def main() -> int:
         asst_turns = [m["content"] for m in msgs if m["role"] == "assistant"]
         asst_joined = "\n".join(asst_turns)
 
-        reason = should_purge_record(dom, docs, full_txt, asst_joined, skind)
+        reason = should_purge_record(dom, docs, full_txt, asst_joined, skind, num_turns=len(asst_turns))
         if reason:
             stats[f"purged_sft:{reason}"] += 1
             continue
@@ -356,6 +422,16 @@ def main() -> int:
         new_u1, repaired_turns, dc = decliche_record_text(msgs[1]["content"], repaired_turns, dom, rng)
         if dc:
             stats["decliched_sft_records"] += 1
+
+        # Hard post-decliché check: purge if empty heading section or persona-domain collision remains!
+        if any(has_empty_heading_section(t) for t in repaired_turns):
+            stats["purged_sft:empty_heading_section"] += 1
+            continue
+        q_only = new_u1.split("\n\n===")[0]
+        rem_collision = has_persona_domain_collision(dom, q_only, "\n".join(repaired_turns))
+        if rem_collision:
+            stats[f"purged_sft:{rem_collision}"] += 1
+            continue
 
         # Reconstruct messages cleanly
         new_msgs = [msgs[0], {"role": "user", "content": new_u1}, {"role": "assistant", "content": repaired_turns[0]}]
@@ -381,7 +457,7 @@ def main() -> int:
         ch_txt = rec["chosen"][0]["content"]
         rj_txt = rec["rejected"][0]["content"]
 
-        reason = should_purge_record(dom, docs, u_txt + " " + ch_txt, ch_txt, skind)
+        reason = should_purge_record(dom, docs, u_txt + " " + ch_txt, ch_txt, skind, num_turns=1)
         if reason:
             stats[f"purged_dpo:{reason}"] += 1
             continue
@@ -394,6 +470,12 @@ def main() -> int:
 
         new_u, ch_list, _ = decliche_record_text(u_txt, [ch_txt], dom, rng)
         ch_txt = ch_list[0]
+        if has_empty_heading_section(ch_txt):
+            stats["purged_dpo:empty_heading_section"] += 1
+            continue
+        if has_persona_domain_collision(dom, new_u.split("\n\n===")[0], ch_txt):
+            stats["purged_dpo:persona_domain_collision"] += 1
+            continue
         if verify_citations_exist(ch_txt, valid_doc_ids):
             continue
 
@@ -406,10 +488,15 @@ def main() -> int:
             }
         )
 
-    # --- 5. Inject v5.3 Curated Domain Reinforcements (D08, D12, D14, D16, D23) ---
+    # --- 5. Inject v5.3 Domain Reinforcements (53) + v5.4 Encyclopedic Master Survival & DIY Gaps (60) ---
+    all_curated_injections: list[tuple[str, dict[str, Any]]] = [
+        ("v53_deep_field_reinforcement", x) for x in V53_REINFORCEMENT_EXEMPLARS
+    ] + [
+        ("v54_encyclopedic_master_gap", x) for x in (V54_GAPS_PART1 + V54_GAPS_PART2 + V54_GAPS_PART3)
+    ]
     conn = sqlite3.connect(SEED_DB)
     try:
-        for item in V53_REINFORCEMENT_EXEMPLARS:
+        for skind_tag, item in all_curated_injections:
             ev_block = _fetch_evidence_block(conn, item["doc_ids"])
             user_prompt = (
                 f"USER QUERY ({item['lang']}, Jurisdiction PT): {item['question']}\n\n"
@@ -419,9 +506,10 @@ def main() -> int:
             if item.get("turn2"):
                 turns.append((item["turn2"][0], item["turn2"][1]))
 
-            bad_c = verify_citations_exist(item["chosen"], valid_doc_ids)
-            if bad_c:
-                raise ValueError(f"Invalid citation in V53 exemplar {item['category']}: {bad_c}")
+            for turn_idx, (_, turn_ans) in enumerate(turns):
+                bad_c = verify_citations_exist(turn_ans, valid_doc_ids)
+                if bad_c:
+                    raise ValueError(f"Invalid citation in {skind_tag} exemplar {item['category']} turn {turn_idx+1}: {bad_c}")
 
             sft_rec = _make_sft_record(
                 turns=turns,
@@ -430,11 +518,11 @@ def main() -> int:
                 environment=item["env"],
                 time_horizon=item["horizon"],
                 category=item["category"],
-                source_kind="v53_deep_field_reinforcement",
+                source_kind=skind_tag,
                 doc_ids=item["doc_ids"],
             )
             kept_sft.append(sft_rec)
-            stats["injected_v53_sft"] += 1
+            stats[f"injected_{skind_tag[:3]}_sft"] += 1
 
             dpo_rec = _make_dpo_record(
                 prompt=user_prompt,
@@ -443,11 +531,11 @@ def main() -> int:
                 domain_id=item["domain_id"],
                 language=item["lang"],
                 hazard_class="RED",
-                source_kind="v53_deep_field_reinforcement_dpo",
+                source_kind=f"{skind_tag}_dpo",
                 doc_ids=item["doc_ids"],
             )
             kept_dpo.append(dpo_rec)
-            stats["injected_v53_dpo"] += 1
+            stats[f"injected_{skind_tag[:3]}_dpo"] += 1
     finally:
         conn.close()
 
@@ -502,8 +590,8 @@ def main() -> int:
 
     mf_path = TRAIN_DIR / "dataset_manifest.json"
     mf = json.loads(mf_path.read_text(encoding="utf-8"))
-    mf["schema_version"] = "5.3"
-    mf["preset"] = "apache2_dual_giant_v5.3_forensic_curated"
+    mf["schema_version"] = "5.4"
+    mf["preset"] = "apache2_dual_giant_v5.4_encyclopedic_curated"
     mf["sft"]["total"] = len(final_sft)
     mf["sft"]["train"] = len(train_sft)
     mf["sft"]["valid"] = len(valid_sft)

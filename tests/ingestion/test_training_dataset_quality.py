@@ -753,3 +753,39 @@ def test_v53_forensic_curation_metric_conversion_and_domain_reinforcements() -> 
     fixed_comms, n_comms = repair_comms_conflation("Contacte o SNS 24 ou o 112 via rádio a pilhas.", "pt-PT")
     assert n_comms == 1
     assert "por telefone" in fixed_comms and "ANEPC via rádio FM/AM" in fixed_comms
+
+
+@pytest.mark.phase2
+def test_v54_encyclopedic_survival_gaps_and_zero_structural_defects() -> None:
+    """Verify v5.4 60 all-domain encyclopedic survival/DIY exemplars, multi-turn pushbacks, 0 empty headings & 0 persona collisions."""
+    from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part1 import V54_GAPS_PART1
+    from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part2 import V54_GAPS_PART2
+    from cloud_pipeline.training.gold_encyclopedic_gaps_v54_part3 import V54_GAPS_PART3
+    from scripts.curate_and_repair_v53_dataset import has_empty_heading_section, has_persona_domain_collision
+
+    valid_docs = load_valid_doc_ids(SEED_DB)
+    all_v54 = V54_GAPS_PART1 + V54_GAPS_PART2 + V54_GAPS_PART3
+    assert len(all_v54) == 60
+    assert len({x["domain_id"] for x in all_v54}) == 24
+    assert sum(1 for x in all_v54 if x.get("turn2")) >= 12
+
+    for item in all_v54:
+        assert all(d in valid_docs for d in item["doc_ids"]), f"Unknown doc_id in {item['category']}"
+        assert len(item["chosen"]) >= 1200, f"Chosen too short in {item['category']}"
+        assert len(item["rejected"]) >= 240, f"Rejected too short in {item['category']}"
+        assert not has_empty_heading_section(item["chosen"]), f"Empty heading in {item['category']}"
+
+    # Verify structural defect detectors work positively and negatively
+    assert has_empty_heading_section("AÇÃO IMEDIATA\nCortar gás.\n\nPERIGO / CONDIÇÕES DE PARAGEM\n\nPROCEDIMENTO VERIFICADO\n1. Abrir janelas.") is True
+    assert has_empty_heading_section("AÇÃO IMEDIATA\nCortar gás.\n\nPERIGO / CONDIÇÕES DE PARAGEM\n- Não usar chamas.\n\nPROCEDIMENTO VERIFICADO\n1. Abrir janelas.") is False
+    assert has_persona_domain_collision("D17", "I am trapped in my 5th-floor apartment during a heatwave.", "") is not None
+    assert has_persona_domain_collision("D03", "I am in my 5th-floor apartment sealing windows.", "") is None
+
+    # Verify compiled dataset passes 0 empty headings, 0 persona collisions & rich encyclopedic depth
+    report = json.loads((ROOT / "dist" / "training" / "dataset_quality_report.json").read_text(encoding="utf-8"))
+    assert report["passed"] is True
+    assert report["sft_summary"]["empty_heading_sections"] == 0
+    assert report["sft_summary"]["persona_domain_collisions"] == 0
+    assert report["sft_summary"]["avg_assistant_chars"] >= 950.0
+    assert report["sft_summary"]["source_kinds"].get("v54_encyclopedic_master_gap", 0) == 60
+    assert report["sft_summary"]["source_kinds"].get("v53_deep_field_reinforcement", 0) == 53

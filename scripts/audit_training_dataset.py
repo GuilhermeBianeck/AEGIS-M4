@@ -55,6 +55,11 @@ from cloud_pipeline.training.generate_distillation_dataset import (
     verify_citations_exist,
 )
 
+from scripts.curate_and_repair_v53_dataset import (
+    has_empty_heading_section,
+    has_persona_domain_collision,
+)
+
 TRAIN_DIR = ROOT / "dist" / "training"
 REPORT_PATH = TRAIN_DIR / "dataset_quality_report.json"
 
@@ -179,6 +184,8 @@ def main() -> int:
     pt_en_leaks: list[str] = []
     comms_conflation_hits: list[str] = []
     off_mission_hits: list[str] = []
+    empty_heading_hits: list[str] = []
+    persona_collision_hits: list[str] = []
     est_tokens_list: list[int] = []
     benchmark_contamination_hits: list[str] = []
     near_duplicate_hits: list[str] = []
@@ -207,6 +214,9 @@ def main() -> int:
 
         raw_q = _extract_raw_user_question(first_user)
         first_asst = asst_turns[0] if asst_turns else ""
+        p_coll = has_persona_domain_collision(dom, first_user.split("\n\n===")[0], "\n".join(asst_turns))
+        if p_coll:
+            persona_collision_hits.append(f"SFT#{idx}({dom}): {p_coll}")
         ok_dedup, dedup_reason = audit_dedup.check_and_add(dom, raw_q, first_asst)
         if not ok_dedup:
             if dedup_reason == "heldout_benchmark_contamination":
@@ -251,6 +261,8 @@ def main() -> int:
                 comms_conflation_hits.append(tag)
             if _OFF_MISSION_LEAK_RE.search(asst):
                 off_mission_hits.append(tag)
+            if has_empty_heading_section(asst):
+                empty_heading_hits.append(tag)
 
     # 3. DPO deep & anti-length-bias audit
     dpo_all = splits_dpo["dpo_train"] + splits_dpo["dpo_valid"]
@@ -280,6 +292,12 @@ def main() -> int:
             noise_hits.append(f"DPO#{idx}({dom})")
         if lang.startswith("pt") and _EN_IN_PT_LEAK_RE.search(chosen):
             pt_en_leaks.append(f"DPO#{idx}({dom})")
+        if has_empty_heading_section(chosen):
+            empty_heading_hits.append(f"DPO#{idx}({dom})")
+        dpo_u = r["prompt"][1]["content"] if len(r.get("prompt", [])) > 1 else ""
+        dpo_coll = has_persona_domain_collision(dom, dpo_u.split("\n\n===")[0], chosen)
+        if dpo_coll:
+            persona_collision_hits.append(f"DPO#{idx}({dom}): {dpo_coll}")
 
     # 4. Quantitative Quality Metrics
     distinct_4gram = compute_distinct_4gram_ratio(all_asst_texts)
@@ -364,6 +382,10 @@ def main() -> int:
         failures.append(f"False telephone-over-radio conflations ({len(comms_conflation_hits)}): {comms_conflation_hits[:5]}")
     if off_mission_hits:
         failures.append(f"Off-mission institutional/US-telecom/lab-rig leaks ({len(off_mission_hits)}): {off_mission_hits[:5]}")
+    if empty_heading_hits:
+        failures.append(f"Empty heading sections detected ({len(empty_heading_hits)}): {empty_heading_hits[:5]}")
+    if persona_collision_hits:
+        failures.append(f"Persona-domain collisions detected ({len(persona_collision_hits)}): {persona_collision_hits[:5]}")
     if benchmark_contamination_hits:
         failures.append(f"Held-out 48Q benchmark contamination ({len(benchmark_contamination_hits)}): {benchmark_contamination_hits[:5]}")
     if near_dup_rate_pct > 2.0:
@@ -407,6 +429,8 @@ def main() -> int:
             "interleaved_ocr_hits": len(interleaved_ocr_hits),
             "mid_sentence_chop_hits": len(chop_hits),
             "pt_en_language_leaks": len(pt_en_leaks),
+            "empty_heading_sections": len(empty_heading_hits),
+            "persona_domain_collisions": len(persona_collision_hits),
             "split_prompt_overlap": len(tv_leak) + len(tt_leak) + len(vt_leak),
         },
         "dpo_summary": {
