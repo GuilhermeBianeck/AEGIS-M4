@@ -3,7 +3,9 @@
 # 🛡️ AEGIS-M4
 ### Air-Gapped Survival, Emergency Medicine & Infrastructure Intelligence Workstation
 
+[![Release: v8.0.0](https://img.shields.io/badge/Release-v8.0.0_(Pre--Built_Packs)-0f5bd6?style=flat-square)](https://github.com/GuilhermeBianeck/AEGIS-M4/releases/tag/v8.0.0)
 [![License: Apache-2.0](https://img.shields.io/badge/Code_License-Apache_2.0-0f5bd6?style=flat-square)](LICENSE)
+[![HF Dataset: Offline Library](https://img.shields.io/badge/%F0%9F%A4%97_Offline_Packs-AEGIS--M4--Offline--Library-ffb300?style=flat-square)](https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library)
 [![Offline Library: 11.5M+ Entries](https://img.shields.io/badge/Offline_Library-11.5M%2B_Entries_(%3C30ms)-1b6e35?style=flat-square)](#whats-in-the-115m-entry-offline-library)
 [![Calculators: 32 Deterministic](https://img.shields.io/badge/Calculators-32_Pint_%2B_Decimal-b26a00?style=flat-square)](#32-deterministic-engineering--survival-calculators)
 [![Local AI: AEGIS-E4B & AEGIS-12B](https://img.shields.io/badge/Local_MLX_Models-AEGIS--E4B_%26_AEGIS--12B-6a1b9a?style=flat-square)](#custom-fine-tuned-local-ai-models-apple-silicon-mlx)
@@ -111,16 +113,27 @@ Every subsystem enforces the **10 Non-Negotiable Engineering & Safety Laws** doc
 
 ---
 
-## Custom Fine-Tuned Local AI Models (Apple Silicon MLX)
+## Custom Fine-Tuned Local AI Models & Official Offline Data Mirrors
 
-AEGIS-M4 ships integration for two purpose-trained open-weights models hosted on Hugging Face (**SFT + DPO** fine-tuned on Google Gemma 4 for austere collapsed-infrastructure self-reliance, multi-turn troubleshooting, deterministic citation discipline, and safety-interlock adherence), quantized to **4-bit native Apple Silicon MLX**:
+Because GitHub blocks `> 100 MB` files inside raw `git push` commits, all multi-gigabyte AI weights, 3D SRTM topographic maps, and pre-compiled encyclopedic databases are **officially published with SHA-256 verification on Hugging Face Hub and GitHub Releases**, and downloaded automatically by `./install_full_aegis.sh`:
 
-| Model | Hugging Face Repo | 4-Bit MLX Disk / Metal RAM | Warm TTFT | Generation Speed | 22Q Survival Benchmark |
-|---|---|---:|---:|---:|---:|
-| **AEGIS-E4B** *(Economy / Fast)* | [`Ggabc/AEGIS-E4B`](https://huggingface.co/Ggabc/AEGIS-E4B) | `3.94 GB` / `4.00 GB` | `103.6 ms` | **`35.1 tok/s`** | **`22 / 22 (100.0%)`** |
-| **AEGIS-12B** *(Full Reasoning)* | [`Ggabc/AEGIS-12B`](https://huggingface.co/Ggabc/AEGIS-12B) | `6.27 GB` / `6.37 GB` | `362.6 ms` | **`13.7 tok/s`** | **`22 / 22 (100.0%)`** |
+### 1. Ready-to-Run 4-Bit Apple Silicon MLX Models (Zero Local Conversion Needed)
 
-*(Measured on 16 GB unified memory Apple Silicon; both models fit comfortably inside the `<= 12.5 GB` unified-memory ceiling with `0 MB` swap growth. Model weights are governed by the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).)*
+| Model | Ready-to-Run 4-Bit MLX Repo | BF16 Master Checkpoint | 4-Bit Disk / Metal RAM | Warm TTFT | Speed | 22Q Survival Eval |
+|---|---|---|---:|---:|---:|---:|
+| **AEGIS-E4B** *(Fast / Economy)* | [`Ggabc/AEGIS-E4B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-E4B-MLX-4bit) | [`Ggabc/AEGIS-E4B`](https://huggingface.co/Ggabc/AEGIS-E4B) | `3.94 GB` / `4.00 GB` | `103.6 ms` | **`35.1 tok/s`** | **`22 / 22 (100.0%)`** |
+| **AEGIS-12B** *(Deep Reasoning)* | [`Ggabc/AEGIS-12B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-12B-MLX-4bit) | [`Ggabc/AEGIS-12B`](https://huggingface.co/Ggabc/AEGIS-12B) | `6.27 GB` / `6.37 GB` | `362.6 ms` | **`13.7 tok/s`** | **`22 / 22 (100.0%)`** |
+
+*(Measured on 16 GB unified memory Apple Silicon; both models fit inside the `<= 12.5 GB` unified-memory budget with `0 MB` swap growth. Model weights are governed by the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).)*
+
+### 2. Official Pre-Compiled Offline Encyclopedias & 3D SRTM GIS Bundles
+
+| Hosted Package | Official Download Mirrors | Contents & Size |
+|---|---|---|
+| **Pre-Compiled 485,996-Article FTS5 Mega-Encyclopedia** (`aegis_mega_encyclopedia_v8.db.gz`) | [GitHub Release `v8.0.0`](https://github.com/GuilhermeBianeck/AEGIS-M4/releases/tag/v8.0.0) · [Hugging Face `Ggabc/AEGIS-M4-Offline-Library`](https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library) | `1.4 GB` compressed (`2.03 GB` unpacked SQLite FTS5) — ready-to-search wikiHow (`197k`), bilingual iFixit (`EN` `83.5k` + `PT` `85.1k`), MedlinePlus, Ready.gov, 16 Military/SERE/ORNL Nuclear/DOT ERG 2024/WHO/IFRC Manuals, USDA Canning, Micromort Life Tables & DIY Stack Exchange |
+| **3D Shaded-Relief SRTM/ETOPO Offline GIS Pack** (`aegis_offline_gis_pack_v8.tar.gz`) | [GitHub Release `v8.0.0`](https://github.com/GuilhermeBianeck/AEGIS-M4/releases/tag/v8.0.0) · [Hugging Face `Ggabc/AEGIS-M4-Offline-Library`](https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library) | `64 MB` — SRTM/ETOPO Digital Elevation Models (`aegis_dem_tiles.sqlite`) + Natural Earth `1:10m` rivers, lakes, `25,609` road corridors, `6,125` cities & `644` mountain peaks |
+| **Open-License Native Kiwix `.zim` Mirror** (`zims/*.zim`) | [Hugging Face `Ggabc/AEGIS-M4-Offline-Library`](https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library) + Official Kiwix Mirrors | `11,048,116` entries across Wikipedia (`EN` Top 1M+ & Unabridged + **100% Complete `PT`**), WikiMed (`EN`+`PT`), WikEM, UK NHS Medicines, CDC, Appropedia, Energypedia, WikiCiv & 14 Stack Exchange sites |
+| **Printable Zero-LLM Emergency Quick-Reference** (`AEGIS_Emergency_Quick_Reference.pdf`) | [GitHub Release `v8.0.0`](https://github.com/GuilhermeBianeck/AEGIS-M4/releases/tag/v8.0.0) | Standalone printable survival & first-aid emergency sheets |
 
 ---
 
@@ -166,40 +179,32 @@ AEGIS-M4's **Cultural Localization Bridge** (`edge_runtime/localization/country_
 
 ---
 
-## 🚀 Quickstart & Offline Installation
+## 🚀 Quickstart & 1-Command Turnkey Offline Installation
 
 ### Prerequisites
 - **Hardware:** Apple Silicon Mac (`M1` / `M2` / `M3` / `M4` / `M5`) with **16 GB+ unified memory** running macOS.
-- **Disk Space:** `~2 GB` for core application + Tier 1–3 signed packs + 3D GIS; `+10 GB` for both 4-bit MLX models (`AEGIS-E4B` & `AEGIS-12B`); `+18.7 GB` for the full `11.53M`-entry Mega Offline Library.
-- **Python:** Python `3.11` – `3.13`.
+- **Python:** Python `3.11` – `3.13` (`brew install python@3.12`).
+- **Choose Your Storage Profile:**
+  - **`--full` (`~29 GB`, Default):** Installs everything — `AEGIS-E4B-MLX-4bit` + `AEGIS-12B-MLX-4bit`, 3D SRTM GIS Maps, the pre-compiled `485,996`-article SQLite FTS5 Encyclopedia, and all `39` native Kiwix `.zim` archives (**`11,537,529+` total offline entries**).
+  - **`--compact` (`~6.2 GB`):** Installs `AEGIS-E4B-MLX-4bit`, 3D SRTM GIS Maps, Tier 1–3 signed packs, and the pre-compiled `485,996`-article SQLite FTS5 Encyclopedia (ideal for laptops with limited free SSD space).
+  - **`--core` (`~250 MB`):** Installs Python `.venv`, Tier 1–3 Ed25519-signed packs (`3,417` records + `36` manuals), all `32` deterministic calculators, `12` fault trees, and 3D SRTM GIS Maps (Zero-LLM mode).
 
-### 1. Clone & Provision Local Environment (While Online)
+### 1. Clone & Run the 1-Command Turnkey Installer (While Online)
 ```bash
 git clone https://github.com/GuilhermeBianeck/AEGIS-M4.git
 cd AEGIS-M4
 
-python3.12 -m venv .venv
-.venv/bin/pip install --upgrade pip
-.venv/bin/pip install -e ".[dev,ingestion,runtime,ui,e2e]"
+# Downloads pre-quantized 4-bit MLX models, 3D SRTM GIS & all 11.53M+ offline articles automatically
+# from GitHub Release v8.0.0 + Hugging Face (Ggabc/AEGIS-M4-Offline-Library), verifies SHA-256 & Ed25519:
+./install_full_aegis.sh --full
+
+# (Or use './install_full_aegis.sh --compact' for the 6.2 GB edition,
+#  or add '--commercial-only' to exclude CC BY-NC-SA non-commercial collections)
 ```
 
-### 2. Import Fine-Tuned Local MLX Models & Build Offline GIS + Mega Library
+### 2. Disconnect Wi-Fi & Launch 100% Air-Gapped
 ```bash
-# A. Download & quantize custom fine-tuned AEGIS-E4B (3.94 GB) & AEGIS-12B (6.27 GB) to 4-bit MLX
-.venv/bin/python scripts/import_cloud_gemma_to_mlx.py --repo Ggabc/AEGIS-E4B --out dist/models/aegis-e4b-mlx-4bit
-.venv/bin/python scripts/import_cloud_gemma_to_mlx.py --repo Ggabc/AEGIS-12B --out dist/models/aegis-12b-mlx-4bit
-
-# B. Build 3D Shaded-Relief SRTM/ETOPO Topographic & Natural Earth 1:10m Offline GIS Pack (~68 MB)
-.venv/bin/python scripts/build_offline_gis_pack.py
-
-# C. Download, SHA-256 verify & distill the 11.53M-entry Mega Offline Library (~18.7 GiB)
-#    (Add --commercial-only if building for commercial use to exclude CC BY-NC-SA sources)
-make build-mega-library
-```
-
-### 3. Disconnect Wi-Fi & Launch 100% Air-Gapped
-```bash
-# Verify Ed25519 signatures, SHA-256 manifests & Zero-LLM Emergency Fallback, then start on 127.0.0.1:8421
+# Verifies Ed25519 pack signatures & launches the offline workstation on http://127.0.0.1:8421
 ./run_aegis_offline.sh
 
 # Optional degraded or local-network modes:
@@ -208,7 +213,7 @@ make build-mega-library
 ./run_aegis_offline.sh --lan         # Opt-in authenticated LAN mode (prints X-AEGIS-LAN-Token)
 ```
 
-### 4. Run Automated Verification & OS-Level Air-Gap Audit
+### 3. Run Automated Verification & OS-Level Air-Gap Audit
 ```bash
 make verify-all          # Runs Phase 1–6 unit, calculator, ingestion, MLX, Playwright E2E & 240+ red-team tests
 make verify-airgap       # Proves offline operation inside macOS Darwin kernel `sandbox-exec (deny network*)`
@@ -240,6 +245,7 @@ O **AEGIS-M4** é uma estação de inteligência de sobrevivência, medicina de 
 - **11.537.529+ Artigos, Manuais e Guias Offline (pesquisa em `< 30 ms`):** Inclui **100% da Wikipédia em Português** + Top 1M+ Wikipédia Inglesa, **WikiMed (PT + EN)**, **WikEM**, **MedlinePlus**, **NHS Medicines**, **CDC**, **Ready.gov**, Manuais Militares/SERE/Abrigo Nuclear (`ORNL-5037`)/HAZMAT (`ERG 2024`)/OMS/IFRC/Conservas USDA, Tabelas Atuariais de **Micromorts** (INE/Eurostat PT, IBGE BR, SSA EUA, OMS), **197.240 guias wikiHow**, **168.691 guias de reparação iFixit em Português e Inglês**, **Appropedia + Energypedia**, e **15 redes Stack Exchange** — subordinados a **3.417 registos técnicos primários assinados com Ed25519**.
 - **Modelos Locais Fine-Tuned (`AEGIS-E4B` e `AEGIS-12B` em MLX 4-bit):** Treinados especificamente para autonomia total sem respostas evasivas (`"ligue 112"` quando não há rede), mantendo **32 calculadoras físicas determinísticas** (`Pint` + `Decimal`) e **12 árvores de diagnóstico com bloqueio de segurança**.
 - **Agnóstico de País (13 Perfis Regionais + Interface `PT-PT`, `PT-BR` e `EN`):** Traduz automaticamente referências estrangeiras (`FEMA` -> `ANEPC` / `Defesa Civil`, `230V/50Hz` vs `127V/220V 60Hz`, `PMR446` / `ANACOM` / `ANATEL`), com **Mapas Topográficos 3D SRTM/ETOPO** e **Estúdio Offline de PDFs**.
+- **Instalação Automática em 1 Único Comando (`./install_full_aegis.sh --full`):** Descarrega automaticamente os modelos já convertidos em **4-bit MLX** ([`Ggabc/AEGIS-E4B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-E4B-MLX-4bit) e [`Ggabc/AEGIS-12B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-12B-MLX-4bit)), os **Mapas Topográficos 3D SRTM** e toda a **Mega Enciclopédia pré-compilada** a partir da [Release Oficial `v8.0.0` no GitHub](https://github.com/GuilhermeBianeck/AEGIS-M4/releases/tag/v8.0.0) e do espelho oficial no Hugging Face ([`Ggabc/AEGIS-M4-Offline-Library`](https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library)), validando assinaturas SHA-256 e Ed25519.
 - **Termos e Condições:** Consulte obrigatoriamente **[TERMS_AND_DISCLAIMER.md](TERMS_AND_DISCLAIMER.md)** (Secção em Português incluída) e **[SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md)**.
 
 ---

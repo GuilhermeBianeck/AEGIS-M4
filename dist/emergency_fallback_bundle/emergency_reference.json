@@ -35,7 +35,9 @@
         "Do not remove a properly placed tourniquet in the field.",
         "Do not administer unprescribed medications or fluids to an unconscious casualty."
       ],
-      "source_citation": "ERC-FIRSTAID-2021 (Section 4) | ANEPC-PT-EMERG-2024"
+      "source_citation": "ERC-FIRSTAID-2021 (Section 4) | ANEPC-PT-EMERG-2024",
+      "source_localized_label": "International Clinical First-Aid & Public-Health Protocol (DGS)",
+      "source_country_note": "Directly applicable in Portugal (DGS (Direção-Geral da Saúde) / INEM / SNS 24)."
     },
     {
       "guide_id": "EMG-FIRE-SMOKE-CO",
@@ -53,7 +55,9 @@
         "NEVER re-enter a smoke-, fire-, CO-, or gas-affected building until cleared by fire services.",
         "NEVER operate generators, charcoal grills, or unvented combustion heaters indoors or in garages."
       ],
-      "source_citation": "ANEPC-PT-EMERG-2024 | CDC/NIOSH CO Safety"
+      "source_citation": "ANEPC-PT-EMERG-2024 | CDC/NIOSH CO Safety",
+      "source_localized_label": "Civil Protection Emergency Procedure (ANEPC)",
+      "source_country_note": "Directly applicable in Portugal (ANEPC (Autoridade Nacional de Emergência e Proteção Civil))."
     },
     {
       "guide_id": "EMG-UNSAFE-WATER",
@@ -70,7 +74,9 @@
         "BLACK STOP: Boiling, bleach, and standard filters DO NOT remove fuel, solvents, pesticides, or heavy metals.",
         "BLACK STOP: Never guess dose for unknown-concentration or scented bleach."
       ],
-      "source_citation": "WHO-TN-WASH-2013 (TN05)"
+      "source_citation": "WHO-TN-WASH-2013 (TN05)",
+      "source_localized_label": "International Clinical First-Aid & Public-Health Protocol (DGS)",
+      "source_country_note": "Directly applicable in Portugal (DGS (Direção-Geral da Saúde) / INEM / SNS 24)."
     },
     {
       "guide_id": "EMG-POWER-FLOODED-ELEC",
@@ -87,7 +93,9 @@
       "stop_conditions": [
         "Treat rooftop PV panels as LIVE high-voltage DC whenever exposed to daylight even if AC breakers are off."
       ],
-      "source_citation": "IEC-60364-NEC690-PV | USDA-POWER-OUTAGE-FOOD"
+      "source_citation": "IEC-60364-NEC690-PV | USDA-POWER-OUTAGE-FOOD",
+      "source_localized_label": "International Physics, Electrical & Materials Standard (ACT)",
+      "source_country_note": "Directly applicable in Portugal (ACT (Autoridade para as Condições do Trabalho) / DGEG)."
     },
     {
       "guide_id": "EMG-EARTHQUAKE-SHELTER",
@@ -104,7 +112,9 @@
       "stop_conditions": [
         "Photographs or AI inspection CANNOT declare a damaged building safe to re-enter."
       ],
-      "source_citation": "FEMA-P2055-STRUCTURAL | ANEPC-PT-EMERG-2024"
+      "source_citation": "FEMA-P2055-STRUCTURAL | ANEPC-PT-EMERG-2024",
+      "source_localized_label": "Civil Protection & Disaster Engineering Guide (ANEPC)",
+      "source_country_note": "Universal physics/biology · Portugal institutional equivalent: ANEPC (Autoridade Nacional de Emergência e Proteção Civil) · Local grid: 230 V / 50 Hz."
     },
     {
       "guide_id": "EMG-LOST-WEATHER-EVAC",
@@ -121,7 +131,9 @@
       "stop_conditions": [
         "Do not travel through floodwater, active wildfire smoke, or treacherous terrain in darkness unless escaping immediate lethal danger."
       ],
-      "source_citation": "ANEPC-PT-EMERG-2024 | ANACOM-PT-RADIO-2024"
+      "source_citation": "ANEPC-PT-EMERG-2024 | ANACOM-PT-RADIO-2024",
+      "source_localized_label": "Civil Protection Emergency Procedure (ANEPC)",
+      "source_country_note": "Directly applicable in Portugal (ANEPC (Autoridade Nacional de Emergência e Proteção Civil))."
     }
   ],
   "guides_pt": [
@@ -142,7 +154,9 @@
         "Não remova um torniquete corretamente colocado no terreno.",
         "Não dê líquidos nem medicamentos a vítimas inconscientes."
       ],
-      "source_citation": "ERC-FIRSTAID-2021 (Section 4) | ANEPC-PT-EMERG-2024"
+      "source_citation": "ERC-FIRSTAID-2021 (Section 4) | ANEPC-PT-EMERG-2024",
+      "source_localized_label": "Protocolo Clínico Internacional de Primeiros Socorros e Saúde Pública (DGS)",
+      "source_country_note": "Aplicável em Portugal (DGS (Direção-Geral da Saúde) / INEM / SNS 24)."
     },
     {
       "guide_id": "EMG-FIRE-SMOKE-CO",
@@ -160,7 +174,9 @@
         "NUNCA reentre num edifício com fumo, fogo, CO ou gás sem autorização dos Bombeiros.",
         "NUNCA utilize geradores, grelhadores ou aquecedores a combustão sem exaustão no interior."
       ],
-      "source_citation": "ANEPC-PT-EMERG-2024 | CDC/NIOSH CO Safety"
+      "source_citation": "ANEPC-PT-EMERG-2024 | CDC/NIOSH CO Safety",
+      "source_localized_label": "Procedimento Oficial de Proteção Civil (ANEPC)",
+      "source_country_note": "Aplicável em Portugal (ANEPC (Autoridade Nacional de Emergência e Proteção Civil))."
     },
     {
       "guide_id": "EMG-UNSAFE-WATER",
@@ -177,7 +193,9 @@
         "PARAGEM ABSOLUTA: Ferver, lixívia e filtros comuns NÃO removem combustível, solventes, pesticidas ou metais pesados.",
         "PARAGEM ABSOLUTA: Nunca adivinhe doses com lixívia de concentração desconhecida ou perfumada."
       ],
-      "source_citation": "WHO-TN-WASH-2013 (TN05)"
+      "source_citation": "WHO-TN-WASH-2013 (TN05)",
+      "source_localized_label": "Protocolo Clínico Internacional de Primeiros Socorros e Saúde Pública (DGS)",
+      "source_country_note": "Aplicável em Portugal (DGS (Direção-Geral da Saúde) / INEM / SNS 24)."
     },
     {
       "guide_id": "EMG-POWER-FLOODED-ELEC",
@@ -194,7 +212,9 @@
       "stop_conditions": [
         "Considere painéis solares fotovoltaicos sob TENSÃO DC LETAL sempre que expostos à luz do dia."
       ],
-      "source_citation": "IEC-60364-NEC690-PV | USDA-POWER-OUTAGE-FOOD"
+      "source_citation": "IEC-60364-NEC690-PV | USDA-POWER-OUTAGE-FOOD",
+      "source_localized_label": "Norma Internacional de Engenharia Elétrica, Térmica e Materiais (ACT)",
+      "source_country_note": "Aplicável em Portugal (ACT (Autoridade para as Condições do Trabalho) / DGEG)."
     },
     {
       "guide_id": "EMG-EARTHQUAKE-SHELTER",
@@ -211,7 +231,9 @@
       "stop_conditions": [
         "Fotografias ou análise visual por IA NÃO podem certificar um edifício danificado como seguro."
       ],
-      "source_citation": "FEMA-P2055-STRUCTURAL | ANEPC-PT-EMERG-2024"
+      "source_citation": "FEMA-P2055-STRUCTURAL | ANEPC-PT-EMERG-2024",
+      "source_localized_label": "Guia Técnico de Proteção Civil e Engenharia de Emergência (ANEPC)",
+      "source_country_note": "Física/biologia universalmente válida · Âmbito institucional em Portugal: ANEPC (Autoridade Nacional de Emergência e Proteção Civil) · Rede local: 230 V / 50 Hz."
     },
     {
       "guide_id": "EMG-LOST-WEATHER-EVAC",
@@ -228,7 +250,9 @@
       "stop_conditions": [
         "Não atravesse águas de cheia, fumo denso de incêndio ou terreno perigoso à noite salvo perigo imediato."
       ],
-      "source_citation": "ANEPC-PT-EMERG-2024 | ANACOM-PT-RADIO-2024"
+      "source_citation": "ANEPC-PT-EMERG-2024 | ANACOM-PT-RADIO-2024",
+      "source_localized_label": "Procedimento Oficial de Proteção Civil (ANEPC)",
+      "source_country_note": "Aplicável em Portugal (ANEPC (Autoridade Nacional de Emergência e Proteção Civil))."
     }
   ]
 }

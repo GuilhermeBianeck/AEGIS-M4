@@ -30,6 +30,12 @@ for arg in "$@"; do
 done
 
 PYTHON="$ROOT_DIR/.venv/bin/python"
+if [[ ! -x "$PYTHON" ]]; then
+  echo "[AEGIS BOOTSTRAP] Local .venv not found — running first-time turnkey setup (./install_full_aegis.sh --compact)..."
+  echo "                  (Tip: run './install_full_aegis.sh --full' anytime to add all 11.53M Kiwix ZIMs + AEGIS-12B)"
+  chmod +x "$ROOT_DIR/install_full_aegis.sh"
+  "$ROOT_DIR/install_full_aegis.sh" --compact
+fi
 
 # 1. Battery-conscious auto-degradation check (macOS pmset)
 if command -v pmset >/dev/null 2>&1; then

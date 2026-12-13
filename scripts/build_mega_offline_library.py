@@ -1133,6 +1133,9 @@ def extract_embedded_pdfs_from_zim(conn: sqlite3.Connection, zim_path: Path, pdf
         print(f"  [OK] Indexed {inserter.count} PDF sections from {zim_path.name}", flush=True)
 
 
+HF_ZIM_MIRROR_BASE = "https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library/resolve/main/zims"
+
+
 def download_permanent_zims(conn: sqlite3.Connection, catalog: dict[tuple[str, str], dict[str, Any]]) -> None:
     ZIM_DIR.mkdir(parents=True, exist_ok=True)
     for spec in PERMANENT_ZIM_SPECS:
@@ -1140,12 +1143,12 @@ def download_permanent_zims(conn: sqlite3.Connection, catalog: dict[tuple[str, s
             print(f"[GUARDRAIL] Stopping additional ZIM downloads to preserve >=13 GiB free SSD (current: {free_disk_gb():.1f} GiB).", flush=True)
             break
         if "direct_url" in spec:
-            dest = ZIM_DIR / spec["filename"]
-            ok = download_file_resumable([spec["direct_url"]], dest)
+            fname = spec["filename"]
+            dest = ZIM_DIR / fname
+            ok = download_file_resumable([f"{HF_ZIM_MIRROR_BASE}/{fname}", spec["direct_url"]], dest)
         else:
             meta = catalog.get(spec["kiwix_key"])
             if not meta:
-                # Fallback check for gardenology.org_en_all naming variation
                 alt_key = (spec["kiwix_key"][0].replace("gardenology_en_all", "gardenology.org_en_all"), spec["kiwix_key"][1])
                 meta = catalog.get(alt_key)
             if not meta:
@@ -1154,6 +1157,8 @@ def download_permanent_zims(conn: sqlite3.Connection, catalog: dict[tuple[str, s
             fname = meta["url"].rsplit("/", 1)[-1]
             dest = ZIM_DIR / fname
             mirrors, sha256, exact_sz = resolve_meta4_mirrors_and_sha256(meta["meta4"], meta["url"])
+            if not fname.startswith("zimgit-"):
+                mirrors = [f"{HF_ZIM_MIRROR_BASE}/{fname}"] + mirrors
             ok = download_file_resumable(mirrors, dest, sha256, exact_sz or meta.get("size_bytes", 0))
 
         if ok and "extract_pdfs_as" in spec and dest.exists():

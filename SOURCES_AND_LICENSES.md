@@ -43,10 +43,13 @@ AEGIS-M4 strictly separates its **open-source software engine** ([Apache License
 
 ---
 
-## 3. Local AI Models & Fine-Tuned Weights
+## 3. Official Pre-Compiled Offline Releases, Mirrors & Fine-Tuned Model Weights
 
-| Model | Hugging Face / Local Identifier | Base Architecture | Terms & License |
+| Asset / Repository | Hosted URL | Format & Size | Terms & License |
 |---|---|---|---|
-| **AEGIS-E4B** | [`Ggabc/AEGIS-E4B`](https://huggingface.co/Ggabc/AEGIS-E4B) (`aegis-e4b-mlx-4bit`, `3.94 GB`) | Google Gemma 4 E4B (SFT + DPO Survival & Engineering Fine-Tune) | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) |
-| **AEGIS-12B** | [`Ggabc/AEGIS-12B`](https://huggingface.co/Ggabc/AEGIS-12B) (`aegis-12b-mlx-4bit`, `6.27 GB`) | Google Gemma 4 12B (SFT + DPO Survival & Engineering Fine-Tune) | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) |
+| **AEGIS-E4B (4-Bit MLX — Ready to Run)** | [`https://huggingface.co/Ggabc/AEGIS-E4B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-E4B-MLX-4bit) | 4-Bit Apple Silicon MLX (`3.94 GB`) | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) |
+| **AEGIS-12B (4-Bit MLX — Ready to Run)** | [`https://huggingface.co/Ggabc/AEGIS-12B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-12B-MLX-4bit) | 4-Bit Apple Silicon MLX (`6.27 GB`) | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) |
+| **AEGIS-E4B & AEGIS-12B (BF16 Masters)** | [`Ggabc/AEGIS-E4B`](https://huggingface.co/Ggabc/AEGIS-E4B) · [`Ggabc/AEGIS-12B`](https://huggingface.co/Ggabc/AEGIS-12B) | Full BF16 Safetensors | [Gemma Terms of Use](https://ai.google.dev/gemma/terms) |
+| **Pre-Compiled Offline Library & 3D GIS Dataset** | [`https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library`](https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library) | `aegis_mega_encyclopedia_v8.db.gz` (`1.4 GB`), `aegis_offline_gis_pack_v8.tar.gz` (`64 MB`) & Open-License `.zim` Mirror | Per-source open & non-commercial licenses above |
+| **GitHub Official Release `v8.0.0`** | [`https://github.com/GuilhermeBianeck/AEGIS-M4/releases/tag/v8.0.0`](https://github.com/GuilhermeBianeck/AEGIS-M4/releases/tag/v8.0.0) | Pre-built FTS5 Encyclopedia (`1.4 GB`), 3D SRTM GIS (`64 MB`), Printable Emergency PDF & `SHA256SUMS.txt` | Per-source open & non-commercial licenses above |
 | **Multilingual Embeddings** | 384-d Offline Semantic Vector Index | `paraphrase-multilingual-MiniLM-L12-v2` | Apache License 2.0 |
