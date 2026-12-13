@@ -27,6 +27,11 @@ from edge_runtime.calculators.mechanical_hvac_env import (
     SolarProductionEstimator,
     WorkRestFatiguePlanner,
 )
+from edge_runtime.calculators.micromort_risk import (
+    ACTUARIAL_LIFE_TABLE_KNOTS,
+    MicromortMortalityRiskCalculator,
+    SURVIVAL_MICROMORT_BENCHMARKS,
+)
 from edge_runtime.calculators.pv_voltage import (
     BatteryRuntimeCalculator,
     CableVoltageDropCalculator,
@@ -86,6 +91,7 @@ def build_default_tool_registry() -> ToolRegistry:
     registry.register(HouseProtectionHardeningPlanner())
     registry.register(MachiningTapDrillAndSpeedCalculator())
     registry.register(TwoStrokeFuelAndEngineDiagCalculator())
+    registry.register(MicromortMortalityRiskCalculator())
     return registry
 
 
@@ -111,6 +117,7 @@ __all__ = [
     "ISO_METRIC_FASTENERS",
     "MachiningTapDrillAndSpeedCalculator",
     "MaterialMixAndCompatibilityChecker",
+    "MicromortMortalityRiskCalculator",
     "NavigationGeodesyCalculator",
     "PORTUGAL_EU_CROP_CALENDAR",
     "PVColdVocCalculator",

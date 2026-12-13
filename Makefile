@@ -1,4 +1,4 @@
-.PHONY: help setup verify-phase-1 verify-phase-2 verify-phase-3 verify-phase-4 verify-phase-5 verify-phase-6 verify-all verify-airgap verify-integrity benchmark-m4 coverage-report emergency-smoke-test
+.PHONY: help setup build-mega-library verify-phase-1 verify-phase-2 verify-phase-3 verify-phase-4 verify-phase-5 verify-phase-6 verify-all verify-airgap verify-integrity benchmark-m4 coverage-report emergency-smoke-test
 
 PYTHON := .venv/bin/python
 PYTEST := .venv/bin/pytest
@@ -20,6 +20,10 @@ help:
 	@echo "  make benchmark-m4          - Run Apple Silicon memory/latency/throughput benchmark"
 	@echo "  make coverage-report       - Generate 24-domain coverage matrix report"
 	@echo "  make emergency-smoke-test  - Verify zero-LLM emergency mode with minimal memory"
+	@echo "  make build-mega-library    - Download & distill multi-million-article offline ZIM + FTS5 library"
+
+build-mega-library:
+	HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 $(PYTHON) scripts/build_mega_offline_library.py
 
 verify-phase-1:
 	$(PYTEST) -m phase1 tests/unit tests/calculators tests/safety

@@ -12,7 +12,7 @@
       <span aria-hidden="true">🛡️</span>
       <div>
         <div>AEGIS-M4 <span class="pill pill-offline" id="offline-pill">AIR-GAPPED OFFLINE</span></div>
-        <div class="brand-sub" id="brand-subtitle">2,705 Verified Textbook Records · 36 Field Manuals · 31 Deterministic Tools</div>
+        <div class="brand-sub" id="brand-subtitle">11.5M+ Offline Articles &amp; Textbooks · 36 Field Manuals · 32 Deterministic Tools</div>
       </div>
     </div>
 
@@ -60,10 +60,10 @@
         <span data-i18n="nav_3">3. Diagnostics</span><span class="kbd-hint">⌥3</span>
       </button>
       <button class="nav-btn" data-section="library" id="nav-library">
-        <span data-i18n="nav_4">4. Technical Library</span><span class="kbd-hint">⌥4</span>
+        <span data-i18n="nav_4">4. Mega Library &amp; PDFs</span><span class="kbd-hint">⌥4</span>
       </button>
       <button class="nav-btn" data-section="calculators" id="nav-calculators">
-        <span data-i18n="nav_5">5. Calculators (31)</span><span class="kbd-hint">⌥5</span>
+        <span data-i18n="nav_5">5. Calculators (32)</span><span class="kbd-hint">⌥5</span>
       </button>
 
       <div class="nav-group-label" data-i18n="grp_ops">Field Ops &amp; Logistics</div>
@@ -286,6 +286,22 @@
           <pre id="source-modal-content" class="output" style="margin-top:8px"></pre>
         </div>
 
+        <!-- MEGA OFFLINE ENCYCLOPEDIA & 14-PILLAR COVERAGE OVERVIEW -->
+        <div class="card" id="mega-lib-stats-card" style="margin-bottom:16px">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+            <div>
+              <div style="font-size:0.78rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent)">Sub-Second Air-Gapped Multi-Tier Knowledge Engine</div>
+              <h2 id="mega-total-count" style="margin:2px 0 4px 0; font-size:1.35rem">Loading Offline Encyclopedia &amp; Technical Library...</h2>
+              <div id="mega-tier-pills" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:4px"></div>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="refresh-mega-stats-btn">↻ Refresh Index Stats</button>
+          </div>
+          <details style="margin-top:10px">
+            <summary style="cursor:pointer; font-weight:600; font-size:0.88rem">📊 Inspect All 14 Offline Knowledge Pillars (Wikipedia EN+PT, WikiMed, WikEM, MedlinePlus, NHS, CDC, Military/ORNL/ERG, Micromorts, wikiHow, iFixit EN+PT, Appropedia, 15 Stack Exchanges)</summary>
+            <div id="mega-pillars-table" style="margin-top:10px; overflow-x:auto"></div>
+          </details>
+        </div>
+
         <!-- PROMINENT DRAG-AND-DROP MULTI-FILE & PDF KNOWLEDGE STUDIO -->
         <div class="card" id="pdf-upload-studio-card" style="margin-bottom:16px">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px">
@@ -360,20 +376,45 @@
         </div>
 
         <div class="card">
-          <label for="lib-search-input" style="margin-top:0">Search Verified Offline Corpus (BM25 FTS5 + Exact Part/Standard IDs + 384-d Semantic Vectors)</label>
-          <div class="chip-bar" id="lib-topic-chips">
-            <button type="button" class="chip-btn" data-libq="">All Top Records</button>
-            <button type="button" class="chip-btn" data-libq="concrete mortar masonry formwork">Concrete &amp; Masonry (FM 5-428)</button>
-            <button type="button" class="chip-btn" data-libq="roof framing rafters joist carpentry">Carpentry &amp; Framing (FM 5-426)</button>
-            <button type="button" class="chip-btn" data-libq="arc welding electrode brazing">Welding &amp; Brazing (TM 9-237)</button>
-            <button type="button" class="chip-btn" data-libq="drill tap thread lathe heat treatment">Machining &amp; Tempering (TC 9-524)</button>
-            <button type="button" class="chip-btn" data-libq="plumbing pipe valve septic">Plumbing &amp; Wells (EN 5111/5112)</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px">
+            <label for="lib-search-input" style="margin:0; font-weight:700; font-size:1.0rem">⚡ Sub-Second Search Across All Offline Encyclopedias, Manuals, Repair Guides &amp; Primary Standards</label>
+            <span id="lib-speed-badge" class="pill pill-offline">Ready · 100% Air-Gapped</span>
+          </div>
+
+          <!-- Source Category Filter Pills -->
+          <div class="chip-bar" id="lib-cat-pills" style="margin-bottom:8px">
+            <button type="button" class="chip-btn active" data-libcat="all">🌐 All Sources</button>
+            <button type="button" class="chip-btn" data-libcat="primary">🛡️ Tier 1–3 Textbooks &amp; Standards</button>
+            <button type="button" class="chip-btn" data-libcat="wikipedia">📚 Wikipedia (EN + PT)</button>
+            <button type="button" class="chip-btn" data-libcat="medical">🩺 Medical (WikiMed, WikEM, MedlinePlus, NHS, CDC)</button>
+            <button type="button" class="chip-btn" data-libcat="repair">🔧 Repair (iFixit EN/PT &amp; DIY/Electronics)</button>
+            <button type="button" class="chip-btn" data-libcat="howto">🧭 How-To &amp; Survival (wikiHow, Appropedia, Military/Nuclear)</button>
+            <button type="button" class="chip-btn" data-libcat="qa">💬 15 Stack Exchange Q&amp;A</button>
+            <button type="button" class="chip-btn" data-libcat="risk">📊 Micromorts &amp; Life Tables</button>
+            <button type="button" class="chip-btn" data-libcat="user">📄 My Uploaded PDFs</button>
+          </div>
+
+          <!-- Quick Demo Topic Chips -->
+          <div class="chip-bar" id="lib-topic-chips" style="margin-bottom:10px">
+            <button type="button" class="chip-btn" data-libq="">Top Verified Records</button>
+            <button type="button" class="chip-btn" data-libq="micromort radiation life table">Micromort &amp; Actuarial Risk</button>
+            <button type="button" class="chip-btn" data-libq="hypothermia rewarming emergency">Hypothermia (WikEM / WikiMed)</button>
+            <button type="button" class="chip-btn" data-libq="amoxicillin">Amoxicillin (NHS / MedlinePlus)</button>
+            <button type="button" class="chip-btn" data-libq="replace battery thermal paste">iFixit Hardware Repair</button>
+            <button type="button" class="chip-btn" data-libq="purify water boiling solar filtration">Water Purification (wikiHow / Appropedia)</button>
+            <button type="button" class="chip-btn" data-libq="fallout shelter ventilation Kearny">Nuclear Shelter (ORNL-5037)</button>
+            <button type="button" class="chip-btn" data-libq="dipole antenna SWR VHF HF">Ham Radio Antennas</button>
             <button type="button" class="chip-btn" data-libq="pressure canner pints minutes">USDA Home Canning</button>
-            <button type="button" class="chip-btn" data-libq="chlorine residual turbidity disinfection">WHO Water &amp; WASH</button>
             <button type="button" class="chip-btn" data-libq="PMR446">ANACOM PMR446</button>
           </div>
+
           <div style="display:flex; gap:8px; flex-wrap:wrap">
-            <input id="lib-search-input" placeholder="e.g., PMR446, chlorine residual, green beans pressure, IGBT, diesel bleeding..." style="flex:1" />
+            <input id="lib-search-input" placeholder="Search millions of offline articles: hypothermia, micromort, amoxicillin, iFixit battery, biosand filter, IGBT, PMR446..." style="flex:1; min-width:240px" />
+            <select id="lib-lang-filter" style="width:auto" aria-label="Filter Library Language">
+              <option value="all">🌍 EN + PT</option>
+              <option value="en">🇬🇧 English</option>
+              <option value="pt">🇵🇹🇧🇷 Português</option>
+            </select>
             <button type="button" class="btn" id="lib-search-btn">Search Library</button>
           </div>
           <div id="lib-results" style="margin-top:14px"></div>
@@ -419,7 +460,7 @@
 
       <!-- 5. DETERMINISTIC CALCULATORS -->
       <section id="sec-calculators" class="section" aria-labelledby="h-calc">
-        <h1 id="h-calc">Deterministic Engineering &amp; Survival Calculators (31 Tools — Law 3)</h1>
+        <h1 id="h-calc">Deterministic Engineering &amp; Survival Calculators (32 Tools — Law 3)</h1>
         <p class="section-subtitle">Zero LLM mental arithmetic: every safety-critical calculation runs through unit-checked Decimal/Pydantic physics engines.</p>
 
         <div class="grid" style="margin-top:0">
@@ -913,6 +954,25 @@
       <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; max-height:74vh; overflow:auto">
         <img id="pdf-page-img" alt="Rendered Offline PDF Page" style="max-width:100%; height:auto; border-radius:6px; box-shadow:var(--shadow-sm)" />
       </div>
+    </div>
+  </div>
+
+  <!-- OFFLINE ENCYCLOPEDIA & REPAIR GUIDE FULL-ARTICLE READER MODAL -->
+  <div id="article-reader-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="article-reader-title">
+    <div class="wizard-dialog" style="width:min(980px, 96vw)">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:10px">
+        <div style="flex:1; min-width:240px">
+          <div id="article-reader-badges" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px"></div>
+          <h2 id="article-reader-title" style="margin:0">Offline Reference Article</h2>
+          <div id="article-reader-meta" style="font-size:0.82rem; color:var(--muted); margin-top:4px"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button type="button" class="btn btn-sm" id="article-ask-ai-btn">💬 Ask AEGIS AI About This</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="close-article-reader-btn">✕ Close</button>
+        </div>
+      </div>
+      <div id="article-reader-loc-banner" class="callout callout-info" style="display:none; margin-bottom:10px; font-size:0.86rem"></div>
+      <div id="article-reader-body" class="rich-answer-box" style="max-height:68vh; overflow:auto; white-space:pre-wrap; font-size:0.94rem; line-height:1.58"></div>
     </div>
   </div>
 

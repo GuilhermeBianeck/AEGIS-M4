@@ -21,6 +21,9 @@
     waypointsCache: [],
     activeRouteCoords: null,
     pdfPreview: { docId: null, title: "", page: 1, totalPages: 1 },
+    libCategory: "all",
+    megaStats: null,
+    activeReaderArticle: null,
   };
 
   function $(id) {
@@ -57,8 +60,8 @@
       nav_1: "1. Emergency",
       nav_2: "2. Ask AEGIS",
       nav_3: "3. Diagnostics",
-      nav_4: "4. Technical Library & PDFs",
-      nav_5: "5. Calculators (31)",
+      nav_4: "4. Mega Library & PDFs",
+      nav_5: "5. Calculators (32)",
       nav_6: "6. Offline GIS Maps",
       nav_7: "7. Survival Inventory",
       nav_8: "8. Part Substitution",
@@ -94,8 +97,8 @@
       lbl_austere_chk: "Collapsed Infrastructure / No External Help Mode",
       lbl_inspect_trace: "Inspect Safety Triage & Multi-Hop Evidence Trace",
       lbl_verbatim_excerpt: "Verbatim Cited Source Excerpt",
-      h_lib: "Technical Library & Offline PDF / File Knowledge Studio",
-      sub_lib: "Search 2,705 cross-validated textbook records OR drag-and-drop your own PDFs, service manuals, spreadsheets, and notes for immediate offline AI search.",
+      h_lib: "Mega Offline Encyclopedia, Technical Library & PDF Studio",
+      sub_lib: "Sub-second offline search across millions of Wikipedia (EN+PT), WikiMed, WikEM, MedlinePlus, NHS, CDC, Military/ORNL/ERG, Micromorts, wikiHow, iFixit (EN+PT), Appropedia, 16 Stack Exchanges & Tier 1–3 Textbooks — plus your own PDFs.",
       btn_open_manuals: "Open 36 Engineering Field Manuals →",
       h_source_cert: "Verified Source Provenance & Local Country Equivalence",
       h_pdf_studio: "📄 Add Your Own PDFs, Service Manuals & Files (100% Offline Indexing)",
@@ -125,8 +128,8 @@
       nav_1: "1. Emergência",
       nav_2: "2. Perguntar ao AEGIS",
       nav_3: "3. Diagnóstico",
-      nav_4: "4. Biblioteca & PDFs",
-      nav_5: "5. Calculadoras (31)",
+      nav_4: "4. Mega Biblioteca & PDFs",
+      nav_5: "5. Calculadoras (32)",
       nav_6: "6. Mapas SIG Offline",
       nav_7: "7. Inventário",
       nav_8: "8. Substituição Peças",
@@ -162,8 +165,8 @@
       lbl_austere_chk: "Modo Colapso de Infraestrutura / Sem Socorro Externo",
       lbl_inspect_trace: "Inspecionar Triagem de Segurança & Rastreio de Evidência",
       lbl_verbatim_excerpt: "Excerto Verbatim da Fonte Citada",
-      h_lib: "Biblioteca Técnica & Estúdio Offline de PDFs / Ficheiros",
-      sub_lib: "Pesquise 2.705 registos técnicos validados OU arraste os seus próprios PDFs, manuais de oficina, tabelas e notas para pesquisa imediata pela IA offline.",
+      h_lib: "Mega Enciclopédia Offline, Biblioteca Técnica & Estúdio PDF",
+      sub_lib: "Pesquisa em fração de segundo sobre milhões de artigos: Wikipédia (PT+EN), WikiMed, WikEM, MedlinePlus, NHS, CDC, Manuais Militares/ORNL/ERG, Micromorts, wikiHow, iFixit (PT+EN), Appropedia, 16 Stack Exchanges e Manuais Tier 1–3 — mais os seus PDFs.",
       btn_open_manuals: "Abrir 36 Manuais de Engenharia →",
       h_source_cert: "Certificado de Proveniência & Equivalência Institucional no Seu País",
       h_pdf_studio: "📄 Adicionar os Seus PDFs, Manuais e Ficheiros (Indexação 100% Offline)",
@@ -216,6 +219,7 @@
     if (name === "ask") loadHouseholdMemory();
     if (name === "diagnostics") loadFaultTrees();
     if (name === "library") {
+      loadMegaLibraryStats();
       runLibrarySearch();
       loadUserUploadedDocs();
     }
@@ -948,21 +952,44 @@
       $("ask-output").innerHTML = renderRichAegisAnswer(data.answer_text);
       $("passage-highlight-box").style.display = "none";
       const passages = data.cited_passages || [];
-      $("ask-citations").innerHTML = (data.citations || [])
+      const primaryCards = (data.citations || [])
         .map((c, idx) => {
           const loc = c.localized || {};
           const badgeTitle = loc.display_badge || c.title || c.doc_id;
           const note = loc.country_adaptation_note || "";
           return (
             `<button type="button" class="citation-link citation-card-btn" data-doc="${escHtml(c.doc_id)}" data-idx="${idx}">` +
-            `<span class="citation-card-title">📄 ${escHtml(badgeTitle)}</span>` +
+            `<span class="citation-card-title">🛡️ ${escHtml(badgeTitle)}</span>` +
             (note ? `<span class="citation-card-note">${escHtml(note)}</span>` : "") +
-            `<span class="citation-card-ref">Ref: ${escHtml(c.doc_id)} · ${escHtml(c.section_or_page)}</span>` +
+            `<span class="citation-card-ref">Tier 1–3 Primary · ${escHtml(c.doc_id)} · ${escHtml(c.section_or_page)}</span>` +
             `</button>`
           );
         })
         .join("");
+      const encHits = data.zim_hits || [];
+      const encCards = encHits
+        .map((z, zIdx) => {
+          const loc = z.localized || {};
+          const note = loc.country_adaptation_note || "";
+          return (
+            `<button type="button" class="citation-card-btn ask-enc-card-btn" data-zidx="${zIdx}">` +
+            `<span class="citation-card-title">📚 ${escHtml(z.title)}</span>` +
+            (note ? `<span class="citation-card-note">${escHtml(note)}</span>` : "") +
+            `<span class="citation-card-ref">${escHtml(z.archive)} · ${escHtml((z.license || "").slice(0, 56))}</span>` +
+            `</button>`
+          );
+        })
+        .join("");
+      $("ask-citations").innerHTML = primaryCards + encCards;
       bindCitationButtons($("ask-citations"), passages);
+      $("ask-citations").querySelectorAll(".ask-enc-card-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const zh = encHits[parseInt(btn.dataset.zidx, 10)];
+          if (zh && zh.ref_type && zh.source_id && zh.article_key) {
+            openOfflineArticleReader(zh.ref_type, zh.source_id, zh.article_key);
+          }
+        });
+      });
     } finally {
       if (timerId) clearInterval(timerId);
       if (loadBar) loadBar.style.display = "none";
@@ -1241,55 +1268,175 @@
   }
 
   // =========================================================================
-  // 4. Technical Library & Multimodal Schematic Viewer
+  // 4. Mega Offline Encyclopedia, Technical Library & Multimodal Viewer
   // =========================================================================
+  async function loadMegaLibraryStats() {
+    try {
+      const resp = await fetch("/api/library/mega/stats");
+      if (!resp.ok) return;
+      const st = await resp.json();
+      state.megaStats = st;
+      const isPt = state.lang.toLowerCase().startsWith("pt");
+      const totalFmt = Number(st.total_searchable_articles || 0).toLocaleString();
+      if ($("brand-subtitle")) {
+        $("brand-subtitle").textContent = isPt
+          ? `${totalFmt}+ Artigos & Manuais Offline · 36 Manuais de Engenharia · 32 Calculadoras`
+          : `${totalFmt}+ Offline Articles & Guides · 36 Field Manuals · 32 Deterministic Tools`;
+      }
+      if ($("mega-total-count")) {
+        $("mega-total-count").textContent = isPt
+          ? `${totalFmt}+ Artigos, Manuais Técnicos & Guias de Reparação Offline`
+          : `${totalFmt}+ Offline Articles, Textbooks, Manuals & Repair Guides`;
+      }
+      if ($("mega-tier-pills")) {
+        $("mega-tier-pills").innerHTML =
+          `<span class="pill pill-GREEN">🛡️ ${Number(st.tier1_3_verified_records || 0).toLocaleString()} Tier 1–3 Verified Records</span>` +
+          `<span class="pill pill-offline">📦 ${Number(st.native_zim_archives_count || 0)} Kiwix ZIMs (${Number(st.native_zim_articles || 0).toLocaleString()} entries)</span>` +
+          `<span class="pill pill-offline">⚡ ${Number(st.distilled_sqlite_articles || 0).toLocaleString()} Distilled FTS5 Guides</span>` +
+          `<span class="pill pill-AMBER">✓ ${st.installed_pillars_count || 0}/${st.total_pillars_count || 14} Knowledge Pillars Active</span>`;
+      }
+      if ($("mega-pillars-table") && Array.isArray(st.pillars)) {
+        const rows = st.pillars
+          .map(
+            (p) =>
+              `<tr>` +
+              `<td><strong>${escHtml(p.pillar)}</strong></td>` +
+              `<td><span class="pill ${p.installed ? "pill-GREEN" : "pill-AMBER"}">${p.installed ? "INSTALLED OFFLINE" : "INDEXING..."}</span></td>` +
+              `<td style="text-align:right;font-family:ui-monospace,monospace;font-weight:700">${Number(p.aegis_articles || 0).toLocaleString()}</td>` +
+              `<td style="color:var(--muted);font-size:0.82rem">${escHtml(p.competitor_baseline)}</td>` +
+              `</tr>`
+          )
+          .join("");
+        $("mega-pillars-table").innerHTML =
+          `<table class="data-table"><thead><tr><th>Knowledge Pillar</th><th>Local Status</th><th style="text-align:right">AEGIS Indexed Entries</th><th>Competitor Baseline (survival-llm)</th></tr></thead>` +
+          `<tbody>${rows}</tbody></table>`;
+      }
+    } catch (_e) {}
+  }
+
+  if ($("refresh-mega-stats-btn")) {
+    $("refresh-mega-stats-btn").addEventListener("click", () => {
+      loadMegaLibraryStats();
+      runLibrarySearch();
+    });
+  }
+
+  async function openOfflineArticleReader(refType, sourceId, articleKey) {
+    const modal = $("article-reader-modal");
+    if (!modal) return;
+    modal.style.display = "flex";
+    $("article-reader-title").textContent = "Loading offline article...";
+    $("article-reader-body").textContent = "";
+    $("article-reader-loc-banner").style.display = "none";
+    try {
+      const url =
+        `/api/library/mega/article?ref_type=${encodeURIComponent(refType)}` +
+        `&source_id=${encodeURIComponent(sourceId)}` +
+        `&article_key=${encodeURIComponent(articleKey)}` +
+        `&country=${encodeURIComponent(state.country || "PT")}` +
+        `&lang=${encodeURIComponent(state.lang || "en")}`;
+      const resp = await fetch(url);
+      if (!resp.ok) {
+        $("article-reader-title").textContent = "Article unavailable";
+        $("article-reader-body").textContent = "Could not load offline article from local storage.";
+        return;
+      }
+      const art = await resp.json();
+      state.activeReaderArticle = art;
+      const tierCls = art.ref_type === "primary" || art.ref_type === "user" ? "pill-GREEN" : "pill-offline";
+      $("article-reader-badges").innerHTML =
+        `<span class="pill ${tierCls}">${escHtml(art.source_label)}</span>` +
+        `<span class="pill pill-muted">${escHtml(art.authority_tier)}</span>`;
+      $("article-reader-title").textContent = art.title || articleKey;
+      const metaParts = [];
+      if (art.author) metaParts.push(`Author / Attribution: ${art.author}`);
+      if (art.license_notice) metaParts.push(`License: ${art.license_notice}`);
+      if (art.url_or_section) metaParts.push(`Ref: ${art.url_or_section}`);
+      $("article-reader-meta").textContent = metaParts.join(" · ");
+
+      const loc = art.localized || {};
+      if (loc.country_adaptation_note) {
+        $("article-reader-loc-banner").style.display = "block";
+        $("article-reader-loc-banner").textContent = `🌍 ${loc.country_adaptation_note}`;
+      }
+      $("article-reader-body").textContent = art.full_text || "";
+    } catch (err) {
+      $("article-reader-body").textContent = String(err);
+    }
+  }
+
+  if ($("close-article-reader-btn")) {
+    $("close-article-reader-btn").addEventListener("click", () => {
+      $("article-reader-modal").style.display = "none";
+    });
+  }
+  if ($("article-ask-ai-btn")) {
+    $("article-ask-ai-btn").addEventListener("click", () => {
+      const art = state.activeReaderArticle;
+      $("article-reader-modal").style.display = "none";
+      showSection("ask");
+      if (art) {
+        const isPt = state.lang.toLowerCase().startsWith("pt");
+        $("ask-query").value = isPt
+          ? `Com base em "${art.title}" (${art.source_label}), explique o procedimento prático passo a passo e os limites de segurança.`
+          : `Regarding "${art.title}" (${art.source_label}), explain the actionable step-by-step procedure and safety precautions.`;
+        $("ask-query").focus();
+      }
+    });
+  }
+
   async function runLibrarySearch() {
-    const q = $("lib-search-input").value.trim();
+    const q = $("lib-search-input") ? $("lib-search-input").value.trim() : "";
+    const cat = state.libCategory || "all";
+    const langF = $("lib-lang-filter") ? $("lib-lang-filter").value : "all";
     const resp = await fetch(
-      `/api/library/search?q=${encodeURIComponent(q)}&country=${encodeURIComponent(state.country || "PT")}&lang=${encodeURIComponent(state.lang)}`
+      `/api/library/mega/search?q=${encodeURIComponent(q)}&category=${encodeURIComponent(cat)}&language=${encodeURIComponent(langF)}&country=${encodeURIComponent(state.country || "PT")}&lang=${encodeURIComponent(state.lang || "en")}&limit=24`
     );
     const data = await resp.json();
     const results = data.results || [];
+    const totalArticles = state.megaStats ? Number(state.megaStats.total_searchable_articles || 0).toLocaleString() : "Offline";
+    if ($("lib-speed-badge")) {
+      $("lib-speed-badge").textContent = q
+        ? `⚡ Searched ${totalArticles}+ entries in ${data.elapsed_ms} ms`
+        : `⚡ ${totalArticles}+ entries ready (${data.elapsed_ms} ms)`;
+    }
+
     $("lib-results").innerHTML = results.length
-      ? `<div style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;font-weight:600">Found ${results.length} verified primary-literature &amp; engineering matches:</div>` +
+      ? `<div style="font-size:0.84rem;color:var(--muted);margin-bottom:8px;font-weight:600">Showing ${results.length} offline result(s) in ${escHtml(data.elapsed_ms)} ms (Tier 1–3 safety rules always take precedence over Tier 4–7 encyclopedic sources):</div>` +
         results
           .map((item, idx) => {
-            const fullText = item.record.body_text || "";
-            const isLong = fullText.length > 360;
-            const preview = isLong ? fullText.slice(0, 360) + "..." : fullText;
-            const loc = (item.citation && item.citation.localized) || {};
-            const locLabel = loc.display_badge || item.citation.doc_id;
+            const isPrimary = item.ref_type === "primary" || item.ref_type === "user";
+            const badgeCls = isPrimary ? "pill-GREEN" : item.category === "medical" ? "pill-AMBER" : "pill-offline";
+            const loc = item.localized || {};
+            const shortLic = (item.license_notice || "").split(" (http")[0].slice(0, 62);
             return `
           <div class="node-step">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
-              <div>
-                <strong>${escHtml(item.record.title)}</strong>
+              <div style="flex:1;min-width:220px">
+                <strong>${escHtml(item.title)}</strong>
                 ${loc.country_adaptation_note ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:2px">🌍 ${escHtml(loc.country_adaptation_note)}</div>` : ""}
               </div>
-              <div>
-                <span class="pill pill-muted">${escHtml(item.record.domain_id)}</span>
-                <span class="pill pill-offline">${escHtml(item.citation.section_or_page)}</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+                <span class="pill ${badgeCls}">${escHtml(item.source_label)}</span>
+                <span class="pill pill-muted">${escHtml((item.language || "en").toUpperCase())}</span>
+                <span class="pill pill-muted">${escHtml(shortLic)}</span>
               </div>
             </div>
-            <pre class="output" id="lib-body-${idx}" style="margin-top:8px;background:var(--surface)">${escHtml(preview)}</pre>
-            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-              ${isLong ? `<button type="button" class="btn btn-secondary btn-sm lib-expand-btn" data-idx="${idx}">📖 Read Full Page / Table (${fullText.length} chars)</button>` : ""}
-              <button type="button" class="citation-link" style="margin:0" data-doc="${escHtml(item.citation.doc_id)}">🛡️ ${escHtml(locLabel)} · ${escHtml(item.citation.doc_id)}</button>
+            <pre class="output" id="lib-body-${idx}" style="margin-top:8px;background:var(--surface)">${escHtml(item.snippet || "")}</pre>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <button type="button" class="btn btn-secondary btn-sm lib-read-full-btn" data-idx="${idx}">📖 Read Full Offline Article</button>
+              ${isPrimary ? `<button type="button" class="citation-link" style="margin:0" data-doc="${escHtml(item.source_id)}">🛡️ Provenance · ${escHtml(item.source_id)}</button>` : `<small style="color:var(--muted)">${escHtml(item.author ? `By ${item.author} · ` : "")}${escHtml(item.url_or_section || "")}</small>`}
             </div>
           </div>
         `;
           })
           .join("")
-      : "<p style='color:var(--muted)'>No verified local records matched that query.</p>";
+      : "<p style='color:var(--muted)'>No offline records matched that query/filter.</p>";
 
-    $("lib-results").querySelectorAll(".lib-expand-btn").forEach((btn) => {
+    $("lib-results").querySelectorAll(".lib-read-full-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const i = parseInt(btn.dataset.idx, 10);
-        const bodyEl = $("lib-body-" + i);
-        if (bodyEl && results[i]) {
-          bodyEl.textContent = results[i].record.body_text;
-          btn.style.display = "none";
-        }
+        const it = results[parseInt(btn.dataset.idx, 10)];
+        if (it) openOfflineArticleReader(it.ref_type, it.source_id, it.article_key);
       });
     });
     $("lib-results").querySelectorAll(".citation-link").forEach((b) => {
@@ -1301,6 +1448,19 @@
   $("lib-search-input").addEventListener("keydown", (ev) => {
     if (ev.key === "Enter") runLibrarySearch();
   });
+  if ($("lib-lang-filter")) {
+    $("lib-lang-filter").addEventListener("change", runLibrarySearch);
+  }
+  if ($("lib-cat-pills")) {
+    $("lib-cat-pills").querySelectorAll(".chip-btn").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        $("lib-cat-pills").querySelectorAll(".chip-btn").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        state.libCategory = pill.dataset.libcat || "all";
+        runLibrarySearch();
+      });
+    });
+  }
   $("lib-topic-chips").querySelectorAll(".chip-btn").forEach((chip) => {
     chip.addEventListener("click", () => {
       $("lib-topic-chips").querySelectorAll(".chip-btn").forEach((c) => c.classList.remove("active"));
@@ -1577,6 +1737,7 @@
     house_protection_hardening_planner: { mode: "flood_sandbag_dike", barrier_length: { value: 4.0, unit: "m" }, water_height: { value: 0.50, unit: "m" }, booby_trap_or_electrified_hazard: false },
     machining_tap_drill_and_speed_calculator: { material: "stainless_304_316", diameter: { value: 10.0, unit: "mm" }, thread_pitch_mm: 1.5 },
     two_stroke_fuel_and_engine_diag_calculator: { fuel_volume: { value: 5.0, unit: "L" }, fuel_to_oil_ratio: 50, fuel_age_days: 10, dry_compression_psi: 115 },
+    micromort_mortality_risk_calculator: { age: { value: 35, unit: "years" }, sex: "average", region: "PT_EU", radiation_dose: { value: 12.0, unit: "mSv" } },
   };
 
   function buildDynamicCalcForm(tpl) {
@@ -3299,6 +3460,7 @@
     $("cyber-out").innerHTML = `<h3>Offline LAN IPv4 Subnet Plan (${escHtml(cidr)})</h3><div class="grid-kpi">${kpis}</div>`;
   });
 
-  // Boot initial Regional Profile, Emergency Dashboard & localization
+  // Boot initial Regional Profile, Emergency Dashboard, Mega Library stats & localization
   initRegionalProfile();
+  loadMegaLibraryStats();
 })();

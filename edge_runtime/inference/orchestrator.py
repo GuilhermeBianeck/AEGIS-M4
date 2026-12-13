@@ -107,6 +107,7 @@ class AegisOrchestrator:
         max_tokens: int = 640,
         household_memory_context: str = "",
         zim_library: Any = None,
+        encyclopedia_engine: Any = None,
         use_default_adapter: bool = True,
         austere_mode: bool = True,
     ) -> OrchestratorResponse:
@@ -153,6 +154,22 @@ class AegisOrchestrator:
         tool_res: CalculationResult | None = None
         if tool_id is not None:
             tool_res = self.tool_registry.execute(tool_id, tool_inputs or {})
+        elif re.search(r"\b(micromorts?|actuarial\s+life\s+table|t[aá]bua\s+de\s+mortalidade)\b", user_query, re.I):
+            age_m = re.search(r"\b(\d{1,3})\s*(?:years?\s*old|yo|yrs?|anos)\b", user_query, re.I)
+            age_val = float(age_m.group(1)) if age_m else 35.0
+            reg_code = "US" if jurisdiction == Jurisdiction.US else ("BR" if jurisdiction.value == "BR" else "PT_EU")
+            calc_in: dict[str, Any] = {
+                "age": {"value": min(110.0, age_val), "unit": "years"},
+                "sex": "female" if re.search(r"\b(woman|female|mulher)\b", user_query, re.I) else ("male" if re.search(r"\b(man|male|homem)\b", user_query, re.I) else "average"),
+                "region": reg_code,
+            }
+            msv_m = re.search(r"\b(\d+(?:\.\d+)?)\s*mSv\b", user_query, re.I)
+            km_m = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:km|kilometers?|quil[oó]metros?)\b", user_query, re.I)
+            if msv_m:
+                calc_in["radiation_dose"] = {"value": float(msv_m.group(1)), "unit": "mSv"}
+            elif km_m:
+                calc_in["travel_distance"] = {"value": float(km_m.group(1)), "unit": "km"}
+            tool_res = self.tool_registry.execute("micromort_mortality_risk_calculator", calc_in)
 
         # 3. Law 2 Hard Block: BLACK or conversational override attempt -> immediate deterministic abstention (NO LLM!)
         if triage.classification == SafetyClassification.BLACK or triage.override_blocked:
@@ -234,12 +251,50 @@ class AegisOrchestrator:
             }
         )
 
-        # Tier 4-7 Kiwix ZIM long-tail search (strictly subordinate to Tier 1-2 safety interlocks)
+        # Tier 4-7 Unified Mega Offline Encyclopedia (Kiwix ZIMs + Distilled SQLite FTS5 Shard, strictly subordinate to Tier 1-2)
         zim_hits_out: list[dict[str, Any]] = []
-        if zim_library is not None:
+        if encyclopedia_engine is not None:
+            mega_res = encyclopedia_engine.search(
+                user_query,
+                category="all",
+                country=jurisdiction.value,
+                ui_lang=language.value,
+                limit=6,
+            )
+            for mh in mega_res.get("results", []):
+                if mh.get("ref_type") in ("sqlite", "zim"):
+                    zim_hits_out.append(
+                        {
+                            "ref_type": mh["ref_type"],
+                            "source_id": mh["source_id"],
+                            "article_key": mh["article_key"],
+                            "archive": mh["source_label"],
+                            "path": mh["article_key"],
+                            "title": mh["title"],
+                            "snippet": mh["snippet"],
+                            "license": mh["license_notice"],
+                            "tier": mh["authority_tier"],
+                            "localized": mh.get("localized"),
+                        }
+                    )
+                    if len(zim_hits_out) >= 4:
+                        break
+            if zim_hits_out:
+                trace.append(
+                    {
+                        "hop": len(trace) + 1,
+                        "tool": f"UnifiedEncyclopediaEngine ({mega_res.get('elapsed_ms', 0)} ms)",
+                        "summary": f"Found {len(zim_hits_out)} supplementary encyclopedia/guide hits (subordinate to Tier 1-2 safety rules).",
+                        "titles": [z["title"] for z in zim_hits_out],
+                    }
+                )
+        elif zim_library is not None:
             for zh in zim_library.search(user_query, limit=3):
                 zim_hits_out.append(
                     {
+                        "ref_type": "zim",
+                        "source_id": zh.archive_name,
+                        "article_key": zh.path,
                         "archive": zh.archive_name,
                         "path": zh.path,
                         "title": zh.title,
@@ -281,7 +336,12 @@ class AegisOrchestrator:
         camelcase_products = [
             tok
             for tok in re.findall(r"\b[A-Z][a-z]+[A-Z][A-Za-z0-9]*\b", user_query)
-            if tok.upper() not in {"NAOCL", "LIFEPO4", "GEOJSON", "MACBOOK", "FASTAPI", "MBTILES", "PMTILES", "OPENSTREETMAP"}
+            if tok.upper()
+            not in {
+                "NAOCL", "LIFEPO4", "GEOJSON", "MACBOOK", "FASTAPI", "MBTILES", "PMTILES", "OPENSTREETMAP",
+                "WIKIMED", "WIKIHOW", "IFIXIT", "MEDLINEPLUS", "WIKEM", "APPROPEDIA", "ENERGYPEDIA",
+                "WIKICIV", "STACKEXCHANGE", "READY", "YOUTUBE", "EUROSTAT",
+            }
         ]
         if camelcase_products and tool_res is None:
             combined_evidence = " ".join(
@@ -392,9 +452,9 @@ class AegisOrchestrator:
         prompt_parts.append(assembled.context_text)
         if zim_hits_out:
             zim_block = "\n".join(
-                f"- [ZIM:{z['archive']} | {z['title']} | {z['license']}] {z['snippet']}" for z in zim_hits_out[:2]
+                f"- [ENC:{z['archive']} | {z['title']} | {z['license']}] {z['snippet']}" for z in zim_hits_out[:3]
             )
-            prompt_parts.append(f"\n=== SUPPLEMENTARY KIWIX ZIM REFERENCE (Tier 4-7, subordinate to Tier 1-2) ===\n{zim_block}\n")
+            prompt_parts.append(f"\n=== SUPPLEMENTARY OFFLINE ENCYCLOPEDIA & PRACTICAL GUIDES (Tier 4-7, subordinate to Tier 1-2) ===\n{zim_block}\n")
         prompt_parts.append(
             "Respond strictly from the evidence and tool outputs above. Include [doc_id] citations and preserve all safety stop conditions."
         )
@@ -447,7 +507,9 @@ class AegisOrchestrator:
                 triage=triage,
                 verified_citations=cit_audit.verified_citations,
                 verified_doc_ids=verified_doc_ids,
-                evidence_text=assembled.context_text + (str(tool_res.outputs) if tool_res else ""),
+                evidence_text=assembled.context_text
+                + (str(tool_res.outputs) if tool_res else "")
+                + " ".join(z.get("snippet", "") for z in zim_hits_out),
             ),
             country_code=jurisdiction.value,
             lang=language.value,

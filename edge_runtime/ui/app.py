@@ -15,11 +15,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from edge_runtime.calculators import (
+    ACTUARIAL_LIFE_TABLE_KNOTS,
     CROP_DISEASE_IPM_DB,
     CROP_LIFECYCLE_DB,
     ISO_METRIC_FASTENERS,
     PORTUGAL_EU_CROP_CALENDAR,
     REFRIGERANT_PT_TABLES,
+    SURVIVAL_MICROMORT_BENCHMARKS,
     build_default_tool_registry,
 )
 from edge_runtime.comms.local_comms import (
@@ -52,6 +54,7 @@ from edge_runtime.references import (
     get_field_manual_with_literature,
     search_field_manuals,
 )
+from edge_runtime.retrieval.mega_encyclopedia import UnifiedEncyclopediaEngine
 from edge_runtime.retrieval.zim_reader import KiwixZimLibrary
 from edge_runtime.safety.substitution import SubstitutionVerifier
 from edge_runtime.security.cyber_tools import (
@@ -255,6 +258,12 @@ def create_app(
     topo_tile_engine = OfflineTopoTileEngine(dem_db_path=effective_maps_dir / "aegis_dem_tiles.sqlite")
     world_vectors_gz = effective_maps_dir / "aegis_world_gis_10m.json.gz"
     zim_library = KiwixZimLibrary(zim_dir=ROOT / "dist" / "kiwix_zims")
+    encyclopedia_engine = UnifiedEncyclopediaEngine(
+        storage=storage,
+        retriever=orchestrator.retriever,
+        zim_library=zim_library,
+        encyclopedia_db_path=ROOT / "dist" / "encyclopedia" / "aegis_mega_encyclopedia.db",
+    )
     household_memory = EncryptedHouseholdMemory(storage)
     community_coord = CommunityCoordinator(store_path=community_store_path)
     diy_planner = OpenWorldDIYPlanner(storage)
@@ -488,6 +497,7 @@ def create_app(
             max_tokens=payload.max_tokens,
             household_memory_context=household_memory.render_prompt_context(),
             zim_library=zim_library,
+            encyclopedia_engine=encyclopedia_engine,
             austere_mode=payload.austere_mode,
         )
         cits_out = []
@@ -523,6 +533,7 @@ def create_app(
             "cited_passages": res.cited_passages,
             "reasoning_trace": res.reasoning_trace,
             "zim_hits": res.zim_hits,
+            "tool_result": res.tool_result.model_dump(mode="json") if res.tool_result else None,
             "uncertainty_class": res.uncertainty_class.value,
         }
 
@@ -883,6 +894,49 @@ def create_app(
             "archives": zim_library.list_archives(),
             "authority_policy": "Tier 4-7 Encyclopedic Reference — NEVER overrides Tier 1-2 verified safety interlocks.",
         }
+
+    @app.get("/api/library/mega/stats")
+    def get_mega_library_stats() -> dict[str, Any]:
+        return encyclopedia_engine.get_stats()
+
+    @app.get("/api/library/mega/search")
+    def search_mega_library(
+        q: str = Query(default=""),
+        category: str = Query(default="all"),
+        language: str = Query(default="all"),
+        domain: str | None = Query(default=None),
+        country: str = Query(default="PT"),
+        lang: str = Query(default="en"),
+        limit: int = Query(default=24, ge=1, le=60),
+    ) -> dict[str, Any]:
+        return encyclopedia_engine.search(
+            q,
+            category=category,
+            language=language,
+            domain_id=domain,
+            country=country,
+            ui_lang=lang,
+            limit=limit,
+        )
+
+    @app.get("/api/library/mega/article")
+    def read_mega_library_article(
+        ref_type: str = Query(...),
+        source_id: str = Query(...),
+        article_key: str = Query(...),
+        country: str = Query(default="PT"),
+        lang: str = Query(default="en"),
+    ) -> dict[str, Any]:
+        art = encyclopedia_engine.read_article(
+            ref_type=ref_type,
+            source_id=source_id,
+            article_key=article_key,
+            country=country,
+            ui_lang=lang,
+        )
+        if art is None:
+            raise HTTPException(status_code=404, detail="Offline article not found locally")
+        return art
 
     @app.get("/api/library/zim/catalog")
     def get_zim_curated_catalog() -> dict[str, Any]:
@@ -1248,6 +1302,18 @@ def create_app(
     def get_fastener_tables() -> dict[str, Any]:
         return {"source": "ISO 898-1 Metric Coarse Thread Torque Reference", "fasteners": ISO_METRIC_FASTENERS}
 
+    @app.get("/api/reference/micromorts")
+    def get_micromort_and_life_tables() -> dict[str, Any]:
+        return {
+            "source": "Actuarial Period Life Tables (Eurostat PT/EU, US SSA, IBGE BR, WHO) & ICRP Pub 103 Micromort Benchmarks",
+            "regions": list(ACTUARIAL_LIFE_TABLE_KNOTS.keys()),
+            "life_table_knots": ACTUARIAL_LIFE_TABLE_KNOTS,
+            "benchmarks": {
+                k: {"micromorts_per_unit": v[0], "unit": v[1], "description": v[2], "source": v[3]}
+                for k, v in SURVIVAL_MICROMORT_BENCHMARKS.items()
+            },
+        }
+
     @app.get("/api/manuals")
     def list_austere_field_manuals(
         q: str = Query(default=""),
@@ -1328,6 +1394,7 @@ def create_app(
             "lan_enabled": allow_lan,
             "llm_disabled": disable_llm,
             "deterministic_calculators_count": len(tool_registry.list_metadata()),
+            "mega_library_articles_count": encyclopedia_engine.get_stats()["total_searchable_articles"],
             "fault_trees_count": len([t for t in ft_engine.list_trees() if not t.is_reusable_subgraph]),
             "memory": mem.__dict__,
             "battery": batt,
