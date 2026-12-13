@@ -1159,6 +1159,67 @@ body.dark-mode .maplibre-host .maplibregl-ctrl-attrib {
   border-radius: 999px;
   transition: width 0.25s ease;
 }
+
+/* Built-in Updater Pill & Faithful Release Notes Cards */
+.updater-ver-pill {
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.73rem;
+  margin-left: 4px;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+.updater-ver-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.updater-ver-pill.has-update {
+  background: var(--amber-bg);
+  color: #ffffff;
+  border-color: var(--amber-bg);
+  animation: aegisPulsePill 2s infinite ease-in-out;
+}
+@keyframes aegisPulsePill {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(199, 120, 0, 0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(199, 120, 0, 0.0); }
+}
+.relnote-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 13px 15px;
+  margin-bottom: 11px;
+}
+.relnote-card.incoming {
+  border-left-color: var(--amber-bg);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.commit-list-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+.commit-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-bottom: 1px dashed var(--border-subtle);
+}
+.commit-row:last-child {
+  border-bottom: none;
+}
+.commit-sha {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--accent);
+  flex-shrink: 0;
+}
 @media (max-width: 760px) {
   .onboarding-steps-bar {
     grid-template-columns: 1fr;

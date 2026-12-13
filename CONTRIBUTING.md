@@ -12,6 +12,7 @@ Thank you for contributing to **AEGIS-M4**. Because users may consult this platf
 4. **Offline Means Offline (Law 7):** Runtime code (`edge_runtime/`) must never import or call remote HTTP endpoints, external CDNs, Google Fonts, or cloud SDKs. Network access is restricted strictly to build/provisioning scripts (`scripts/`, `cloud_pipeline/`).
 5. **Respect Third-Party Licenses (Section 5.7):** Never treat freely downloadable manuals as Public Domain without checking copyright terms. Document any new corpus in [SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md), and ensure non-commercial (`NC`) sources are excluded when `--commercial-only` is passed.
 6. **Zero Fake Implementations (Law 6):** No placeholder calculators, dummy citations, skipped tests, or fabricated benchmark metrics.
+7. **Keep Release Notes Strictly Faithful to Real Updates:** Whenever shipping user-visible features, fixes, calculators, manuals, or version bumps, update [RELEASE_NOTES.json](RELEASE_NOTES.json) (bilingual `EN` + `PT`) and [CHANGELOG.md](CHANGELOG.md), and run `make verify-release-notes` (`python scripts/sync_release_notes.py --verify`) so the built-in Updater always presents accurate, faithful release notes.
 
 ---
 

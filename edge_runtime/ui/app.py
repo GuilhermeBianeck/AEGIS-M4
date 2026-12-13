@@ -78,6 +78,7 @@ from edge_runtime.survival.coverage import load_coverage_matrix
 from edge_runtime.survival.field_journal import FieldJournalAndLearningEngine
 from edge_runtime.survival.open_world_diy import OpenWorldDIYPlanner
 from edge_runtime.survival.scenarios import ScenarioRegistry
+from edge_runtime.updater import AegisAppUpdater
 from schemas.diagnostics.models import MeasurementRecord
 from schemas.geospatial.models import OfflineWaypoint
 from schemas.safety.models import Jurisdiction, LanguageCode, SubstitutionCheckRequest, UserRole
@@ -220,6 +221,16 @@ class CustomCityMapPayload(BaseModel):
     country: str = Field(default="INTL", max_length=12)
 
 
+class UpdaterLangPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    lang: str = Field(default="pt-PT", max_length=16)
+
+
+class UpdaterDismissPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    target_fingerprint: str = Field(..., min_length=1, max_length=120)
+
+
 def create_app(
     *,
     db_path: str | Path | None = None,
@@ -229,6 +240,8 @@ def create_app(
     maps_store_path: Path | None = None,
     maps_dir_path: Path | None = None,
     community_store_path: Path | None = None,
+    updater_repo_dir: Path | None = None,
+    updater_github_api_url: str | None = "DEFAULT",
 ) -> FastAPI:
     """Create a self-contained offline FastAPI instance (binds 127.0.0.1 by default)."""
     if db_path is not None:
@@ -301,6 +314,15 @@ def create_app(
 
     formulary_nav = FormularyNavigator(user_state_conn)
     journal_learning = FieldJournalAndLearningEngine(user_state_conn)
+    updater_kwargs: dict[str, Any] = {
+        "repo_dir": updater_repo_dir or ROOT,
+        "state_conn": user_state_conn,
+        "storage": storage,
+        "public_key_path": PUB_KEY_PATH,
+    }
+    if updater_github_api_url != "DEFAULT":
+        updater_kwargs["github_releases_api_url"] = updater_github_api_url
+    app_updater = AegisAppUpdater(**updater_kwargs)
 
     user_state_conn.execute(
         """
@@ -370,6 +392,7 @@ def create_app(
                 or request.url.path.startswith("/api/library/sync-folder")
                 or request.url.path.startswith("/api/maps/upload-pack")
                 or request.url.path.startswith("/api/packs")
+                or request.url.path.startswith("/api/updater")
             ) and request.method != "GET"
             if is_sensitive and request.headers.get("X-AEGIS-LAN-Role") != "admin":
                 return JSONResponse(
@@ -413,6 +436,12 @@ def create_app(
     def sources_and_licenses_doc() -> PlainTextResponse:
         p = ROOT / "SOURCES_AND_LICENSES.md"
         txt = p.read_text(encoding="utf-8") if p.exists() else "See SOURCES_AND_LICENSES.md"
+        return PlainTextResponse(content=txt, media_type="text/plain; charset=utf-8")
+
+    @app.get("/changelog", response_class=PlainTextResponse)
+    def changelog_doc() -> PlainTextResponse:
+        p = (updater_repo_dir or ROOT) / "CHANGELOG.md"
+        txt = p.read_text(encoding="utf-8") if p.exists() else "See CHANGELOG.md"
         return PlainTextResponse(content=txt, media_type="text/plain; charset=utf-8")
 
     @app.get("/favicon.ico")
@@ -1546,7 +1575,48 @@ def create_app(
                 "domains_total": len(cov_entries),
                 "verified_with_restrictions": sum(1 for e in cov_entries if "VERIFIED" in e.coverage_status.value),
             },
+            "version": app_updater.read_local_version(),
         }
+
+    # --- 10B. Built-In Repository, Program & Offline Signed-Pack Updater ---
+    @app.get("/api/updater/status")
+    def get_updater_local_status(lang: str = Query(default="pt-PT")) -> dict[str, Any]:
+        return app_updater.build_status_report(fetch_remote=False, lang=lang)
+
+    @app.post("/api/updater/check")
+    def check_for_repository_updates(payload: UpdaterLangPayload | None = None) -> dict[str, Any]:
+        eff_lang = payload.lang if payload else "pt-PT"
+        return app_updater.build_status_report(fetch_remote=True, lang=eff_lang)
+
+    @app.post("/api/updater/apply")
+    def apply_repository_update(payload: UpdaterLangPayload | None = None) -> dict[str, Any]:
+        eff_lang = payload.lang if payload else "pt-PT"
+        try:
+            return app_updater.apply_repository_update(lang=eff_lang)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/updater/rollback")
+    def rollback_repository_update(payload: UpdaterLangPayload | None = None) -> dict[str, Any]:
+        eff_lang = payload.lang if payload else "pt-PT"
+        try:
+            return app_updater.rollback_last_update(lang=eff_lang)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/updater/dismiss")
+    def dismiss_repository_update(payload: UpdaterDismissPayload) -> dict[str, Any]:
+        return app_updater.dismiss_update(payload.target_fingerprint)
+
+    @app.post("/api/updater/offline-pack")
+    async def upload_offline_signed_update_pack(file: UploadFile = File(...)) -> dict[str, Any]:
+        from edge_runtime.security.pack_verifier import PackVerificationError
+
+        raw = await file.read()
+        try:
+            return app_updater.apply_offline_signed_pack(raw, filename=file.filename or "update.tar.gz")
+        except (PackVerificationError, RuntimeError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     return app
 

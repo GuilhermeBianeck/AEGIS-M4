@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aegis-m4"
-version = "8.0.0"
+version = "8.2.0"
 description = "AEGIS-M4: Air-gapped offline survival, engineering & infrastructure intelligence workstation for Apple Silicon (11.5M+ offline articles, 32 deterministic calculators, 3D SRTM GIS, fine-tuned Gemma 4 MLX)."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"

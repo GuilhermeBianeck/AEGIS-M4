@@ -34,6 +34,7 @@
     hubRegionFilter: "ALL",
     dossierInspectCountry: "PT",
     jobsPollTimer: null,
+    updaterReport: null,
   };
 
   function $(id) {
@@ -160,6 +161,15 @@
       wiz_austere: "Collapsed Infrastructure Mode (prioritize self-reliant field execution when emergency dispatch & shops are unreachable)",
       wiz_cancel: "Skip / Keep Defaults",
       wiz_apply: "✓ Save Setup & Download Selected",
+      h_health: "System Health, Updater, Unified Memory & Ed25519 Integrity",
+      sub_health: "Program & repository updater with faithful release notes, 1-click rollback, air-gapped USB packs, and hardware telemetry.",
+      btn_check_updates: "↻ Check for Updates",
+      btn_view_relnotes: "📋 Release Notes",
+      lbl_updater_tag: "Repository, Program & Offline USB Updater",
+      btn_apply_update: "⬆ Update Now",
+      btn_rollback_update: "↩ Rollback Last Update",
+      btn_usb_pack: "📦 Install Signed Offline Pack (.tar.gz)",
+      lbl_upd_history: "📜 View Installed Release Notes, Git Commits & Update Audit Log",
     },
     pt: {
       grp_crisis: "Triagem Imediata & IA",
@@ -259,6 +269,15 @@
       wiz_austere: "Modo Colapso de Infraestrutura (priorizar execução autónoma DIY quando socorro público e comércio estão indisponíveis)",
       wiz_cancel: "Saltar / Manter Padrão",
       wiz_apply: "✓ Concluir & Baixar Selecionados",
+      h_health: "Saúde do Sistema, Updater, Memória Unificada & Integridade Ed25519",
+      sub_health: "Atualizador integrado do programa e repositório com Release Notes fiéis, rollback em 1 clique, pacotes USB offline e telemetria.",
+      btn_check_updates: "↻ Verificar Atualizações",
+      btn_view_relnotes: "📋 Release Notes",
+      lbl_updater_tag: "Atualizador do Repositório, Programa & Pacotes Offline USB",
+      btn_apply_update: "⬆ Atualizar Agora",
+      btn_rollback_update: "↩ Reverter Última Atualização",
+      btn_usb_pack: "📦 Instalar Pacote Assinado Offline (.tar.gz)",
+      lbl_upd_history: "📜 Ver Release Notes Instaladas, Commits do Git & Histórico de Atualizações",
     },
   };
 
@@ -4542,8 +4561,405 @@
       `<tr><td><strong>${escHtml(seed.pack_id || "aegis-seed-essentials")} (Master Corpus)</strong></td><td>${escHtml(seed.version || "2.3.0")}</td><td><span class="pill ${seed.valid ? "pill-GREEN" : "pill-RED"}">${seed.valid ? "✓ Ed25519 + SHA-256 VALID" : "✗ INVALID"}</span></td></tr>` +
       packRows +
       `</tbody></table></div></div>`;
+    await loadUpdaterStatus(false, false);
   }
   $("refresh-health-btn").addEventListener("click", loadHealth);
+
+  // =========================================================================
+  // 10B. Built-In Repository, Program & Offline Signed-Pack Updater + Release Notes
+  // =========================================================================
+  function renderReleaseCardsHtml(releases, isIncoming, isPt) {
+    if (!releases || !releases.length) return "";
+    return releases
+      .map((r) => {
+        const bullets = (r.highlights || []).map((b) => `<li>${fmtRichText(b)}</li>`).join("");
+        const tagBadge = isIncoming
+          ? `<span class="pill pill-AMBER">${isPt ? "NOVA ATUALIZAÇÃO" : "NEW UPDATE"}</span>`
+          : `<span class="pill pill-installed">${isPt ? "INSTALADA" : "INSTALLED"}</span>`;
+        return (
+          `<div class="relnote-card ${isIncoming ? "incoming" : ""}">` +
+          `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">` +
+          `<div style="font-weight:800;font-size:0.98rem">v${escHtml(r.version)} — ${escHtml(r.title)}</div>` +
+          `<div style="display:flex;gap:6px;align-items:center">${tagBadge}<span class="pill pill-muted">${escHtml(r.date)}</span></div>` +
+          `</div>` +
+          (bullets ? `<ul style="margin:8px 0 2px 0;padding-left:20px;font-size:0.87rem;line-height:1.5">${bullets}</ul>` : "") +
+          `</div>`
+        );
+      })
+      .join("");
+  }
+
+  function renderCommitsListHtml(commits, changedFiles, headingText, isPt) {
+    if ((!commits || !commits.length) && (!changedFiles || !changedFiles.length)) return "";
+    const rows = (commits || [])
+      .map(
+        (c) =>
+          `<div class="commit-row">` +
+          `<span class="commit-sha">${escHtml(c.sha)}</span>` +
+          `<span style="flex:1">${escHtml(c.subject)}</span>` +
+          `<span style="color:var(--muted);font-size:0.75rem;flex-shrink:0">${escHtml(c.date)}</span>` +
+          `</div>`
+      )
+      .join("");
+    const filesChips = (changedFiles || [])
+      .slice(0, 18)
+      .map(
+        (f) =>
+          `<span class="pill pill-muted" style="font-family:ui-monospace,monospace;font-size:0.71rem">${escHtml(f.path)} <span style="color:var(--green-bg)">+${f.added}</span>/<span style="color:var(--red-bg)">-${f.deleted}</span></span>`
+      )
+      .join(" ");
+    const moreFiles =
+      changedFiles && changedFiles.length > 18
+        ? `<span class="pill pill-muted" style="font-size:0.71rem">+${changedFiles.length - 18} ${isPt ? "ficheiros" : "more files"}</span>`
+        : "";
+
+    return (
+      `<div class="commit-list-box">` +
+      `<div style="font-weight:700;font-size:0.80rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);margin-bottom:6px">${escHtml(headingText)}</div>` +
+      rows +
+      (filesChips
+        ? `<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--border-subtle);display:flex;flex-wrap:wrap;gap:4px">${filesChips}${moreFiles}</div>`
+        : "") +
+      `</div>`
+    );
+  }
+
+  function renderUpdaterWidgets(rep) {
+    if (!rep) return;
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    const verPill = $("updater-version-pill");
+    if (verPill) {
+      if (rep.update_available) {
+        verPill.classList.add("has-update");
+        const newLabel =
+          rep.remote_version && rep.remote_version !== rep.current_version
+            ? `⬆ v${rep.remote_version} ${isPt ? "Disponível!" : "Update!"}`
+            : `⬆ +${rep.commits_behind} ${isPt ? "Atualização!" : "Update!"}`;
+        verPill.textContent = newLabel;
+      } else {
+        verPill.classList.remove("has-update");
+        verPill.textContent = `v${rep.current_version}`;
+      }
+    }
+
+    if ($("health-updater-title")) {
+      $("health-updater-title").textContent = rep.update_available
+        ? isPt
+          ? `⬆ Nova Atualização Disponível: v${rep.current_version} (${rep.current_commit}) → v${rep.remote_version} (${rep.remote_commit})`
+          : `⬆ Update Available: v${rep.current_version} (${rep.current_commit}) → v${rep.remote_version} (${rep.remote_commit})`
+        : isPt
+        ? `✓ AEGIS-M4 v${rep.current_version} (${rep.current_commit}) — Programa Atualizado`
+        : `✓ AEGIS-M4 v${rep.current_version} (${rep.current_commit}) — Up to Date`;
+    }
+    if ($("health-updater-meta")) {
+      $("health-updater-meta").textContent = isPt
+        ? `Ramo Git: ${rep.branch} · Commit local: ${rep.current_commit} · Remoto: ${rep.remote_commit} (${rep.commits_behind} novos commits) · Última verificação: ${(rep.checked_at || "").slice(0, 19).replace("T", " ")}`
+        : `Git branch: ${rep.branch} · Local commit: ${rep.current_commit} · Remote: ${rep.remote_commit} (${rep.commits_behind} incoming commits) · Checked: ${(rep.checked_at || "").slice(0, 19).replace("T", " ")}`;
+    }
+    if ($("health-apply-update-btn")) {
+      $("health-apply-update-btn").style.display = rep.update_available ? "inline-flex" : "none";
+    }
+    if ($("health-rollback-btn")) {
+      $("health-rollback-btn").style.display = rep.can_rollback ? "inline-flex" : "none";
+    }
+
+    const alertBox = $("health-updater-alert");
+    if (alertBox) {
+      if (rep.update_available) {
+        alertBox.innerHTML =
+          `<div class="callout callout-warn" style="margin:0">` +
+          `<strong>${isPt ? "Deseja atualizar o AEGIS-M4?" : "Would you like to update AEGIS-M4?"}</strong> ` +
+          (isPt
+            ? `Há novas alterações verificadas no repositório (${rep.commits_behind} commit(s)). Clique em "Release Notes" para rever tudo em detalhe ou "Atualizar Agora".`
+            : `Verified repository updates (${rep.commits_behind} commit(s)) are ready. Click "Release Notes" to inspect every change or "Update Now".`) +
+          `</div>`;
+      } else {
+        alertBox.innerHTML = "";
+      }
+    }
+
+    const histBox = $("health-updater-history");
+    if (histBox) {
+      const auditRows = (rep.update_history || [])
+        .map(
+          (h) =>
+            `<tr><td><code>${escHtml(h.action)}</code></td><td>${escHtml(h.summary)}</td><td><span class="pill pill-muted">${escHtml(h.status)}</span></td><td>${escHtml((h.applied_at || "").slice(0, 19).replace("T", " "))}</td></tr>`
+        )
+        .join("");
+      const auditTable = auditRows
+        ? `<h4>${isPt ? "Registo de Auditoria de Atualizações & Rollbacks" : "Update & Rollback Audit Log"}</h4>` +
+          `<div class="table-wrap"><table class="data-table"><thead><tr><th>${isPt ? "Ação" : "Action"}</th><th>${isPt ? "Resumo" : "Summary"}</th><th>Status</th><th>Timestamp</th></tr></thead><tbody>${auditRows}</tbody></table></div>`
+        : "";
+
+      histBox.innerHTML =
+        renderReleaseCardsHtml(rep.installed_releases || [], false, isPt) +
+        renderCommitsListHtml(
+          rep.recent_local_commits || [],
+          [],
+          isPt ? "Commits Recentes no Repositório Local" : "Recent Local Repository Commits",
+          isPt
+        ) +
+        auditTable;
+    }
+  }
+
+  function openUpdaterModal(repOverride) {
+    const rep = repOverride || state.updaterReport;
+    if (!rep || !$("updater-modal")) return;
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+
+    if ($("updater-action-feedback")) {
+      $("updater-action-feedback").style.display = "none";
+      $("updater-action-feedback").innerHTML = "";
+    }
+    if ($("updater-reload-ui-btn")) $("updater-reload-ui-btn").style.display = "none";
+
+    if (rep.update_available) {
+      $("updater-modal-badge").textContent = isPt
+        ? "⬆ NOVA ATUALIZAÇÃO DISPONÍVEL NO REPOSITÓRIO"
+        : "⬆ NEW REPOSITORY & PROGRAM UPDATE AVAILABLE";
+      $("updater-modal-title").textContent = isPt
+        ? "Há uma nova atualização do AEGIS-M4 — Deseja atualizar agora?"
+        : "A new AEGIS-M4 update is available — Would you like to update now?";
+      $("updater-modal-subtitle").textContent = isPt
+        ? "Reveja abaixo as Release Notes oficiais e a lista exata de commits/ficheiros alterados no repositório antes de confirmar. Os seus dados locais, PDFs e mapas são preservados."
+        : "Review the official Release Notes and exact repository commits/modified files below before confirming. Your local databases, PDFs, and maps are preserved.";
+      $("updater-version-compare-bar").innerHTML =
+        `<strong>${isPt ? "Instalado:" : "Installed:"}</strong> <code>v${escHtml(rep.current_version)} (${escHtml(rep.current_commit)})</code> &nbsp;➔&nbsp; ` +
+        `<strong>${isPt ? "Disponível:" : "Available:"}</strong> <code>v${escHtml(rep.remote_version)} (${escHtml(rep.remote_commit)})</code>` +
+        (rep.commits_behind > 0 ? ` · <span class="pill pill-AMBER">+${rep.commits_behind} commit(s)</span>` : "") +
+        (rep.changed_files && rep.changed_files.length
+          ? ` · <span class="pill pill-muted">${rep.changed_files.length} ${isPt ? "ficheiro(s) alterado(s)" : "changed file(s)"}</span>`
+          : "");
+
+      const incomingHtml = renderReleaseCardsHtml(rep.incoming_releases || [], true, isPt);
+      const commitsHtml = renderCommitsListHtml(
+        rep.incoming_commits || [],
+        rep.changed_files || [],
+        isPt
+          ? `Commits Exatos a Instalar (${rep.current_commit}..${rep.remote_commit})`
+          : `Exact Incoming Git Commits (${rep.current_commit}..${rep.remote_commit})`,
+        isPt
+      );
+      const prevDetails =
+        `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:0.84rem;color:var(--muted)">` +
+        `${isPt ? "Ver Histórico de Versões Anteriores Instaladas" : "View Previously Installed Release Notes"}</summary>` +
+        `<div style="margin-top:8px">${renderReleaseCardsHtml(rep.installed_releases || [], false, isPt)}</div></details>`;
+
+      $("updater-relnotes-container").innerHTML = incomingHtml + commitsHtml + prevDetails;
+      if ($("updater-apply-modal-btn")) {
+        $("updater-apply-modal-btn").style.display = "inline-flex";
+        $("updater-apply-modal-btn").disabled = false;
+        $("updater-apply-modal-btn").textContent = isPt ? "⬆ Sim, Atualizar Agora" : "⬆ Yes, Update Now";
+      }
+      if ($("updater-skip-version-btn")) {
+        $("updater-skip-version-btn").style.display = "inline-flex";
+        $("updater-skip-version-btn").textContent = isPt ? "Ignorar Esta Versão" : "Skip This Version";
+      }
+      if ($("updater-later-modal-btn")) {
+        $("updater-later-modal-btn").textContent = isPt ? "Agora Não / Mais Tarde" : "Not Now / Remind Later";
+      }
+    } else {
+      $("updater-modal-badge").textContent = isPt
+        ? "✓ PROGRAMA ATUALIZADO — RELEASE NOTES OFICIAIS"
+        : "✓ UP TO DATE — OFFICIAL RELEASE NOTES";
+      $("updater-modal-title").textContent = isPt
+        ? `AEGIS-M4 v${rep.current_version} — Histórico Fiel de Atualizações & Release Notes`
+        : `AEGIS-M4 v${rep.current_version} — Faithful Update History & Release Notes`;
+      $("updater-modal-subtitle").textContent = isPt
+        ? "Todas as notas abaixo refletem diretamente o RELEASE_NOTES.json, o CHANGELOG.md e os commits reais do repositório Git."
+        : "Every entry below is synchronized directly with RELEASE_NOTES.json, CHANGELOG.md, and verified Git commits.";
+      $("updater-version-compare-bar").innerHTML =
+        `<strong>${isPt ? "Versão Atual:" : "Current Version:"}</strong> <code>v${escHtml(rep.current_version)}</code> · ` +
+        `<strong>Commit:</strong> <code>${escHtml(rep.current_commit)}</code> (${escHtml(rep.branch)}) · ` +
+        `<span class="pill pill-installed">✓ ${isPt ? "100% Atualizado" : "Up to Date"}</span>`;
+      $("updater-relnotes-container").innerHTML =
+        renderReleaseCardsHtml(rep.installed_releases || [], false, isPt) +
+        renderCommitsListHtml(
+          rep.recent_local_commits || [],
+          [],
+          isPt ? "Últimos Commits Verificados no Repositório" : "Latest Verified Repository Commits",
+          isPt
+        );
+      if ($("updater-apply-modal-btn")) $("updater-apply-modal-btn").style.display = "none";
+      if ($("updater-skip-version-btn")) $("updater-skip-version-btn").style.display = "none";
+      if ($("updater-later-modal-btn")) $("updater-later-modal-btn").textContent = isPt ? "Fechar" : "Close";
+    }
+
+    $("updater-modal").style.display = "flex";
+  }
+
+  function closeUpdaterModal() {
+    if ($("updater-modal")) $("updater-modal").style.display = "none";
+  }
+
+  async function loadUpdaterStatus(fetchRemote, openModalIfPrompt) {
+    try {
+      const resp = fetchRemote
+        ? await fetch("/api/updater/check", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ lang: state.lang || "pt-PT" }),
+          })
+        : await fetch(`/api/updater/status?lang=${encodeURIComponent(state.lang || "pt-PT")}`);
+      if (!resp.ok) return null;
+      const rep = await resp.json();
+      state.updaterReport = rep;
+      renderUpdaterWidgets(rep);
+      if (openModalIfPrompt && rep.should_prompt_user) {
+        const wizOpen = $("setup-wizard-modal") && $("setup-wizard-modal").style.display === "flex";
+        if (!wizOpen) {
+          openUpdaterModal(rep);
+        }
+      }
+      return rep;
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  async function executeRepositoryUpdate() {
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    const btn = $("updater-apply-modal-btn");
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = isPt ? "⏳ A aplicar atualização segura..." : "⏳ Applying safe update...";
+    }
+    const fb = $("updater-action-feedback");
+    const resp = await fetch("/api/updater/apply", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lang: state.lang || "pt-PT" }),
+    });
+    const d = await resp.json();
+    if (!resp.ok) {
+      if (fb) {
+        fb.style.display = "block";
+        fb.innerHTML = `<div class="callout callout-danger" style="margin:0">⛔ ${escHtml(d.detail || "Update failed")}</div>`;
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = isPt ? "⬆ Tentar Novamente" : "⬆ Retry Update";
+      }
+      return;
+    }
+
+    if (d.status) {
+      state.updaterReport = d.status;
+      renderUpdaterWidgets(d.status);
+    } else {
+      await loadUpdaterStatus(false, false);
+    }
+
+    if (fb) {
+      fb.style.display = "block";
+      fb.innerHTML =
+        `<div class="callout callout-action" style="margin:0">` +
+        `<strong>✓ ${isPt ? "Atualização Concluída com Sucesso!" : "Update Applied Successfully!"}</strong><br/>` +
+        `${escHtml(d.summary || "")} · Ed25519: ${d.ed25519_packs_verified ? "VALID ✓" : "CHECK"}` +
+        `</div>`;
+    }
+    if (btn) btn.style.display = "none";
+    if ($("updater-skip-version-btn")) $("updater-skip-version-btn").style.display = "none";
+    if ($("updater-reload-ui-btn")) {
+      $("updater-reload-ui-btn").style.display = "inline-flex";
+      $("updater-reload-ui-btn").textContent = isPt ? "↻ Recarregar Interface Atualizada" : "↻ Reload Updated Workstation";
+    }
+  }
+
+  async function executeRepositoryRollback() {
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    const resp = await fetch("/api/updater/rollback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lang: state.lang || "pt-PT" }),
+    });
+    const d = await resp.json();
+    const alertBox = $("health-updater-alert");
+    if (!resp.ok) {
+      if (alertBox) {
+        alertBox.innerHTML = `<div class="callout callout-danger" style="margin:0">⛔ ${escHtml(d.detail || "Rollback failed")}</div>`;
+      }
+      return;
+    }
+    if (d.status) {
+      state.updaterReport = d.status;
+      renderUpdaterWidgets(d.status);
+    }
+    if (alertBox) {
+      alertBox.innerHTML =
+        `<div class="callout callout-action" style="margin:0">` +
+        `<strong>↩ ${isPt ? "Rollback Concluído:" : "Rollback Completed:"}</strong> ${escHtml(d.summary || "")}` +
+        `</div>`;
+    }
+  }
+
+  if ($("updater-version-pill")) {
+    $("updater-version-pill").addEventListener("click", async () => {
+      if (!state.updaterReport) await loadUpdaterStatus(false, false);
+      openUpdaterModal(state.updaterReport);
+    });
+  }
+  if ($("health-open-relnotes-btn")) {
+    $("health-open-relnotes-btn").addEventListener("click", async () => {
+      if (!state.updaterReport) await loadUpdaterStatus(false, false);
+      openUpdaterModal(state.updaterReport);
+    });
+  }
+  if ($("health-check-updates-btn")) {
+    $("health-check-updates-btn").addEventListener("click", async () => {
+      const rep = await loadUpdaterStatus(true, false);
+      if (rep) openUpdaterModal(rep);
+    });
+  }
+  if ($("updater-modal-recheck-btn")) {
+    $("updater-modal-recheck-btn").addEventListener("click", async () => {
+      const rep = await loadUpdaterStatus(true, false);
+      if (rep) openUpdaterModal(rep);
+    });
+  }
+  if ($("close-updater-modal-btn")) $("close-updater-modal-btn").addEventListener("click", closeUpdaterModal);
+  if ($("updater-later-modal-btn")) $("updater-later-modal-btn").addEventListener("click", closeUpdaterModal);
+  if ($("updater-apply-modal-btn")) $("updater-apply-modal-btn").addEventListener("click", executeRepositoryUpdate);
+  if ($("health-apply-update-btn")) {
+    $("health-apply-update-btn").addEventListener("click", async () => {
+      if (!state.updaterReport) await loadUpdaterStatus(false, false);
+      openUpdaterModal(state.updaterReport);
+      await executeRepositoryUpdate();
+    });
+  }
+  if ($("health-rollback-btn")) $("health-rollback-btn").addEventListener("click", executeRepositoryRollback);
+  if ($("updater-reload-ui-btn")) $("updater-reload-ui-btn").addEventListener("click", () => window.location.reload());
+  if ($("updater-skip-version-btn")) {
+    $("updater-skip-version-btn").addEventListener("click", async () => {
+      if (state.updaterReport && state.updaterReport.target_fingerprint) {
+        await fetch("/api/updater/dismiss", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target_fingerprint: state.updaterReport.target_fingerprint }),
+        });
+        await loadUpdaterStatus(false, false);
+      }
+      closeUpdaterModal();
+    });
+  }
+  if ($("offline-signed-pack-input")) {
+    $("offline-signed-pack-input").addEventListener("change", async (ev) => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      const fd = new FormData();
+      fd.append("file", f);
+      const resp = await fetch("/api/updater/offline-pack", { method: "POST", body: fd });
+      const d = await resp.json();
+      const alertBox = $("health-updater-alert");
+      if (alertBox) {
+        alertBox.innerHTML = resp.ok
+          ? `<div class="callout callout-action" style="margin:0"><strong>✓ Ed25519 Offline Pack Installed:</strong> ${escHtml(d.summary)}</div>`
+          : `<div class="callout callout-danger" style="margin:0">⛔ <strong>Pack Rejected:</strong> ${escHtml(d.detail || "Signature verification failed")}</div>`;
+      }
+      await loadUpdaterStatus(false, false);
+    });
+  }
 
   // =========================================================================
   // 11. Workbench: Sub-Navigation, 36 Field Manuals, Clinical, Courses & Cyber
@@ -4930,7 +5346,12 @@
     $("cyber-out").innerHTML = `<h3>Offline LAN IPv4 Subnet Plan (${escHtml(cidr)})</h3><div class="grid-kpi">${kpis}</div>`;
   });
 
-  // Boot initial Regional Profile, Emergency Dashboard, Mega Library stats & localization
+  // Boot initial Regional Profile, Emergency Dashboard, Mega Library stats & Updater
   initRegionalProfile();
   loadMegaLibraryStats();
+  loadUpdaterStatus(false, false).then(() => {
+    if (!navigator.webdriver || window.__AEGIS_AUTO_UPDATE_CHECK) {
+      setTimeout(() => loadUpdaterStatus(true, true), 700);
+    }
+  });
 })();

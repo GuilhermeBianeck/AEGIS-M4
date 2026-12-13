@@ -1,4 +1,4 @@
-.PHONY: help setup install-full install-compact build-mega-library verify-phase-1 verify-phase-2 verify-phase-3 verify-phase-4 verify-phase-5 verify-phase-6 verify-all verify-airgap verify-integrity benchmark-m4 coverage-report emergency-smoke-test
+.PHONY: help setup install-full install-compact build-mega-library verify-phase-1 verify-phase-2 verify-phase-3 verify-phase-4 verify-phase-5 verify-phase-6 verify-all verify-airgap verify-integrity verify-release-notes benchmark-m4 coverage-report emergency-smoke-test
 
 PYTHON := .venv/bin/python
 PYTEST := .venv/bin/pytest
@@ -51,11 +51,15 @@ verify-phase-5:
 	$(PYTEST) -m phase5 tests/bench_redteam
 
 verify-phase-6:
+	$(MAKE) verify-release-notes
 	$(MAKE) verify-integrity
 	$(MAKE) verify-airgap
 	$(PYTEST) -m phase6 tests/recovery tests/airgap
 	$(MAKE) emergency-smoke-test
 	$(MAKE) coverage-report
+
+verify-release-notes:
+	$(PYTHON) scripts/sync_release_notes.py --verify
 
 verify-airgap:
 	./verify_airgap_integrity.sh

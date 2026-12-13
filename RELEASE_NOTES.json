@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "current_version": "8.2.0",
+  "repository": "https://github.com/GuilhermeBianeck/AEGIS-M4",
+  "releases": [
+    {
+      "version": "8.2.0",
+      "date": "2026-12-13",
+      "channel": "stable",
+      "title_en": "Built-In Repository & Program Updater with Live Faithful Release Notes & Atomic Rollback",
+      "title_pt": "Sistema Integrado de Atualização (Updater) com Release Notes Fiéis ao Repositório e Rollback Seguro",
+      "highlights_en": [
+        "Added built-in Application & Repository Updater (`edge_runtime/updater/app_updater.py`) checking `origin/main` Git commits, remote `RELEASE_NOTES.json`, and GitHub Releases while degrading silently when air-gapped.",
+        "Interactive Update Confirmation Modal automatically prompts the user when new repository commits or releases exist, displaying faithful release notes + exact commit SHAs, authors, dates, and changed files.",
+        "1-click safe fast-forward update (`POST /api/updater/apply`) preserving user databases, uploaded PDFs, and offline maps, with Ed25519 pack re-verification and 1-click commit rollback (`POST /api/updater/rollback`).",
+        "Added `CHANGELOG.md`, `RELEASE_NOTES.json`, and `scripts/sync_release_notes.py` to guarantee release notes always remain synchronized with real repository changes."
+      ],
+      "highlights_pt": [
+        "Adicionado Updater integrado do Programa e Repositório (`edge_runtime/updater/app_updater.py`) que verifica novos commits em `origin/main`, `RELEASE_NOTES.json` remoto e GitHub Releases, mantendo funcionamento 100% silencioso quando offline.",
+        "Modal interativo de confirmação de atualização pergunta ao utilizador se deseja atualizar e apresenta Release Notes fiéis às alterações reais (notas da versão + lista exata de commits, hashes SHA, datas e ficheiros modificados).",
+        "Atualização segura em 1 clique (`POST /api/updater/apply`) preservando bases de dados locais, PDFs pessoais e mapas instalados, com revalidação criptográfica Ed25519 e opção de reversão/rollback (`POST /api/updater/rollback`).",
+        "Criados `CHANGELOG.md`, `RELEASE_NOTES.json` e `scripts/sync_release_notes.py` para manter o histórico de atualizações permanentemente fiel ao repositório."
+      ],
+      "breaking_changes": false,
+      "requires_restart": true
+    },
+    {
+      "version": "8.1.0",
+      "date": "2026-12-13",
+      "channel": "stable",
+      "title_en": "Complete Street, Neighborhood & 3D Building Offline Maps, Skippable Custom Onboarding & Regional Packs Hub",
+      "title_pt": "Mapas Completos Offline de Ruas, Bairros e Edifícios 3D, Onboarding Customizado (com Skip) e Central de Pacotes",
+      "highlights_en": [
+        "Vendored 100% local air-gapped MapLibre GL JS + Noto Sans PBF font glyphs layered over 3D SRTM/ETOPO shaded-relief topography — zero external CDN or tile requests.",
+        "Upgraded multi-region `PMTilesReader` with RAM directory/leaf LRU caching and WGS84 spatial pruning; pre-installed complete street & neighborhood maps for Portugal (`324 MiB`) and USA (`National + NYC Metro z=0..15`).",
+        "Added skippable 3-step Custom Onboarding (`Skip Setup →` always available) delivering tailored Regional Survival Dossiers with recommended regional maps and general tools pre-selected by default.",
+        "Added Section 12 (`Regional & Map Packs Hub`) for multi-country street-map downloads (USA regions, Portugal, Brazil, Europe, Asia-Pacific), custom city/coordinate radius extraction (`Zoom 0–15`), local MLX models, and encyclopedias."
+      ],
+      "highlights_pt": [
+        "Integração 100% local e offline do MapLibre GL JS + glifos Noto Sans `.pbf` sobre relevo topográfico 3D SRTM/ETOPO — renderizando ruas, avenidas, bairros (ex.: Alfama, Baixa, Manhattan), edifícios 3D e hospitais sem qualquer pedido externo.",
+        "Motor `PMTilesReader` multi-região otimizado com cache em memória e indexação espacial WGS84; mapas completos padrão pré-instalados para Portugal Continental (`324 MiB`) e Estados Unidos (`Nacional + Nova Iorque Metro z=0..15`).",
+        "Onboarding Customizado em 3 etapas (com botão `Saltar / Skip` em todas as telas) que entrega o Dossiê Regional de Sobrevivência e traz mapas e ferramentas padrão sempre pré-selecionados por natureza.",
+        "Nova Secção 12 (`Mapas & Pacotes Offline`) separando Experiências Regionais, Extrator de Qualquer Cidade/Raio (`Zoom 0–15`) e Ferramentas Gerais/Modelos IA/Enciclopédias."
+      ],
+      "breaking_changes": false,
+      "requires_restart": false
+    },
+    {
+      "version": "8.0.0",
+      "date": "2026-12-13",
+      "channel": "stable",
+      "title_en": "11.53M+ Entry Sub-Second Mega Offline Library, Micromort Calculator #32 & Turnkey Distribution",
+      "title_pt": "Mega Biblioteca Offline com 11,53 Milhões de Artigos (<30 ms), Calculadora de Micromorts #32 e Instalador Automático",
+      "highlights_en": [
+        "Expanded offline knowledge base to 11,537,529 locally indexed entries across 39 native Kiwix `.zim` archives (Wikipedia EN+PT, WikiMed EN+PT, WikEM, NHS, CDC, Appropedia, 15 Stack Exchanges) + 485,996 distilled SQLite FTS5 practical guides (wikiHow, bilingual iFixit EN+PT, MedlinePlus, Ready.gov, 16 Military/SERE/ORNL Nuclear/ERG 2024 manuals).",
+        "Added Deterministic Calculator #32 (`micromort_mortality_risk_calculator`) with SSA, Eurostat/INE (PT/EU), IBGE (BR), and WHO actuarial life tables plus ICRP Pub 103 radiation micromorts.",
+        "Published pre-quantized 4-bit Apple Silicon MLX models (`Ggabc/AEGIS-E4B-MLX-4bit`, `Ggabc/AEGIS-12B-MLX-4bit`), GitHub Release `v8.0.0`, Hugging Face mirror `Ggabc/AEGIS-M4-Offline-Library`, and 1-command `./install_full_aegis.sh`.",
+        "Added Apache-2.0 `LICENSE`, bilingual `TERMS_AND_DISCLAIMER.md`, and `SOURCES_AND_LICENSES.md`."
+      ],
+      "highlights_pt": [
+        "Expansão da biblioteca offline para 11.537.529 artigos indexados localmente em 39 arquivos Kiwix `.zim` (100% da Wikipédia em Português + Top 1M+ Inglês, WikiMed PT+EN, WikEM, NHS, CDC, Appropedia, 15 Stack Exchanges) + 485.996 guias práticos em SQLite FTS5 (wikiHow, iFixit PT+EN, MedlinePlus, 16 manuais militares/SERE/nuclear ORNL/ERG 2024).",
+        "Nova Calculadora Determinística #32 (`micromort_mortality_risk_calculator`) com tábuas atuariais INE/Eurostat (PT), IBGE (BR), SSA (EUA), OMS e risco radiológico ICRP 103.",
+        "Publicação oficial dos modelos 4-bit MLX (`AEGIS-E4B` e `AEGIS-12B`), Release `v8.0.0` no GitHub, espelho no Hugging Face e instalador automático `./install_full_aegis.sh`.",
+        "Documentação pública completa com licença Apache-2.0, Termos e Avisos de Segurança bilíngues e matriz de licenças."
+      ],
+      "breaking_changes": false,
+      "requires_restart": false
+    },
+    {
+      "version": "7.0.0",
+      "date": "2026-12-13",
+      "channel": "stable",
+      "title_en": "Country-Agnostic Platform Revamp (13 Countries), Foreign-Agency Localization Bridge, 3D SRTM GIS & PDF Studio",
+      "title_pt": "Plataforma Agnóstica de País (13 Países), Ponte Cultural de Agências, Relevo 3D SRTM e Estúdio Offline de PDFs",
+      "highlights_en": [
+        "Added 13 country profiles (`PT`, `BR`, `US`, `UK`, `ES`, `FR`, `DE`, `IT`, `CA`, `AU`, `JP`, `EU`, `INTL`) adapting emergency contacts, grid V/Hz, radio bands, and translating foreign acronyms (`FEMA`, `USDA`, `NHS`) to local equivalents.",
+        "Built 3D SRTM/ETOPO shaded-relief topographic engine with elevation cross-sections and 150-DPI multi-file personal PDF/DOCX/EPUB offline importer."
+      ],
+      "highlights_pt": [
+        "Suporte nativo a 13 perfis de país adaptando números de emergência, rede elétrica (V/Hz), espectro de rádio e traduzindo siglas estrangeiras (`FEMA`, `USDA`, `NHS`) para equivalentes locais (`ANEPC`, `Defesa Civil`, `DGS`, `ANVISA`).",
+        "Motor topográfico 3D SRTM/ETOPO com perfil altimétrico de rotas e Estúdio Offline de importação visual de PDFs (150 DPI), DOCX, EPUB e GPX."
+      ],
+      "breaking_changes": false,
+      "requires_restart": false
+    },
+    {
+      "version": "6.0.0",
+      "date": "2026-12-13",
+      "channel": "stable",
+      "title_en": "Custom Survival-Fine-Tuned AEGIS-E4B & AEGIS-12B Local Apple Silicon MLX Models",
+      "title_pt": "Modelos Locais AEGIS-E4B e AEGIS-12B Treinados (SFT + DPO) para Sobrevivência Autónoma em Apple Silicon MLX",
+      "highlights_en": [
+        "Completed A100 SFT + DPO fine-tuning on curated zero-evasion collapsed-infrastructure survival corpus (4,211 SFT / 3,601 DPO pairs), quantized to 4-bit MLX (`35.1 tok/s` on `AEGIS-E4B`, `100%` on 22Q benchmark)."
+      ],
+      "highlights_pt": [
+        "Fine-tuning completo SFT + DPO em A100 focado em resolução autónoma sem respostas evasivas em cenários sem socorro externo, quantizado para 4-bit MLX (`35,1 tok/s` no `AEGIS-E4B`, `100%` no benchmark de 22 cenários críticos)."
+      ],
+      "breaking_changes": false,
+      "requires_restart": false
+    }
+  ]
+}

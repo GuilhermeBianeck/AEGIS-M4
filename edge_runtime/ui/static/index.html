@@ -12,7 +12,11 @@
     <div class="brand">
       <span aria-hidden="true">🛡️</span>
       <div>
-        <div>AEGIS-M4 <span class="pill pill-offline" id="offline-pill">AIR-GAPPED OFFLINE</span></div>
+        <div>
+          AEGIS-M4
+          <span class="pill pill-offline" id="offline-pill">AIR-GAPPED OFFLINE</span>
+          <button type="button" class="pill pill-muted updater-ver-pill" id="updater-version-pill" title="Inspect Release Notes &amp; Check for Updates">v8.2.0</button>
+        </div>
         <div class="brand-sub" id="brand-subtitle">11.5M+ Offline Articles &amp; Textbooks · 36 Field Manuals · 32 Deterministic Tools</div>
       </div>
     </div>
@@ -767,14 +771,40 @@
         </div>
       </section>
 
-      <!-- 10. SYSTEM HEALTH -->
+      <!-- 10. SYSTEM HEALTH & BUILT-IN UPDATER -->
       <section id="sec-health" class="section" aria-labelledby="h-health">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
           <div>
-            <h1 id="h-health">System Health, Unified Memory &amp; Ed25519 Cryptographic Integrity</h1>
-            <p class="section-subtitle">Real-time hardware footprint, air-gap socket guard status, and SHA-256 + Ed25519 signature verification across all 13 knowledge packs.</p>
+            <h1 id="h-health" data-i18n="h_health">System Health, Updater, Unified Memory &amp; Ed25519 Integrity</h1>
+            <p class="section-subtitle" data-i18n="sub_health">Program &amp; repository updater with faithful release notes, 1-click rollback, air-gapped USB packs, and hardware telemetry.</p>
           </div>
-          <button type="button" class="btn btn-secondary" id="refresh-health-btn">↻ Refresh Telemetry</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="btn" id="health-check-updates-btn" data-i18n="btn_check_updates">↻ Check for Updates</button>
+            <button type="button" class="btn btn-secondary" id="health-open-relnotes-btn" data-i18n="btn_view_relnotes">📋 Release Notes</button>
+            <button type="button" class="btn btn-secondary" id="refresh-health-btn">↻ Refresh Telemetry</button>
+          </div>
+        </div>
+
+        <!-- BUILT-IN REPOSITORY, PROGRAM & OFFLINE SIGNED-BUNDLE UPDATER CARD -->
+        <div class="card" id="health-updater-card" style="margin-top:10px; margin-bottom:16px">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px">
+            <div>
+              <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent)" data-i18n="lbl_updater_tag">Repository, Program &amp; Offline USB Updater</div>
+              <h2 id="health-updater-title" style="margin:3px 0 4px 0">AEGIS-M4 v8.2.0 — Installed &amp; Verified</h2>
+              <div id="health-updater-meta" style="font-size:0.84rem; color:var(--muted)"></div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+              <button type="button" class="btn btn-sm" id="health-apply-update-btn" style="display:none" data-i18n="btn_apply_update">⬆ Update Now</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="health-rollback-btn" style="display:none" data-i18n="btn_rollback_update">↩ Rollback Last Update</button>
+              <label for="offline-signed-pack-input" class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer" data-i18n="btn_usb_pack">📦 Install Signed Offline Pack (.tar.gz)</label>
+              <input type="file" id="offline-signed-pack-input" accept=".gz,.tgz,.tar.gz" style="display:none" />
+            </div>
+          </div>
+          <div id="health-updater-alert" style="margin-top:10px"></div>
+          <details style="margin-top:10px">
+            <summary style="cursor:pointer; font-weight:600; font-size:0.86rem" data-i18n="lbl_upd_history">📜 View Installed Release Notes, Git Commits &amp; Update Audit Log</summary>
+            <div id="health-updater-history" style="margin-top:10px"></div>
+          </details>
         </div>
 
         <div id="health-visual-dashboard" style="margin-top:10px"></div>
@@ -1005,6 +1035,7 @@
       <footer style="margin-top:28px; padding-top:14px; border-top:1px solid var(--border); font-size:0.78rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px">
         <span>⚠️ <strong>Life-Safety Notice:</strong> Educational &amp; emergency preparedness reference only — not a medical device or licensed engineering certification. Always call emergency services (112 / 911 / 192) when reachable.</span>
         <span>
+          <a href="/changelog" target="_blank" rel="noopener" style="color:var(--accent)">Release Notes &amp; Changelog</a> ·
           <a href="/terms" target="_blank" rel="noopener" style="color:var(--accent)">Terms &amp; Safety Disclaimers</a> ·
           <a href="/sources" target="_blank" rel="noopener" style="color:var(--accent)">Sources &amp; Open Licenses</a>
         </span>
@@ -1152,6 +1183,40 @@
       </div>
       <div id="article-reader-loc-banner" class="callout callout-info" style="display:none; margin-bottom:10px; font-size:0.86rem"></div>
       <div id="article-reader-body" class="rich-answer-box" style="max-height:68vh; overflow:auto; white-space:pre-wrap; font-size:0.94rem; line-height:1.58"></div>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE REPOSITORY / PROGRAM UPDATE PROMPT & FAITHFUL RELEASE NOTES MODAL -->
+  <div id="updater-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="updater-modal-title">
+    <div class="wizard-dialog" style="width:min(920px, 96vw)">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap">
+        <div style="flex:1; min-width:250px">
+          <span class="pill pill-offline" id="updater-modal-badge">AEGIS-M4 SOFTWARE &amp; REPOSITORY UPDATER</span>
+          <h1 id="updater-modal-title" style="margin-top:6px">New AEGIS-M4 Update Available — Would You Like to Update?</h1>
+          <p id="updater-modal-subtitle" class="section-subtitle" style="margin-bottom:0"></p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center">
+          <button type="button" class="btn btn-secondary btn-sm" id="updater-modal-recheck-btn">↻ Check Remote</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="close-updater-modal-btn" aria-label="Close">✕</button>
+        </div>
+      </div>
+
+      <div id="updater-version-compare-bar" class="callout callout-info" style="margin:12px 0"></div>
+      <div id="updater-action-feedback" style="display:none; margin-bottom:12px"></div>
+
+      <div id="updater-relnotes-container" style="max-height:54vh; overflow-y:auto; padding-right:4px"></div>
+
+      <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary btn-sm" id="updater-skip-version-btn" style="display:none">Skip This Version</button>
+          <a href="/changelog" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">📄 Full CHANGELOG.md</a>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary" id="updater-later-modal-btn">Not Now</button>
+          <button type="button" class="btn" id="updater-apply-modal-btn" style="display:none">⬆ Yes, Update Now</button>
+          <button type="button" class="btn" id="updater-reload-ui-btn" style="display:none">↻ Reload Updated Workstation</button>
+        </div>
+      </div>
     </div>
   </div>
 
