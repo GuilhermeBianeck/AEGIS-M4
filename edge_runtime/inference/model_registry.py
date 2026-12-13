@@ -69,7 +69,7 @@ class MLXModelRegistry:
                 hf_repo_id="Ggabc/AEGIS-12B",
                 profile=OperatingProfile.FULL,
                 quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
-                estimated_weights_gb=7.5,
+                estimated_weights_gb=6.3,
                 max_context_tokens=24576,
                 supports_vision=True,
                 notes="AEGIS-12B (Gemma 4 12B Apache-2.0 derivative) fine-tuned via v6.0 SFT+DPO & quantized to 4-bit MLX.",
@@ -79,9 +79,9 @@ class MLXModelRegistry:
             ModelSpec(
                 model_id="aegis-e4b-mlx-4bit",
                 hf_repo_id="Ggabc/AEGIS-E4B",
-                profile=OperatingProfile.FULL,
+                profile=OperatingProfile.ECONOMY,
                 quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
-                estimated_weights_gb=5.0,
+                estimated_weights_gb=4.0,
                 max_context_tokens=24576,
                 supports_vision=True,
                 notes="AEGIS-E4B (Gemma 4 E4B Apache-2.0 multimodal derivative) fine-tuned via v6.0 SFT+DPO & quantized to 4-bit MLX.",
@@ -93,7 +93,7 @@ class MLXModelRegistry:
                 hf_repo_id="local/AEGIS-12B-MLX-4bit",
                 profile=OperatingProfile.FULL,
                 quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
-                estimated_weights_gb=7.5,
+                estimated_weights_gb=6.3,
                 max_context_tokens=24576,
                 supports_vision=True,
                 notes="Legacy alias for AEGIS-12B (Gemma 3 12B SFT+DPO 4-bit MLX).",
@@ -102,9 +102,9 @@ class MLXModelRegistry:
             ModelSpec(
                 model_id="aegis-gemma-4-e4b-mlx-4bit",
                 hf_repo_id="local/AEGIS-E4B-MLX-4bit",
-                profile=OperatingProfile.FULL,
+                profile=OperatingProfile.ECONOMY,
                 quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
-                estimated_weights_gb=5.0,
+                estimated_weights_gb=4.0,
                 max_context_tokens=24576,
                 supports_vision=True,
                 notes="Legacy alias for AEGIS-E4B (Gemma 4 E4B SFT+DPO 4-bit MLX).",
@@ -183,8 +183,11 @@ class MLXModelRegistry:
         preferred = [s for s in self._specs if s.profile == profile and s.is_locally_cached]
         if preferred:
             return preferred[0]
-        # Fallback to any cached MLX model
-        any_cached = [s for s in self._specs if s.is_locally_cached]
+        # Fallback to any cached MLX model (ECONOMY prefers smallest footprint -> AEGIS-E4B; FULL prefers largest -> AEGIS-12B)
+        any_cached = sorted(
+            (s for s in self._specs if s.is_locally_cached),
+            key=lambda x: x.estimated_weights_gb if profile == OperatingProfile.ECONOMY else -x.estimated_weights_gb,
+        )
         return any_cached[0] if any_cached else None
 
 

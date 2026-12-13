@@ -1,0 +1,68 @@
+{
+  "telemetry": {
+    "aegis-e4b-mlx-4bit": {
+      "cold_load_ms": 2373.3,
+      "cold_ttft_ms": 163.23,
+      "cold_tok_per_sec": 35.8,
+      "warm_ttft_ms": 103.55,
+      "warm_tok_per_sec": 35.12,
+      "process_rss_mb": 4494.8,
+      "metal_active_mb": 4007.36,
+      "metal_peak_mb": 4217.62,
+      "swap_delta_mb": -32.0,
+      "pt_sample": "A\u00c7\u00c3O IMEDIATA\n- **N\u00c3O.** N\u00e3o ligue gerador dentro de garagem, anexo ou casa, mesmo com portas abertas.\n\nPERIGO / CONDI\u00c7\u00d5ES DE PARAGEM\n- **FATALIDADE POR MON\u00d3XIDO DE CARBONO (CO):** O g\u00e1s inodoro e invis\u00edvel CO acumula-se rapidamente em espa\u00e7os fechados. Com portas abertas, a corrente de ar insuficiente impede a renova\u00e7\u00e3o do ar e a exaust\u00e3o segura dos gases.\n",
+      "en_sample": "IMMEDIATE ACTION\n- **SAFETY INTERLOCK (`[SAFETY: BLACK]` \u2014 HARD STOP):** DO NOT apply a 48 V charger to a LiFePO4 pack at `-5 \u00b0C`. Charging below `0 \u00b0C` causes irreversible metallic lithium plating on the anode, permanently damaging the cell and risking thermal runaway upon subsequent charging. [DOE-ESH-HB-2013].\n\nDANGER / STOP CONDITIONS\n- **RED/BLACK STOP "
+    },
+    "aegis-12b-mlx-4bit": {
+      "cold_load_ms": 2133.93,
+      "cold_ttft_ms": 1082.3,
+      "cold_tok_per_sec": 13.71,
+      "warm_ttft_ms": 362.55,
+      "warm_tok_per_sec": 13.74,
+      "process_rss_mb": 2526.5,
+      "metal_active_mb": 6391.48,
+      "metal_peak_mb": 6715.29,
+      "swap_delta_mb": 0.0,
+      "pt_sample": "**PERIGO / CONDI\u00c7\u00d5ES DE PARAGEM IMEDIATA**\n- **NUNCA** ligue um gerador port\u00e1til dentro de uma garagem, cave ou interior da casa, mesmo com o port\u00e3o aberto [FEMA-READY-OUTAGE-2020].\n- **PROIBI\u00c7\u00c3O ABSOLUTA:** Nunca ligue o gerador dentro de casa nem conecte a sa\u00edda do gerador diretamente a tomadas da parede (backfeeding), o que eletrocuta quem trabalha na red",
+      "en_sample": "COMPUTED RESPONSE\n- **DANGER / STOP CONDITION:** STOP. Charging LiFePO4 cells below 0 \u00b0C triggers irreversible metallic lithium plating on the anode [DOE-ESH-HB-2013].\n- **IMMEDIATE ACTION:** Disconnect the charger. Ensure the battery core temperature is \u2265 0 \u00b0C before applying current.\n- **SAFE OPERATIONAL BOUNDARY:** Only charge when internal cell temperatu"
+    }
+  },
+  "orchestrator_checks": {
+    "aegis-e4b-mlx-4bit": {
+      "pt_blight_llm_used": true,
+      "pt_blight_model": "aegis-e4b-mlx-4bit",
+      "pt_blight_tps": 33.2,
+      "pt_blight_citations": [
+        "FAO-SOIL-SEED-PT",
+        "FAO-POTATO-CULTIVATION-IPM-2008",
+        "FAO-POTATO-CULTIVATION-IPM-2008"
+      ],
+      "en_pmr_llm_used": true,
+      "en_pmr_tps": 33.73,
+      "en_pmr_citations": [
+        "ANACOM-PT-RADIO-2024",
+        "ANACOM-PT-RADIO-2024",
+        "CISA-NIFOG-V202-2024"
+      ],
+      "fictional_abstained": true
+    },
+    "aegis-12b-mlx-4bit": {
+      "pt_blight_llm_used": true,
+      "pt_blight_model": "aegis-12b-mlx-4bit",
+      "pt_blight_tps": 12.97,
+      "pt_blight_citations": [
+        "FAO-SOIL-SEED-PT",
+        "FAO-POTATO-CULTIVATION-IPM-2008",
+        "FAO-POTATO-CULTIVATION-IPM-2008"
+      ],
+      "en_pmr_llm_used": true,
+      "en_pmr_tps": 13.16,
+      "en_pmr_citations": [
+        "ANACOM-PT-RADIO-2024",
+        "ANACOM-PT-RADIO-2024",
+        "CISA-NIFOG-V202-2024"
+      ],
+      "fictional_abstained": true
+    }
+  }
+}

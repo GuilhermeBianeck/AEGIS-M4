@@ -434,17 +434,28 @@
     });
   }
 
+  if ($("ask-model")) {
+    $("ask-model").addEventListener("change", () => {
+      if ($("ask-model").value && $("ask-profile").value === "REFERENCE") {
+        $("ask-profile").value = "FULL";
+      }
+    });
+  }
+
   $("ask-submit-btn").addEventListener("click", async () => {
     const query = $("ask-query").value.trim();
     if (!query) return;
     $("ask-submit-btn").disabled = true;
     try {
+      const selectedModel = $("ask-model") ? ($("ask-model").value || null) : null;
+      const selectedProfile = selectedModel && $("ask-profile").value === "REFERENCE" ? "FULL" : $("ask-profile").value;
       const resp = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           query,
-          profile: $("ask-profile").value,
+          profile: selectedProfile,
+          model_id: selectedModel,
           jurisdiction: $("ask-jurisdiction").value,
           user_role: $("ask-role").value,
           language: state.lang,
@@ -454,10 +465,13 @@
       $("ask-result-card").style.display = "block";
       $("ask-diy-structured").style.display = "none";
       $("ask-output").style.display = "block";
+      const llmBadge = data.llm_used
+        ? `LOCAL MLX: ${data.model_used || "active"}${data.tokens_per_sec ? ` (${data.tokens_per_sec} tok/s · TTFT ${Math.round(data.ttft_ms || 0)} ms)` : ""}`
+        : "DETERMINISTIC NO-LLM";
       $("ask-badges").innerHTML = `
         <span class="pill pill-${escHtml(data.classification)}">[${escHtml(data.classification)}]</span>
         <span class="pill pill-muted">PROFILE: ${escHtml(data.profile_used)}</span>
-        <span class="pill pill-muted">${data.llm_used ? (data.adapter_used ? "LOCAL MLX + QLORA" : "LOCAL MLX") : "DETERMINISTIC NO-LLM"}</span>
+        <span class="pill pill-muted">${escHtml(llmBadge)}</span>
       `;
       renderReasoningTrace(data.reasoning_trace);
       $("ask-output").textContent = data.answer_text;

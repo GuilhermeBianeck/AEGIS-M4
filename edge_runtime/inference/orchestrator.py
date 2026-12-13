@@ -99,7 +99,7 @@ class AegisOrchestrator:
         tool_inputs: dict[str, Any] | None = None,
         domain_hint: str | None = None,
         model_id: str | None = None,
-        max_tokens: int = 220,
+        max_tokens: int = 640,
         household_memory_context: str = "",
         zim_library: Any = None,
         use_default_adapter: bool = True,
@@ -500,7 +500,11 @@ class AegisOrchestrator:
                 return full.replace(cid, close[0], 1)
             return ""
 
-        cleaned_body = re.sub(r"\[([A-Z][A-Z0-9-]{4,})(?:\s*\|[^\]]*)?\]", _scrub_citation, cleaned_body)
+        cleaned_body = re.sub(
+            r"\[(?:(?:SOURCE|FONTE):\s*)?([A-Z][A-Z0-9-]{3,})(?:\s*\|[^\]]*)?\]",
+            _scrub_citation,
+            cleaned_body,
+        )
 
         # 2. Check for any unsupported numerical specs invented by the model
         suspicious_nums: list[str] = []

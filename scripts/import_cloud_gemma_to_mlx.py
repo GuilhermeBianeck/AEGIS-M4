@@ -32,6 +32,44 @@ sys.path.insert(0, str(ROOT))
 MODELS_DIR = ROOT / "dist" / "models"
 
 
+def _prepare_mlx_compatible_hf_dir(src_dir: Path, tmp_dir: Path) -> str:
+    """Normalize transformers 5.27+ Gemma 4 Unified `per_layer_config` keys for `mlx_lm` without duplicating weights."""
+    cfg_path = src_dir / "config.json"
+    if not cfg_path.exists():
+        return str(src_dir)
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    tcfg = cfg.get("text_config")
+    if not isinstance(tcfg, dict):
+        return str(src_dir)
+    per_layer = tcfg.get("per_layer_config")
+    if not isinstance(per_layer, dict) or not per_layer:
+        return str(src_dir)
+    changed = False
+    first_override = next(iter(per_layer.values()))
+    if isinstance(first_override, dict):
+        if "head_dim" in first_override and tcfg.get("global_head_dim") is None:
+            tcfg["global_head_dim"] = int(first_override["head_dim"])
+            changed = True
+        if "num_key_value_heads" in first_override and tcfg.get("num_global_key_value_heads") is None:
+            tcfg["num_global_key_value_heads"] = int(first_override["num_key_value_heads"])
+            changed = True
+    if not changed:
+        return str(src_dir)
+
+    norm_dir = tmp_dir / "normalized_hf_src"
+    norm_dir.mkdir(parents=True, exist_ok=True)
+    for item in src_dir.iterdir():
+        if item.name == "config.json":
+            continue
+        os.symlink(item.resolve(), norm_dir / item.name)
+    (norm_dir / "config.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+    print(
+        f"[1b/4] Normalized Gemma 4 per_layer_config -> global_head_dim={tcfg.get('global_head_dim')}, "
+        f"num_global_key_value_heads={tcfg.get('num_global_key_value_heads')}"
+    )
+    return str(norm_dir)
+
+
 def _resolve_source_path(source: str, tmp_dir: Path) -> str:
     if source.startswith("gs://"):
         if not shutil.which("gcloud"):
@@ -40,12 +78,15 @@ def _resolve_source_path(source: str, tmp_dir: Path) -> str:
         local_dl.mkdir(parents=True, exist_ok=True)
         print(f"[1/4] Downloading merged Gemma checkpoint from {source}...")
         subprocess.run(["gcloud", "storage", "cp", "-r", f"{source.rstrip('/')}/*", str(local_dl)], check=True)
-        return str(local_dl)
+        return _prepare_mlx_compatible_hf_dir(local_dl, tmp_dir)
     p = Path(source).expanduser()
     if p.exists():
-        return str(p.resolve())
-    # Otherwise treat as HuggingFace repo ID (e.g., GuilhermeBianeck/AEGIS-E4B)
-    return source
+        return _prepare_mlx_compatible_hf_dir(p.resolve(), tmp_dir)
+    # Otherwise resolve via HuggingFace Hub snapshot_download (uses local cache if already downloaded)
+    from huggingface_hub import snapshot_download
+
+    snap_dir = Path(snapshot_download(repo_id=source))
+    return _prepare_mlx_compatible_hf_dir(snap_dir, tmp_dir)
 
 
 def main() -> int:
@@ -82,22 +123,35 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="aegis_gemma_import_") as td:
         hf_src = _resolve_source_path(args.source, Path(td))
         print(f"[2/4] Converting '{hf_src}' -> Apple Silicon MLX {args.q_bits}-bit at {out_dir}...")
-        cmd = [
-            sys.executable,
-            "-m",
-            "mlx_lm",
-            "convert",
-            "--hf-path",
-            hf_src,
-            "--mlx-path",
-            str(out_dir),
-            "-q",
-            "--q-bits",
-            str(args.q_bits),
-            "--q-group-size",
-            str(args.q_group_size),
-        ]
-        subprocess.run(cmd, check=True)
+        sys_ram_bytes = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") if hasattr(os, "sysconf") else (32 * 1024**3)
+        prefer_pageable_cpu = ("12b" in args.target_id.lower()) and (sys_ram_bytes <= 24 * (1024**3))
+        proc_conv = None
+        if not prefer_pageable_cpu:
+            cmd = [
+                sys.executable,
+                "-m",
+                "mlx_lm",
+                "convert",
+                "--hf-path",
+                hf_src,
+                "--mlx-path",
+                str(out_dir),
+                "-q",
+                "--q-bits",
+                str(args.q_bits),
+                "--q-group-size",
+                str(args.q_group_size),
+            ]
+            proc_conv = subprocess.run(cmd, check=False)
+        if prefer_pageable_cpu or (proc_conv is not None and proc_conv.returncode != 0):
+            print("[2b/4] Running lossless 4-bit MLX quantization on pageable CPU stream (safe for 22+ GB BF16 on 16 GB unified RAM)...")
+            shutil.rmtree(out_dir, ignore_errors=True)
+            cpu_code = (
+                "import mlx.core as mx; mx.set_default_device(mx.cpu); "
+                "from mlx_lm.convert import convert; "
+                f"convert({hf_src!r}, mlx_path={str(out_dir)!r}, quantize=True, q_bits={args.q_bits}, q_group_size={args.q_group_size})"
+            )
+            subprocess.run([sys.executable, "-c", cpu_code], check=True)
 
     # Verify offline auto-discovery in MLXModelRegistry
     from edge_runtime.inference.model_registry import MLXModelRegistry

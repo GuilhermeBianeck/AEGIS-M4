@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -171,9 +172,12 @@ class MLXLocalEngine:
         mem_after = capture_memory_snapshot()
         swap_delta = round(mem_after.swap_used_mb - mem_before.swap_used_mb, 2)
 
+        raw_out = "".join(chunks).strip()
+        cleaned_out = re.sub(r"^(?:<\|thought\|>.*?<\|thought\|>|<think>.*?</think>)\s*", "", raw_out, flags=re.DOTALL | re.IGNORECASE).strip()
+
         return GenerationMetrics(
             model_id=spec.model_id,
-            text="".join(chunks).strip(),
+            text=cleaned_out,
             prompt_tokens=int(prompt_tokens),
             generated_tokens=int(gen_tokens),
             load_time_ms=load_ms,

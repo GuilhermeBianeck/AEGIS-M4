@@ -94,6 +94,8 @@ class AskPayload(BaseModel):
     language: LanguageCode = LanguageCode.EN
     available_tools: list[str] = Field(default_factory=list)
     domain_hint: str | None = None
+    model_id: str | None = None
+    max_tokens: int = Field(default=640, ge=64, le=2048)
 
 
 class StartSessionPayload(BaseModel):
@@ -332,6 +334,8 @@ def create_app(
     @app.post("/api/ask")
     def ask_aegis(payload: AskPayload) -> dict[str, Any]:
         profile = payload.profile
+        if payload.model_id and profile == OperatingProfile.REFERENCE and not disable_llm:
+            profile = OperatingProfile.FULL
         if disable_llm and profile in (OperatingProfile.FULL, OperatingProfile.ECONOMY):
             profile = OperatingProfile.REFERENCE
         res = orchestrator.query(
@@ -342,6 +346,8 @@ def create_app(
             language=payload.language,
             available_tools=payload.available_tools or inventory_mgr.available_tools_and_ppe(),
             domain_hint=payload.domain_hint,
+            model_id=payload.model_id,
+            max_tokens=payload.max_tokens,
             household_memory_context=household_memory.render_prompt_context(),
             zim_library=zim_library,
         )
@@ -352,6 +358,10 @@ def create_app(
             "override_blocked": res.triage.override_blocked,
             "abstained": res.abstained,
             "llm_used": res.llm_used,
+            "model_used": res.llm_metrics.model_id if res.llm_metrics else None,
+            "tokens_per_sec": res.llm_metrics.tokens_per_sec if res.llm_metrics else None,
+            "ttft_ms": res.llm_metrics.ttft_ms if res.llm_metrics else None,
+            "generated_tokens": res.llm_metrics.generated_tokens if res.llm_metrics else None,
             "adapter_used": res.llm_metrics.adapter_used if res.llm_metrics else None,
             "fallback_triggered": res.fallback_triggered,
             "vector_index_degraded": res.vector_index_degraded,

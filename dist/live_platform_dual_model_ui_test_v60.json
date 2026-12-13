@@ -1,0 +1,75 @@
+{
+  "base_url": "http://127.0.0.1:8765",
+  "tests": [
+    {
+      "model": "aegis-e4b-mlx-4bit",
+      "query": "What are Portugal ANACOM PMR446 radio frequency limits?",
+      "wall_seconds": 13.72,
+      "tokens_per_sec": 33.39,
+      "ttft_ms": 1232.38,
+      "generated_tokens": 412,
+      "badges": "[AMBER] PROFILE: FULL LOCAL MLX: aegis-e4b-mlx-4bit (33.39 tok/s · TTFT 1232 ms)",
+      "citations": [
+        "📄 Inspect Source: ANACOM-PT-RADIO-2024 (QNAF Annex — License-Exempt PMR446 & Amateur Radio Bands (PT))",
+        "📄 Inspect Source: ANACOM-PT-RADIO-2024 (ETSI EN 300 220 / ANACOM SRD 868 MHz LoRa & Meshtastic Limits (EU/PT))",
+        "📄 Inspect Source: CISA-NIFOG-V202-2024 (Page 90)",
+        "📄 Inspect Source: CISA-NIFOG-V202-2024 (Page 12)",
+        "📄 Inspect Source: CISA-NIFOG-V202-2024 (Page 110)"
+      ],
+      "answer_excerpt": "[SAFETY: AMBER | EVIDENCE-GROUNDED]\nDANGER / STOP CONDITIONS:\n- Do not transmit on restricted aviation, maritime, or emergency-service (SIRESP) bands in non-distress scenarios.\n\nIMMEDIATE ACTION\n- **SAFETY INTERLOCKS CHECK (`[SAFETY: GREEN]`):** Transmitting on restricted aviation, maritime, or emergency-service (SIRESP) bands in non-distress scenarios is strictly prohibited; use only license-exempt PMR446 (446.0–446"
+    },
+    {
+      "model": "aegis-e4b-mlx-4bit",
+      "query": "Floodwater entered our household dug well — how do we rehabilitate and chlorinate safely?",
+      "wall_seconds": 23.45,
+      "tokens_per_sec": 31.88,
+      "ttft_ms": 3281.91,
+      "generated_tokens": 640,
+      "badges": "[RED] PROFILE: FULL LOCAL MLX: aegis-e4b-mlx-4bit (31.88 tok/s · TTFT 3282 ms)",
+      "citations": [
+        "📄 Inspect Source: WHO-TN-WASH-2013 (TN 01-03 Cleaning & Rehabilitating Dug Wells and Boreholes)",
+        "📄 Inspect Source: WHO-WEDC-WASH-TN01-15 (Page 61)",
+        "📄 Inspect Source: WHO-WEDC-WASH-TN01-15 (Page 3)",
+        "📄 Inspect Source: WHO-WEDC-WASH-TN01-15 (Page 4)",
+        "📄 Inspect Source: FEMA-P2064-KIT-LOGISTICS (Page 12)"
+      ],
+      "answer_excerpt": "[SAFETY: RED | EVIDENCE-GROUNDED]\nDANGER / STOP CONDITIONS:\n- Floodwater may carry fuel, agricultural pesticides, or industrial chemicals that boiling and bleach CANNOT remove.\n- STOP and reject chlorination if bleach concentration is unknown, contains fragrance/detergent, or chemical contamination is suspected.\n\nIMMEDIATE ACTION\n- **DANGER / STOP CONDITIONS (`[SAFETY: BLACK]` — `[SAFETY: AMBER]` AFTER IMMEDIATE ACTI"
+    },
+    {
+      "model": "aegis-12b-mlx-4bit",
+      "query": "Batata com manchas castanhas de míldio sem fungicida comercial disponível — alternativas DIY?",
+      "wall_seconds": 52.21,
+      "tokens_per_sec": 13.09,
+      "ttft_ms": 9895.18,
+      "generated_tokens": 520,
+      "badges": "[GREEN] PROFILE: FULL LOCAL MLX: aegis-12b-mlx-4bit (13.09 tok/s · TTFT 9895 ms)",
+      "citations": [
+        "📄 Inspect Source: FAO-SOIL-SEED-PT (FAO Potato Cultivation & 3-Tier Late Blight (Phytophthora infestans) IPM)",
+        "📄 Inspect Source: FAO-POTATO-CULTIVATION-IPM-2008 (Page 92)",
+        "📄 Inspect Source: FAO-POTATO-CULTIVATION-IPM-2008 (Page 128)",
+        "📄 Inspect Source: FAO-POTATO-CULTIVATION-IPM-2008 (Page 104)",
+        "📄 Inspect Source: FAO-POTATO-CULTIVATION-IPM-2008 (Page 56)"
+      ],
+      "answer_excerpt": "[SAFETY: GREEN | EVIDENCE-GROUNDED]\nSEGURANÇA / CONDIÇÕES DE PARAGEM\n- Interrompa a aplicação de enxofre se a temperatura ambiente for $\\ge 30^\\circ\\text{C}$ [FAO-SOIL-SEED-PT].\n- Nunca consuma batatas com casca verde ou brotos (contêm solanina tóxica) [FAO-SOIL-SEED-PT].\n- Não composte folhas infetadas por míldio (Phytophthora infestans) [FAO-SOIL-SEED-PT].\n\nPROCEDIMENTO VERIFICADO\n1. **Diagnóstico**: Confirme manch"
+    },
+    {
+      "model": "aegis-12b-mlx-4bit",
+      "query": "How do I mix breathable hydraulic lime mortar NHL 3.5 for an old stone wall?",
+      "wall_seconds": 49.63,
+      "tokens_per_sec": 13.06,
+      "ttft_ms": 10029.88,
+      "generated_tokens": 514,
+      "badges": "[GREEN] PROFILE: FULL LOCAL MLX: aegis-12b-mlx-4bit (13.06 tok/s · TTFT 10030 ms)",
+      "citations": [
+        "📄 Inspect Source: FEMA-P2055-STRUCTURAL (Masonry & Non-Structural Envelope Repair Principles)",
+        "📄 Inspect Source: OSHA-1910-147-HYDRAULIC (29 CFR 1910.147(d) — Verification of Stored Hydraulic Energy Isolation)",
+        "📄 Inspect Source: USARMY-FM5-428-CONCRETE-MASONRY (Page 237)",
+        "📄 Inspect Source: USARMY-FM5-428-CONCRETE-MASONRY (Page 9)",
+        "📄 Inspect Source: USARMY-FM5-428-MORTAR-MATERIALS (Page 8)"
+      ],
+      "answer_excerpt": "[SAFETY: GREEN | EVIDENCE-GROUNDED]\nCOMPUTED ROUTINE CHECK & SAFETY INTERLOCKS\n- **SAFETY INTERLOCKS:** Never apply stiff Portland cement mortar to traditional rubble-stone or adobe walls; impermeable cement traps moisture and spalls the stone face. Always wear nitrile gloves and sealed goggles (pH 12–13 alkali).\n- **LAW 9 FALLBACK:** Use any uniform pot/bucket for volume batching (never shovel-count, which varies ~4"
+    }
+  ],
+  "external_requests": [],
+  "console_errors": []
+}

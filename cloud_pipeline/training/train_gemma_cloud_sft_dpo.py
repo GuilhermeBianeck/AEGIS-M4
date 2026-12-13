@@ -530,6 +530,17 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
         merged = PeftModel.from_pretrained(base_bf16, str(final_adapter_dir)).merge_and_unload()
         merged.save_pretrained(str(merged_dir), safe_serialization=True)
         base_proc.save_pretrained(str(merged_dir))
+        # Ensure mlx_lm compatibility when transformers 5.27+ emits per_layer_config on Gemma 4 Unified
+        merged_cfg_path = merged_dir / "config.json"
+        if merged_cfg_path.exists():
+            m_cfg = json.loads(merged_cfg_path.read_text(encoding="utf-8"))
+            t_cfg = m_cfg.get("text_config")
+            if isinstance(t_cfg, dict) and isinstance(t_cfg.get("per_layer_config"), dict) and t_cfg["per_layer_config"]:
+                first_ov = next(iter(t_cfg["per_layer_config"].values()))
+                if isinstance(first_ov, dict):
+                    t_cfg.setdefault("global_head_dim", int(first_ov.get("head_dim", 512)))
+                    t_cfg.setdefault("num_global_key_value_heads", int(first_ov.get("num_key_value_heads", 1)))
+                    merged_cfg_path.write_text(json.dumps(m_cfg, indent=2), encoding="utf-8")
         print(f"[STAGE 3 MERGE DONE] Saved standalone multimodal BF16 checkpoint -> {merged_dir}")
 
         if args.run_smoke_test:
