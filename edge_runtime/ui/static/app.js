@@ -4,6 +4,12 @@
 
   const state = {
     lang: "en",
+    country: "PT",
+    austereMode: true,
+    defaultModelId: "",
+    setupCompleted: false,
+    countriesCatalog: [],
+    activeCountryProfile: null,
     zoom: 1.0,
     pinoutVisible: true,
     activeSessionId: null,
@@ -14,6 +20,7 @@
     fieldManualsCache: [],
     waypointsCache: [],
     activeRouteCoords: null,
+    pdfPreview: { docId: null, title: "", page: 1, totalPages: 1 },
   };
 
   function $(id) {
@@ -50,17 +57,65 @@
       nav_1: "1. Emergency",
       nav_2: "2. Ask AEGIS",
       nav_3: "3. Diagnostics",
-      nav_4: "4. Technical Library",
+      nav_4: "4. Technical Library & PDFs",
       nav_5: "5. Calculators (31)",
-      nav_6: "6. Offline Maps",
+      nav_6: "6. Offline GIS Maps",
       nav_7: "7. Survival Inventory",
       nav_8: "8. Part Substitution",
       nav_9: "9. Radio & Community",
       nav_10: "10. System Health",
       nav_11: "11. Field Manuals & Clinical",
+      btn_add_pdf: "📄 + Add PDF / Files",
       h_emergency: "Emergency Dashboard (Zero-LLM Fallback Ready)",
-      sub_emergency: "Instant deterministic life-safety protocols — operates with zero AI models, zero internet, and minimal battery.",
+      sub_emergency: "Instant deterministic life-safety protocols adapted to your selected country — operates with zero AI models and zero internet.",
+      btn_emerg_ask: "Describe Situation to AEGIS →",
+      btn_emerg_manuals: "36 Engineering Field Manuals",
+      btn_change_country: "🌍 Country & Language Setup",
+      ef_all: "All Critical Protocols",
+      ef_bleed: "Medical / Bleeding",
+      ef_fire: "Fire / Smoke / CO",
+      ef_flood: "Flood / Electrical",
+      ef_water: "Unsafe Water / Chemical",
+      ef_quake: "Structural / Quake",
       h_ask: "Ask AEGIS — Evidence-Grounded Decision Support",
+      sub_ask: "Universal technical procedures localized automatically to your country's power grid, radio rules, units, and institutions.",
+      btn_ask_upload_pdf: "📄 Upload Your PDF / Manual for AI Grounding",
+      lbl_ask_query: "Describe hazard, repair task, crop symptom, or technical question",
+      lbl_ask_profile: "Operating Profile",
+      lbl_ask_model: "Local MLX AI Model",
+      lbl_ask_country: "Country / Region Profile",
+      lbl_ask_role: "User Role",
+      role_civ: "Civilian / Non-Clinician",
+      role_fr: "First Responder",
+      role_tech: "Qualified Technician",
+      role_clin: "Licensed Clinician",
+      btn_ask_run: "Run Safety Triage & Evidence Lookup",
+      btn_ask_diy: "Build 4-Tier Austere DIY Fallback Ladder",
+      lbl_austere_chk: "Collapsed Infrastructure / No External Help Mode",
+      lbl_inspect_trace: "Inspect Safety Triage & Multi-Hop Evidence Trace",
+      lbl_verbatim_excerpt: "Verbatim Cited Source Excerpt",
+      h_lib: "Technical Library & Offline PDF / File Knowledge Studio",
+      sub_lib: "Search 2,705 cross-validated textbook records OR drag-and-drop your own PDFs, service manuals, spreadsheets, and notes for immediate offline AI search.",
+      btn_open_manuals: "Open 36 Engineering Field Manuals →",
+      h_source_cert: "Verified Source Provenance & Local Country Equivalence",
+      h_pdf_studio: "📄 Add Your Own PDFs, Service Manuals & Files (100% Offline Indexing)",
+      sub_pdf_studio: "Drop multiple PDFs, DOCX, EPUB, Markdown, TXT, CSV, JSON, GPX, or MBTiles/PMTiles — auto-indexed into FTS5 + 384-d vectors for Ask AEGIS.",
+      lbl_dropzone_main: "Drag & Drop PDFs, Manuals, Spreadsheets or Map Packs Here — or Click to Select Files",
+      lbl_dropzone_sub: "Supports .pdf (with full visual page viewer & table extraction), .docx, .epub, .md, .txt, .html, .csv, .json, .gpx, .mbtiles, .pmtiles",
+      lbl_pdf_domain: "Knowledge Domain",
+      lbl_pdf_tag: "Equipment / Topic Tag (optional)",
+      lbl_pdf_collection: "Collection Folder",
+      h_my_uploaded_docs: "📚 My Uploaded PDFs & Local Files",
+      h_maps: "Offline Topographic & Hydrographic GIS Workstation",
+      sub_maps: "3D SRTM/ETOPO shaded-relief terrain, contour lines, 1:10m rivers, lakes, highway corridors, 6,125 offline cities, and terrain elevation profiling — zero internet.",
+      wiz_title: "Configure Your Country, Infrastructure & Main Language",
+      wiz_sub: "AEGIS adapts emergency contacts, electrical voltage/frequency, radio spectrum rules, offline GIS maps, and institutional terminology (explaining foreign sources like FEMA/USDA in your country's context).",
+      wiz_step1: "1. Select Your Country / Operational Region",
+      wiz_step2: "2. Main Interface & AI Response Language",
+      wiz_step3: "3. Default Local AI Engine (Offline Apple Silicon MLX)",
+      wiz_austere: "Collapsed Infrastructure Mode (prioritize self-reliant field execution when emergency dispatch & shops are unreachable)",
+      wiz_cancel: "Close",
+      wiz_apply: "✓ Save Country & Language Setup",
     },
     pt: {
       grp_crisis: "Triagem Imediata & IA",
@@ -70,17 +125,65 @@
       nav_1: "1. Emergência",
       nav_2: "2. Perguntar ao AEGIS",
       nav_3: "3. Diagnóstico",
-      nav_4: "4. Biblioteca Técnica",
+      nav_4: "4. Biblioteca & PDFs",
       nav_5: "5. Calculadoras (31)",
-      nav_6: "6. Mapas Offline",
+      nav_6: "6. Mapas SIG Offline",
       nav_7: "7. Inventário",
       nav_8: "8. Substituição Peças",
       nav_9: "9. Rádio & Comunidade",
       nav_10: "10. Saúde do Sistema",
       nav_11: "11. Manuais & Clínica",
+      btn_add_pdf: "📄 + Adicionar PDF / Ficheiros",
       h_emergency: "Painel de Emergência (Pronto Sem IA / Zero-LLM)",
-      sub_emergency: "Protocolos determinísticos imediatos de preservação da vida — funciona sem LLM, sem internet e com bateria mínima.",
+      sub_emergency: "Protocolos determinísticos imediatos adaptados ao seu país — funciona sem LLM, sem internet e com bateria mínima.",
+      btn_emerg_ask: "Descrever Situação ao AEGIS →",
+      btn_emerg_manuals: "36 Manuais Práticos de Engenharia",
+      btn_change_country: "🌍 Configurar País & Idioma",
+      ef_all: "Todos os Protocolos",
+      ef_bleed: "Médico / Hemorragia",
+      ef_fire: "Incêndio / Fumo / CO",
+      ef_flood: "Inundação / Eletricidade",
+      ef_water: "Água Imprópria / Químicos",
+      ef_quake: "Estrutural / Sismo",
       h_ask: "Perguntar ao AEGIS — Apoio à Decisão Baseado em Evidência",
+      sub_ask: "Procedimentos técnicos universais adaptados automaticamente à rede elétrica, rádio, unidades métricas e instituições do seu país (sem jargão estrangeiro).",
+      btn_ask_upload_pdf: "📄 Carregar PDF / Manual Próprio para a IA",
+      lbl_ask_query: "Descreva o perigo, avaria, sintoma agrícola ou questão técnica",
+      lbl_ask_profile: "Modo de Operação",
+      lbl_ask_model: "Modelo Local MLX (IA Offline)",
+      lbl_ask_country: "País / Região Operacional",
+      lbl_ask_role: "Perfil do Utilizador",
+      role_civ: "Civil / Não-Clínico",
+      role_fr: "Socorrista / Proteção Civil",
+      role_tech: "Técnico Qualificado",
+      role_clin: "Médico / Clínico Licenciado",
+      btn_ask_run: "Executar Triagem de Segurança & Consulta",
+      btn_ask_diy: "Gerar Plano Autónomo DIY em 4 Níveis",
+      lbl_austere_chk: "Modo Colapso de Infraestrutura / Sem Socorro Externo",
+      lbl_inspect_trace: "Inspecionar Triagem de Segurança & Rastreio de Evidência",
+      lbl_verbatim_excerpt: "Excerto Verbatim da Fonte Citada",
+      h_lib: "Biblioteca Técnica & Estúdio Offline de PDFs / Ficheiros",
+      sub_lib: "Pesquise 2.705 registos técnicos validados OU arraste os seus próprios PDFs, manuais de oficina, tabelas e notas para pesquisa imediata pela IA offline.",
+      btn_open_manuals: "Abrir 36 Manuais de Engenharia →",
+      h_source_cert: "Certificado de Proveniência & Equivalência Institucional no Seu País",
+      h_pdf_studio: "📄 Adicionar os Seus PDFs, Manuais e Ficheiros (Indexação 100% Offline)",
+      sub_pdf_studio: "Arraste vários ficheiros PDF, DOCX, EPUB, Markdown, TXT, CSV, JSON, GPX ou MBTiles/PMTiles — indexados imediatamente para o Perguntar ao AEGIS.",
+      lbl_dropzone_main: "Arraste PDFs, Manuais, Tabelas ou Mapas Aqui — ou Clique para Selecionar Ficheiros",
+      lbl_dropzone_sub: "Suporta .pdf (com leitor visual de páginas e tabelas), .docx, .epub, .md, .txt, .html, .csv, .json, .gpx, .mbtiles, .pmtiles",
+      lbl_pdf_domain: "Domínio Técnico",
+      lbl_pdf_tag: "Equipamento / Etiqueta (opcional)",
+      lbl_pdf_collection: "Coleção / Pasta",
+      h_my_uploaded_docs: "📚 Os Meus PDFs e Ficheiros Carregados",
+      h_maps: "Estação Cartográfica e Topográfica SIG Offline",
+      sub_maps: "Relevo sombreado 3D SRTM/ETOPO, curvas de nível, rios, albufeiras, estradas 1:10m, 6.125 cidades offline e perfil altimétrico — zero internet.",
+      wiz_title: "Configurar País, Infraestrutura Local & Idioma Principal",
+      wiz_sub: "O AEGIS adapta números de emergência, tensão/frequência elétrica, regras de rádio, mapas topográficos e terminologia institucional (traduzindo referências estrangeiras como FEMA/USDA para o contexto do seu país).",
+      wiz_step1: "1. Selecione o Seu País / Região Operacional",
+      wiz_step2: "2. Idioma Principal da Interface e Respostas da IA",
+      wiz_step3: "3. Motor de IA Local Predefinido (Apple Silicon MLX Offline)",
+      wiz_austere: "Modo Colapso de Infraestrutura (priorizar execução autónoma de campo quando socorro público e comércio estão indisponíveis)",
+      wiz_cancel: "Fechar",
+      wiz_apply: "✓ Guardar Configuração de País e Idioma",
     },
   };
 
@@ -112,9 +215,12 @@
 
     if (name === "ask") loadHouseholdMemory();
     if (name === "diagnostics") loadFaultTrees();
-    if (name === "library") runLibrarySearch();
+    if (name === "library") {
+      runLibrarySearch();
+      loadUserUploadedDocs();
+    }
     if (name === "calculators") loadAllCalculators();
-    if (name === "maps") loadOfflineMap();
+    if (name === "maps") loadOfflineMap(true);
     if (name === "inventory") loadInventory();
     if (name === "plans") {
       loadPMR446();
@@ -192,8 +298,254 @@
   $("lang-select").addEventListener("change", (ev) => {
     state.lang = ev.target.value;
     applyLanguageChrome();
+    renderCountryContextWidgets();
     loadEmergencyDashboard();
   });
+
+  // =========================================================================
+  // 0. Country-Agnostic Regional Setup Wizard & Top-Bar Switcher
+  // =========================================================================
+  function getCountryObj(code) {
+    return (
+      state.countriesCatalog.find((c) => c.code === code) ||
+      state.activeCountryProfile || {
+        code: code || "PT",
+        flag: "🇵🇹",
+        name_en: "Portugal",
+        name_pt: "Portugal",
+        power_grid_short: "230 V / 50 Hz",
+        radio_short: "PMR446 (0.5 W)",
+        emergency_primary: "112",
+        agencies: {
+          civil_protection: "ANEPC (Proteção Civil)",
+          health: "DGS / INEM / SNS 24",
+          food_safety: "ASAE / DGAV",
+          telecom: "ANACOM",
+        },
+        map_view: { lat: 39.55, lon: -8.05, zoom: 6.6 },
+        sample_prompts_en: [],
+        sample_prompts_pt: [],
+      }
+    );
+  }
+
+  function renderCountryContextWidgets() {
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    const c = getCountryObj(state.country);
+    const cname = isPt ? c.name_pt || c.name_en : c.name_en;
+    const pillEl = $("region-pill-text");
+    if (pillEl) {
+      pillEl.textContent = `${c.flag} ${cname} · ${state.lang.toUpperCase()} · ${c.power_grid_short}`;
+    }
+    if ($("ask-jurisdiction") && $("ask-jurisdiction").value !== c.code) {
+      $("ask-jurisdiction").value = c.code;
+    }
+    if ($("austere-mode-chk")) {
+      $("austere-mode-chk").checked = Boolean(state.austereMode);
+    }
+
+    const strip = $("country-infra-strip");
+    if (strip) {
+      const ag = c.agencies || {};
+      strip.innerHTML =
+        `<div class="infra-tile"><div class="infra-tile-label">${isPt ? "País & Emergência" : "Active Country & Dispatch"}</div><div class="infra-tile-val">${escHtml(c.flag)} ${escHtml(cname)} · <span style="color:var(--red-bg)">${escHtml(c.emergency_primary)}</span></div></div>` +
+        `<div class="infra-tile"><div class="infra-tile-label">${isPt ? "Rede Elétrica Local" : "Local Power Grid"}</div><div class="infra-tile-val">⚡ ${escHtml(c.power_grid_short)}</div></div>` +
+        `<div class="infra-tile"><div class="infra-tile-label">${isPt ? "Rádio Isento de Licença" : "License-Exempt Radio"}</div><div class="infra-tile-val">📻 ${escHtml(c.radio_short)}</div></div>` +
+        `<div class="infra-tile"><div class="infra-tile-label">${isPt ? "Equivalentes Institucionais" : "Local Authorities"}</div><div class="infra-tile-val" style="font-size:0.81rem">${escHtml((ag.civil_protection || "").split("(")[0].trim())} · ${escHtml((ag.telecom || "").split("(")[0].trim())}</div></div>`;
+    }
+
+    const chipsBox = $("ask-quick-chips");
+    const prompts = isPt
+      ? (c.sample_prompts_pt && c.sample_prompts_pt.length ? c.sample_prompts_pt : c.sample_prompts_en)
+      : (c.sample_prompts_en && c.sample_prompts_en.length ? c.sample_prompts_en : c.sample_prompts_pt);
+    if (chipsBox && prompts && prompts.length) {
+      chipsBox.innerHTML = prompts
+        .map(
+          (p) =>
+            `<button type="button" class="chip-btn" data-prompt="${escHtml(p.prompt)}">${escHtml(p.label)}</button>`
+        )
+        .join("");
+      chipsBox.querySelectorAll(".chip-btn").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          $("ask-query").value = chip.dataset.prompt || "";
+          $("ask-query").focus();
+        });
+      });
+    }
+    if ($("ask-query") && prompts && prompts[0]) {
+      $("ask-query").placeholder = `${isPt ? "ex.:" : "e.g.,"} ${prompts[0].prompt}`;
+    }
+  }
+
+  let wizardDraftCountry = "PT";
+  function renderWizardCountryCards() {
+    const grid = $("wizard-country-grid");
+    if (!grid) return;
+    const isPt = ($("wizard-lang-select") ? $("wizard-lang-select").value : state.lang).toLowerCase().startsWith("pt");
+    grid.innerHTML = state.countriesCatalog
+      .map((c) => {
+        const sel = c.code === wizardDraftCountry ? "selected" : "";
+        const cname = isPt ? c.name_pt : c.name_en;
+        return (
+          `<button type="button" class="country-card ${sel}" data-ccode="${escHtml(c.code)}">` +
+          `<div class="country-card-title"><span>${escHtml(c.flag)}</span> <span>${escHtml(cname)}</span></div>` +
+          `<div class="country-card-sub">🚨 ${escHtml(c.emergency_primary)} · ⚡ ${escHtml(c.power_grid_short)}<br/>📻 ${escHtml(c.radio_short)}</div>` +
+          `</button>`
+        );
+      })
+      .join("");
+
+    const cur = getCountryObj(wizardDraftCountry);
+    const ag = cur.agencies || {};
+    const prev = $("wizard-country-preview");
+    if (prev) {
+      prev.innerHTML = isPt
+        ? `<strong>${escHtml(cur.flag)} ${escHtml(cur.name_pt)} — Ponte de Localização Ativa:</strong> Manuais internacionais (FEMA, USDA, OSHA, FM/TM) serão traduzidos para o seu idioma usando unidades métricas e referências locais: <strong>Proteção Civil:</strong> ${escHtml(ag.civil_protection || "")} · <strong>Saúde:</strong> ${escHtml(ag.health || "")} · <strong>Segurança Alimentar:</strong> ${escHtml(ag.food_safety || "")} · <strong>Telecom:</strong> ${escHtml(ag.telecom || "")}.`
+        : `<strong>${escHtml(cur.flag)} ${escHtml(cur.name_en)} — Localization Bridge Active:</strong> International technical manuals are automatically adapted to ${escHtml(cur.name_en)} context: <strong>Civil Protection:</strong> ${escHtml(ag.civil_protection || "")} · <strong>Health:</strong> ${escHtml(ag.health || "")} · <strong>Food Safety:</strong> ${escHtml(ag.food_safety || "")} · <strong>Spectrum:</strong> ${escHtml(ag.telecom || "")}.`;
+    }
+
+    grid.querySelectorAll(".country-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        wizardDraftCountry = card.dataset.ccode;
+        const picked = getCountryObj(wizardDraftCountry);
+        if (picked && picked.default_language && $("wizard-lang-select")) {
+          $("wizard-lang-select").value = picked.default_language;
+        }
+        renderWizardCountryCards();
+      });
+    });
+  }
+
+  function openSetupWizard() {
+    wizardDraftCountry = state.country || "PT";
+    if ($("wizard-lang-select")) $("wizard-lang-select").value = state.lang || "en";
+    if ($("wizard-model-select")) $("wizard-model-select").value = state.defaultModelId || "";
+    if ($("wizard-austere-chk")) $("wizard-austere-chk").checked = Boolean(state.austereMode);
+    renderWizardCountryCards();
+    if ($("setup-wizard-modal")) $("setup-wizard-modal").style.display = "flex";
+  }
+
+  function closeSetupWizard() {
+    if ($("setup-wizard-modal")) $("setup-wizard-modal").style.display = "none";
+  }
+
+  if ($("open-setup-wizard-btn")) $("open-setup-wizard-btn").addEventListener("click", openSetupWizard);
+  if ($("emerg-open-setup-btn")) $("emerg-open-setup-btn").addEventListener("click", openSetupWizard);
+  if ($("close-setup-wizard-btn")) $("close-setup-wizard-btn").addEventListener("click", closeSetupWizard);
+  if ($("cancel-setup-wizard-btn")) $("cancel-setup-wizard-btn").addEventListener("click", closeSetupWizard);
+  if ($("wizard-lang-select")) $("wizard-lang-select").addEventListener("change", renderWizardCountryCards);
+
+  if ($("save-setup-wizard-btn")) {
+    $("save-setup-wizard-btn").addEventListener("click", async () => {
+      const chosenCountry = wizardDraftCountry || "PT";
+      const chosenLang = $("wizard-lang-select").value || "en";
+      const chosenModel = $("wizard-model-select").value || "";
+      const chosenAustere = $("wizard-austere-chk").checked;
+
+      const resp = await fetch("/api/settings/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          country: chosenCountry,
+          language: chosenLang,
+          default_model_id: chosenModel,
+          austere_mode: chosenAustere,
+          setup_completed: true,
+        }),
+      });
+      if (resp.ok) {
+        const profData = await resp.json();
+        state.country = profData.country;
+        state.lang = profData.language;
+        state.defaultModelId = profData.default_model_id || "";
+        state.austereMode = profData.austere_mode;
+        state.setupCompleted = true;
+        state.activeCountryProfile = profData.country_profile;
+      } else {
+        state.country = chosenCountry;
+        state.lang = chosenLang;
+        state.defaultModelId = chosenModel;
+        state.austereMode = chosenAustere;
+      }
+      if ($("lang-select")) $("lang-select").value = state.lang;
+      if ($("ask-model")) {
+        $("ask-model").value = state.defaultModelId;
+        if (state.defaultModelId && $("ask-profile")) {
+          $("ask-profile").value = state.defaultModelId.includes("e4b") ? "ECONOMY" : "FULL";
+        }
+      }
+      try {
+        localStorage.setItem("aegis_setup_v7", JSON.stringify({ country: state.country, lang: state.lang, model: state.defaultModelId }));
+      } catch (_e) {}
+      closeSetupWizard();
+      applyLanguageChrome();
+      renderCountryContextWidgets();
+      await loadEmergencyDashboard();
+      if (typeof flyGisToActiveCountry === "function") flyGisToActiveCountry();
+    });
+  }
+
+  if ($("ask-jurisdiction")) {
+    $("ask-jurisdiction").addEventListener("change", async (ev) => {
+      state.country = ev.target.value;
+      renderCountryContextWidgets();
+      loadEmergencyDashboard();
+      if (typeof flyGisToActiveCountry === "function") flyGisToActiveCountry();
+    });
+  }
+
+  if ($("topbar-add-files-btn")) {
+    $("topbar-add-files-btn").addEventListener("click", () => {
+      showSection("library");
+      const studio = $("pdf-upload-studio-card");
+      if (studio) studio.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+  if ($("ask-attach-pdf-btn")) {
+    $("ask-attach-pdf-btn").addEventListener("click", () => {
+      showSection("library");
+      const studio = $("pdf-upload-studio-card");
+      if (studio) studio.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  async function initRegionalProfile() {
+    try {
+      const [cResp, pResp] = await Promise.all([fetch("/api/settings/countries"), fetch("/api/settings/profile")]);
+      if (cResp.ok) {
+        const cd = await cResp.json();
+        state.countriesCatalog = cd.countries || [];
+      }
+      if (pResp.ok) {
+        const pd = await pResp.json();
+        state.country = pd.country || "PT";
+        state.activeCountryProfile = pd.country_profile || null;
+        state.austereMode = pd.austere_mode !== false;
+        state.defaultModelId = pd.default_model_id || "";
+        state.setupCompleted = Boolean(pd.setup_completed);
+        if (pd.setup_completed && pd.language) {
+          state.lang = pd.language;
+          if ($("lang-select")) $("lang-select").value = state.lang;
+        }
+        if (state.defaultModelId && $("ask-model")) {
+          $("ask-model").value = state.defaultModelId;
+          if ($("ask-profile")) {
+            $("ask-profile").value = state.defaultModelId.includes("e4b") ? "ECONOMY" : "FULL";
+          }
+        }
+      }
+    } catch (_e) {}
+    applyLanguageChrome();
+    renderCountryContextWidgets();
+    await loadEmergencyDashboard();
+    let localSeen = false;
+    try {
+      localSeen = Boolean(localStorage.getItem("aegis_setup_v7"));
+    } catch (_e) {}
+    if (!state.setupCompleted && !localSeen && !navigator.webdriver) {
+      openSetupWizard();
+    }
+  }
 
   // =========================================================================
   // Global Quick-Jump Omnibar (Searches Manuals, Calculators, Fault Trees & Guides)
@@ -362,10 +714,13 @@
             <ul style="margin:6px 0 0 0; padding-left:18px">${g.immediate_action.map((s) => `<li>${escHtml(s)}</li>`).join("")}</ul>
           </div>
           <div class="callout callout-danger">
-            <strong>DANGER / STOP CONDITIONS</strong>
+            <strong>${state.lang.toLowerCase().startsWith("pt") ? "PERIGO / CONDIÇÕES DE PARAGEM" : "DANGER / STOP CONDITIONS"}</strong>
             <ul style="margin:6px 0 0 0; padding-left:18px">${g.stop_conditions.map((s) => `<li>${escHtml(s)}</li>`).join("")}</ul>
           </div>
-          <small style="color:var(--muted); font-weight:600">Verified Source: ${escHtml(g.source_citation)}</small>
+          <div style="margin-top:6px; font-size:0.80rem; color:var(--muted)">
+            <strong>${escHtml(g.source_localized_label || "Verified Source")}:</strong> ${escHtml(g.source_country_note || "")}
+            <span style="opacity:0.75">(${escHtml(g.source_citation)})</span>
+          </div>
         </article>
       `
       )
@@ -373,7 +728,9 @@
   }
 
   async function loadEmergencyDashboard() {
-    const resp = await fetch(`/api/emergency/guides?lang=${encodeURIComponent(state.lang)}`);
+    const resp = await fetch(
+      `/api/emergency/guides?lang=${encodeURIComponent(state.lang)}&country=${encodeURIComponent(state.country || "PT")}`
+    );
     const data = await resp.json();
     state.emergencyGuides = data.guides || [];
     $("emergency-contacts").innerHTML = (data.contacts || [])
@@ -442,13 +799,126 @@
     });
   }
 
+  function cleanScientificLatex(raw) {
+    let s = String(raw || "");
+    const subMap = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
+    s = s.replace(/\\text\{([^}]*)\}/g, "$1");
+    s = s.replace(/\\mathrm\{([^}]*)\}/g, "$1");
+    s = s.replace(/\\ge\b|\\geq\b/g, "≥");
+    s = s.replace(/\\le\b|\\leq\b/g, "≤");
+    s = s.replace(/\\pm\b/g, "±");
+    s = s.replace(/\\times\b/g, "×");
+    s = s.replace(/\\approx\b/g, "≈");
+    s = s.replace(/\\rightarrow\b|\\to\b/g, "→");
+    s = s.replace(/\^\\circ\s*C\b|\^\{\\circ\}\s*C\b/g, "°C");
+    s = s.replace(/\^\\circ\s*F\b|\^\{\\circ\}\s*F\b/g, "°F");
+    s = s.replace(/\^\\circ/g, "°");
+    s = s.replace(/_\{?([0-9])\}?/g, (_m, d) => subMap[d] || d);
+    s = s.replace(/\$([^$\n]{1,60})\$/g, "$1");
+    return s;
+  }
+
+  function fmtInlineRich(line) {
+    let h = escHtml(cleanScientificLatex(line));
+    h = h.replace(/`([^`]+)`/g, "<code>$1</code>");
+    h = h.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    h = h.replace(/\[([A-Z][A-Z0-9\-]{4,}(?:\s*\|\s*[^\]]+)?)\]/g, '<span class="inline-doc-tag">[$1]</span>');
+    return h;
+  }
+
+  function renderRichAegisAnswer(rawText) {
+    const cleaned = cleanScientificLatex(rawText || "");
+    const lines = cleaned.split(/\r?\n/);
+    const out = [];
+    let listType = null;
+
+    function closeList() {
+      if (listType) {
+        out.push(`</${listType}>`);
+        listType = null;
+      }
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+      const trimmed = lines[i].trim();
+      if (!trimmed) {
+        closeList();
+        continue;
+      }
+      if (/^\[(?:SAFETY|SEGURAN|HARD ABSTENTION|TOOL REJECTED|DEGRADED)/i.test(trimmed)) {
+        closeList();
+        out.push(`<div style="font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:6px">${escHtml(trimmed)}</div>`);
+        continue;
+      }
+      const headingCand = trimmed.replace(/^#{1,4}\s*/, "").replace(/^\*\*([^*]+)\*\*:?$/, "$1").replace(/:$/, "");
+      if (
+        /^(IMMEDIATE ACTION|A[ÇC][ÃA]O IMEDIATA|DANGER\s*\/\s*STOP CONDITIONS|PERIGO\s*\/\s*CONDI[ÇC][ÕO]ES DE PARAGEM|SEGURAN[ÇC]A\s*\/\s*CONDI[ÇC][ÕO]ES DE PARAGEM|REQUIRED RESOURCES|RECURSOS NECESS[ÁA]RIOS|VERIFIED PROCEDURE|PROCEDIMENTO VERIFICADO|CHECK THE RESULT|VERIFICAR O RESULTADO|IF UNSUCCESSFUL|SE FALHAR|VERIFIED SOURCES|FONTES VERIFICADAS|SOURCE|COMPUTED RESPONSE|COMPUTED ROUTINE CHECK.*)$/i.test(
+          headingCand
+        )
+      ) {
+        closeList();
+        let cls = "";
+        if (/DANGER|STOP|PERIGO|PARAGEM/i.test(headingCand)) cls = "sec-danger";
+        else if (/IMMEDIATE|IMEDIATA/i.test(headingCand)) cls = "sec-action";
+        else if (/PROCEDURE|PROCEDIMENTO/i.test(headingCand)) cls = "sec-proc";
+        out.push(`<div class="rich-sec-heading ${cls}">${escHtml(headingCand)}</div>`);
+        continue;
+      }
+
+      const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
+      if (ulMatch) {
+        if (listType !== "ul") {
+          closeList();
+          listType = "ul";
+          out.push("<ul>");
+        }
+        out.push(`<li>${fmtInlineRich(ulMatch[1])}</li>`);
+        continue;
+      }
+
+      const olMatch = trimmed.match(/^(\d+)\.\s+(.*)$/);
+      if (olMatch) {
+        if (listType !== "ol") {
+          closeList();
+          listType = "ol";
+          out.push("<ol>");
+        }
+        out.push(`<li>${fmtInlineRich(olMatch[2])}</li>`);
+        continue;
+      }
+
+      closeList();
+      out.push(`<p>${fmtInlineRich(trimmed)}</p>`);
+    }
+    closeList();
+    return out.join("");
+  }
+
   $("ask-submit-btn").addEventListener("click", async () => {
     const query = $("ask-query").value.trim();
     if (!query) return;
     $("ask-submit-btn").disabled = true;
+    const loadBar = $("ask-loading-bar");
+    const loadTimer = $("ask-loading-timer");
+    const loadTxt = $("ask-loading-text");
+    const tStart = performance.now();
+    let timerId = null;
+    if (loadBar) {
+      const selMod = $("ask-model") && $("ask-model").value ? $("ask-model").value : $("ask-profile").value;
+      if (loadTxt) {
+        loadTxt.textContent = state.lang.toLowerCase().startsWith("pt")
+          ? `A processar localmente (${selMod}) com triagem de segurança e evidência offline...`
+          : `Running local air-gapped safety triage & ${selMod} synthesis...`;
+      }
+      loadBar.style.display = "flex";
+      timerId = setInterval(() => {
+        if (loadTimer) loadTimer.textContent = `${((performance.now() - tStart) / 1000).toFixed(1)}s`;
+      }, 150);
+    }
     try {
       const selectedModel = $("ask-model") ? ($("ask-model").value || null) : null;
       const selectedProfile = selectedModel && $("ask-profile").value === "REFERENCE" ? "FULL" : $("ask-profile").value;
+      const activeJur = $("ask-jurisdiction").value || state.country || "PT";
       const resp = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -456,9 +926,10 @@
           query,
           profile: selectedProfile,
           model_id: selectedModel,
-          jurisdiction: $("ask-jurisdiction").value,
+          jurisdiction: activeJur,
           user_role: $("ask-role").value,
           language: state.lang,
+          austere_mode: $("austere-mode-chk") ? $("austere-mode-chk").checked : true,
         }),
       });
       const data = await resp.json();
@@ -474,17 +945,27 @@
         <span class="pill pill-muted">${escHtml(llmBadge)}</span>
       `;
       renderReasoningTrace(data.reasoning_trace);
-      $("ask-output").textContent = data.answer_text;
+      $("ask-output").innerHTML = renderRichAegisAnswer(data.answer_text);
       $("passage-highlight-box").style.display = "none";
       const passages = data.cited_passages || [];
       $("ask-citations").innerHTML = (data.citations || [])
-        .map(
-          (c, idx) =>
-            `<button type="button" class="citation-link" data-doc="${escHtml(c.doc_id)}" data-idx="${idx}">📄 Inspect Source: ${escHtml(c.doc_id)} (${escHtml(c.section_or_page)})</button>`
-        )
+        .map((c, idx) => {
+          const loc = c.localized || {};
+          const badgeTitle = loc.display_badge || c.title || c.doc_id;
+          const note = loc.country_adaptation_note || "";
+          return (
+            `<button type="button" class="citation-link citation-card-btn" data-doc="${escHtml(c.doc_id)}" data-idx="${idx}">` +
+            `<span class="citation-card-title">📄 ${escHtml(badgeTitle)}</span>` +
+            (note ? `<span class="citation-card-note">${escHtml(note)}</span>` : "") +
+            `<span class="citation-card-ref">Ref: ${escHtml(c.doc_id)} · ${escHtml(c.section_or_page)}</span>` +
+            `</button>`
+          );
+        })
         .join("");
       bindCitationButtons($("ask-citations"), passages);
     } finally {
+      if (timerId) clearInterval(timerId);
+      if (loadBar) loadBar.style.display = "none";
       $("ask-submit-btn").disabled = false;
     }
   });
@@ -613,13 +1094,19 @@
   // Source Provenance Certificate Inspector
   // =========================================================================
   async function inspectSource(docId) {
-    const resp = await fetch(`/api/library/source/${encodeURIComponent(docId)}`);
+    const resp = await fetch(
+      `/api/library/source/${encodeURIComponent(docId)}?country=${encodeURIComponent(state.country || "PT")}&lang=${encodeURIComponent(state.lang)}`
+    );
     const data = await resp.json();
     showSection("library");
     const modal = $("source-modal");
     modal.style.display = "block";
     const doc = data.document || data;
+    const loc = doc.localized || {};
     $("source-modal-visual").innerHTML =
+      (loc.display_badge
+        ? `<div class="callout callout-action" style="margin:0 0 10px 0"><strong>🌍 ${escHtml(loc.display_badge)}:</strong> ${escHtml(loc.country_adaptation_note || "")}</div>`
+        : "") +
       `<div class="grid-kpi" style="margin-top:4px">` +
       `<div class="kpi-tile"><div class="kpi-label">Document ID</div><div style="font-weight:700">${escHtml(doc.doc_id || docId)}</div></div>` +
       `<div class="kpi-tile"><div class="kpi-label">Publisher</div><div style="font-weight:700">${escHtml(doc.publisher || "Verified Authority")}</div></div>` +
@@ -758,7 +1245,9 @@
   // =========================================================================
   async function runLibrarySearch() {
     const q = $("lib-search-input").value.trim();
-    const resp = await fetch(`/api/library/search?q=${encodeURIComponent(q)}`);
+    const resp = await fetch(
+      `/api/library/search?q=${encodeURIComponent(q)}&country=${encodeURIComponent(state.country || "PT")}&lang=${encodeURIComponent(state.lang)}`
+    );
     const data = await resp.json();
     const results = data.results || [];
     $("lib-results").innerHTML = results.length
@@ -768,10 +1257,15 @@
             const fullText = item.record.body_text || "";
             const isLong = fullText.length > 360;
             const preview = isLong ? fullText.slice(0, 360) + "..." : fullText;
+            const loc = (item.citation && item.citation.localized) || {};
+            const locLabel = loc.display_badge || item.citation.doc_id;
             return `
           <div class="node-step">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
-              <strong>${escHtml(item.record.title)}</strong>
+              <div>
+                <strong>${escHtml(item.record.title)}</strong>
+                ${loc.country_adaptation_note ? `<div style="font-size:0.78rem;color:var(--muted);margin-top:2px">🌍 ${escHtml(loc.country_adaptation_note)}</div>` : ""}
+              </div>
               <div>
                 <span class="pill pill-muted">${escHtml(item.record.domain_id)}</span>
                 <span class="pill pill-offline">${escHtml(item.citation.section_or_page)}</span>
@@ -780,7 +1274,7 @@
             <pre class="output" id="lib-body-${idx}" style="margin-top:8px;background:var(--surface)">${escHtml(preview)}</pre>
             <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
               ${isLong ? `<button type="button" class="btn btn-secondary btn-sm lib-expand-btn" data-idx="${idx}">📖 Read Full Page / Table (${fullText.length} chars)</button>` : ""}
-              <button type="button" class="citation-link" style="margin:0" data-doc="${escHtml(item.citation.doc_id)}">🛡️ Inspect Provenance: ${escHtml(item.citation.doc_id)}</button>
+              <button type="button" class="citation-link" style="margin:0" data-doc="${escHtml(item.citation.doc_id)}">🛡️ ${escHtml(locLabel)} · ${escHtml(item.citation.doc_id)}</button>
             </div>
           </div>
         `;
@@ -858,13 +1352,176 @@
       out.innerHTML = `<strong style="color:var(--red-bg)">Import Error:</strong> ${escHtml(data.detail)}`;
       return;
     }
-    if (data.synced_files != null) {
-      out.innerHTML = `<strong>Watch-Folder Sync Complete:</strong> Indexed ${escHtml(data.synced_files)} new/updated file(s) from <code>${escHtml(data.watch_dir || "~/AEGIS-M4-Files")}</code>.`;
+    if (data.newly_indexed_count != null || data.synced_files != null) {
+      const cnt = data.newly_indexed_count != null ? data.newly_indexed_count : data.synced_files;
+      out.innerHTML = `<strong>✓ Watch-Folder Sync Complete:</strong> Indexed ${escHtml(cnt)} file(s) from <code>${escHtml(data.watch_folder || "~/AEGIS-M4-Files")}</code>.`;
+      loadUserUploadedDocs();
+      return;
+    }
+    if (data.imported_count != null) {
+      const items = (data.imported || [])
+        .map(
+          (it) =>
+            `<li><strong>${escHtml(it.title)}</strong> <span class="pill pill-offline">${escHtml((it.file_format || "").toUpperCase())}</span> · ${escHtml(it.pages_indexed)} section(s) · Domain ${escHtml(it.domain_id)}${it.routed_to === "offline_maps" ? " (Added to Offline Maps)" : ""}</li>`
+        )
+        .join("");
+      const errs = (data.errors || [])
+        .map((e) => `<li style="color:var(--red-bg)">${escHtml(e.filename)}: ${escHtml(e.error)}</li>`)
+        .join("");
+      out.innerHTML =
+        `<strong>✓ Indexed ${escHtml(data.imported_count)} Local File(s) Offline:</strong>` +
+        (items ? `<ul style="margin:6px 0 0 0; padding-left:18px">${items}</ul>` : "") +
+        (errs ? `<ul style="margin:6px 0 0 0; padding-left:18px">${errs}</ul>` : "");
+      loadUserUploadedDocs();
+      runLibrarySearch();
       return;
     }
     out.innerHTML =
       `<strong>✓ Indexed Offline Document:</strong> ${escHtml(data.title || data.doc_id)} ` +
-      `(<span class="pill pill-offline">${escHtml(data.accepted_records || data.chunks_indexed || 1)} chunks</span> · Domain ${escHtml(data.domain_id || "")})`;
+      `(<span class="pill pill-offline">${escHtml(data.pages_indexed || data.accepted_records || 1)} pages/sections</span> · Domain ${escHtml(data.domain_id || "")})`;
+    loadUserUploadedDocs();
+    runLibrarySearch();
+  }
+
+  async function uploadMultipleFiles(fileList) {
+    if (!fileList || !fileList.length) return;
+    const out = $("oem-import-out");
+    if (out) {
+      out.style.display = "block";
+      out.innerHTML = `<strong>⏳ Extracting pages, tables &amp; 384-d vectors for ${fileList.length} file(s) offline...</strong>`;
+    }
+    const fd = new FormData();
+    Array.from(fileList).forEach((f) => fd.append("files", f));
+    fd.append("domain_id", $("oem-domain") ? $("oem-domain").value : "AUTO");
+    fd.append("equipment_tag", $("oem-tag") ? $("oem-tag").value.trim() : "");
+    fd.append("collection_tag", $("oem-collection") ? $("oem-collection").value : "");
+    const resp = await fetch("/api/library/upload-files", { method: "POST", body: fd });
+    renderImportSummary(await resp.json());
+  }
+
+  if ($("pdf-dropzone") && $("multi-file-upload-input")) {
+    const dz = $("pdf-dropzone");
+    const inp = $("multi-file-upload-input");
+    dz.addEventListener("click", () => inp.click());
+    dz.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        inp.click();
+      }
+    });
+    dz.addEventListener("dragover", (ev) => {
+      ev.preventDefault();
+      dz.classList.add("dragover");
+    });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      dz.classList.remove("dragover");
+      if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) {
+        uploadMultipleFiles(ev.dataTransfer.files);
+      }
+    });
+    inp.addEventListener("change", (ev) => {
+      if (ev.target.files && ev.target.files.length) {
+        uploadMultipleFiles(ev.target.files);
+        inp.value = "";
+      }
+    });
+  }
+
+  function updatePdfPreviewPage(newPage) {
+    const pv = state.pdfPreview;
+    if (!pv.docId) return;
+    pv.page = Math.max(1, Math.min(pv.totalPages || 1, newPage));
+    $("pdf-page-indicator").textContent = `Page ${pv.page} / ${pv.totalPages}`;
+    $("pdf-page-img").src = `/api/library/user-docs/${encodeURIComponent(pv.docId)}/page/${pv.page}.png?dpi=145`;
+  }
+
+  function openPdfPreviewModal(doc) {
+    state.pdfPreview = {
+      docId: doc.doc_id,
+      title: doc.title,
+      page: 1,
+      totalPages: Math.max(1, parseInt(doc.total_pages || 1, 10)),
+    };
+    $("pdf-preview-title").textContent = doc.title || doc.doc_id;
+    $("pdf-preview-meta").textContent = `${(doc.file_format || "pdf").toUpperCase()} · ${doc.domain_id} · ${doc.sections_indexed} indexed section(s)`;
+    $("pdf-download-link").href = `/api/library/user-docs/${encodeURIComponent(doc.doc_id)}/download`;
+    updatePdfPreviewPage(1);
+    $("pdf-preview-modal").style.display = "flex";
+  }
+
+  if ($("pdf-prev-page-btn")) $("pdf-prev-page-btn").addEventListener("click", () => updatePdfPreviewPage(state.pdfPreview.page - 1));
+  if ($("pdf-next-page-btn")) $("pdf-next-page-btn").addEventListener("click", () => updatePdfPreviewPage(state.pdfPreview.page + 1));
+  if ($("close-pdf-preview-btn")) $("close-pdf-preview-btn").addEventListener("click", () => ($("pdf-preview-modal").style.display = "none"));
+
+  async function loadUserUploadedDocs() {
+    const grid = $("user-docs-grid");
+    if (!grid) return;
+    const resp = await fetch("/api/library/user-docs");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const docs = data.user_documents || [];
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    if (!docs.length) {
+      grid.innerHTML = `<div style="color:var(--muted); font-size:0.86rem">${
+        isPt
+          ? "Nenhum PDF ou ficheiro pessoal carregado ainda. Arraste qualquer PDF acima para o indexar offline."
+          : "No personal PDFs or files uploaded yet. Drag any PDF above to index it offline for search and Ask AEGIS."
+      }</div>`;
+      return;
+    }
+    grid.innerHTML = docs
+      .map((d, idx) => {
+        const kb = d.size_bytes ? `${Math.max(1, Math.round(d.size_bytes / 1024))} KB` : "";
+        return (
+          `<div class="user-doc-card">` +
+          `<div>` +
+          `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">` +
+          `<strong>${escHtml(d.title)}</strong>` +
+          `<span class="pill pill-offline">${escHtml((d.file_format || "pdf").toUpperCase())} · ${escHtml(d.domain_id)}</span>` +
+          `</div>` +
+          `<div style="font-size:0.78rem;color:var(--muted);margin-top:4px">${escHtml(d.sections_indexed || 1)} ${isPt ? "secções indexadas" : "indexed sections"} ${kb ? `· ${escHtml(kb)}` : ""} ${d.collection_tag ? `· 📁 ${escHtml(d.collection_tag)}` : ""}</div>` +
+          `</div>` +
+          `<div style="display:flex;gap:6px;flex-wrap:wrap">` +
+          (d.has_pdf_preview
+            ? `<button type="button" class="btn btn-secondary btn-sm udoc-preview-btn" data-idx="${idx}">📖 ${isPt ? "Ver Páginas PDF" : "View PDF Pages"}</button>`
+            : "") +
+          `<button type="button" class="btn btn-secondary btn-sm udoc-ask-btn" data-idx="${idx}">💬 ${isPt ? "Perguntar à IA" : "Ask AEGIS"}</button>` +
+          (d.has_stored_file
+            ? `<a class="btn btn-secondary btn-sm" href="/api/library/user-docs/${encodeURIComponent(d.doc_id)}/download" download>⬇</a>`
+            : "") +
+          `<button type="button" class="btn btn-danger btn-sm udoc-del-btn" data-id="${escHtml(d.doc_id)}">🗑️</button>` +
+          `</div>` +
+          `</div>`
+        );
+      })
+      .join("");
+
+    grid.querySelectorAll(".udoc-preview-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const doc = docs[parseInt(b.dataset.idx, 10)];
+        if (doc) openPdfPreviewModal(doc);
+      });
+    });
+    grid.querySelectorAll(".udoc-ask-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        const doc = docs[parseInt(b.dataset.idx, 10)];
+        if (!doc) return;
+        showSection("ask");
+        $("ask-query").value = isPt
+          ? `Com base no documento "${doc.title}", resuma os procedimentos críticos e limites de segurança.`
+          : `Based on "${doc.title}", summarize the key procedures, specifications, and safety limits.`;
+        $("ask-query").focus();
+      });
+    });
+    grid.querySelectorAll(".udoc-del-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        await fetch(`/api/library/user-docs/${encodeURIComponent(b.dataset.id)}`, { method: "DELETE" });
+        loadUserUploadedDocs();
+        runLibrarySearch();
+      });
+    });
   }
 
   $("oem-import-btn").addEventListener("click", async () => {
@@ -875,6 +1532,7 @@
     fd.append("title", $("oem-title").value.trim() || f.name);
     fd.append("domain_id", $("oem-domain").value);
     fd.append("equipment_tag", $("oem-tag").value.trim());
+    fd.append("collection_tag", $("oem-collection") ? $("oem-collection").value : "");
     const resp = await fetch("/api/library/import-manual", { method: "POST", body: fd });
     renderImportSummary(await resp.json());
   });
@@ -1125,122 +1783,771 @@
   });
 
   // =========================================================================
-  // 6. Offline Maps, Portugal Vector Coastline, GPX Import & Route Estimator
+  // 6. High-Detail Shaded-Relief + Natural Earth 1:10m Offline Slippy GIS Engine
   // =========================================================================
-  function projectPt(lat, lon) {
-    const x = Math.max(24, Math.min(376, ((lon - -9.8) / 3.8) * 340 + 30));
-    const y = Math.max(20, Math.min(440, ((42.3 - lat) / 5.5) * 410 + 22));
-    return [x, y];
-  }
-
-  // Approximate Continental Portugal WGS84 perimeter (Minho -> Trás-os-Montes -> Guadiana -> Algarve -> Cabo da Roca -> Porto)
-  const PT_OUTLINE_WGS84 = [
-    [41.88, -8.87], [42.15, -8.20], [41.85, -7.45], [41.95, -6.55], [41.55, -6.22],
-    [41.05, -6.82], [40.30, -6.86], [39.65, -7.02], [39.02, -6.98], [38.20, -7.05],
-    [37.20, -7.41], [37.15, -7.95], [37.00, -8.65], [37.03, -8.99], [37.95, -8.87],
-    [38.42, -9.22], [38.69, -9.43], [38.78, -9.50], [39.36, -9.38], [40.15, -8.87],
-    [41.15, -8.67], [41.70, -8.83],
-  ];
-
   const CAT_COLORS = {
     water: "#0071e3",
     shelter: "#1b6e35",
     medical: "#c62828",
     rally_point: "#b26a00",
+    comms: "#6a1b9a",
     hazard: "#111111",
   };
 
-  async function loadOfflineMap() {
-    const resp = await fetch("/api/maps/geojson");
+  const gis = {
+    lat: 39.55,
+    lon: -8.05,
+    zoom: 6.6,
+    style: "topo",
+    toolMode: "pan",
+    dragging: false,
+    dragMoved: false,
+    lastX: 0,
+    lastY: 0,
+    tileCache: new Map(),
+    vectors: null,
+    vectorsLoading: false,
+    measurePts: [],
+    rafPending: false,
+    lastElevTs: 0,
+    initialized: false,
+    _fittedOnce: false,
+  };
+
+  function lonToWorldX(lon, zoom) {
+    return ((lon + 180.0) / 360.0) * 256.0 * Math.pow(2, zoom);
+  }
+  function latToWorldY(lat, zoom) {
+    const cl = Math.max(-85.0511, Math.min(85.0511, lat));
+    const rad = (cl * Math.PI) / 180.0;
+    return ((1.0 - Math.log(Math.tan(rad) + 1.0 / Math.cos(rad)) / Math.PI) / 2.0) * 256.0 * Math.pow(2, zoom);
+  }
+  function worldXToLon(wx, zoom) {
+    return (wx / (256.0 * Math.pow(2, zoom))) * 360.0 - 180.0;
+  }
+  function worldYToLat(wy, zoom) {
+    const n = Math.PI - (2.0 * Math.PI * wy) / (256.0 * Math.pow(2, zoom));
+    return (180.0 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  }
+
+  function requestGisDraw() {
+    if (gis.rafPending) return;
+    gis.rafPending = true;
+    requestAnimationFrame(() => {
+      gis.rafPending = false;
+      drawGisCanvas();
+    });
+  }
+
+  async function ensureGisVectors() {
+    if (gis.vectors || gis.vectorsLoading) return;
+    gis.vectorsLoading = true;
+    try {
+      const resp = await fetch("/api/maps/world-vectors");
+      if (resp.ok) {
+        gis.vectors = await resp.json();
+        requestGisDraw();
+      }
+    } catch (_e) {
+    } finally {
+      gis.vectorsLoading = false;
+    }
+  }
+
+  function getOrLoadTile(style, z, x, y) {
+    const n = 1 << z;
+    if (y < 0 || y >= n) return null;
+    const wx = ((x % n) + n) % n;
+    const key = `${style}:${z}:${wx}:${y}`;
+    if (gis.tileCache.has(key)) return gis.tileCache.get(key);
+    const img = new Image();
+    const rec = { img, loaded: false, failed: false };
+    gis.tileCache.set(key, rec);
+    if (gis.tileCache.size > 650) {
+      const firstKey = gis.tileCache.keys().next().value;
+      gis.tileCache.delete(firstKey);
+    }
+    img.onload = () => {
+      rec.loaded = true;
+      requestGisDraw();
+    };
+    img.onerror = () => {
+      rec.failed = true;
+    };
+    img.src =
+      style === "mbtiles"
+        ? `/api/maps/tiles/${z}/${wx}/${y}`
+        : `/api/maps/relief/${encodeURIComponent(style)}/${z}/${wx}/${y}.png`;
+    return rec;
+  }
+
+  function drawVectorLines(ctx, geomType, coords, toScreen, closeRing) {
+    const drawRing = (ring) => {
+      if (!ring || ring.length < 2) return;
+      let started = false;
+      for (let i = 0; i < ring.length; i++) {
+        const sx = toScreen.x(ring[i][0]);
+        const sy = toScreen.y(ring[i][1]);
+        if (!started) {
+          ctx.moveTo(sx, sy);
+          started = true;
+        } else {
+          ctx.lineTo(sx, sy);
+        }
+      }
+      if (closeRing) ctx.closePath();
+    };
+    if (geomType === "LineString") {
+      drawRing(coords);
+    } else if (geomType === "MultiLineString" || geomType === "Polygon") {
+      for (let i = 0; i < coords.length; i++) drawRing(coords[i]);
+    } else if (geomType === "MultiPolygon") {
+      for (let i = 0; i < coords.length; i++) {
+        for (let j = 0; j < coords[i].length; j++) drawRing(coords[i][j]);
+      }
+    }
+  }
+
+  function drawGisCanvas() {
+    const canvas = $("aegis-gis-canvas");
+    const vp = $("gis-viewport");
+    if (!canvas || !vp) return;
+    const w = vp.clientWidth || 860;
+    const h = vp.clientHeight || 540;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const isTactical = gis.style === "tactical";
+    ctx.fillStyle = isTactical ? "#0f1e30" : "#b8d8f0";
+    ctx.fillRect(0, 0, w, h);
+
+    const zInt = Math.max(2, Math.min(13, Math.floor(gis.zoom)));
+    const scale = Math.pow(2, gis.zoom - zInt);
+    const tileDrawSize = 256.0 * scale;
+    const centerWx = lonToWorldX(gis.lon, zInt);
+    const centerWy = latToWorldY(gis.lat, zInt);
+    const topLeftWx = centerWx - w / (2.0 * scale);
+    const topLeftWy = centerWy - h / (2.0 * scale);
+
+    const txMin = Math.floor(topLeftWx / 256.0);
+    const tyMin = Math.floor(topLeftWy / 256.0);
+    const txMax = Math.floor((topLeftWx + w / scale) / 256.0);
+    const tyMax = Math.floor((topLeftWy + h / scale) / 256.0);
+
+    for (let tx = txMin; tx <= txMax; tx++) {
+      for (let ty = tyMin; ty <= tyMax; ty++) {
+        const dx = (tx * 256.0 - topLeftWx) * scale;
+        const dy = (ty * 256.0 - topLeftWy) * scale;
+        const rec = getOrLoadTile(gis.style, zInt, tx, ty);
+        if (rec && rec.loaded) {
+          ctx.drawImage(rec.img, dx, dy, tileDrawSize + 0.6, tileDrawSize + 0.6);
+        } else if (zInt > 2) {
+          const pz = zInt - 1;
+          const ptx = tx >> 1;
+          const pty = ty >> 1;
+          const n = 1 << pz;
+          const pkey = `${gis.style}:${pz}:${((ptx % n) + n) % n}:${pty}`;
+          const prec = gis.tileCache.get(pkey);
+          if (prec && prec.loaded) {
+            const sx = (tx & 1) * 128;
+            const sy = (ty & 1) * 128;
+            ctx.drawImage(prec.img, sx, sy, 128, 128, dx, dy, tileDrawSize + 0.6, tileDrawSize + 0.6);
+          }
+        }
+      }
+    }
+
+    const cWxFull = lonToWorldX(gis.lon, gis.zoom);
+    const cWyFull = latToWorldY(gis.lat, gis.zoom);
+    const toScreen = {
+      x: (lon) => lonToWorldX(lon, gis.zoom) - cWxFull + w * 0.5,
+      y: (lat) => latToWorldY(lat, gis.zoom) - cWyFull + h * 0.5,
+    };
+    const minLonView = worldXToLon(cWxFull - w * 0.55, gis.zoom);
+    const maxLonView = worldXToLon(cWxFull + w * 0.55, gis.zoom);
+    const maxLatView = worldYToLat(cWyFull - h * 0.55, gis.zoom);
+    const minLatView = worldYToLat(cWyFull + h * 0.55, gis.zoom);
+
+    if ($("lyr-grid") && $("lyr-grid").checked) {
+      const stepDeg = gis.zoom >= 9 ? 0.25 : gis.zoom >= 7 ? 1.0 : gis.zoom >= 5 ? 2.0 : 10.0;
+      ctx.strokeStyle = isTactical ? "rgba(120, 180, 220, 0.16)" : "rgba(35, 65, 95, 0.15)";
+      ctx.lineWidth = 0.8;
+      ctx.font = "600 10px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillStyle = isTactical ? "rgba(165, 210, 240, 0.65)" : "rgba(35, 60, 88, 0.68)";
+      for (let lo = Math.floor(minLonView / stepDeg) * stepDeg; lo <= maxLonView; lo += stepDeg) {
+        const sx = toScreen.x(lo);
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, h);
+        ctx.stroke();
+        ctx.fillText(`${lo.toFixed(stepDeg < 1 ? 2 : 0)}°`, sx + 3, 13);
+      }
+      for (let la = Math.floor(minLatView / stepDeg) * stepDeg; la <= maxLatView; la += stepDeg) {
+        const sy = toScreen.y(la);
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(w, sy);
+        ctx.stroke();
+        ctx.fillText(`${la.toFixed(stepDeg < 1 ? 2 : 0)}°`, 5, sy - 3);
+      }
+    }
+
+    if (gis.vectors) {
+      if ($("lyr-rivers") && $("lyr-rivers").checked && gis.vectors.lakes) {
+        ctx.fillStyle = isTactical ? "rgba(38, 108, 165, 0.72)" : "rgba(74, 156, 216, 0.72)";
+        ctx.strokeStyle = isTactical ? "rgba(88, 175, 235, 0.85)" : "rgba(38, 112, 174, 0.85)";
+        ctx.lineWidth = 0.9;
+        for (const lk of gis.vectors.lakes) {
+          if (lk.rank > (gis.zoom >= 7 ? 7 : 4)) continue;
+          ctx.beginPath();
+          drawVectorLines(ctx, lk.type, lk.coords, toScreen, true);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      if ($("lyr-rivers") && $("lyr-rivers").checked && gis.vectors.rivers) {
+        const maxRank = gis.zoom >= 8 ? 9 : gis.zoom >= 6 ? 7 : gis.zoom >= 4.5 ? 5 : 3;
+        ctx.strokeStyle = isTactical ? "rgba(78, 176, 240, 0.82)" : "rgba(32, 118, 192, 0.80)";
+        for (const rv of gis.vectors.rivers) {
+          if (rv.rank > maxRank) continue;
+          ctx.lineWidth = rv.rank <= 3 ? 1.9 : rv.rank <= 6 ? 1.25 : 0.85;
+          ctx.beginPath();
+          drawVectorLines(ctx, rv.type, rv.coords, toScreen, false);
+          ctx.stroke();
+        }
+      }
+
+      if (gis.zoom >= 5.2 && gis.vectors.admin1_lines) {
+        ctx.strokeStyle = isTactical ? "rgba(180, 195, 215, 0.22)" : "rgba(80, 75, 70, 0.26)";
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        for (const al of gis.vectors.admin1_lines) {
+          drawVectorLines(ctx, al.type, al.coords, toScreen, false);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (gis.vectors.countries) {
+        ctx.strokeStyle = isTactical ? "rgba(215, 228, 245, 0.68)" : "rgba(52, 62, 74, 0.72)";
+        ctx.lineWidth = gis.zoom >= 6 ? 1.35 : 1.0;
+        ctx.beginPath();
+        for (const c of gis.vectors.countries) {
+          drawVectorLines(ctx, c.type, c.coords, toScreen, false);
+        }
+        ctx.stroke();
+      }
+
+      if ($("lyr-roads") && $("lyr-roads").checked && gis.zoom >= 5.0 && gis.vectors.roads) {
+        const maxRoadRank = gis.zoom >= 7.5 ? 8 : gis.zoom >= 6 ? 6.5 : 5;
+        ctx.strokeStyle = isTactical ? "rgba(245, 176, 66, 0.58)" : "rgba(196, 86, 28, 0.56)";
+        ctx.lineWidth = gis.zoom >= 7.5 ? 1.45 : 1.0;
+        ctx.beginPath();
+        for (const rd of gis.vectors.roads) {
+          if (rd.rank > maxRoadRank) continue;
+          drawVectorLines(ctx, rd.type, rd.coords, toScreen, false);
+        }
+        ctx.stroke();
+      }
+
+      if ($("lyr-peaks") && $("lyr-peaks").checked && gis.zoom >= 5.3 && gis.vectors.peaks) {
+        ctx.font = "600 10px -apple-system, BlinkMacSystemFont, sans-serif";
+        for (const pk of gis.vectors.peaks) {
+          if (pk.lat < minLatView || pk.lat > maxLatView || pk.lon < minLonView || pk.lon > maxLonView) continue;
+          const sx = toScreen.x(pk.lon);
+          const sy = toScreen.y(pk.lat);
+          ctx.fillStyle = isTactical ? "#ffd166" : "#6b3e26";
+          ctx.beginPath();
+          ctx.moveTo(sx, sy - 5);
+          ctx.lineTo(sx - 4.5, sy + 3.5);
+          ctx.lineTo(sx + 4.5, sy + 3.5);
+          ctx.closePath();
+          ctx.fill();
+          if (gis.zoom >= 6.2) {
+            const lbl = `${pk.name} (${pk.elev_m}m)`;
+            ctx.strokeStyle = isTactical ? "rgba(12,18,28,0.85)" : "rgba(255,255,255,0.88)";
+            ctx.lineWidth = 2.6;
+            ctx.strokeText(lbl, sx + 7, sy + 3);
+            ctx.fillText(lbl, sx + 7, sy + 3);
+          }
+        }
+      }
+
+      if ($("lyr-places") && $("lyr-places").checked && gis.vectors.places) {
+        const boxes = [];
+        const minPop = gis.zoom >= 8.5 ? 0 : gis.zoom >= 7 ? 35000 : gis.zoom >= 5.5 ? 140000 : gis.zoom >= 4 ? 650000 : 2500000;
+        for (const pl of gis.vectors.places) {
+          if (pl.lat < minLatView || pl.lat > maxLatView || pl.lon < minLonView || pl.lon > maxLonView) continue;
+          if (!pl.capital && pl.pop < minPop) continue;
+          const sx = toScreen.x(pl.lon);
+          const sy = toScreen.y(pl.lat);
+          const bw = pl.name.length * 6.5 + 16;
+          const bh = 15;
+          let collide = false;
+          for (let k = 0; k < boxes.length; k++) {
+            if (Math.abs(boxes[k][0] - sx) < (boxes[k][2] + bw) * 0.5 && Math.abs(boxes[k][1] - sy) < 15) {
+              collide = true;
+              break;
+            }
+          }
+          if (collide) continue;
+          boxes.push([sx, sy, bw, bh]);
+
+          ctx.fillStyle = pl.capital ? "#c62828" : isTactical ? "#e6eef8" : "#1d2733";
+          ctx.beginPath();
+          ctx.arc(sx, sy, pl.capital ? 3.8 : 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          ctx.font = pl.capital || pl.pop > 600000 ? "700 11.5px -apple-system, sans-serif" : "600 10.2px -apple-system, sans-serif";
+          ctx.strokeStyle = isTactical ? "rgba(10, 15, 24, 0.88)" : "rgba(255, 255, 255, 0.90)";
+          ctx.lineWidth = 3.0;
+          ctx.strokeText(pl.name, sx + 6, sy + 3.5);
+          ctx.fillStyle = isTactical ? "#f0f5fc" : "#18202c";
+          ctx.fillText(pl.name, sx + 6, sy + 3.5);
+        }
+      }
+    }
+
+    const routeLatLons = gis.measurePts.length >= 2 ? gis.measurePts : state.activeRouteCoords;
+    if (routeLatLons && routeLatLons.length >= 2) {
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 5.0;
+      ctx.beginPath();
+      routeLatLons.forEach((pt, idx) => {
+        const sx = toScreen.x(pt[1]);
+        const sy = toScreen.y(pt[0]);
+        if (idx === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+
+      ctx.strokeStyle = "#0071e3";
+      ctx.lineWidth = 3.0;
+      ctx.setLineDash([8, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      routeLatLons.forEach((pt) => {
+        const sx = toScreen.x(pt[1]);
+        const sy = toScreen.y(pt[0]);
+        ctx.fillStyle = "#0071e3";
+        ctx.beginPath();
+        ctx.arc(sx, sy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    if (!$("lyr-waypoints") || $("lyr-waypoints").checked) {
+      for (const f of state.waypointsCache) {
+        const [lon, lat] = f.geometry.coordinates;
+        if (lat < minLatView - 2 || lat > maxLatView + 2 || lon < minLonView - 2 || lon > maxLonView + 2) continue;
+        const sx = toScreen.x(lon);
+        const sy = toScreen.y(lat);
+        const col = CAT_COLORS[f.properties.category] || "#c62828";
+
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 6.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        const shortName = (f.properties.name || "").split("—")[0].trim().slice(0, 30);
+        ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.strokeStyle = isTactical ? "rgba(10,14,22,0.9)" : "rgba(255,255,255,0.94)";
+        ctx.lineWidth = 3.2;
+        ctx.strokeText(shortName, sx + 9, sy + 4);
+        ctx.fillStyle = isTactical ? "#ffd166" : col;
+        ctx.fillText(shortName, sx + 9, sy + 4);
+      }
+    }
+
+    ctx.save();
+    ctx.translate(28, 28);
+    ctx.fillStyle = "rgba(20, 25, 34, 0.78)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 17, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ff4d4f";
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.lineTo(4.5, 3);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(-4.5, 3);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "700 8.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("N", 0, 13);
+    ctx.restore();
+
+    ctx.restore();
+
+    const mpp = (156543.03 * Math.cos((gis.lat * Math.PI) / 180.0)) / Math.pow(2, gis.zoom);
+    const barKm = (mpp * 110) / 1000.0;
+    const niceKm = barKm >= 100 ? Math.round(barKm / 50) * 50 : barKm >= 10 ? Math.round(barKm / 5) * 5 : barKm >= 1 ? Math.round(barKm) : Number(barKm.toFixed(2));
+    if ($("gis-scale-readout")) {
+      $("gis-scale-readout").textContent = `Zoom ${gis.zoom.toFixed(1)} · 110px ≈ ${niceKm} km`;
+    }
+  }
+
+  function renderElevationChart(prof) {
+    const box = $("route-elevation-box");
+    const chart = $("route-elevation-chart");
+    const sum = $("route-elevation-summary");
+    if (!box || !chart || !prof || !prof.samples || prof.samples.length < 2) return;
+    box.style.display = "block";
+    sum.textContent = `${prof.total_distance_km} km · +${prof.ascent_m} m / -${prof.descent_m} m · ~${prof.estimated_foot_hours} h foot · 💧 ${prof.recommended_water_liters} L`;
+
+    const pts = prof.samples;
+    const minE = Math.min(...pts.map((p) => p.elevation_m));
+    const maxE = Math.max(minE + 25, ...pts.map((p) => p.elevation_m));
+    const W = 760;
+    const H = 150;
+    const padL = 46;
+    const padR = 16;
+    const padT = 14;
+    const padB = 26;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+
+    const coords = pts.map((p, i) => {
+      const x = padL + (i / (pts.length - 1)) * plotW;
+      const y = padT + plotH - ((p.elevation_m - minE) / (maxE - minE)) * plotH;
+      return [x, y];
+    });
+    const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(" ");
+    const areaPath = `${linePath} L${(padL + plotW).toFixed(1)},${(padT + plotH).toFixed(1)} L${padL},${(padT + plotH).toFixed(1)} Z`;
+
+    chart.innerHTML =
+      `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:165px;display:block">` +
+      `<path d="${areaPath}" fill="rgba(0, 113, 227, 0.18)" />` +
+      `<path d="${linePath}" fill="none" stroke="#0071e3" stroke-width="2.4" />` +
+      `<text x="6" y="${padT + 8}" font-size="10.5" fill="currentColor" font-weight="600">${Math.round(maxE)} m</text>` +
+      `<text x="6" y="${padT + plotH}" font-size="10.5" fill="currentColor">${Math.round(minE)} m</text>` +
+      `<text x="${padL}" y="${H - 6}" font-size="10.5" fill="currentColor">0 km</text>` +
+      `<text x="${W - padR}" y="${H - 6}" text-anchor="end" font-size="10.5" fill="currentColor">${prof.total_distance_km} km</text>` +
+      `</svg>`;
+  }
+
+  function flyGisToActiveCountry() {
+    const c = getCountryObj(state.country);
+    if (c && c.map_view) {
+      gis.lat = c.map_view.lat;
+      gis.lon = c.map_view.lon;
+      gis.zoom = c.map_view.zoom;
+      if ($("wp-lat")) $("wp-lat").value = c.map_view.lat.toFixed(4);
+      if ($("wp-lon")) $("wp-lon").value = c.map_view.lon.toFixed(4);
+    }
+    if ($("sec-maps") && $("sec-maps").classList.contains("active")) {
+      loadOfflineMap(false);
+    } else {
+      requestGisDraw();
+    }
+  }
+
+  function initGisInteractions() {
+    if (gis.initialized) return;
+    const canvas = $("aegis-gis-canvas");
+    if (!canvas) return;
+    gis.initialized = true;
+
+    const screenToLatLon = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      const sx = clientX - rect.left;
+      const sy = clientY - rect.top;
+      const cWx = lonToWorldX(gis.lon, gis.zoom);
+      const cWy = latToWorldY(gis.lat, gis.zoom);
+      return {
+        lat: worldYToLat(cWy + (sy - rect.height * 0.5), gis.zoom),
+        lon: worldXToLon(cWx + (sx - rect.width * 0.5), gis.zoom),
+      };
+    };
+
+    canvas.addEventListener("mousedown", (ev) => {
+      gis.dragging = true;
+      gis.dragMoved = false;
+      gis.lastX = ev.clientX;
+      gis.lastY = ev.clientY;
+    });
+    window.addEventListener("mouseup", () => {
+      gis.dragging = false;
+    });
+    canvas.addEventListener("mousemove", (ev) => {
+      if (gis.dragging) {
+        const dx = ev.clientX - gis.lastX;
+        const dy = ev.clientY - gis.lastY;
+        if (Math.abs(dx) > 2 || Math.abs(dy) > 2) gis.dragMoved = true;
+        gis.lastX = ev.clientX;
+        gis.lastY = ev.clientY;
+        const nWx = lonToWorldX(gis.lon, gis.zoom) - dx;
+        const nWy = latToWorldY(gis.lat, gis.zoom) - dy;
+        gis.lon = ((worldXToLon(nWx, gis.zoom) + 540) % 360) - 180;
+        gis.lat = Math.max(-82, Math.min(82, worldYToLat(nWy, gis.zoom)));
+        requestGisDraw();
+      }
+      const pos = screenToLatLon(ev.clientX, ev.clientY);
+      const now = performance.now();
+      if (now - gis.lastElevTs > 180) {
+        gis.lastElevTs = now;
+        fetch(`/api/maps/elevation?lat=${pos.lat.toFixed(5)}&lon=${pos.lon.toFixed(5)}`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d && $("gis-cursor-readout")) {
+              const ns = d.lat >= 0 ? "N" : "S";
+              const ew = d.lon >= 0 ? "E" : "W";
+              const utm = d.utm ? `UTM ${d.utm.utm_zone} ${Math.round(d.utm.easting_m)}E ${Math.round(d.utm.northing_m)}N` : "";
+              $("gis-cursor-readout").textContent = `WGS84: ${Math.abs(d.lat).toFixed(4)}° ${ns}, ${Math.abs(d.lon).toFixed(4)}° ${ew} · ${utm} · Elev: ${d.elevation_m} m ASL`;
+            }
+          })
+          .catch(() => {});
+      }
+    });
+
+    canvas.addEventListener("click", async (ev) => {
+      if (gis.dragMoved) return;
+      const pos = screenToLatLon(ev.clientX, ev.clientY);
+      if ($("wp-lat")) $("wp-lat").value = pos.lat.toFixed(4);
+      if ($("wp-lon")) $("wp-lon").value = pos.lon.toFixed(4);
+
+      if (gis.toolMode === "add_wp") {
+        const label = ($("wp-name").value || "").trim() || `Field Pin (${pos.lat.toFixed(3)}, ${pos.lon.toFixed(3)})`;
+        await fetch("/api/maps/waypoints", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            waypoint_id: "WP-USR-" + Date.now().toString().slice(-5),
+            name: label,
+            category: $("wp-cat").value,
+            lat: Number(pos.lat.toFixed(5)),
+            lon: Number(pos.lon.toFixed(5)),
+          }),
+        });
+        $("wp-name").value = "";
+        loadOfflineMap(false);
+      } else if (gis.toolMode === "measure") {
+        gis.measurePts.push([pos.lat, pos.lon]);
+        if ($("gis-clear-measure-btn")) $("gis-clear-measure-btn").style.display = "inline-flex";
+        requestGisDraw();
+        if (gis.measurePts.length >= 2) {
+          const r = await fetch("/api/maps/elevation-profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ coordinates: gis.measurePts, samples: 80 }),
+          });
+          if (r.ok) renderElevationChart(await r.json());
+        }
+      }
+    });
+
+    canvas.addEventListener("dblclick", (ev) => {
+      if (gis.toolMode !== "pan") return;
+      const pos = screenToLatLon(ev.clientX, ev.clientY);
+      gis.lat = pos.lat;
+      gis.lon = pos.lon;
+      gis.zoom = Math.min(14.5, gis.zoom + 1.0);
+      requestGisDraw();
+    });
+
+    canvas.addEventListener(
+      "wheel",
+      (ev) => {
+        ev.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const mx = ev.clientX - rect.left - rect.width * 0.5;
+        const my = ev.clientY - rect.top - rect.height * 0.5;
+        const beforeLat = worldYToLat(latToWorldY(gis.lat, gis.zoom) + my, gis.zoom);
+        const beforeLon = worldXToLon(lonToWorldX(gis.lon, gis.zoom) + mx, gis.zoom);
+        const delta = ev.deltaY < 0 ? 0.35 : -0.35;
+        gis.zoom = Math.max(2.0, Math.min(14.5, gis.zoom + delta));
+        gis.lon = worldXToLon(lonToWorldX(beforeLon, gis.zoom) - mx, gis.zoom);
+        gis.lat = Math.max(-82, Math.min(82, worldYToLat(latToWorldY(beforeLat, gis.zoom) - my, gis.zoom)));
+        requestGisDraw();
+      },
+      { passive: false }
+    );
+
+    if ($("gis-zoom-in-btn")) $("gis-zoom-in-btn").addEventListener("click", () => { gis.zoom = Math.min(14.5, gis.zoom + 0.8); requestGisDraw(); });
+    if ($("gis-zoom-out-btn")) $("gis-zoom-out-btn").addEventListener("click", () => { gis.zoom = Math.max(2.0, gis.zoom - 0.8); requestGisDraw(); });
+    if ($("gis-fit-country-btn")) $("gis-fit-country-btn").addEventListener("click", flyGisToActiveCountry);
+    if ($("gis-world-btn")) $("gis-world-btn").addEventListener("click", () => { gis.lat = 22; gis.lon = 5; gis.zoom = 2.3; requestGisDraw(); });
+    if ($("gis-fullscreen-btn")) {
+      $("gis-fullscreen-btn").addEventListener("click", () => {
+        $("aegis-gis-workstation").classList.toggle("gis-fullscreen");
+        setTimeout(requestGisDraw, 60);
+      });
+    }
+    if ($("gis-style-select")) {
+      $("gis-style-select").addEventListener("change", (ev) => {
+        gis.style = ev.target.value;
+        requestGisDraw();
+      });
+    }
+    if ($("gis-tool-mode")) {
+      $("gis-tool-mode").addEventListener("change", (ev) => {
+        gis.toolMode = ev.target.value;
+        canvas.style.cursor = gis.toolMode === "pan" ? "grab" : "crosshair";
+      });
+    }
+    if ($("gis-clear-measure-btn")) {
+      $("gis-clear-measure-btn").addEventListener("click", () => {
+        gis.measurePts = [];
+        $("gis-clear-measure-btn").style.display = "none";
+        if ($("route-elevation-box")) $("route-elevation-box").style.display = "none";
+        requestGisDraw();
+      });
+    }
+
+    const normFold = (s) =>
+      String(s || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+
+    const runPlaceSearch = () => {
+      const q = ($("gis-place-search").value || "").trim();
+      if (!q) return;
+      const coordMatch = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
+      if (coordMatch) {
+        gis.lat = parseFloat(coordMatch[1]);
+        gis.lon = parseFloat(coordMatch[2]);
+        gis.zoom = Math.max(gis.zoom, 9.5);
+        requestGisDraw();
+        return;
+      }
+      const needle = normFold(q);
+      const candidates = [];
+
+      // 1. Check active waypoints & landmarks (e.g. Serra da Estrela, Alqueva, hospitals)
+      for (const f of state.waypointsCache || []) {
+        const nm = normFold(f.properties && f.properties.name);
+        if (nm && nm.includes(needle)) {
+          let sc = 4500 + (nm.startsWith(needle) ? 2500 : 0) + (nm === needle ? 5000 : 0);
+          candidates.push({ lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], zoom: 9.4, score: sc });
+        }
+      }
+
+      // 2. Rank 6,125 offline cities & 644 mountain peaks (boosting exact match, active country & population)
+      if (gis.vectors) {
+        const actCountry = (state.country === "UK" ? "GB" : state.country) || "PT";
+        for (const p of gis.vectors.places || []) {
+          const nm = normFold(p.name);
+          if (!nm || !nm.includes(needle)) continue;
+          let sc = Math.log10(Math.max(10, p.pop || 10)) * 220;
+          if (nm === needle) sc += 10000;
+          else if (nm.startsWith(needle)) sc += 3000;
+          if (p.country === actCountry) sc += 5000;
+          if (p.capital) sc += 600;
+          candidates.push({ lat: p.lat, lon: p.lon, zoom: 9.0, score: sc });
+        }
+        for (const pk of gis.vectors.peaks || []) {
+          const nm = normFold(pk.name);
+          if (!nm || !nm.includes(needle)) continue;
+          let sc = 3500 + (nm === needle ? 9000 : nm.startsWith(needle) ? 2500 : 0);
+          candidates.push({ lat: pk.lat, lon: pk.lon, zoom: 9.2, score: sc });
+        }
+      }
+
+      if (candidates.length) {
+        candidates.sort((a, b) => b.score - a.score);
+        gis.lat = candidates[0].lat;
+        gis.lon = candidates[0].lon;
+        gis.zoom = candidates[0].zoom;
+        requestGisDraw();
+      }
+    };
+    if ($("gis-place-go-btn")) $("gis-place-go-btn").addEventListener("click", runPlaceSearch);
+    if ($("gis-place-search")) {
+      $("gis-place-search").addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") runPlaceSearch();
+      });
+    }
+
+    ["lyr-rivers", "lyr-roads", "lyr-places", "lyr-peaks", "lyr-grid", "lyr-waypoints"].forEach((id) => {
+      if ($(id)) $(id).addEventListener("change", requestGisDraw);
+    });
+    window.addEventListener("resize", requestGisDraw);
+  }
+
+  async function loadOfflineMap(fitCountryIfFirst) {
+    initGisInteractions();
+    ensureGisVectors();
+    if (fitCountryIfFirst && !gis._fittedOnce) {
+      gis._fittedOnce = true;
+      const c = getCountryObj(state.country);
+      if (c && c.map_view) {
+        gis.lat = c.map_view.lat;
+        gis.lon = c.map_view.lon;
+        gis.zoom = c.map_view.zoom;
+      }
+    }
+
+    const resp = await fetch(`/api/maps/geojson?country=${encodeURIComponent(state.country || "PT")}`);
     const geo = await resp.json();
     state.waypointsCache = geo.features || [];
     $("map-vintage-banner").innerHTML =
-      `<strong>Map Vintage: ${escHtml(geo.metadata.map_vintage_date)} (${escHtml(geo.metadata.datum)})</strong> — ${escHtml(geo.metadata.currency_warning)}`;
+      `<strong>${escHtml(geo.metadata.region || "")} · Map Vintage: ${escHtml(geo.metadata.map_vintage_date)} (${escHtml(geo.metadata.datum)})</strong> — ${escHtml(geo.metadata.currency_warning)}`;
 
-    const svg = $("offline-map-svg");
-    const polyPts = PT_OUTLINE_WGS84.map(([la, lo]) => projectPt(la, lo).map((v) => v.toFixed(1)).join(",")).join(" ");
-
-    let gridLines = "";
-    for (let la = 37; la <= 42; la++) {
-      const [, y] = projectPt(la, -8.0);
-      gridLines += `<line x1="20" y1="${y.toFixed(1)}" x2="380" y2="${y.toFixed(1)}" stroke="#8aa4bc" stroke-opacity="0.3" stroke-dasharray="3 3" />` +
-        `<text x="24" y="${(y - 3).toFixed(1)}" font-size="9" fill="#5b7c99">${la}°N</text>`;
-    }
-    for (let lo = -9; lo <= -7; lo++) {
-      const [x] = projectPt(39.5, lo);
-      gridLines += `<line x1="${x.toFixed(1)}" y1="15" x2="${x.toFixed(1)}" y2="445" stroke="#8aa4bc" stroke-opacity="0.3" stroke-dasharray="3 3" />` +
-        `<text x="${(x + 3).toFixed(1)}" y="442" font-size="9" fill="#5b7c99">${Math.abs(lo)}°W</text>`;
-    }
-
-    let routeSvg = "";
-    if (state.activeRouteCoords) {
-      const [p1, p2] = state.activeRouteCoords;
-      routeSvg = `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="#0071e3" stroke-width="2.5" stroke-dasharray="6 4" />`;
-    }
-
-    const placedLabels = [];
-    const pts = state.waypointsCache
+    $("wp-list").innerHTML = state.waypointsCache
       .map((f) => {
-        const [lon, lat] = f.geometry.coordinates;
-        const [x, y] = projectPt(lat, lon);
-        const col = CAT_COLORS[f.properties.category] || "#c62828";
-        let ly = y + 4;
-        for (let k = 0; k < placedLabels.length; k++) {
-          if (Math.abs(placedLabels[k][0] - x) < 110 && Math.abs(placedLabels[k][1] - ly) < 13) {
-            ly = placedLabels[k][1] + 14;
-          }
-        }
-        placedLabels.push([x, ly]);
-        const shortName = f.properties.name.split("—")[0].trim().slice(0, 28);
-        const leader = Math.abs(ly - (y + 4)) > 4 ? `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x + 8).toFixed(1)}" y2="${(ly - 3).toFixed(1)}" stroke="${col}" stroke-width="1" stroke-opacity="0.6" />` : "";
+        const wid = f.properties.waypoint_id || f.id;
+        const isUserWp = String(wid).startsWith("WP-USR-") || String(wid).startsWith("WP-GPX-");
         return (
-          `<g>` +
-          leader +
-          `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${col}" stroke="#ffffff" stroke-width="1.8" />` +
-          `<text x="${(x + 10).toFixed(1)}" y="${ly.toFixed(1)}" font-size="10.5" font-weight="600" fill="currentColor">${escHtml(shortName)}</text>` +
-          `</g>`
+          `<div class="node-step" style="padding:8px 11px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px">` +
+          `<div style="cursor:pointer" class="wp-fly-item" data-lat="${f.geometry.coordinates[1]}" data-lon="${f.geometry.coordinates[0]}">` +
+          `<strong>${escHtml(f.properties.name)}</strong> <span class="pill pill-muted">${escHtml(f.properties.category)}</span><br/>` +
+          `<small style="color:var(--muted)">${f.geometry.coordinates[1].toFixed(4)}°N, ${f.geometry.coordinates[0].toFixed(4)}°E · UTM ${escHtml(f.properties.utm.utm_zone)}</small></div>` +
+          (isUserWp ? `<button type="button" class="btn btn-danger btn-sm wp-del-btn" data-id="${escHtml(wid)}">✕</button>` : "") +
+          `</div>`
         );
       })
       .join("");
 
-    const compass =
-      `<g transform="translate(352, 42)">` +
-      `<circle cx="0" cy="0" r="16" fill="var(--surface)" stroke="var(--border)" />` +
-      `<polygon points="0,-12 4,4 0,1 -4,4" fill="#c62828" />` +
-      `<text x="0" y="-18" text-anchor="middle" font-size="9" font-weight="bold" fill="currentColor">N</text>` +
-      `</g>`;
-
-    svg.innerHTML =
-      `<rect x="0" y="0" width="400" height="460" fill="var(--map-water)" />` +
-      gridLines +
-      `<polygon points="${polyPts}" fill="var(--map-land)" stroke="var(--map-stroke)" stroke-width="1.8" />` +
-      routeSvg +
-      pts +
-      compass;
-
-    $("wp-list").innerHTML = state.waypointsCache
-      .map(
-        (f) =>
-          `<div class="node-step" style="padding:8px 11px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:6px">` +
-          `<div><strong>${escHtml(f.properties.name)}</strong> <span class="pill pill-muted">${escHtml(f.properties.category)}</span><br/>` +
-          `<small style="color:var(--muted)">${f.geometry.coordinates[1].toFixed(4)}°N, ${f.geometry.coordinates[0].toFixed(4)}°E · UTM ${escHtml(f.properties.utm.utm_zone)}</small></div>` +
-          `</div>`
-      )
-      .join("");
+    $("wp-list").querySelectorAll(".wp-fly-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        gis.lat = parseFloat(el.dataset.lat);
+        gis.lon = parseFloat(el.dataset.lon);
+        gis.zoom = Math.max(gis.zoom, 8.8);
+        requestGisDraw();
+      });
+    });
+    $("wp-list").querySelectorAll(".wp-del-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        await fetch(`/api/maps/waypoints/${encodeURIComponent(b.dataset.id)}`, { method: "DELETE" });
+        loadOfflineMap(false);
+      });
+    });
 
     const opts = state.waypointsCache
-      .map((f) => `<option value="${escHtml(f.properties.waypoint_id)}">${escHtml(f.properties.name)}</option>`)
+      .map((f) => `<option value="${escHtml(f.properties.waypoint_id || f.id)}">${escHtml(f.properties.name)}</option>`)
       .join("");
     $("route-origin-sel").innerHTML = opts;
     $("route-dest-sel").innerHTML = opts;
     if (state.waypointsCache.length >= 2) {
       $("route-dest-sel").selectedIndex = 1;
     }
+    requestGisDraw();
   }
 
   $("add-wp-btn").addEventListener("click", async () => {
     const name = $("wp-name").value.trim();
     if (!name) return;
+    const la = parseFloat($("wp-lat").value);
+    const lo = parseFloat($("wp-lon").value);
     await fetch("/api/maps/waypoints", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -1248,12 +2555,14 @@
         waypoint_id: "WP-USR-" + Date.now().toString().slice(-5),
         name,
         category: $("wp-cat").value,
-        lat: parseFloat($("wp-lat").value),
-        lon: parseFloat($("wp-lon").value),
+        lat: la,
+        lon: lo,
       }),
     });
     $("wp-name").value = "";
-    loadOfflineMap();
+    gis.lat = la;
+    gis.lon = lo;
+    loadOfflineMap(false);
   });
 
   $("calc-route-btn").addEventListener("click", async () => {
@@ -1262,27 +2571,55 @@
     if (!orig || !dest) return;
     const resp = await fetch(`/api/maps/route?origin=${encodeURIComponent(orig)}&dest=${encodeURIComponent(dest)}`);
     const r = await resp.json();
-    const f1 = state.waypointsCache.find((f) => f.properties.waypoint_id === orig);
-    const f2 = state.waypointsCache.find((f) => f.properties.waypoint_id === dest);
+    const g = r.geodesy || r;
+    const f1 = state.waypointsCache.find((f) => (f.properties.waypoint_id || f.id) === orig);
+    const f2 = state.waypointsCache.find((f) => (f.properties.waypoint_id || f.id) === dest);
     if (f1 && f2) {
-      state.activeRouteCoords = [
-        projectPt(f1.geometry.coordinates[1], f1.geometry.coordinates[0]),
-        projectPt(f2.geometry.coordinates[1], f2.geometry.coordinates[0]),
-      ];
-      await loadOfflineMap();
-      $("route-origin-sel").value = orig;
-      $("route-dest-sel").value = dest;
+      const c1 = [f1.geometry.coordinates[1], f1.geometry.coordinates[0]];
+      const c2 = [f2.geometry.coordinates[1], f2.geometry.coordinates[0]];
+      state.activeRouteCoords = [c1, c2];
+      gis.measurePts = [];
+      gis.lat = (c1[0] + c2[0]) * 0.5;
+      gis.lon = (c1[1] + c2[1]) * 0.5;
+      requestGisDraw();
+
+      const profResp = await fetch("/api/maps/elevation-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ coordinates: [c1, c2], samples: 80 }),
+      });
+      if (profResp.ok) renderElevationChart(await profResp.json());
     }
+    const distKm = g.straight_line_distance_km != null ? g.straight_line_distance_km : g.distance_km;
+    const brg = g.initial_true_bearing_deg != null ? g.initial_true_bearing_deg : g.initial_bearing_deg;
+    const footH = g.estimated_walking_hours_naismith != null ? g.estimated_walking_hours_naismith : g.estimated_foot_hours;
     $("route-output").innerHTML =
       `<div class="callout callout-info" style="margin:0">` +
-      `<strong>Straight Geodesic Distance:</strong> ${escHtml(r.distance_km)} km · <strong>Bearing:</strong> ${escHtml(r.initial_bearing_deg)}°<br/>` +
-      `<strong>Est. Foot March (Naismith):</strong> ~${escHtml(r.estimated_foot_hours)} h · <small>${escHtml(r.currency_warning)}</small>` +
+      `<strong>Straight Geodesic Distance:</strong> ${escHtml(distKm)} km · <strong>Forward Azimuth:</strong> ${escHtml(brg)}°<br/>` +
+      `<strong>Est. Foot March (Naismith):</strong> ~${escHtml(footH)} h · <small>${escHtml(r.currency_warning || "")}</small>` +
       `</div>`;
   });
 
   $("gpx-import-input").addEventListener("change", async (ev) => {
     const f = ev.target.files[0];
     if (!f) return;
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    if (ext === "mbtiles" || ext === "pmtiles") {
+      const fd = new FormData();
+      fd.append("file", f);
+      const resp = await fetch("/api/maps/upload-pack", { method: "POST", body: fd });
+      const d = await resp.json();
+      $("gpx-import-msg").textContent = resp.ok
+        ? `✓ Installed offline tile archive ${d.filename} (${d.size_mb} MB) — switch layer to 'Local MBTiles / PMTiles Pack'`
+        : `Map pack import failed: ${d.detail || ""}`;
+      if (resp.ok && $("gis-style-select")) {
+        $("gis-style-select").value = "mbtiles";
+        gis.style = "mbtiles";
+        gis.tileCache.clear();
+        requestGisDraw();
+      }
+      return;
+    }
     const text = await f.text();
     const resp = await fetch("/api/maps/gpx/import", {
       method: "POST",
@@ -1291,7 +2628,7 @@
     });
     const d = await resp.json();
     $("gpx-import-msg").textContent = resp.ok ? `✓ Imported ${d.imported_count} GPX waypoints` : "GPX import failed";
-    loadOfflineMap();
+    loadOfflineMap(false);
   });
 
   // =========================================================================
@@ -1962,7 +3299,6 @@
     $("cyber-out").innerHTML = `<h3>Offline LAN IPv4 Subnet Plan (${escHtml(cidr)})</h3><div class="grid-kpi">${kpis}</div>`;
   });
 
-  // Boot initial Emergency Dashboard & localization
-  applyLanguageChrome();
-  loadEmergencyDashboard();
+  // Boot initial Regional Profile, Emergency Dashboard & localization
+  initRegionalProfile();
 })();

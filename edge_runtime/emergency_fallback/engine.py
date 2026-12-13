@@ -213,31 +213,70 @@ class EmergencyFallbackEngine:
     def __init__(self, db_path: str | Path | None = None) -> None:
         self.db_path = Path(db_path) if db_path else None
 
-    def list_guides(self, lang: str = "en") -> list[dict[str, Any]]:
-        is_pt = lang.lower().startswith("pt")
-        return [
-            {
-                "guide_id": g.guide_id,
-                "category": g.category,
-                "title": g.title_pt if is_pt else g.title_en,
-                "horizon": g.horizon,
-                "safety_class": g.safety_class,
-                "immediate_action": list(g.immediate_action_pt if is_pt else g.immediate_action_en),
-                "stop_conditions": list(g.stop_conditions_pt if is_pt else g.stop_conditions_en),
-                "source_citation": g.source_citation,
-            }
-            for g in EMERGENCY_GUIDES
-        ]
+    def list_guides(self, lang: str = "en", country: str = "PT") -> list[dict[str, Any]]:
+        from edge_runtime.localization.country_profiles import (
+            explain_source_for_country,
+            get_country_profile,
+            humanize_prose_acronyms,
+        )
 
-    def get_guide(self, category_or_id: str, lang: str = "en") -> dict[str, Any] | None:
+        is_pt = lang.lower().startswith("pt")
+        prof = get_country_profile(country)
+        emg_num = prof.emergency_primary
+
+        def _adapt_line(line: str) -> str:
+            out = line
+            if prof.code not in ("PT", "EU", "ES", "FR", "DE", "IT"):
+                out = out.replace("Call 112", f"Call {emg_num}").replace("call 112", f"call {emg_num}")
+                out = out.replace("Attempt 112", f"Attempt {emg_num}")
+                out = out.replace("Ligue 112", f"Ligue {emg_num}").replace("ligue 112", f"ligue {emg_num}")
+                out = out.replace("Tente ligar 112", f"Tente ligar {emg_num}")
+            return humanize_prose_acronyms(out, country_code=prof.code, lang=lang)
+
+        results: list[dict[str, Any]] = []
+        for g in EMERGENCY_GUIDES:
+            primary_doc = g.source_citation.split("|")[0].strip().split()[0]
+            loc_meta = explain_source_for_country(primary_doc, country_code=prof.code, lang=lang)
+            results.append(
+                {
+                    "guide_id": g.guide_id,
+                    "category": g.category,
+                    "title": g.title_pt if is_pt else g.title_en,
+                    "horizon": g.horizon,
+                    "safety_class": g.safety_class,
+                    "immediate_action": [_adapt_line(x) for x in (g.immediate_action_pt if is_pt else g.immediate_action_en)],
+                    "stop_conditions": [_adapt_line(x) for x in (g.stop_conditions_pt if is_pt else g.stop_conditions_en)],
+                    "source_citation": g.source_citation,
+                    "source_localized_label": loc_meta["display_badge"],
+                    "source_country_note": loc_meta["country_adaptation_note"],
+                }
+            )
+        return results
+
+    def get_guide(self, category_or_id: str, lang: str = "en", country: str = "PT") -> dict[str, Any] | None:
         needle = category_or_id.strip().lower()
-        for g in self.list_guides(lang=lang):
+        for g in self.list_guides(lang=lang, country=country):
             if g["guide_id"].lower() == needle or g["category"].lower() == needle:
                 return g
         return None
 
-    def get_contacts(self) -> list[dict[str, str]]:
-        return list(PORTUGAL_EU_CONTACTS)
+    def get_contacts(self, country: str = "PT", lang: str = "en") -> list[dict[str, str]]:
+        if country.strip().upper() == "PT" and not lang.lower().startswith("en"):
+            return list(PORTUGAL_EU_CONTACTS)
+        from edge_runtime.localization.country_profiles import get_country_profile
+
+        prof = get_country_profile(country)
+        if prof.code == "PT" and lang == "en":
+            return list(PORTUGAL_EU_CONTACTS)
+        is_pt = lang.lower().startswith("pt")
+        return [
+            {
+                "service": c["service_pt"] if is_pt else c["service_en"],
+                "number": c["number"],
+                "scope": c.get("scope", prof.code),
+            }
+            for c in prof.contacts
+        ]
 
     def read_basic_inventory(self) -> list[dict[str, Any]]:
         """Read-only SQLite fallback to inspect water/food/meds even if main runtime fails."""

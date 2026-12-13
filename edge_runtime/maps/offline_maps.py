@@ -87,24 +87,58 @@ class OfflineMapEngine:
                 encoding="utf-8",
             )
 
-    def list_waypoints(self) -> list[OfflineWaypoint]:
-        return list(self._waypoints.values())
+    def list_waypoints(self, country: str | None = None) -> list[OfflineWaypoint]:
+        if not country:
+            return list(self._waypoints.values())
+        from edge_runtime.localization.country_profiles import get_country_profile
+
+        prof = get_country_profile(country)
+        by_id: dict[str, OfflineWaypoint] = {}
+        for item in prof.default_waypoints:
+            wp = OfflineWaypoint.model_validate(item)
+            by_id[wp.waypoint_id] = wp
+        for wid, wp in self._waypoints.items():
+            # Include all user-created/GPX waypoints plus waypoints belonging to this country
+            if wid.startswith(("WP-USR-", "WP-GPX-")) or wid.startswith(f"WP-{prof.code}-"):
+                by_id[wid] = wp
+            elif prof.code == "INTL":
+                by_id[wid] = wp
+        return list(by_id.values())
 
     def upsert_waypoint(self, wp: OfflineWaypoint) -> OfflineWaypoint:
         self._waypoints[wp.waypoint_id] = wp
         self._persist()
         return wp
 
-    def to_geojson(self) -> dict[str, Any]:
+    def delete_waypoint(self, waypoint_id: str) -> bool:
+        if waypoint_id in self._waypoints:
+            del self._waypoints[waypoint_id]
+            self._persist()
+            return True
+        return False
+
+    def to_geojson(self, country: str | None = None) -> dict[str, Any]:
+        meta = self.metadata.model_dump()
+        if country:
+            from edge_runtime.localization.country_profiles import get_country_profile
+
+            prof = get_country_profile(country)
+            meta["pack_name"] = f"AEGIS-{prof.code}-10m-SRTM-Offline"
+            meta["region"] = f"{prof.flag} {prof.name_en} ({prof.code})"
+            meta["source_attribution"] = (
+                "Natural Earth 1:10m CC0 Vector GIS + SRTM/ETOPO Offline Shaded-Relief DEM (Zero External Network)"
+            )
+        wps = self.list_waypoints(country=country)
         return {
             "type": "FeatureCollection",
-            "metadata": self.metadata.model_dump(),
+            "metadata": meta,
             "features": [
                 {
                     "type": "Feature",
                     "id": w.waypoint_id,
                     "geometry": {"type": "Point", "coordinates": [w.lon, w.lat]},
                     "properties": {
+                        "waypoint_id": w.waypoint_id,
                         "name": w.name,
                         "category": w.category,
                         "elevation_m": w.elevation_m,
@@ -113,7 +147,7 @@ class OfflineMapEngine:
                         "notes": w.notes,
                     },
                 }
-                for w in self._waypoints.values()
+                for w in wps
             ],
         }
 
@@ -172,9 +206,20 @@ class OfflineMapEngine:
         self._persist()
         return imported
 
+    def _resolve_waypoint(self, waypoint_id: str) -> OfflineWaypoint:
+        if waypoint_id in self._waypoints:
+            return self._waypoints[waypoint_id]
+        from edge_runtime.localization.country_profiles import COUNTRY_PROFILES
+
+        for prof in COUNTRY_PROFILES.values():
+            for item in prof.default_waypoints:
+                if item.get("waypoint_id") == waypoint_id:
+                    return OfflineWaypoint.model_validate(item)
+        raise KeyError(waypoint_id)
+
     def compute_route_sheet(self, origin_id: str, dest_id: str) -> dict[str, Any]:
-        orig = self._waypoints[origin_id]
-        dest = self._waypoints[dest_id]
+        orig = self._resolve_waypoint(origin_id)
+        dest = self._resolve_waypoint(dest_id)
         elev_gain = max(0.0, (dest.elevation_m or 0.0) - (orig.elevation_m or 0.0))
         calc = self._geo_calc.calculate(
             {

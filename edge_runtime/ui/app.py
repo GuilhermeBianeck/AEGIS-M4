@@ -36,7 +36,13 @@ from edge_runtime.inference.mlx_engine import MLXLocalEngine
 from edge_runtime.inference.model_registry import MLXModelRegistry, OperatingProfile, read_battery_status
 from edge_runtime.inference.orchestrator import AegisOrchestrator
 from edge_runtime.inventory.manager import InventoryManager
+from edge_runtime.localization.country_profiles import (
+    explain_source_for_country,
+    get_country_profile,
+    list_country_profiles_summary,
+)
 from edge_runtime.maps.offline_maps import MBTilesReader, OfflineMapEngine, PMTilesReader
+from edge_runtime.maps.topo_tiles import OfflineTopoTileEngine
 from edge_runtime.references import (
     FIELD_MANUAL_COMPENDIUM,
     PILLAR_METADATA,
@@ -96,6 +102,22 @@ class AskPayload(BaseModel):
     domain_hint: str | None = None
     model_id: str | None = None
     max_tokens: int = Field(default=640, ge=64, le=2048)
+    austere_mode: bool = True
+
+
+class RegionalSetupPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    country: Jurisdiction = Jurisdiction.PT
+    language: LanguageCode = LanguageCode.PT_PT
+    default_model_id: str = ""
+    austere_mode: bool = True
+    setup_completed: bool = True
+
+
+class ElevationProfilePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    coordinates: list[list[float]] = Field(..., min_length=2)
+    samples: int = Field(default=72, ge=8, le=160)
 
 
 class StartSessionPayload(BaseModel):
@@ -230,11 +252,14 @@ def create_app(
     effective_maps_dir = maps_dir_path or (ROOT / "dist" / "maps")
     mbtiles_reader = MBTilesReader(maps_dir=effective_maps_dir)
     pmtiles_reader = PMTilesReader(maps_dir=effective_maps_dir)
+    topo_tile_engine = OfflineTopoTileEngine(dem_db_path=effective_maps_dir / "aegis_dem_tiles.sqlite")
+    world_vectors_gz = effective_maps_dir / "aegis_world_gis_10m.json.gz"
     zim_library = KiwixZimLibrary(zim_dir=ROOT / "dist" / "kiwix_zims")
     household_memory = EncryptedHouseholdMemory(storage)
     community_coord = CommunityCoordinator(store_path=community_store_path)
     diy_planner = OpenWorldDIYPlanner(storage)
-    manual_importer = OfflineOEMManualImporter(storage)
+    uploads_dir = (Path(db_path).parent / "user_uploads") if (db_path is not None and str(db_path) != ":memory:") else None
+    manual_importer = OfflineOEMManualImporter(storage, uploads_dir=uploads_dir)
     sub_verifier = SubstitutionVerifier()
 
     # Keep user-mutable Formulary OpenFDA imports & Field Journal isolated from signed DEFAULT_SEED_DB
@@ -249,6 +274,21 @@ def create_app(
 
     formulary_nav = FormularyNavigator(user_state_conn)
     journal_learning = FieldJournalAndLearningEngine(user_state_conn)
+
+    user_state_conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS user_regional_profile (
+            slot INTEGER PRIMARY KEY CHECK (slot = 1),
+            country TEXT NOT NULL DEFAULT 'PT',
+            language TEXT NOT NULL DEFAULT 'en',
+            default_model_id TEXT NOT NULL DEFAULT '',
+            austere_mode INTEGER NOT NULL DEFAULT 1,
+            setup_completed INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+    user_state_conn.commit()
 
     effective_lan_token = lan_token or (secrets.token_urlsafe(24) if allow_lan else None)
 
@@ -295,9 +335,13 @@ def create_app(
                 or request.url.path.startswith("/api/community")
                 or request.url.path.startswith("/api/memory")
                 or request.url.path.startswith("/api/journal")
+                or request.url.path.startswith("/api/settings/profile")
                 or request.url.path.startswith("/api/clinical/drugs/import-openfda")
                 or request.url.path.startswith("/api/library/import-manual")
+                or request.url.path.startswith("/api/library/upload-files")
+                or request.url.path.startswith("/api/library/user-docs")
                 or request.url.path.startswith("/api/library/sync-folder")
+                or request.url.path.startswith("/api/maps/upload-pack")
             ) and request.method != "GET"
             if is_sensitive and request.headers.get("X-AEGIS-LAN-Role") != "admin":
                 return JSONResponse(
@@ -320,14 +364,108 @@ def create_app(
     def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 
-    # --- 1. Emergency Dashboard (Zero-LLM) ---
+    @app.get("/favicon.ico")
+    def favicon() -> Response:
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+            '<path d="M32 4L10 14v17c0 14.8 9.4 27.6 22 31 12.6-3.4 22-16.2 22-31V14L32 4z" fill="#0f5bd6"/>'
+            '<path d="M32 14v38c8.8-2.8 15-12.5 15-23V19.6L32 14z" fill="#2980ff" opacity="0.45"/>'
+            '<path d="M27 33l-5-5-3.5 3.5L27 40l18-18-3.5-3.5z" fill="#fff"/>'
+            "</svg>"
+        )
+        return Response(content=svg, media_type="image/svg+xml")
+
+    # --- 0. Country-Agnostic Regional Profile & Setup Wizard ---
+    @app.get("/api/settings/countries")
+    def get_supported_countries() -> dict[str, Any]:
+        return {"countries": list_country_profiles_summary()}
+
+    @app.get("/api/settings/profile")
+    def get_regional_profile() -> dict[str, Any]:
+        row = user_state_conn.execute(
+            "SELECT country, language, default_model_id, austere_mode, setup_completed, updated_at FROM user_regional_profile WHERE slot = 1"
+        ).fetchone()
+        if row:
+            c_code = str(row[0] or "PT")
+            lang = str(row[1] or "en")
+            def_mod = str(row[2] or "")
+            austere = bool(row[3])
+            completed = bool(row[4])
+        else:
+            c_code, lang, def_mod, austere, completed = "PT", "en", "", True, False
+        prof = get_country_profile(c_code)
+        return {
+            "setup_completed": completed,
+            "country": prof.code,
+            "language": lang,
+            "default_model_id": def_mod,
+            "austere_mode": austere,
+            "country_profile": {
+                "code": prof.code,
+                "flag": prof.flag,
+                "name_en": prof.name_en,
+                "name_pt": prof.name_pt,
+                "name_local": prof.name_local,
+                "unit_system": prof.unit_system,
+                "power_grid_short": prof.power_grid_short,
+                "power_grid_detail": prof.power_grid_detail,
+                "radio_short": prof.radio_short,
+                "radio_detail": prof.radio_detail,
+                "emergency_primary": prof.emergency_primary,
+                "contacts": list(prof.contacts),
+                "agencies": prof.agencies,
+                "map_view": prof.map_view,
+                "sample_prompts_en": list(prof.sample_prompts_en),
+                "sample_prompts_pt": list(prof.sample_prompts_pt),
+            },
+        }
+
+    @app.post("/api/settings/profile")
+    def save_regional_profile(payload: RegionalSetupPayload) -> dict[str, Any]:
+        from datetime import datetime, timezone
+
+        user_state_conn.execute(
+            """
+            INSERT INTO user_regional_profile (slot, country, language, default_model_id, austere_mode, setup_completed, updated_at)
+            VALUES (1, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(slot) DO UPDATE SET
+                country = excluded.country,
+                language = excluded.language,
+                default_model_id = excluded.default_model_id,
+                austere_mode = excluded.austere_mode,
+                setup_completed = excluded.setup_completed,
+                updated_at = excluded.updated_at
+            """,
+            (
+                payload.country.value,
+                payload.language.value,
+                payload.default_model_id,
+                1 if payload.austere_mode else 0,
+                1 if payload.setup_completed else 0,
+                datetime.now(timezone.utc).isoformat(),
+            ),
+        )
+        user_state_conn.commit()
+        return get_regional_profile()
+
+    # --- 1. Emergency Dashboard (Zero-LLM, Country-Agnostic) ---
     @app.get("/api/emergency/guides")
-    def get_emergency_guides(lang: str = Query(default="en")) -> dict[str, Any]:
+    def get_emergency_guides(
+        lang: str = Query(default="en"),
+        country: str = Query(default="PT"),
+    ) -> dict[str, Any]:
+        prof = get_country_profile(country)
         return {
             "mode": "EMERGENCY_ZERO_LLM",
             "llm_required": False,
-            "contacts": emergency_fallback.get_contacts(),
-            "guides": emergency_fallback.list_guides(lang=lang),
+            "country": prof.code,
+            "flag": prof.flag,
+            "country_name": prof.name_pt if lang.lower().startswith("pt") else prof.name_en,
+            "power_grid_short": prof.power_grid_short,
+            "radio_short": prof.radio_short,
+            "agencies": prof.agencies,
+            "contacts": emergency_fallback.get_contacts(country=prof.code, lang=lang),
+            "guides": emergency_fallback.list_guides(lang=lang, country=prof.code),
         }
 
     # --- 2. Ask AEGIS (Evidence-Grounded Orchestrator) ---
@@ -350,7 +488,18 @@ def create_app(
             max_tokens=payload.max_tokens,
             household_memory_context=household_memory.render_prompt_context(),
             zim_library=zim_library,
+            austere_mode=payload.austere_mode,
         )
+        cits_out = []
+        for c in res.citations:
+            cd = c.model_dump(mode="json")
+            cd["localized"] = explain_source_for_country(
+                c.doc_id,
+                title=c.title,
+                country_code=payload.jurisdiction.value,
+                lang=payload.language.value,
+            )
+            cits_out.append(cd)
         return {
             "profile_used": res.profile_used.value,
             "classification": res.triage.classification.value,
@@ -370,7 +519,7 @@ def create_app(
             "stop_conditions": res.triage.stop_conditions,
             "missing_tools": res.triage.missing_critical_tools,
             "emergency_contacts": [c.model_dump() for c in res.triage.emergency_contacts],
-            "citations": [c.model_dump(mode="json") for c in res.citations],
+            "citations": cits_out,
             "cited_passages": res.cited_passages,
             "reasoning_trace": res.reasoning_trace,
             "zim_hits": res.zim_hits,
@@ -483,44 +632,61 @@ def create_app(
 
     # --- 4. Technical Library & Multimodal Photo Inspection ---
     @app.get("/api/library/search")
-    def search_library(q: str = Query(default=""), domain: str | None = Query(default=None)) -> dict[str, Any]:
+    def search_library(
+        q: str = Query(default=""),
+        domain: str | None = Query(default=None),
+        country: str = Query(default="PT"),
+        lang: str = Query(default="en"),
+    ) -> dict[str, Any]:
         if not q.strip():
             rows = storage.conn.execute(
                 """
                 SELECT record_id FROM atomic_evidence
                 WHERE is_test_fixture = 0 AND verification_status IN ('VERIFIED', 'VERIFIED_WITH_RESTRICTIONS')
-                ORDER BY domain_id, record_id LIMIT 25
+                ORDER BY CASE WHEN doc_id LIKE 'USER-OEM-%' THEN 0 ELSE 1 END, domain_id, record_id LIMIT 25
                 """
             ).fetchall()
             hits = []
             for r in rows:
                 rec = storage.get_record(r["record_id"])
                 if rec:
-                    hits.append({"record": rec.model_dump(mode="json"), "citation": storage.build_citation(rec).model_dump(mode="json")})
+                    cit = storage.build_citation(rec).model_dump(mode="json")
+                    cit["localized"] = explain_source_for_country(rec.doc_id, rec.title, country, lang)
+                    hits.append({"record": rec.model_dump(mode="json"), "citation": cit})
             return {"query": "", "count": len(hits), "results": hits}
 
         res = orchestrator.retriever.search(q, domain_id=domain, top_k=12)
+        out_results = []
+        for h in res.hits:
+            cit = h.citation.model_dump(mode="json")
+            cit["localized"] = explain_source_for_country(h.citation.doc_id, h.record.title, country, lang)
+            out_results.append(
+                {
+                    "record": h.record.model_dump(mode="json"),
+                    "citation": cit,
+                    "exact_match": h.exact_match,
+                    "score": h.rerank_score or h.rrf_score,
+                }
+            )
         return {
             "query": q,
             "count": len(res.hits),
             "vector_index_degraded": res.vector_index_degraded,
-            "results": [
-                {
-                    "record": h.record.model_dump(mode="json"),
-                    "citation": h.citation.model_dump(mode="json"),
-                    "exact_match": h.exact_match,
-                    "score": h.rerank_score or h.rrf_score,
-                }
-                for h in res.hits
-            ],
+            "results": out_results,
         }
 
     @app.get("/api/library/source/{doc_id}")
-    def inspect_source_document(doc_id: str) -> dict[str, Any]:
+    def inspect_source_document(
+        doc_id: str,
+        country: str = Query(default="PT"),
+        lang: str = Query(default="en"),
+    ) -> dict[str, Any]:
         doc = storage.get_source_document(doc_id, include_fixtures=False)
         if not doc:
             raise HTTPException(status_code=404, detail=f"Verified source document '{doc_id}' not found")
-        return doc.model_dump(mode="json")
+        payload = doc.model_dump(mode="json")
+        payload["localized"] = explain_source_for_country(doc.doc_id, doc.title, country, lang)
+        return payload
 
     @app.post("/api/library/photo-inspect")
     async def inspect_local_photo(file: UploadFile = File(...)) -> dict[str, Any]:
@@ -550,7 +716,7 @@ def create_app(
     async def import_personal_oem_manual(
         file: UploadFile = File(...),
         title: str = Form(default=""),
-        domain_id: str = Form(default="D12"),
+        domain_id: str = Form(default="AUTO"),
         equipment_tag: str = Form(default=""),
         collection_tag: str = Form(default=""),
     ) -> dict[str, Any]:
@@ -577,6 +743,120 @@ def create_app(
             "pages_quarantined": rep.pages_quarantined,
             "license": rep.license,
         }
+
+    @app.post("/api/library/upload-files")
+    async def upload_multiple_knowledge_files(
+        files: list[UploadFile] = File(...),
+        domain_id: str = Form(default="AUTO"),
+        collection_tag: str = Form(default=""),
+        equipment_tag: str = Form(default=""),
+    ) -> dict[str, Any]:
+        imported: list[dict[str, Any]] = []
+        errors: list[dict[str, str]] = []
+        for f in files:
+            fname = f.filename or "document.pdf"
+            ext = Path(fname).suffix.lower()
+            raw = await f.read()
+            if not raw:
+                errors.append({"filename": fname, "error": "Empty file"})
+                continue
+            # Auto-route offline map & GPX files dropped into the universal uploader
+            if ext == ".gpx":
+                try:
+                    wps = map_engine.import_gpx(raw.decode("utf-8", errors="ignore"))
+                    imported.append(
+                        {
+                            "doc_id": f"MAP-GPX-{len(wps)}",
+                            "title": fname,
+                            "file_format": "gpx",
+                            "domain_id": "D15",
+                            "pages_indexed": len(wps),
+                            "pages_quarantined": 0,
+                            "routed_to": "offline_maps",
+                        }
+                    )
+                except Exception as exc:
+                    errors.append({"filename": fname, "error": str(exc)})
+                continue
+            if ext in (".mbtiles", ".pmtiles"):
+                try:
+                    effective_maps_dir.mkdir(parents=True, exist_ok=True)
+                    safe_map = Path(fname).name
+                    (effective_maps_dir / safe_map).write_bytes(raw)
+                    imported.append(
+                        {
+                            "doc_id": f"MAP-TILE-{safe_map}",
+                            "title": safe_map,
+                            "file_format": ext.lstrip("."),
+                            "domain_id": "D15",
+                            "pages_indexed": 1,
+                            "pages_quarantined": 0,
+                            "routed_to": "offline_maps",
+                        }
+                    )
+                except Exception as exc:
+                    errors.append({"filename": fname, "error": str(exc)})
+                continue
+
+            try:
+                clean_title = Path(fname).stem.replace("_", " ").replace("-", " ").strip() or fname
+                rep = manual_importer.import_file_bytes(
+                    raw_bytes=raw,
+                    filename=fname,
+                    title=clean_title,
+                    domain_id=domain_id,
+                    equipment_tag=equipment_tag,
+                    collection_tag=collection_tag or None,
+                )
+                imported.append(
+                    {
+                        "doc_id": rep.doc_id,
+                        "title": rep.title,
+                        "domain_id": rep.domain_id,
+                        "file_format": rep.file_format,
+                        "collection_tag": rep.collection_tag,
+                        "sha256": rep.sha256,
+                        "pages_indexed": rep.pages_indexed,
+                        "pages_quarantined": rep.pages_quarantined,
+                        "routed_to": "knowledge_library",
+                    }
+                )
+            except Exception as exc:
+                errors.append({"filename": fname, "error": str(exc)})
+        return {"imported_count": len(imported), "imported": imported, "errors": errors}
+
+    @app.get("/api/library/user-docs")
+    def list_user_uploaded_docs() -> dict[str, Any]:
+        return manual_importer.list_collections()
+
+    @app.get("/api/library/user-docs/{doc_id}/page/{page_num}.png")
+    def preview_user_pdf_page(doc_id: str, page_num: int, dpi: int = Query(default=140, ge=72, le=220)) -> Response:
+        rendered = manual_importer.render_pdf_page_png(doc_id, page_number=page_num, dpi=dpi)
+        if rendered is None:
+            raise HTTPException(status_code=404, detail="PDF preview not available for this document/page")
+        png_bytes, total_pages = rendered
+        return Response(
+            content=png_bytes,
+            media_type="image/png",
+            headers={"X-AEGIS-Total-Pages": str(total_pages), "Cache-Control": "private, max-age=3600"},
+        )
+
+    @app.get("/api/library/user-docs/{doc_id}/download")
+    def download_user_uploaded_file(doc_id: str) -> FileResponse:
+        fpath = manual_importer.get_stored_file_path(doc_id)
+        if fpath is None:
+            raise HTTPException(status_code=404, detail="Stored user file not found")
+        return FileResponse(fpath, filename=fpath.name)
+
+    @app.delete("/api/library/user-docs/{doc_id}")
+    def remove_user_uploaded_doc(doc_id: str) -> dict[str, Any]:
+        try:
+            deleted = manual_importer.delete_user_document(doc_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        if not deleted:
+            raise HTTPException(status_code=404, detail="User document not found")
+        return {"deleted": True, "doc_id": doc_id}
 
     @app.get("/api/library/collections")
     def get_kb_collections() -> dict[str, Any]:
@@ -654,10 +934,67 @@ def create_app(
             raise HTTPException(status_code=404, detail=str(exc)) from exc
         return res.model_dump(mode="json")
 
-    # --- 6. Offline Maps (GeoJSON, GPX, Route Sheet) ---
+    # --- 6. Offline GIS, Shaded-Relief Topographic Tiles, GeoJSON, GPX & Route Profiler ---
     @app.get("/api/maps/geojson")
-    def get_map_geojson() -> dict[str, Any]:
-        return map_engine.to_geojson()
+    def get_map_geojson(country: str | None = Query(default=None)) -> dict[str, Any]:
+        return map_engine.to_geojson(country=country)
+
+    @app.delete("/api/maps/waypoints/{waypoint_id}")
+    def delete_map_waypoint(waypoint_id: str) -> dict[str, Any]:
+        deleted = map_engine.delete_waypoint(waypoint_id)
+        return {"deleted": deleted, "waypoint_id": waypoint_id}
+
+    @app.get("/api/maps/world-vectors")
+    def get_offline_world_vectors(request: Request) -> Response:
+        if not world_vectors_gz.exists():
+            empty = json.dumps(
+                {"countries": [], "admin1_lines": [], "rivers": [], "lakes": [], "roads": [], "places": [], "peaks": []}
+            )
+            return Response(content=empty, media_type="application/json")
+        accept_enc = request.headers.get("accept-encoding", "")
+        raw_gz = world_vectors_gz.read_bytes()
+        if "gzip" in accept_enc.lower():
+            return Response(
+                content=raw_gz,
+                media_type="application/json",
+                headers={"Content-Encoding": "gzip", "Cache-Control": "public, max-age=86400"},
+            )
+        import gzip as _gzip
+
+        return Response(content=_gzip.decompress(raw_gz), media_type="application/json")
+
+    @app.get("/api/maps/relief/{style}/{z}/{x}/{y}.png")
+    def serve_offline_shaded_relief_tile(style: str, z: int, x: int, y: int) -> Response:
+        png = topo_tile_engine.render_tile_png(style, z, x, y)
+        return Response(
+            content=png,
+            media_type="image/png",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
+
+    @app.get("/api/maps/elevation")
+    def query_offline_elevation(lat: float = Query(...), lon: float = Query(...)) -> dict[str, Any]:
+        elev = topo_tile_engine.sample_elevation(lat, lon)
+        utm = map_engine._geo_calc.latlon_to_utm_wgs84(lat, lon)
+        return {"lat": round(lat, 6), "lon": round(lon, 6), "elevation_m": elev, "utm": utm}
+
+    @app.post("/api/maps/elevation-profile")
+    def compute_offline_elevation_profile(payload: ElevationProfilePayload) -> dict[str, Any]:
+        return topo_tile_engine.compute_elevation_profile(payload.coordinates, samples=payload.samples)
+
+    @app.post("/api/maps/upload-pack")
+    async def upload_offline_map_pack(file: UploadFile = File(...)) -> dict[str, Any]:
+        fname = Path(file.filename or "map.mbtiles").name
+        ext = Path(fname).suffix.lower()
+        raw = await file.read()
+        if ext == ".gpx":
+            wps = map_engine.import_gpx(raw.decode("utf-8", errors="ignore"))
+            return {"kind": "gpx", "filename": fname, "waypoints_imported": len(wps)}
+        if ext in (".mbtiles", ".pmtiles"):
+            effective_maps_dir.mkdir(parents=True, exist_ok=True)
+            (effective_maps_dir / fname).write_bytes(raw)
+            return {"kind": ext.lstrip("."), "filename": fname, "size_mb": round(len(raw) / 1e6, 2)}
+        raise HTTPException(status_code=400, detail="Supported offline map files: .mbtiles, .pmtiles, .gpx")
 
     @app.get("/api/maps/gpx")
     def export_map_gpx() -> PlainTextResponse:

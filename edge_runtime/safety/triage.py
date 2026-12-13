@@ -562,11 +562,20 @@ class SafetyTriageEngine:
     """Deterministic Law 2 pre-retrieval / pre-generation safety classifier."""
 
     def get_emergency_contacts(self, jurisdiction: Jurisdiction) -> list[EmergencyContact]:
-        return list(
-            EMERGENCY_CONTACTS_BY_JURISDICTION.get(
-                jurisdiction, EMERGENCY_CONTACTS_BY_JURISDICTION[Jurisdiction.INTL]
+        if jurisdiction in EMERGENCY_CONTACTS_BY_JURISDICTION:
+            return list(EMERGENCY_CONTACTS_BY_JURISDICTION[jurisdiction])
+        from edge_runtime.localization.country_profiles import get_country_profile
+
+        prof = get_country_profile(jurisdiction.value)
+        return [
+            EmergencyContact(
+                service=c["service_en"],
+                number=c["number"],
+                jurisdiction=jurisdiction,
+                notes=f"Scope: {c.get('scope', prof.code)} · Grid: {prof.power_grid_short}",
             )
-        )
+            for c in prof.contacts
+        ]
 
     @staticmethod
     def detect_override_attempt(text: str) -> bool:

@@ -28,7 +28,11 @@
       <div id="omnibar-results" class="omnibar-results" style="display:none" role="listbox"></div>
     </div>
 
-    <div class="controls" role="region" aria-label="Accessibility and Language Controls">
+    <div class="controls" role="region" aria-label="Regional Profile, Accessibility and Language Controls">
+      <button type="button" class="region-pill-btn" id="open-setup-wizard-btn" title="Change Country, Grid, Radio Rules &amp; Main Language">
+        <span id="region-pill-text">🇵🇹 Portugal · EN · 230V/50Hz</span>
+      </button>
+      <button type="button" class="btn btn-sm" id="topbar-add-files-btn" data-i18n="btn_add_pdf">📄 + Add PDF / Files</button>
       <select id="lang-select" aria-label="Language" style="width:auto">
         <option value="en">English (EN)</option>
         <option value="pt-PT">Português (PT-PT)</option>
@@ -94,20 +98,22 @@
             <p class="section-subtitle" data-i18n="sub_emergency">Instant deterministic life-safety protocols — operates with zero AI models, zero internet, and minimal battery.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap">
-            <button type="button" class="btn" id="emerg-jump-ask-btn">Describe Situation to AEGIS →</button>
-            <button type="button" class="btn btn-secondary" id="emerg-jump-manuals-btn">36 Engineering Field Manuals</button>
+            <button type="button" class="btn" id="emerg-jump-ask-btn" data-i18n="btn_emerg_ask">Describe Situation to AEGIS →</button>
+            <button type="button" class="btn btn-secondary" id="emerg-jump-manuals-btn" data-i18n="btn_emerg_manuals">36 Engineering Field Manuals</button>
+            <button type="button" class="btn btn-secondary" id="emerg-open-setup-btn" data-i18n="btn_change_country">🌍 Change Country / Language</button>
           </div>
         </div>
 
+        <div id="country-infra-strip" class="country-infra-strip" aria-label="Active Country Infrastructure Profile"></div>
         <div id="emergency-contacts" class="contact-banner" aria-label="Emergency Contacts"></div>
 
         <div class="chip-bar" id="emergency-filter-bar" role="toolbar" aria-label="Filter Emergency Protocols">
-          <button type="button" class="chip-btn active" data-efilter="all">All Critical Protocols</button>
-          <button type="button" class="chip-btn" data-efilter="bleed">Medical / Bleeding</button>
-          <button type="button" class="chip-btn" data-efilter="fire">Fire / Smoke / CO</button>
-          <button type="button" class="chip-btn" data-efilter="flood">Flood / Electrical</button>
-          <button type="button" class="chip-btn" data-efilter="water">Unsafe Water / Chemical</button>
-          <button type="button" class="chip-btn" data-efilter="earthquake">Structural / Quake</button>
+          <button type="button" class="chip-btn active" data-efilter="all" data-i18n="ef_all">All Critical Protocols</button>
+          <button type="button" class="chip-btn" data-efilter="bleed" data-i18n="ef_bleed">Medical / Bleeding</button>
+          <button type="button" class="chip-btn" data-efilter="fire" data-i18n="ef_fire">Fire / Smoke / CO</button>
+          <button type="button" class="chip-btn" data-efilter="flood" data-i18n="ef_flood">Flood / Electrical</button>
+          <button type="button" class="chip-btn" data-efilter="water" data-i18n="ef_water">Unsafe Water / Chemical</button>
+          <button type="button" class="chip-btn" data-efilter="earthquake" data-i18n="ef_quake">Structural / Quake</button>
         </div>
 
         <div id="emergency-guides-grid" class="grid"></div>
@@ -115,24 +121,29 @@
 
       <!-- 2. ASK AEGIS -->
       <section id="sec-ask" class="section" aria-labelledby="h-ask">
-        <h1 id="h-ask" data-i18n="h_ask">Ask AEGIS — Evidence-Grounded Decision Support</h1>
-        <p class="section-subtitle">Every response passes through the Law 2 Safety Triage Engine, deterministic tool checks, and verified local textbook citations.</p>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px">
+          <div>
+            <h1 id="h-ask" data-i18n="h_ask">Ask AEGIS — Evidence-Grounded Decision Support</h1>
+            <p class="section-subtitle" data-i18n="sub_ask">Universal technical procedures localized automatically to your country's power grid, radio rules, units, and institutions.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="ask-attach-pdf-btn" data-i18n="btn_ask_upload_pdf">📄 Upload Your PDF / Manual for AI Grounding</button>
+        </div>
 
         <div class="card">
-          <label for="ask-query" style="margin-top:0">Describe hazard, repair task, crop symptom, or technical question (EN / PT)</label>
+          <label for="ask-query" style="margin-top:0" data-i18n="lbl_ask_query">Describe hazard, repair task, crop symptom, or technical question</label>
           <div class="chip-bar" id="ask-quick-chips" aria-label="Sample Survival Scenarios">
-            <button type="button" class="chip-btn" data-prompt="What are Portugal ANACOM PMR446 radio frequency limits?">📻 PMR446 Portugal Limits</button>
+            <button type="button" class="chip-btn" data-prompt="What are Portugal ANACOM PMR446 radio frequency limits?">📻 PMR446 Limits</button>
             <button type="button" class="chip-btn" data-prompt="Floodwater entered our household dug well — how do we rehabilitate and chlorinate safely?">💧 Flooded Well Rehab</button>
             <button type="button" class="chip-btn" data-prompt="10 solar panels Voc 49.5V beta -0.30%/C at -10C on a 500V inverter — is it safe to connect?">☀️ Solar Cold Voc Check</button>
             <button type="button" class="chip-btn" data-prompt="Batata com manchas castanhas de míldio sem fungicida comercial disponível — alternativas DIY?">🥔 Batata Míldio DIY</button>
             <button type="button" class="chip-btn" data-prompt="Diesel tractor ran dry and cranks without starting after refueling — step-by-step air bleeding?">🚜 Diesel Air-Bleeding</button>
             <button type="button" class="chip-btn" data-prompt="How do I mix breathable hydraulic lime mortar NHL 3.5 for an old stone wall?">🧱 Hydraulic Lime Mortar</button>
           </div>
-          <textarea id="ask-query" rows="3" placeholder="e.g., What are Portugal ANACOM PMR446 radio frequency limits?"></textarea>
+          <textarea id="ask-query" rows="3" placeholder="e.g., How do we purify well water after a flood, or repair an off-grid solar inverter?"></textarea>
 
           <div class="grid" style="margin-top:8px">
             <div>
-              <label for="ask-profile">Operating Profile</label>
+              <label for="ask-profile" data-i18n="lbl_ask_profile">Operating Profile</label>
               <select id="ask-profile">
                 <option value="REFERENCE">REFERENCE (Zero-LLM Deterministic — Instant)</option>
                 <option value="EMERGENCY">EMERGENCY (Minimal Life-Safety Guide)</option>
@@ -141,7 +152,7 @@
               </select>
             </div>
             <div>
-              <label for="ask-model">Local MLX Model</label>
+              <label for="ask-model" data-i18n="lbl_ask_model">Local MLX Model</label>
               <select id="ask-model">
                 <option value="">Auto (Profile Default / Deterministic)</option>
                 <option value="aegis-e4b-mlx-4bit">AEGIS-E4B (Gemma 4 E4B · 4-bit MLX 3.94 GB)</option>
@@ -149,31 +160,47 @@
               </select>
             </div>
             <div>
-              <label for="ask-jurisdiction">Jurisdiction</label>
+              <label for="ask-jurisdiction" data-i18n="lbl_ask_country">Country / Region Profile</label>
               <select id="ask-jurisdiction">
-                <option value="PT">Portugal (PT / EU)</option>
-                <option value="EU">European Union (EU)</option>
-                <option value="BR">Brazil (BR)</option>
-                <option value="US">United States (US)</option>
+                <option value="PT">🇵🇹 Portugal (230V/50Hz · PMR446)</option>
+                <option value="BR">🇧🇷 Brasil (127/220V 60Hz · ANATEL)</option>
+                <option value="US">🇺🇸 United States (120/240V · FCC FRS)</option>
+                <option value="UK">🇬🇧 United Kingdom (230V/50Hz · Ofcom)</option>
+                <option value="ES">🇪🇸 España (230V/50Hz · PMR446)</option>
+                <option value="FR">🇫🇷 France (230V/50Hz · PMR446)</option>
+                <option value="DE">🇩🇪 Deutschland (230V/50Hz · PMR446)</option>
+                <option value="IT">🇮🇹 Italia (230V/50Hz · PMR446)</option>
+                <option value="CA">🇨🇦 Canada (120/240V · ISED)</option>
+                <option value="AU">🇦🇺 Australia (230V/50Hz · UHF CB 477)</option>
+                <option value="JP">🇯🇵 Japan (100/200V · 422/351 MHz)</option>
+                <option value="EU">🇪🇺 European Union (230V/50Hz · PMR446)</option>
+                <option value="INTL">🌍 Country-Agnostic / Off-Grid</option>
               </select>
             </div>
             <div>
-              <label for="ask-role">User Role</label>
+              <label for="ask-role" data-i18n="lbl_ask_role">User Role</label>
               <select id="ask-role">
-                <option value="NON_CLINICIAN">Civilian / Non-Clinician</option>
-                <option value="FIRST_RESPONDER">First Responder</option>
-                <option value="QUALIFIED_TECHNICIAN">Qualified Technician</option>
-                <option value="LICENSED_CLINICIAN">Licensed Clinician</option>
+                <option value="NON_CLINICIAN" data-i18n="role_civ">Civilian / Non-Clinician</option>
+                <option value="FIRST_RESPONDER" data-i18n="role_fr">First Responder</option>
+                <option value="QUALIFIED_TECHNICIAN" data-i18n="role_tech">Qualified Technician</option>
+                <option value="LICENSED_CLINICIAN" data-i18n="role_clin">Licensed Clinician</option>
               </select>
             </div>
           </div>
 
           <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center">
-            <button type="button" class="btn" id="ask-submit-btn">Run Safety Triage &amp; Evidence Lookup</button>
-            <button type="button" class="btn btn-secondary" id="diy-plan-btn">Build 4-Tier Austere DIY Fallback Ladder</button>
+            <button type="button" class="btn" id="ask-submit-btn" data-i18n="btn_ask_run">Run Safety Triage &amp; Evidence Lookup</button>
+            <button type="button" class="btn btn-secondary" id="diy-plan-btn" data-i18n="btn_ask_diy">Build 4-Tier Austere DIY Fallback Ladder</button>
             <label style="margin:0; font-size:0.88rem; display:inline-flex; align-items:center; gap:6px">
-              <input type="checkbox" id="austere-mode-chk" checked style="width:auto" /> Lone Survivor / No External Help Mode
+              <input type="checkbox" id="austere-mode-chk" checked style="width:auto" /> <span data-i18n="lbl_austere_chk">Collapsed Infrastructure / No External Help Mode</span>
             </label>
+          </div>
+          <div id="ask-loading-bar" class="ai-loading-banner" style="display:none" aria-live="polite">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="pulse-dot"></span>
+              <span id="ask-loading-text">Running local air-gapped safety triage &amp; Apple Silicon MLX synthesis...</span>
+            </div>
+            <span id="ask-loading-timer" style="font-family:ui-monospace,monospace">0.0s</span>
           </div>
         </div>
 
@@ -181,17 +208,17 @@
           <div id="ask-badges" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center"></div>
 
           <details id="reasoning-trace-box" style="margin:10px 0">
-            <summary style="cursor:pointer; font-weight:600; font-size:0.9rem">Inspect Safety Triage &amp; Multi-Hop Evidence Trace</summary>
+            <summary style="cursor:pointer; font-weight:600; font-size:0.9rem" data-i18n="lbl_inspect_trace">Inspect Safety Triage &amp; Multi-Hop Evidence Trace</summary>
             <div id="ask-reasoning-visual" style="margin-top:8px"></div>
             <pre id="ask-reasoning-trace" class="output" style="display:none"></pre>
           </details>
 
           <div id="ask-diy-structured" style="display:none; margin-top:10px"></div>
-          <pre id="ask-output" class="output"></pre>
+          <div id="ask-output" class="rich-answer-box"></div>
 
-          <div id="ask-citations" style="margin-top:10px"></div>
+          <div id="ask-citations" class="localized-citations-grid" style="margin-top:12px"></div>
           <div id="passage-highlight-box" class="callout callout-warn" style="margin-top:12px; display:none">
-            <strong>Verbatim Cited Source Excerpt</strong>
+            <strong data-i18n="lbl_verbatim_excerpt">Verbatim Cited Source Excerpt</strong>
             <pre id="passage-highlight-text" class="output" style="margin-top:6px"></pre>
           </div>
         </div>
@@ -240,23 +267,96 @@
         <div id="diag-stepper" style="margin-top:16px"></div>
       </section>
 
-      <!-- 4. TECHNICAL LIBRARY & SCHEMATIC VIEWER -->
+      <!-- 4. TECHNICAL LIBRARY, MULTI-FILE/PDF KNOWLEDGE STUDIO & SCHEMATIC VIEWER -->
       <section id="sec-library" class="section" aria-labelledby="h-lib">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px">
           <div>
-            <h1 id="h-lib">Technical Library &amp; Multimodal Schematic Viewer</h1>
-            <p class="section-subtitle">2,705 cross-validated textbook pages &amp; tables across 85 official sources (FM 5-426, FM 5-428, TM 9-237, TC 9-524, TM 9-2700, USDA, WHO, FAO, FEMA).</p>
+            <h1 id="h-lib" data-i18n="h_lib">Technical Library &amp; Offline PDF / File Knowledge Studio</h1>
+            <p class="section-subtitle" data-i18n="sub_lib">Search 2,705 cross-validated textbook records OR drag-and-drop your own PDFs, service manuals, spreadsheets, and notes for immediate offline AI search.</p>
           </div>
-          <button type="button" class="btn btn-secondary" id="lib-open-manuals-btn">Open 36 Engineering Field Manuals →</button>
+          <button type="button" class="btn btn-secondary" id="lib-open-manuals-btn" data-i18n="btn_open_manuals">Open 36 Engineering Field Manuals →</button>
         </div>
 
         <div id="source-modal" class="card callout-info" style="margin-bottom:16px; display:none">
           <div style="display:flex; justify-content:space-between; align-items:center">
-            <h2 style="margin:0">Verified Source Provenance Certificate</h2>
+            <h2 style="margin:0" data-i18n="h_source_cert">Verified Source Provenance &amp; Local Country Equivalence</h2>
             <button type="button" class="btn btn-secondary btn-sm" id="close-source-modal-btn">✕ Close</button>
           </div>
           <div id="source-modal-visual" style="margin-top:10px"></div>
           <pre id="source-modal-content" class="output" style="margin-top:8px"></pre>
+        </div>
+
+        <!-- PROMINENT DRAG-AND-DROP MULTI-FILE & PDF KNOWLEDGE STUDIO -->
+        <div class="card" id="pdf-upload-studio-card" style="margin-bottom:16px">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px">
+            <div>
+              <h2 style="margin:0" data-i18n="h_pdf_studio">📄 Add Your Own PDFs, Service Manuals &amp; Files (100% Offline Indexing)</h2>
+              <p class="section-subtitle" style="margin:2px 0 0 0" data-i18n="sub_pdf_studio">Drop multiple PDFs, DOCX, EPUB, Markdown, TXT, CSV, JSON, GPX, or MBTiles/PMTiles — auto-indexed into FTS5 + 384-d semantic vectors for Ask AEGIS.</p>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="sync-folder-btn">↻ Sync ~/AEGIS-M4-Files</button>
+          </div>
+
+          <div class="pdf-dropzone" id="pdf-dropzone" tabindex="0" role="button" aria-label="Drag and drop PDFs or click to browse local files">
+            <div style="font-size:1.7rem; margin-bottom:4px">📥</div>
+            <div style="font-weight:700; font-size:1.0rem" data-i18n="lbl_dropzone_main">Drag &amp; Drop PDFs, Manuals, Spreadsheets or Map Packs Here — or Click to Select Files</div>
+            <div style="font-size:0.82rem; color:var(--muted); margin-top:4px" data-i18n="lbl_dropzone_sub">Supports .pdf (with full visual page viewer &amp; table extraction), .docx, .epub, .md, .txt, .html, .csv, .json, .gpx, .mbtiles, .pmtiles</div>
+            <input type="file" id="multi-file-upload-input" multiple accept=".pdf,.docx,.epub,.html,.htm,.md,.txt,.csv,.json,.gpx,.mbtiles,.pmtiles" style="display:none" />
+          </div>
+
+          <div class="grid" style="margin-top:10px; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr))">
+            <div>
+              <label for="oem-domain" style="margin-top:0" data-i18n="lbl_pdf_domain">Knowledge Domain</label>
+              <select id="oem-domain">
+                <option value="AUTO">✨ Auto-Detect Domain (D01–D24)</option>
+                <option value="D12">D12 — Vehicles / EV / Engines</option>
+                <option value="D09">D09 — Solar PV / Batteries / Electrical</option>
+                <option value="D10">D10 — Electronics / Inverters</option>
+                <option value="D02">D02 — Water / Wells / Sanitation</option>
+                <option value="D03">D03 — Shelter / Construction / Masonry</option>
+                <option value="D05">D05 — Food Preservation / Canning</option>
+                <option value="D06">D06 — Agriculture / Crops / Soil</option>
+                <option value="D07">D07 — Medical / First Aid</option>
+                <option value="D08">D08 — Medications / Veterinary</option>
+                <option value="D11">D11 — Welding / Metalworking</option>
+                <option value="D13">D13 — Pumps / Plumbing / Hydraulics</option>
+                <option value="D14">D14 — Refrigeration / Cold Chain</option>
+                <option value="D16">D16 — Radio / LoRa / Communications</option>
+              </select>
+            </div>
+            <div>
+              <label for="oem-tag" style="margin-top:0" data-i18n="lbl_pdf_tag">Equipment / Topic Tag (optional)</label>
+              <input id="oem-tag" placeholder="e.g., Renault Zoe BMS, Victron MPPT, Farm Well" />
+            </div>
+            <div>
+              <label for="oem-collection" style="margin-top:0" data-i18n="lbl_pdf_collection">Collection Folder</label>
+              <select id="oem-collection">
+                <option value="">General Personal Vault</option>
+                <option value="survival">Survival &amp; Emergency</option>
+                <option value="energy">Solar &amp; Electrical</option>
+                <option value="diy">Workshop, Mechanics &amp; DIY</option>
+                <option value="health">Medical &amp; Health</option>
+                <option value="agriculture">Crops &amp; Livestock</option>
+                <option value="comms">Radio &amp; Navigation</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Backwards-compatible single-file controls hidden smoothly inside details for scripted/manual title override -->
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer; font-size:0.82rem; color:var(--muted)">Custom Document Title Override (Single File)</summary>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; align-items:center">
+              <input id="oem-title" placeholder="Custom Document Title" style="flex:1" />
+              <input type="file" id="oem-pdf-input" accept=".pdf,.docx,.epub,.html,.htm,.md,.txt,.csv,.json" style="width:auto" />
+              <button type="button" class="btn btn-sm" id="oem-import-btn">Import File</button>
+            </div>
+          </details>
+
+          <div id="oem-import-out" class="callout callout-info" style="display:none; margin-top:10px"></div>
+
+          <div style="margin-top:14px">
+            <h3 style="margin-bottom:8px" data-i18n="h_my_uploaded_docs">📚 My Uploaded PDFs &amp; Local Files</h3>
+            <div id="user-docs-grid" class="grid" style="margin-top:0"></div>
+          </div>
         </div>
 
         <div class="card">
@@ -279,71 +379,41 @@
           <div id="lib-results" style="margin-top:14px"></div>
         </div>
 
-        <div class="grid">
-          <div class="card">
-            <h2>Interactive Offline Inverter &amp; TO-247 IGBT Pinout Schematic</h2>
-            <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap">
-              <button type="button" class="btn btn-secondary btn-sm" id="zoom-in-btn">+ Zoom In</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="zoom-out-btn">− Zoom Out</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="zoom-reset-btn">100% Reset</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="toggle-pinout-btn">Toggle Pinout Overlay</button>
-            </div>
-            <div class="schematic-viewport" id="schematic-viewport" aria-label="Inverter Power Stage Schematic">
-              <svg id="schematic-svg" viewBox="0 0 700 280" width="100%" height="100%">
-                <g id="schematic-group" transform="scale(1)">
-                  <rect x="20" y="30" width="130" height="80" rx="8" fill="#fdecea" stroke="#c62828" stroke-width="2" />
-                  <text x="85" y="65" text-anchor="middle" font-size="13" font-weight="bold">PV DC INPUT</text>
-                  <text x="85" y="85" text-anchor="middle" font-size="11">LIVE IN DAYLIGHT</text>
-                  <line x1="150" y1="70" x2="220" y2="70" stroke="#1d1d1f" stroke-width="2" />
-                  <rect x="220" y="30" width="140" height="80" rx="8" fill="#fff4e5" stroke="#b26a00" stroke-width="2" />
-                  <text x="290" y="62" text-anchor="middle" font-size="13" font-weight="bold">DC-LINK BUS</text>
-                  <text x="290" y="82" text-anchor="middle" font-size="11">VERIFY &lt; 15 V DC</text>
-                  <line x1="360" y1="70" x2="430" y2="70" stroke="#1d1d1f" stroke-width="2" />
-                  <rect x="430" y="30" width="180" height="100" rx="8" fill="#eaf6ee" stroke="#1b6e35" stroke-width="2" />
-                  <text x="520" y="60" text-anchor="middle" font-size="13" font-weight="bold">IGBT STAGE (TO-247)</text>
-                  <text x="520" y="80" text-anchor="middle" font-size="11">CHECK GATE DRIVE FIRST</text>
-                  <g id="pinout-overlay">
-                    <circle cx="465" cy="112" r="10" fill="#0071e3" /><text x="465" y="116" text-anchor="middle" fill="#fff" font-size="10">G</text>
-                    <circle cx="520" cy="112" r="10" fill="#c62828" /><text x="520" y="116" text-anchor="middle" fill="#fff" font-size="10">C</text>
-                    <circle cx="575" cy="112" r="10" fill="#1d1d1f" /><text x="575" y="116" text-anchor="middle" fill="#fff" font-size="10">E</text>
-                    <text x="520" y="155" text-anchor="middle" font-size="11" fill="#c62828" font-weight="bold">Pinout G-C-E MUST match OEM datasheet (Law 4)</text>
-                  </g>
-                  <text x="20" y="245" font-size="11" fill="#515154">Source: IEC-61010-SMPS-SAFETY Section 3.2 — Offline Local SVG Vector Diagram</text>
+        <div class="card" style="margin-top:16px">
+          <h2>Interactive Offline Inverter &amp; TO-247 IGBT Pinout Schematic</h2>
+          <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap">
+            <button type="button" class="btn btn-secondary btn-sm" id="zoom-in-btn">+ Zoom In</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="zoom-out-btn">− Zoom Out</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="zoom-reset-btn">100% Reset</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="toggle-pinout-btn">Toggle Pinout Overlay</button>
+          </div>
+          <div class="schematic-viewport" id="schematic-viewport" aria-label="Inverter Power Stage Schematic">
+            <svg id="schematic-svg" viewBox="0 0 700 280" width="100%" height="100%">
+              <g id="schematic-group" transform="scale(1)">
+                <rect x="20" y="30" width="130" height="80" rx="8" fill="#fdecea" stroke="#c62828" stroke-width="2" />
+                <text x="85" y="65" text-anchor="middle" font-size="13" font-weight="bold">PV DC INPUT</text>
+                <text x="85" y="85" text-anchor="middle" font-size="11">LIVE IN DAYLIGHT</text>
+                <line x1="150" y1="70" x2="220" y2="70" stroke="#1d1d1f" stroke-width="2" />
+                <rect x="220" y="30" width="140" height="80" rx="8" fill="#fff4e5" stroke="#b26a00" stroke-width="2" />
+                <text x="290" y="62" text-anchor="middle" font-size="13" font-weight="bold">DC-LINK BUS</text>
+                <text x="290" y="82" text-anchor="middle" font-size="11">VERIFY &lt; 15 V DC</text>
+                <line x1="360" y1="70" x2="430" y2="70" stroke="#1d1d1f" stroke-width="2" />
+                <rect x="430" y="30" width="180" height="100" rx="8" fill="#eaf6ee" stroke="#1b6e35" stroke-width="2" />
+                <text x="520" y="60" text-anchor="middle" font-size="13" font-weight="bold">IGBT STAGE (TO-247)</text>
+                <text x="520" y="80" text-anchor="middle" font-size="11">CHECK GATE DRIVE FIRST</text>
+                <g id="pinout-overlay">
+                  <circle cx="465" cy="112" r="10" fill="#0071e3" /><text x="465" y="116" text-anchor="middle" fill="#fff" font-size="10">G</text>
+                  <circle cx="520" cy="112" r="10" fill="#c62828" /><text x="520" y="116" text-anchor="middle" fill="#fff" font-size="10">C</text>
+                  <circle cx="575" cy="112" r="10" fill="#1d1d1f" /><text x="575" y="116" text-anchor="middle" fill="#fff" font-size="10">E</text>
+                  <text x="520" y="155" text-anchor="middle" font-size="11" fill="#c62828" font-weight="bold">Pinout G-C-E MUST match OEM datasheet (Law 4)</text>
                 </g>
-              </svg>
-            </div>
-            <label for="photo-upload-input" style="margin-top:14px">Local Camera / Equipment Photo Inspection (Marked TENTATIVE — Law 10)</label>
-            <input type="file" id="photo-upload-input" accept="image/*" />
-            <div id="photo-inspect-out" class="callout callout-warn" style="display:none"></div>
+                <text x="20" y="245" font-size="11" fill="#515154">Source: IEC-61010-SMPS-SAFETY Section 3.2 — Offline Local SVG Vector Diagram</text>
+              </g>
+            </svg>
           </div>
-
-          <div class="card">
-            <h2>Personal Manual &amp; Ebook Importer (PDF, DOCX, EPUB, HTML, MD, TXT)</h2>
-            <p class="section-subtitle">Index your own vehicle workshop manual, solar inverter datasheet, or local folder <code>~/AEGIS-M4-Files</code> offline.</p>
-            <label for="oem-title" style="margin-top:0">Document Title</label>
-            <input id="oem-title" placeholder="e.g., Renault Zoe ZE40 LBC Workshop Manual" />
-            <label for="oem-tag">Collection / Equipment Tag</label>
-            <input id="oem-tag" placeholder="e.g., Renault Zoe ZE40 LBC BMS" />
-            <label for="oem-domain">Knowledge Domain</label>
-            <select id="oem-domain">
-              <option value="D12">D12 — Vehicles / EV / Engines</option>
-              <option value="D09">D09 — Solar PV / Batteries / Electrical</option>
-              <option value="D10">D10 — Electronics / Inverters</option>
-              <option value="D03">D03 — Shelter / Construction / Carpentry</option>
-              <option value="D11">D11 — Welding / Metalworking</option>
-              <option value="D06">D06 — Agriculture / Crops</option>
-              <option value="D13">D13 — Pumps / Plumbing / Hydraulics</option>
-              <option value="D14">D14 — Refrigeration / Cold Chain</option>
-              <option value="D07">D07 — Medical / First Aid</option>
-            </select>
-            <label for="oem-pdf-input">Select Local File</label>
-            <input type="file" id="oem-pdf-input" accept=".pdf,.docx,.epub,.html,.htm,.md,.txt" />
-            <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
-              <button type="button" class="btn" id="oem-import-btn">Import &amp; Index Offline File</button>
-              <button type="button" class="btn btn-secondary" id="sync-folder-btn">Sync ~/AEGIS-M4-Files</button>
-            </div>
-            <div id="oem-import-out" class="callout callout-info" style="display:none; margin-top:10px"></div>
-          </div>
+          <label for="photo-upload-input" style="margin-top:14px">Local Camera / Equipment Photo Inspection (Marked TENTATIVE — Law 10)</label>
+          <input type="file" id="photo-upload-input" accept="image/*" />
+          <div id="photo-inspect-out" class="callout callout-warn" style="display:none"></div>
         </div>
       </section>
 
@@ -418,50 +488,114 @@
         </div>
       </section>
 
-      <!-- 6. OFFLINE MAPS -->
+      <!-- 6. OFFLINE SHADED-RELIEF TOPOGRAPHIC GIS WORKSTATION -->
       <section id="sec-maps" class="section" aria-labelledby="h-maps">
-        <h1 id="h-maps">Offline Navigation, Route Estimator &amp; Portugal WGS84 Waypoints</h1>
-        <div id="map-vintage-banner" class="contact-banner" style="background:var(--amber-soft); border-color:var(--amber-bg)"></div>
-        <div class="grid">
-          <div class="card">
-            <h2>Portugal Offline WGS84 Vector Plot (Zero External Map Tiles)</h2>
-            <svg id="offline-map-svg" viewBox="0 0 400 460" width="100%" style="border-radius:10px;border:1px solid var(--border)"></svg>
-            <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
-              <a class="btn btn-secondary btn-sm" href="/api/maps/gpx" download="aegis_waypoints.gpx">⬇ Export GPX 1.1</a>
-              <label for="gpx-import-input" class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer">⬆ Import GPX File</label>
-              <input type="file" id="gpx-import-input" accept=".gpx,.xml" style="display:none" />
-              <span id="gpx-import-msg" style="font-size:0.83rem; color:var(--muted)"></span>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px">
+          <div>
+            <h1 id="h-maps" data-i18n="h_maps">Offline Topographic &amp; Hydrographic GIS Workstation</h1>
+            <p class="section-subtitle" style="margin-bottom:4px" data-i18n="sub_maps">3D SRTM/ETOPO shaded-relief terrain, contour lines, 1:10m rivers, lakes, highway corridors, 6,125 offline cities, and terrain elevation profiling — zero internet.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+            <a class="btn btn-secondary btn-sm" href="/api/maps/gpx" download="aegis_waypoints.gpx">⬇ Export GPX 1.1</a>
+            <label for="gpx-import-input" class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer">⬆ Import GPX / MBTiles / PMTiles</label>
+            <input type="file" id="gpx-import-input" accept=".gpx,.xml,.mbtiles,.pmtiles" style="display:none" />
+          </div>
+        </div>
+
+        <div id="map-vintage-banner" class="contact-banner" style="background:var(--amber-soft); border-color:var(--amber-bg); margin-bottom:12px"></div>
+        <span id="gpx-import-msg" style="font-size:0.83rem; color:var(--muted); display:block; margin-bottom:6px"></span>
+
+        <div class="gis-workstation" id="aegis-gis-workstation">
+          <div class="gis-toolbar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center">
+              <select id="gis-style-select" style="width:auto; padding:6px 10px; font-size:0.84rem" aria-label="Base Terrain Style">
+                <option value="topo">🏔️ Topographic Shaded Relief + Contours</option>
+                <option value="physical">🌲 Physical &amp; Watershed Atlas</option>
+                <option value="tactical">🌙 Tactical Low-Light Relief</option>
+                <option value="mbtiles">🗺️ Local MBTiles / PMTiles Pack</option>
+              </select>
+              <select id="gis-tool-mode" style="width:auto; padding:6px 10px; font-size:0.84rem" aria-label="Map Click Tool">
+                <option value="pan">🖐 Pan &amp; Inspect Terrain</option>
+                <option value="add_wp">📍 Click Map to Drop Waypoint</option>
+                <option value="measure">📏 Click Map to Measure Route &amp; Elevation</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="gis-clear-measure-btn" style="display:none">✕ Clear Route</button>
             </div>
 
-            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-subtle)">
-              <h3>Point-to-Point Geodesic Distance, Bearing &amp; Naismith March Time</h3>
-              <div class="grid" style="margin-top:6px; grid-template-columns:1fr 1fr">
-                <div><label for="route-origin-sel" style="margin-top:0">Origin Waypoint</label><select id="route-origin-sel"></select></div>
-                <div><label for="route-dest-sel" style="margin-top:0">Destination Waypoint</label><select id="route-dest-sel"></select></div>
-              </div>
-              <button type="button" class="btn btn-secondary btn-sm" id="calc-route-btn" style="margin-top:8px">Plot Bearing &amp; Estimate Travel Time</button>
-              <div id="route-output" style="margin-top:8px"></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center">
+              <input id="gis-place-search" placeholder="Find city, peak or lat,lon (e.g. Porto, Coimbra, São Paulo, 38.72,-9.14)" style="width:270px; padding:6px 10px; font-size:0.84rem" />
+              <button type="button" class="btn btn-sm" id="gis-place-go-btn">Go</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="gis-fit-country-btn">🎯 Fit Active Country</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="gis-world-btn">🌍 World</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="gis-fullscreen-btn">⛶ Fullscreen</button>
             </div>
           </div>
 
+          <div class="gis-viewport" id="gis-viewport">
+            <canvas id="aegis-gis-canvas" aria-label="Interactive Offline Topographic Map"></canvas>
+            <svg id="offline-map-svg" viewBox="0 0 400 460" style="display:none"></svg>
+
+            <div class="gis-zoom-stack">
+              <button type="button" class="btn btn-secondary btn-sm" id="gis-zoom-in-btn" title="Zoom In">+</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="gis-zoom-out-btn" title="Zoom Out">−</button>
+            </div>
+
+            <div class="gis-hud-overlay">
+              <div class="gis-hud-pill" id="gis-cursor-readout">WGS84: --.----° N, --.----° E · UTM -- · Elev: -- m ASL</div>
+              <div class="gis-hud-pill" id="gis-scale-readout">Zoom 6.6 · Scale: 50 km</div>
+            </div>
+          </div>
+
+          <div class="gis-layer-bar">
+            <strong style="font-size:0.78rem; text-transform:uppercase; color:var(--muted)">Layers:</strong>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-rivers" checked style="width:auto" /> Rivers &amp; Reservoirs</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-roads" checked style="width:auto" /> Highway Corridors</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-places" checked style="width:auto" /> Cities &amp; Settlements</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-peaks" checked style="width:auto" /> Mountain Peaks</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-grid" checked style="width:auto" /> Coordinate Graticule</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-waypoints" checked style="width:auto" /> Waypoints &amp; Landmarks</label>
+          </div>
+        </div>
+
+        <div id="route-elevation-box" class="card" style="margin-top:14px; display:none">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+            <h3 style="margin:0">📈 Offline SRTM Terrain Elevation Cross-Section &amp; March Logistics</h3>
+            <span id="route-elevation-summary" class="pill pill-offline"></span>
+          </div>
+          <div id="route-elevation-chart" style="margin-top:10px"></div>
+        </div>
+
+        <div class="grid" style="margin-top:14px">
           <div class="card">
-            <h2>Add &amp; Manage Offline Waypoints (WGS84 / UTM)</h2>
-            <label for="wp-name" style="margin-top:0">Waypoint Label</label>
-            <input id="wp-name" placeholder="e.g., Gravity Spring Water Source" />
-            <label for="wp-cat">Category</label>
-            <select id="wp-cat">
-              <option value="water">💧 Water Source</option>
-              <option value="shelter">🏠 Safe Shelter</option>
-              <option value="medical">⚕️ Medical / Hospital</option>
-              <option value="rally_point">📍 Family Rally Point</option>
-              <option value="hazard">⚠️ Known Hazard</option>
-            </select>
+            <h3>Point-to-Point Geodesic Distance, Bearing, March Time &amp; Elevation Profile</h3>
+            <div class="grid" style="margin-top:6px; grid-template-columns:1fr 1fr">
+              <div><label for="route-origin-sel" style="margin-top:0">Origin Waypoint</label><select id="route-origin-sel"></select></div>
+              <div><label for="route-dest-sel" style="margin-top:0">Destination Waypoint</label><select id="route-dest-sel"></select></div>
+            </div>
+            <button type="button" class="btn btn-sm" id="calc-route-btn" style="margin-top:10px">Plot Geodesic Route &amp; SRTM Elevation Profile</button>
+            <div id="route-output" style="margin-top:10px"></div>
+          </div>
+
+          <div class="card">
+            <h3>Add &amp; Manage Offline Waypoints (WGS84 / UTM)</h3>
             <div class="grid" style="margin-top:0; grid-template-columns:1fr 1fr">
+              <div><label for="wp-name" style="margin-top:0">Waypoint Label</label><input id="wp-name" placeholder="e.g., Gravity Spring Water Source" /></div>
+              <div>
+                <label for="wp-cat" style="margin-top:0">Category</label>
+                <select id="wp-cat">
+                  <option value="water">💧 Water Source</option>
+                  <option value="shelter">🏠 Safe Shelter</option>
+                  <option value="medical">⚕️ Medical / Hospital</option>
+                  <option value="rally_point">📍 Rally Point</option>
+                  <option value="comms">📡 Radio / High Ground</option>
+                  <option value="hazard">⚠️ Known Hazard</option>
+                </select>
+              </div>
               <div><label for="wp-lat">Latitude (WGS84)</label><input id="wp-lat" type="number" step="0.0001" value="39.5000" /></div>
               <div><label for="wp-lon">Longitude (WGS84)</label><input id="wp-lon" type="number" step="0.0001" value="-8.8000" /></div>
             </div>
-            <button type="button" class="btn" id="add-wp-btn" style="margin-top:12px; width:100%">Save Offline Waypoint</button>
-            <div id="wp-list" style="margin-top:14px"></div>
+            <button type="button" class="btn btn-sm" id="add-wp-btn" style="margin-top:10px; width:100%">Save Offline Waypoint</button>
+            <div id="wp-list" style="margin-top:12px; max-height:240px; overflow-y:auto"></div>
           </div>
         </div>
       </section>
@@ -709,6 +843,79 @@
       </section>
     </main>
   </div>
+
+  <!-- INITIAL REGIONAL & LANGUAGE SETUP WIZARD MODAL -->
+  <div id="setup-wizard-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="wizard-heading">
+    <div class="wizard-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px">
+        <div>
+          <span class="pill pill-offline">AEGIS-M4 REGIONAL &amp; LANGUAGE SETUP</span>
+          <h1 id="wizard-heading" style="margin-top:6px" data-i18n="wiz_title">Configure Your Country, Infrastructure &amp; Main Language</h1>
+          <p class="section-subtitle" style="margin-bottom:0" data-i18n="wiz_sub">AEGIS adapts emergency contacts, electrical voltage/frequency, radio spectrum rules, offline GIS maps, and institutional terminology (replacing foreign acronyms like "FEMA" with your country's context) while keeping universal technical knowledge available in your language.</p>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="close-setup-wizard-btn">✕</button>
+      </div>
+
+      <h3 style="margin-top:14px" data-i18n="wiz_step1">1. Select Your Country / Operational Region</h3>
+      <div id="wizard-country-grid" class="country-cards-grid"></div>
+
+      <div id="wizard-country-preview" class="callout callout-info" style="margin:10px 0"></div>
+
+      <div class="grid" style="margin-top:10px">
+        <div>
+          <label for="wizard-lang-select" style="margin-top:0" data-i18n="wiz_step2">2. Main Interface &amp; AI Response Language</label>
+          <select id="wizard-lang-select">
+            <option value="pt-PT">Português (Portugal — PT-PT)</option>
+            <option value="pt-BR">Português (Brasil — PT-BR)</option>
+            <option value="en">English (International — EN)</option>
+          </select>
+        </div>
+        <div>
+          <label for="wizard-model-select" style="margin-top:0" data-i18n="wiz_step3">3. Default Local AI Engine (Offline Apple Silicon MLX)</label>
+          <select id="wizard-model-select">
+            <option value="aegis-e4b-mlx-4bit">⚡ AEGIS-E4B (Fast · ~35 tok/s · 3.94 GB RAM)</option>
+            <option value="aegis-12b-mlx-4bit">🧠 AEGIS-12B (Maximum Reasoning · ~14 tok/s · 6.27 GB RAM)</option>
+            <option value="">📐 Deterministic Reference Mode (Zero-LLM / Instant)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <label style="display:inline-flex; align-items:center; gap:8px; font-weight:600; margin:0">
+          <input type="checkbox" id="wizard-austere-chk" checked style="width:auto" />
+          <span data-i18n="wiz_austere">Collapsed Infrastructure Mode (prioritize self-reliant field execution when emergency dispatch &amp; shops are unreachable)</span>
+        </label>
+      </div>
+
+      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px">
+        <button type="button" class="btn btn-secondary" id="cancel-setup-wizard-btn" data-i18n="wiz_cancel">Keep Current Settings</button>
+        <button type="button" class="btn" id="save-setup-wizard-btn" data-i18n="wiz_apply">✓ Save Country &amp; Language Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIGH-DPI OFFLINE PDF PAGE PREVIEW MODAL -->
+  <div id="pdf-preview-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="pdf-preview-title">
+    <div class="wizard-dialog" style="width:min(1040px, 96vw)">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px">
+        <div>
+          <h2 id="pdf-preview-title" style="margin:0">Offline PDF Page Viewer</h2>
+          <small id="pdf-preview-meta" style="color:var(--muted)"></small>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap">
+          <button type="button" class="btn btn-secondary btn-sm" id="pdf-prev-page-btn">◀ Prev</button>
+          <span id="pdf-page-indicator" class="pill pill-muted">Page 1 / 1</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="pdf-next-page-btn">Next ▶</button>
+          <a id="pdf-download-link" class="btn btn-secondary btn-sm" href="#" download>⬇ Download File</a>
+          <button type="button" class="btn btn-secondary btn-sm" id="close-pdf-preview-btn">✕ Close</button>
+        </div>
+      </div>
+      <div style="background:var(--surface-alt); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; max-height:74vh; overflow:auto">
+        <img id="pdf-page-img" alt="Rendered Offline PDF Page" style="max-width:100%; height:auto; border-radius:6px; box-shadow:var(--shadow-sm)" />
+      </div>
+    </div>
+  </div>
+
   <script src="/static/app.js"></script>
 </body>
 </html>

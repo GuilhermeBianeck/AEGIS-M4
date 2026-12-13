@@ -11,6 +11,11 @@ from edge_runtime.calculators import ToolRegistry, build_default_tool_registry
 from edge_runtime.emergency_fallback.engine import EmergencyFallbackEngine
 from edge_runtime.inference.mlx_engine import GenerationMetrics, MLXLocalEngine
 from edge_runtime.inference.model_registry import OperatingProfile
+from edge_runtime.localization.country_profiles import (
+    build_llm_localization_directive,
+    explain_source_for_country,
+    humanize_prose_acronyms,
+)
 from edge_runtime.retrieval.context_builder import ContextAssembler
 from edge_runtime.retrieval.hybrid import HybridRetriever
 from edge_runtime.safety.citation_firewall import CitationFirewall
@@ -103,6 +108,7 @@ class AegisOrchestrator:
         household_memory_context: str = "",
         zim_library: Any = None,
         use_default_adapter: bool = True,
+        austere_mode: bool = True,
     ) -> OrchestratorResponse:
         trace: list[dict[str, Any]] = []
         # 1. EMERGENCY MODE: zero-LLM immediate fast-path (Law 8)
@@ -261,6 +267,12 @@ class AegisOrchestrator:
                 "highlight_snippet": h.record.body_text[:360],
                 "full_text": h.record.body_text,
                 "limitations": h.record.limitations,
+                "localized": explain_source_for_country(
+                    h.citation.doc_id,
+                    title=h.record.title,
+                    country_code=jurisdiction.value,
+                    lang=language.value,
+                ),
             }
             for h in retrieval.hits
         ]
@@ -330,7 +342,11 @@ class AegisOrchestrator:
 
         # 5. REFERENCE MODE (LLM disabled — deterministic exact/FTS/structured answer)
         if profile == OperatingProfile.REFERENCE:
-            text_out = self._format_deterministic_reference(triage, retrieval.hits, tool_res, cit_audit.verified_citations)
+            text_out = humanize_prose_acronyms(
+                self._format_deterministic_reference(triage, retrieval.hits, tool_res, cit_audit.verified_citations),
+                country_code=jurisdiction.value,
+                lang=language.value,
+            )
             return OrchestratorResponse(
                 profile_used=OperatingProfile.REFERENCE,
                 triage=triage,
@@ -347,7 +363,16 @@ class AegisOrchestrator:
             )
 
         # 6. FULL / ECONOMY MODE — Local MLX Grounded Synthesis with Graceful Fallback (Law 8)
-        prompt_parts = [f"USER QUERY ({language.value}, Jurisdiction {jurisdiction.value}): {user_query}", ""]
+        loc_directive = build_llm_localization_directive(
+            country_code=jurisdiction.value,
+            lang=language.value,
+            austere_mode=austere_mode,
+        )
+        prompt_parts = [
+            loc_directive,
+            f"USER QUERY ({language.value}, Country {jurisdiction.value}): {user_query}",
+            "",
+        ]
         if household_memory_context:
             prompt_parts.append(household_memory_context + "\n")
         if tool_res is not None:
@@ -416,12 +441,16 @@ class AegisOrchestrator:
 
         # Post-generation Citation & Safety Firewall: enforce verified doc_ids & preserve stop conditions!
         verified_doc_ids = {c.doc_id for c in cit_audit.verified_citations}
-        final_text = self._enforce_post_generation_firewall(
-            gen.text,
-            triage=triage,
-            verified_citations=cit_audit.verified_citations,
-            verified_doc_ids=verified_doc_ids,
-            evidence_text=assembled.context_text + (str(tool_res.outputs) if tool_res else ""),
+        final_text = humanize_prose_acronyms(
+            self._enforce_post_generation_firewall(
+                gen.text,
+                triage=triage,
+                verified_citations=cit_audit.verified_citations,
+                verified_doc_ids=verified_doc_ids,
+                evidence_text=assembled.context_text + (str(tool_res.outputs) if tool_res else ""),
+            ),
+            country_code=jurisdiction.value,
+            lang=language.value,
         )
         return OrchestratorResponse(
             profile_used=profile,

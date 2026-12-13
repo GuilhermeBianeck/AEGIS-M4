@@ -8,9 +8,12 @@ with anti-prompt-injection quarantine and strict non-redistribution licensing.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import io
+import json
 import re
+import shutil
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -36,7 +39,9 @@ _LOCAL_INJECTION_RE = re.compile(
     re.I,
 )
 
-SUPPORTED_PERSONAL_EXTENSIONS: frozenset[str] = frozenset({".pdf", ".docx", ".epub", ".html", ".htm", ".md", ".txt"})
+SUPPORTED_PERSONAL_EXTENSIONS: frozenset[str] = frozenset(
+    {".pdf", ".docx", ".epub", ".html", ".htm", ".md", ".txt", ".csv", ".json"}
+)
 
 # Curated Knowledge-Base Collection Starter Tags (matching & surpassing Project NOMAD's KB_COLLECTIONS)
 KB_STARTER_COLLECTIONS: tuple[str, ...] = (
@@ -78,8 +83,40 @@ class LocalManualImportReport:
     collection_tag: str | None = None
 
 
-def _extract_sections_from_bytes(raw_bytes: bytes, filename: str, max_sections: int = 120) -> tuple[str, list[tuple[str, str]]]:
-    """Parse PDF, DOCX, EPUB, HTML, Markdown, or TXT into (format, [(section_label, text), ...])."""
+def auto_detect_domain(title: str, sample_text: str) -> str:
+    """Heuristically classify an uploaded file into D01..D24 when user selects AUTO."""
+    hay = f"{title} {sample_text[:6000]}".lower()
+    rules: tuple[tuple[str, tuple[str, ...]], ...] = (
+        ("D02", ("chlorin", "water treatment", "borehole", "well", "potable", "septic", "água", "poço", "cloro")),
+        ("D09", ("solar", "mppt", "photovoltaic", "lifepo4", "inverter", "breaker", "painel solar", "bateria", "inversor")),
+        ("D10", ("mosfet", "igbt", "oscilloscope", "pcb", "smps", "schematic", "pinout", "capacitor")),
+        ("D12", ("engine", "diesel", "carburetor", "obd", "vehicle", "tractor", "chainsaw", "zoe", "motor", "trator")),
+        ("D07", ("first aid", "tourniquet", "bleeding", "fracture", "burn", "hypothermia", "primeiros socorros", "hemorragia")),
+        ("D08", ("antibiotic", "dosage", "contraindication", "formulary", "veterinary", "medicamento", "posologia")),
+        ("D06", ("potato", "blight", "compost", "irrigation", "crop", "soil", "seed", "batata", "míldio", "cultura")),
+        ("D05", ("canning", "botulism", "ferment", "dehydrat", "conserva", "botulismo")),
+        ("D03", ("mortar", "concrete", "masonry", "rafter", "insulation", "argamassa", "alvenaria", "telhado")),
+        ("D11", ("welding", "smaw", "fcaw", "electrode", "lathe", "brazing", "soldadura", "eletrodo")),
+        ("D13", ("hydraulic", "centrifugal pump", "ram pump", "bomba hidráulica")),
+        ("D14", ("refrigerant", "r134a", "r600a", "compressor", "hvac", "cold chain", "frigorífico")),
+        ("D15", ("waypoint", "topograph", "mgrs", "utm", "compass", "mapa", "coordenadas")),
+        ("D16", ("pmr446", "lora", "meshtastic", "antenna", "vhf", "uhf", "amateur radio", "rádio", "antena")),
+        ("D18", ("wildfire", "carbon monoxide", "fallout", "radiation", "incêndio", "monóxido")),
+    )
+    best_dom = "D12"
+    best_hits = 0
+    for dom, kws in rules:
+        hits = sum(1 for kw in kws if kw in hay)
+        if hits > best_hits:
+            best_hits = hits
+            best_dom = dom
+    return best_dom
+
+
+def _extract_sections_from_bytes(
+    raw_bytes: bytes, filename: str, max_sections: int = 600
+) -> tuple[str, list[tuple[str, str]], int]:
+    """Parse PDF, DOCX, EPUB, HTML, Markdown, TXT, CSV, or JSON into (format, [(section_label, text), ...], total_pages)."""
     ext = Path(filename).suffix.lower()
 
     if ext == ".pdf" or raw_bytes.startswith(b"%PDF-"):
@@ -87,17 +124,37 @@ def _extract_sections_from_bytes(raw_bytes: bytes, filename: str, max_sections: 
             raise ValueError("Uploaded PDF file is invalid (%PDF- header missing).")
         out: list[tuple[str, str]] = []
         with pymupdf.open(stream=raw_bytes, filetype="pdf") as pdf:
-            for idx in range(min(len(pdf), max_sections)):
-                txt = pdf[idx].get_text("text").strip()
-                if len(txt) >= 35:
-                    out.append((f"Page {idx + 1}", txt))
-        return "pdf", out
+            total_pages = len(pdf)
+            for idx in range(min(total_pages, max_sections)):
+                page = pdf[idx]
+                txt = page.get_text("text").strip()
+                # Also extract structured tables on the page as Markdown so spec tables stay aligned
+                table_md_parts: list[str] = []
+                try:
+                    tabs = page.find_tables()
+                    for t in getattr(tabs, "tables", [])[:4]:
+                        md = t.to_markdown() if hasattr(t, "to_markdown") else ""
+                        if md and len(md.strip()) >= 20:
+                            table_md_parts.append(md.strip())
+                except Exception:
+                    pass
+                combined = txt
+                if table_md_parts:
+                    combined = (txt + "\n\n" + "\n\n".join(table_md_parts)).strip()
+                if len(combined) >= 15:
+                    out.append((f"Page {idx + 1}", combined))
+        return "pdf", out, total_pages
 
     if ext == ".docx":
         document = docx.Document(io.BytesIO(raw_bytes))
         paras = [p.text.strip() for p in document.paragraphs if p.text.strip()]
+        for tbl in document.tables[:20]:
+            for row in tbl.rows:
+                cells = [c.text.strip() for c in row.cells if c.text.strip()]
+                if cells:
+                    paras.append(" | ".join(cells))
         chunks = _chunk_text("\n\n".join(paras), max_sections=max_sections)
-        return "docx", [(f"Section {i + 1}", c) for i, c in enumerate(chunks)]
+        return "docx", [(f"Section {i + 1}", c) for i, c in enumerate(chunks)], len(chunks)
 
     if ext == ".epub":
         texts: list[str] = []
@@ -108,49 +165,69 @@ def _extract_sections_from_bytes(raw_bytes: bytes, filename: str, max_sections: 
                     for tag in soup(["script", "style"]):
                         tag.decompose()
                     t = soup.get_text(" ", strip=True)
-                    if len(t) >= 35:
+                    if len(t) >= 20:
                         texts.append(t)
         chunks = _chunk_text("\n\n".join(texts), max_sections=max_sections)
-        return "epub", [(f"Chapter Chunk {i + 1}", c) for i, c in enumerate(chunks)]
+        return "epub", [(f"Chapter Chunk {i + 1}", c) for i, c in enumerate(chunks)], len(chunks)
 
     if ext in (".html", ".htm"):
         soup = BeautifulSoup(raw_bytes.decode("utf-8", errors="ignore"), "lxml")
         for tag in soup(["script", "style"]):
             tag.decompose()
         chunks = _chunk_text(soup.get_text(" ", strip=True), max_sections=max_sections)
-        return "html", [(f"Section {i + 1}", c) for i, c in enumerate(chunks)]
+        return "html", [(f"Section {i + 1}", c) for i, c in enumerate(chunks)], len(chunks)
+
+    if ext == ".csv":
+        decoded = raw_bytes.decode("utf-8", errors="ignore")
+        reader = csv.reader(io.StringIO(decoded))
+        lines = [" | ".join(c.strip() for c in row if c.strip()) for row in reader]
+        lines = [ln for ln in lines if ln]
+        chunks = _chunk_text("\n".join(lines), max_sections=max_sections)
+        return "csv", [(f"Table Chunk {i + 1}", c) for i, c in enumerate(chunks)], len(chunks)
+
+    if ext == ".json":
+        decoded = raw_bytes.decode("utf-8", errors="ignore")
+        try:
+            parsed = json.loads(decoded)
+            pretty = json.dumps(parsed, indent=2, ensure_ascii=False)
+        except Exception:
+            pretty = decoded
+        chunks = _chunk_text(pretty, max_sections=max_sections)
+        return "json", [(f"JSON Chunk {i + 1}", c) for i, c in enumerate(chunks)], len(chunks)
 
     if ext in (".md", ".txt"):
         text = raw_bytes.decode("utf-8", errors="ignore").strip()
         chunks = _chunk_text(text, max_sections=max_sections)
-        return ext.lstrip("."), [(f"Section {i + 1}", c) for i, c in enumerate(chunks)]
+        return ext.lstrip("."), [(f"Section {i + 1}", c) for i, c in enumerate(chunks)], len(chunks)
 
     raise ValueError(
         f"Unsupported personal file extension '{ext}'. Supported offline formats: {', '.join(sorted(SUPPORTED_PERSONAL_EXTENSIONS))}."
     )
 
 
-def _chunk_text(text: str, chunk_size: int = 2400, max_sections: int = 120) -> list[str]:
+def _chunk_text(text: str, chunk_size: int = 2400, max_sections: int = 600) -> list[str]:
     clean = text.strip()
-    if len(clean) < 35:
+    if len(clean) < 15:
         return []
     out: list[str] = []
     pos = 0
     while pos < len(clean) and len(out) < max_sections:
         piece = clean[pos : pos + chunk_size].strip()
-        if len(piece) >= 35:
+        if len(piece) >= 15:
             out.append(piece)
         pos += chunk_size
     return out
 
 
 class OfflineOEMManualImporter:
-    """Self-contained edge-runtime multi-format document importer + watch-folder sync."""
+    """Self-contained edge-runtime multi-format document importer, PDF page renderer + watch-folder sync."""
 
     LOCAL_ONLY_LICENSE = "User-Supplied Local Only (No Redistribution)"
 
-    def __init__(self, storage: AegisStorage) -> None:
+    def __init__(self, storage: AegisStorage, uploads_dir: Path | None = None) -> None:
         self.storage = storage
+        default_uploads = Path(__file__).resolve().parent.parent.parent / "dist" / "user_uploads"
+        self.uploads_dir = uploads_dir or default_uploads
 
     def import_file_bytes(
         self,
@@ -158,25 +235,40 @@ class OfflineOEMManualImporter:
         raw_bytes: bytes,
         filename: str,
         title: str,
-        domain_id: str = "D12",
+        domain_id: str = "AUTO",
         equipment_tag: str = "",
         collection_tag: str | None = None,
-        max_pages: int = 120,
+        max_pages: int = 600,
     ) -> LocalManualImportReport:
-        if not re.fullmatch(r"D(?:0[1-9]|1[0-9]|2[0-4])", domain_id):
-            raise ValueError(f"Invalid domain_id '{domain_id}'. Must be D01..D24.")
-
         norm_collection = sanitize_collection_tag(collection_tag)
-        fmt, sections = _extract_sections_from_bytes(raw_bytes, filename, max_sections=max_pages)
+        fmt, sections, total_pages = _extract_sections_from_bytes(raw_bytes, filename, max_sections=max_pages)
+        sample_txt = "\n".join(txt for _, txt in sections[:6])
+        resolved_domain = domain_id.strip().upper() if domain_id else "AUTO"
+        if resolved_domain in ("AUTO", ""):
+            resolved_domain = auto_detect_domain(title or filename, sample_txt)
+        if not re.fullmatch(r"D(?:0[1-9]|1[0-9]|2[0-4])", resolved_domain):
+            raise ValueError(f"Invalid domain_id '{domain_id}'. Must be AUTO or D01..D24.")
+        domain_id = resolved_domain
+
         sha = hashlib.sha256(raw_bytes).hexdigest()
-        slug = re.sub(r"[^A-Z0-9]+", "-", Path(filename).stem.upper()).strip("-")[:24] or "MANUAL"
+        safe_fname = re.sub(r"[^A-Za-z0-9._\-]+", "_", Path(filename).name)[:80] or f"document.{fmt}"
+        slug = re.sub(r"[^A-Z0-9]+", "-", Path(safe_fname).stem.upper()).strip("-")[:24] or "MANUAL"
         doc_id = f"USER-OEM-{slug}-{sha[:6].upper()}"
+
+        stored_file_path: Path | None = None
+        try:
+            doc_folder = self.uploads_dir / doc_id
+            doc_folder.mkdir(parents=True, exist_ok=True)
+            stored_file_path = doc_folder / safe_fname
+            stored_file_path.write_bytes(raw_bytes)
+        except Exception:
+            stored_file_path = None
 
         doc = SourceDocument(
             doc_id=doc_id,
-            title=title.strip() or filename,
+            title=title.strip() or Path(filename).stem,
             publisher=f"User-Supplied Local File ({fmt.upper()} Offline Import)",
-            source_url=f"local://user_manual/{filename}",
+            source_url=f"local://user_manual/{safe_fname}",
             published_at="user-imported",
             revision=f"sha256:{sha[:12]}",
             language="multilingual",
@@ -191,7 +283,10 @@ class OfflineOEMManualImporter:
                 "file_format": fmt,
                 "equipment_tag": equipment_tag,
                 "collection_tag": norm_collection,
-                "original_filename": filename,
+                "original_filename": safe_fname,
+                "total_pages": total_pages,
+                "size_bytes": len(raw_bytes),
+                "stored_filename": safe_fname if stored_file_path else None,
             },
         )
         self.storage.upsert_source_document(doc)
@@ -279,7 +374,8 @@ class OfflineOEMManualImporter:
         counts: dict[str, int] = {t: 0 for t in KB_STARTER_COLLECTIONS}
         uncategorized = 0
         rows = self.storage.conn.execute(
-            "SELECT doc_id, title, hazard_domain, applicability_metadata_json FROM source_documents WHERE doc_id LIKE 'USER-OEM-%'"
+            "SELECT doc_id, title, sha256, retrieved_at, hazard_domain, applicability_metadata_json "
+            "FROM source_documents WHERE doc_id LIKE 'USER-OEM-%' ORDER BY retrieved_at DESC"
         ).fetchall()
         docs_out: list[dict[str, object]] = []
         for r in rows:
@@ -289,14 +385,29 @@ class OfflineOEMManualImporter:
                 counts[ctag] = counts.get(ctag, 0) + 1
             else:
                 uncategorized += 1
+            rec_cnt = self.storage.conn.execute(
+                "SELECT COUNT(*) FROM atomic_evidence WHERE doc_id = ?",
+                (r["doc_id"],),
+            ).fetchone()[0]
+            fmt = str(meta.get("file_format", "pdf"))
+            stored_fn = meta.get("stored_filename")
+            has_file = bool(stored_fn and (self.uploads_dir / r["doc_id"] / str(stored_fn)).exists())
             docs_out.append(
                 {
                     "doc_id": r["doc_id"],
                     "title": r["title"],
+                    "sha256": r["sha256"],
+                    "imported_at": r["retrieved_at"],
                     "domain_id": r["hazard_domain"],
                     "collection_tag": ctag,
-                    "file_format": meta.get("file_format", "pdf"),
+                    "file_format": fmt,
                     "equipment_tag": meta.get("equipment_tag", ""),
+                    "original_filename": meta.get("original_filename", ""),
+                    "total_pages": int(meta.get("total_pages") or rec_cnt or 1),
+                    "sections_indexed": int(rec_cnt),
+                    "size_bytes": int(meta.get("size_bytes") or 0),
+                    "has_stored_file": has_file,
+                    "has_pdf_preview": has_file and fmt == "pdf",
                 }
             )
         return {
@@ -305,6 +416,63 @@ class OfflineOEMManualImporter:
             "uncategorized_count": uncategorized,
             "user_documents": docs_out,
         }
+
+    def get_stored_file_path(self, doc_id: str) -> Path | None:
+        if not doc_id.startswith("USER-OEM-"):
+            return None
+        row = self.storage.conn.execute(
+            "SELECT applicability_metadata_json FROM source_documents WHERE doc_id = ?",
+            (doc_id,),
+        ).fetchone()
+        if not row:
+            return None
+        meta = json.loads(row["applicability_metadata_json"] or "{}")
+        stored_fn = meta.get("stored_filename")
+        if not stored_fn:
+            return None
+        cand = (self.uploads_dir / doc_id / Path(str(stored_fn)).name).resolve()
+        if not str(cand).startswith(str(self.uploads_dir.resolve())) or not cand.exists():
+            return None
+        return cand
+
+    def render_pdf_page_png(self, doc_id: str, page_number: int = 1, dpi: int = 140) -> tuple[bytes, int] | None:
+        """Render a 1-indexed page of a user-uploaded PDF into PNG bytes + total_pages."""
+        pdf_path = self.get_stored_file_path(doc_id)
+        if pdf_path is None or pdf_path.suffix.lower() != ".pdf":
+            return None
+        with pymupdf.open(str(pdf_path)) as pdf:
+            total = len(pdf)
+            if total == 0:
+                return None
+            pno = max(1, min(total, int(page_number)))
+            pix = pdf[pno - 1].get_pixmap(dpi=max(72, min(220, int(dpi))))
+            return pix.tobytes("png"), total
+
+    def delete_user_document(self, doc_id: str) -> bool:
+        """Delete a user-uploaded document (strictly restricted to USER-OEM-* prefix)."""
+        if not doc_id.startswith("USER-OEM-"):
+            raise ValueError("Cannot delete signed core reference corpus documents.")
+        row = self.storage.conn.execute("SELECT doc_id FROM source_documents WHERE doc_id = ?", (doc_id,)).fetchone()
+        if not row:
+            return False
+        rec_ids = [
+            r[0]
+            for r in self.storage.conn.execute(
+                "SELECT record_id FROM atomic_evidence WHERE doc_id = ?",
+                (doc_id,),
+            ).fetchall()
+        ]
+        for rid in rec_ids:
+            self.storage.conn.execute("DELETE FROM evidence_embeddings WHERE record_id = ?", (rid,))
+            self.storage.conn.execute("DELETE FROM evidence_identifiers WHERE record_id = ?", (rid,))
+        self.storage.conn.execute("DELETE FROM atomic_evidence WHERE doc_id = ?", (doc_id,))
+        self.storage.conn.execute("DELETE FROM source_documents WHERE doc_id = ?", (doc_id,))
+        self.storage.conn.commit()
+        self.storage.rebuild_fts_index()
+        doc_dir = (self.uploads_dir / doc_id).resolve()
+        if str(doc_dir).startswith(str(self.uploads_dir.resolve())) and doc_dir.exists():
+            shutil.rmtree(doc_dir, ignore_errors=True)
+        return True
 
     def import_pdf_bytes(
         self,

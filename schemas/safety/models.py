@@ -38,8 +38,15 @@ class Jurisdiction(str, Enum):
     PT = "PT"
     EU = "EU"
     BR = "BR"
-    US = "US"
+    ES = "ES"
+    FR = "FR"
+    DE = "DE"
+    IT = "IT"
     UK = "UK"
+    US = "US"
+    CA = "CA"
+    AU = "AU"
+    JP = "JP"
     INTL = "INTL"
 
 

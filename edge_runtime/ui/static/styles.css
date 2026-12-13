@@ -670,6 +670,368 @@ pre.output {
   background: var(--surface-alt);
 }
 
+/* ==========================================================================
+   Revamp v7.0: Regional Profile Pill, Initial Setup Wizard, Rich Answer UI,
+   High-Detail Shaded-Relief Slippy GIS Workstation & Drag-and-Drop PDF Studio
+   ========================================================================== */
+
+.region-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+.region-pill-btn:hover {
+  background: var(--accent);
+  color: #ffffff;
+}
+body.dark-mode .region-pill-btn:hover,
+body.high-contrast .region-pill-btn:hover {
+  color: #000000;
+}
+
+.country-infra-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.infra-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 13px;
+  box-shadow: var(--shadow-sm);
+}
+.infra-tile-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.infra-tile-val {
+  font-size: 0.90rem;
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--text);
+}
+
+/* Modal Backdrop & Regional Setup Wizard */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(12, 16, 24, 0.58);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.wizard-dialog {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+  width: min(940px, 96vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px;
+}
+.country-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px 0;
+}
+.country-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+}
+.country-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.country-card.selected {
+  border-color: var(--accent);
+  border-width: 2px;
+  background: var(--accent-soft);
+}
+.country-card-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.country-card-sub {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+/* Rich Structured Answer Renderer & Loading Bar */
+.ai-loading-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  margin-top: 12px;
+  font-weight: 600;
+  font-size: 0.90rem;
+}
+.pulse-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  animation: aegisPulse 1.1s infinite ease-in-out;
+}
+@keyframes aegisPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.5; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+.rich-answer-box {
+  margin-top: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+  font-size: 0.95rem;
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+}
+.rich-answer-box h3,
+.rich-sec-heading {
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 14px 0 6px 0;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--surface-alt);
+  border-left: 3.5px solid var(--accent);
+}
+.rich-sec-heading.sec-danger {
+  background: var(--red-soft);
+  border-left-color: var(--red-bg);
+  color: var(--red-bg);
+}
+.rich-sec-heading.sec-action {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+.rich-sec-heading.sec-proc {
+  background: var(--green-soft);
+  border-left-color: var(--green-bg);
+}
+.rich-answer-box ul,
+.rich-answer-box ol {
+  margin: 6px 0 12px 0;
+  padding-left: 22px;
+}
+.rich-answer-box li {
+  margin-bottom: 5px;
+}
+.rich-answer-box p {
+  margin: 6px 0;
+}
+.inline-doc-tag {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.77em;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+/* Localized Citation Cards ("FEMA Solution") */
+.localized-citations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.citation-card-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.citation-card-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.citation-card-title {
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+.citation-card-note {
+  font-size: 0.76rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.citation-card-ref {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Drag-and-Drop Multi-File & PDF Knowledge Studio */
+.pdf-dropzone {
+  border: 2px dashed var(--accent);
+  border-radius: 14px;
+  background: var(--accent-soft);
+  padding: 20px 18px;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.pdf-dropzone.dragover {
+  background: var(--surface);
+  transform: scale(1.005);
+  box-shadow: var(--shadow-md);
+}
+.user-doc-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Interactive Shaded-Relief Offline GIS Slippy Map Workstation */
+.gis-workstation {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.gis-workstation.gis-fullscreen {
+  position: fixed;
+  inset: 10px;
+  z-index: 110;
+  display: flex;
+  flex-direction: column;
+}
+.gis-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+.gis-viewport {
+  position: relative;
+  width: 100%;
+  height: 540px;
+  background: #bdd7ee;
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+}
+.gis-workstation.gis-fullscreen .gis-viewport {
+  flex: 1;
+  height: auto;
+}
+#aegis-gis-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+#aegis-gis-canvas:active {
+  cursor: grabbing;
+}
+.gis-hud-overlay {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  right: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  pointer-events: none;
+}
+.gis-hud-pill {
+  background: rgba(18, 22, 29, 0.82);
+  color: #f4f7fb;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.76rem;
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+}
+.gis-zoom-stack {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  z-index: 5;
+}
+.gis-layer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 0.81rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border-subtle);
+}
+
 @media (max-width: 1180px) {
   .topbar {
     flex-wrap: wrap;
