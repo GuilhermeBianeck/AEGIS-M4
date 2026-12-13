@@ -18,10 +18,12 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-PROFILE="full"          # full (~29 GB) | compact (~9.5 GB: E4B + GIS + 486k FTS5 DB) | core (~250 MB: Zero-LLM + GIS)
+PROFILE="full"          # full (~29 GB) | compact (~9.5 GB: E4B + GIS + 486k FTS5 DB) | core (~650 MB: Zero-LLM + GIS + Street Maps)
 COMMERCIAL_ONLY=0
 SKIP_ZIMS=0
 SKIP_MODELS=0
+SKIP_STREET_MAPS=0
+TARGET_COUNTRY="${AEGIS_COUNTRY:-PT}"
 
 for arg in "$@"; do
   case "$arg" in
@@ -30,6 +32,8 @@ for arg in "$@"; do
     --core)             PROFILE="core"; SKIP_ZIMS=1; SKIP_MODELS=1 ;;
     --skip-zims)        SKIP_ZIMS=1 ;;
     --skip-models)      SKIP_MODELS=1 ;;
+    --skip-street-maps) SKIP_STREET_MAPS=1 ;;
+    --country=*)        TARGET_COUNTRY="${arg#*=}" ;;
     --commercial-only)  COMMERCIAL_ONLY=1 ;;
     -h|--help)
       cat <<'EOF'
@@ -37,12 +41,15 @@ Usage: ./install_full_aegis.sh [OPTIONS]
 
 Profiles:
   --full              Install everything: AEGIS-E4B + AEGIS-12B (4-bit MLX), 3D SRTM GIS,
-                      486k-article pre-built FTS5 Encyclopedia, and 39 Kiwix ZIMs (11.53M+ entries, ~29 GB) [default]
-  --compact           Install AEGIS-E4B (4-bit MLX), 3D SRTM GIS, and 486k-article FTS5 Encyclopedia (~6.2 GB)
-  --core              Install Python environment, Tier 1-3 signed packs, 32 calculators, and 3D SRTM GIS (~250 MB)
+                      Default Complete Street & Neighborhood Maps, 486k-article FTS5 Encyclopedia,
+                      and 39 Kiwix ZIMs (11.53M+ entries, ~29 GB) [default]
+  --compact           Install AEGIS-E4B (4-bit MLX), 3D SRTM GIS, Default Street Maps, and 486k FTS5 DB (~6.6 GB)
+  --core              Install Python environment, Tier 1-3 signed packs, 32 calculators, 3D SRTM GIS & Street Maps (~650 MB)
+  --country=CODE      Pre-install complete street & neighborhood maps for country CODE (PT, US, BR, ES, UK, FR, DE, IT, CA, AU, JP)
   --commercial-only   Build offline library excluding non-commercial (CC BY-NC-SA) collections
   --skip-zims         Skip downloading the 39 native Kiwix .zim archives (16.7 GB)
   --skip-models       Skip downloading local 4-bit MLX LLM weights
+  --skip-street-maps  Skip downloading complete OpenStreetMap/Protomaps street .pmtiles packs
 EOF
       exit 0
       ;;
@@ -129,6 +136,42 @@ if [[ ! -f "dist/maps/aegis_dem_tiles.sqlite" || ! -f "dist/maps/aegis_world_gis
   fi
 else
   echo "[2/6] Offline 3D SRTM/ETOPO GIS Pack already installed in dist/maps/."
+fi
+
+# ---------------------------------------------------------------------------
+# 2B. Provision Default Complete Street, Neighborhood & Building .pmtiles Maps
+# ---------------------------------------------------------------------------
+if [[ "$SKIP_STREET_MAPS" -eq 0 ]]; then
+  echo "[2B/6] Provisioning Default Regional Complete Street & Neighborhood Maps (Country: ${TARGET_COUNTRY}) ..."
+  "$PYTHON" - "$TARGET_COUNTRY" <<'PY'
+import sys, time
+from pathlib import Path
+from edge_runtime.provisioning import PackProvisioningManager
+
+country = (sys.argv[1] if len(sys.argv) > 1 else "PT").upper()
+mgr = PackProvisioningManager(root_dir=Path(".").resolve())
+cat = mgr.get_catalog(country=country, lang="en")
+default_map_ids = [
+    p["pack_id"]
+    for p in cat["regional_packs"]
+    if p["default_for_active_country"] and not p["installed"]
+]
+# Always include US National Overview + Portugal Complete if PT/INTL so street maps work out-of-the-box
+for base_id in ("map-pt-complete", "map-us-national-overview"):
+    if base_id not in default_map_ids:
+        spec_list = [p for p in cat["regional_packs"] if p["pack_id"] == base_id and not p["installed"]]
+        if spec_list and country in ("PT", "US", "EU", "INTL"):
+            default_map_ids.append(base_id)
+
+if not default_map_ids:
+    print("  [SKIP] Default regional street maps already installed in dist/maps/.")
+else:
+    jobs = mgr.start_downloads(default_map_ids, skip_installed=True)
+    while any(j["status"] in ("queued", "downloading") for j in mgr.list_jobs()):
+        time.sleep(2)
+    for j in mgr.list_jobs():
+        print(f"  [{j['status'].upper()}] {j['pack_id']}: {j['detail_msg']}")
+PY
 fi
 
 # ---------------------------------------------------------------------------

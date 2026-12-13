@@ -45,6 +45,7 @@ from edge_runtime.localization.country_profiles import (
 )
 from edge_runtime.maps.offline_maps import MBTilesReader, OfflineMapEngine, PMTilesReader
 from edge_runtime.maps.topo_tiles import OfflineTopoTileEngine
+from edge_runtime.provisioning import PackProvisioningManager, get_regional_experience_dossier
 from edge_runtime.references import (
     FIELD_MANUAL_COMPENDIUM,
     PILLAR_METADATA,
@@ -203,6 +204,22 @@ class QuizSubmissionPayload(BaseModel):
     answers: dict[str, int] = Field(default_factory=dict)
 
 
+class PackDownloadPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pack_ids: list[str] = Field(..., min_length=1)
+    skip_installed: bool = True
+
+
+class CustomCityMapPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(..., min_length=1, max_length=80)
+    lat: float = Field(..., ge=-84.5, le=84.5)
+    lon: float = Field(..., ge=-179.9, le=179.9)
+    radius_km: float = Field(default=30.0, ge=5.0, le=250.0)
+    max_zoom: int = Field(default=15, ge=10, le=15)
+    country: str = Field(default="INTL", max_length=12)
+
+
 def create_app(
     *,
     db_path: str | Path | None = None,
@@ -255,6 +272,7 @@ def create_app(
     effective_maps_dir = maps_dir_path or (ROOT / "dist" / "maps")
     mbtiles_reader = MBTilesReader(maps_dir=effective_maps_dir)
     pmtiles_reader = PMTilesReader(maps_dir=effective_maps_dir)
+    pack_manager = PackProvisioningManager(root_dir=ROOT, maps_dir=effective_maps_dir)
     topo_tile_engine = OfflineTopoTileEngine(dem_db_path=effective_maps_dir / "aegis_dem_tiles.sqlite")
     world_vectors_gz = effective_maps_dir / "aegis_world_gis_10m.json.gz"
     zim_library = KiwixZimLibrary(zim_dir=ROOT / "dist" / "kiwix_zims")
@@ -351,6 +369,7 @@ def create_app(
                 or request.url.path.startswith("/api/library/user-docs")
                 or request.url.path.startswith("/api/library/sync-folder")
                 or request.url.path.startswith("/api/maps/upload-pack")
+                or request.url.path.startswith("/api/packs")
             ) and request.method != "GET"
             if is_sensitive and request.headers.get("X-AEGIS-LAN-Role") != "admin":
                 return JSONResponse(
@@ -358,11 +377,22 @@ def create_app(
                     content={"detail": "LAN clients have read-only reference access; admin role required for sensitive mutations."},
                 )
 
-        async with request_lock:
-            response: Response = await call_next(request)
+        path_str = request.url.path
+        lock_free_parallel = (
+            path_str.startswith("/static/")
+            or path_str.startswith("/api/maps/vector-tiles/")
+            or path_str.startswith("/api/maps/glyphs/")
+            or path_str.startswith("/api/packs/")
+        )
+        if lock_free_parallel:
+            response = await call_next(request)
+        else:
+            async with request_lock:
+                response = await call_next(request)
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'"
+            "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; "
+            "worker-src 'self' blob:; child-src 'self' blob:; frame-ancestors 'none'"
         )
         response.headers["X-Content-Type-Options"] = "nosniff"
         return response
@@ -1109,6 +1139,91 @@ def create_app(
             raise HTTPException(status_code=404, detail="Offline PMTiles/MBTiles tile not provisioned for this zoom/coordinate")
         raw, mime = tile
         return Response(content=raw, media_type=mime)
+
+    @app.get("/api/maps/vector-tiles/{z}/{x}/{y}.pbf")
+    def serve_offline_vector_street_tile(request: Request, z: int, x: int, y: int) -> Response:
+        accept_gzip = "gzip" in (request.headers.get("accept-encoding", "")).lower()
+        fast_hit = pmtiles_reader.get_tile_fast(
+            z,
+            x,
+            y,
+            allow_gzip_passthrough=accept_gzip,
+            only_vector=True,
+        )
+        if fast_hit is not None:
+            raw, mime, is_gz = fast_hit
+            hdrs = {"Cache-Control": "public, max-age=3600"}
+            if is_gz:
+                hdrs["Content-Encoding"] = "gzip"
+            return Response(content=raw, media_type=mime, headers=hdrs)
+
+        mb_hit = mbtiles_reader.get_tile(z, x, y)
+        if mb_hit is not None and "mapbox-vector-tile" in mb_hit[1]:
+            return Response(
+                content=mb_hit[0],
+                media_type=mb_hit[1],
+                headers={"Cache-Control": "public, max-age=3600"},
+            )
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/maps/glyphs/{fontstack}/{glyph_range}.pbf")
+    def serve_offline_font_glyphs(fontstack: str, glyph_range: str) -> Response:
+        safe_range = Path(glyph_range).name
+        candidates = [s.strip() for s in fontstack.split(",") if s.strip()]
+        candidates.extend(["Noto Sans Regular", "Noto Sans Medium"])
+        glyphs_root = STATIC_DIR / "glyphs"
+        for font_name in candidates:
+            safe_font = Path(font_name).name
+            cand_file = glyphs_root / safe_font / f"{safe_range}.pbf"
+            if cand_file.exists():
+                return Response(
+                    content=cand_file.read_bytes(),
+                    media_type="application/x-protobuf",
+                    headers={"Cache-Control": "public, max-age=86400"},
+                )
+        return Response(content=b"", media_type="application/x-protobuf")
+
+    # --- 6B. Unified Regional Street-Map, Onboarding & General Pack Provisioning Hub ---
+    @app.get("/api/packs/catalog")
+    def get_packs_catalog(
+        country: str = Query(default="PT"),
+        lang: str = Query(default="pt-PT"),
+    ) -> dict[str, Any]:
+        return pack_manager.get_catalog(country=country, lang=lang)
+
+    @app.get("/api/packs/regional-dossier")
+    def get_country_regional_dossier(
+        country: str = Query(default="PT"),
+        lang: str = Query(default="pt-PT"),
+    ) -> dict[str, Any]:
+        return get_regional_experience_dossier(country_code=country, lang=lang)
+
+    @app.get("/api/packs/jobs")
+    def list_pack_download_jobs() -> dict[str, Any]:
+        return {"jobs": pack_manager.list_jobs()}
+
+    @app.post("/api/packs/download")
+    def trigger_pack_downloads(payload: PackDownloadPayload) -> dict[str, Any]:
+        jobs = pack_manager.start_downloads(payload.pack_ids, skip_installed=payload.skip_installed)
+        return {"started_count": len(jobs), "jobs": jobs}
+
+    @app.post("/api/packs/custom-map")
+    def trigger_custom_city_map_download(payload: CustomCityMapPayload) -> dict[str, Any]:
+        return pack_manager.start_custom_city_map_download(
+            name=payload.name,
+            lat=payload.lat,
+            lon=payload.lon,
+            radius_km=payload.radius_km,
+            max_zoom=payload.max_zoom,
+            country=payload.country,
+        )
+
+    @app.delete("/api/packs/{pack_id}")
+    def delete_installed_map_pack(pack_id: str) -> dict[str, Any]:
+        try:
+            return pack_manager.delete_map_pack(pack_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     # --- 7. Survival Inventory ---
     @app.get("/api/inventory")

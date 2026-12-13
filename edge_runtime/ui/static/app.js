@@ -24,6 +24,16 @@
     libCategory: "all",
     megaStats: null,
     activeReaderArticle: null,
+    packsCatalog: null,
+    checkedRegionalPacks: new Set(),
+    checkedGeneralPacks: new Set(),
+    packsDefaultsSeededForCountry: null,
+    wizStep: 1,
+    wizRegionFilter: "RECOMMENDED",
+    hubPackTab: "all",
+    hubRegionFilter: "ALL",
+    dossierInspectCountry: "PT",
+    jobsPollTimer: null,
   };
 
   function $(id) {
@@ -68,6 +78,9 @@
       nav_9: "9. Radio & Community",
       nav_10: "10. System Health",
       nav_11: "11. Field Manuals & Clinical",
+      nav_12: "12. Regional & Map Packs",
+      btn_topbar_packs: "🗺️ Maps & Packs",
+      btn_download_full_maps: "⬇ Download Complete Country / US / City Maps",
       btn_add_pdf: "📄 + Add PDF / Files",
       h_emergency: "Emergency Dashboard (Zero-LLM Fallback Ready)",
       sub_emergency: "Instant deterministic life-safety protocols adapted to your selected country — operates with zero AI models and zero internet.",
@@ -109,16 +122,44 @@
       lbl_pdf_tag: "Equipment / Topic Tag (optional)",
       lbl_pdf_collection: "Collection Folder",
       h_my_uploaded_docs: "📚 My Uploaded PDFs & Local Files",
-      h_maps: "Offline Topographic & Hydrographic GIS Workstation",
-      sub_maps: "3D SRTM/ETOPO shaded-relief terrain, contour lines, 1:10m rivers, lakes, highway corridors, 6,125 offline cities, and terrain elevation profiling — zero internet.",
-      wiz_title: "Configure Your Country, Infrastructure & Main Language",
-      wiz_sub: "AEGIS adapts emergency contacts, electrical voltage/frequency, radio spectrum rules, offline GIS maps, and institutional terminology (explaining foreign sources like FEMA/USDA in your country's context).",
-      wiz_step1: "1. Select Your Country / Operational Region",
-      wiz_step2: "2. Main Interface & AI Response Language",
-      wiz_step3: "3. Default Local AI Engine (Offline Apple Silicon MLX)",
+      h_maps: "Offline Street, Neighborhood & 3D Topographic GIS Workstation",
+      sub_maps: "Complete OpenStreetMap vector streets, neighborhoods (bairros), 3D buildings & survival POIs layered over 3D SRTM/ETOPO shaded-relief terrain — 100% air-gapped.",
+      h_packs: "Regional Experiences, Complete Street Maps & Offline Packs Hub",
+      sub_packs: "Download complete street, neighborhood & building maps for multiple countries (USA, Portugal, Brazil, Europe, Asia-Pacific or any custom city), inspect your regional survival dossier, and manage general AI models, tools & manuals. Recommended defaults are always pre-selected by nature.",
+      btn_reopen_onboarding: "🧭 Custom Onboarding Wizard",
+      btn_dl_recommended: "⬇ Download All Pre-Selected Defaults",
+      ptab_all: "📦 All Sections (Regional + General)",
+      ptab_regional: "🌍 Regional Experiences & Complete Street Maps",
+      ptab_city: "📍 Download Any City / Radius Map (Zoom 0–15)",
+      ptab_general: "🛠️ General Tools, AI Models, Manuals & Encyclopedias",
+      lbl_reg_exp: "Active Regional Survival Intelligence Package",
+      lbl_inspect_region: "Inspect / Switch Region:",
+      btn_activate_region: "✓ Set as Active Region",
+      h_reg_maps: "🗺️ Complete Country & Regional Street Maps (Streets, Neighborhoods, Buildings & POIs)",
+      sub_reg_maps: "Select as many regions as you want (e.g., United States + Portugal + Brazil + Europe). Installed packs merge seamlessly offline.",
+      btn_dl_checked_maps: "⬇ Download Selected Regional Maps",
+      h_custom_city: "📍 Custom City or Coordinate Radius Map Extractor (Ultra-Detail Zoom 0–15)",
+      sub_custom_city: "Extract complete street, alley, neighborhood & building vectors for any city or coordinate radius worldwide.",
+      h_gen_packs: "🛠️ General Survival Tools, Local MLX AI Models, Field Manuals & Encyclopedias",
+      sub_gen_packs: "Universal country-agnostic capabilities. Standard core packs are pre-selected and downloaded by default.",
+      btn_dl_checked_gen: "⬇ Download Selected General Packs",
+      wiz_title: "Customize Your Region, Complete Offline Maps & Survival Toolkit",
+      wiz_sub: "Tailor AEGIS-M4 to your country and language, receive regional emergency/grid/radio intelligence, and download complete street maps & tools (defaults pre-selected by nature — or skip anytime).",
+      wiz_skip_top: "Skip Setup →",
+      wiz_skip_bottom: "Skip / Keep Defaults",
+      wiz_tab1: "Region, Language & Regional Briefing",
+      wiz_tab2: "Regional Street Maps (Multi-Country)",
+      wiz_tab3: "General Tools, AI Models & Manuals",
+      wiz_s2_banner_title: "✓ Default Regional Map Pre-Selected Automatically:",
+      wiz_s2_banner_body: "Your primary region's complete street & neighborhood map is pre-selected by default. Check any extra regions (e.g., United States, US states, Brazil, Europe) to download them too.",
+      wiz_s3_banner_title: "✓ Recommended General Tools & Manuals Pre-Selected by Nature:",
+      wiz_s3_banner_body: "Core calculators, 36 field manuals, 3D SRTM terrain, 486k encyclopedia, medical/off-grid guides & AEGIS-E4B are pre-checked by default.",
+      wiz_step1: "Select Your Primary Country / Operational Region",
+      wiz_step2: "Main Interface & AI Response Language",
+      wiz_step3: "Default Local AI Engine (Offline Apple Silicon MLX)",
       wiz_austere: "Collapsed Infrastructure Mode (prioritize self-reliant field execution when emergency dispatch & shops are unreachable)",
-      wiz_cancel: "Close",
-      wiz_apply: "✓ Save Country & Language Setup",
+      wiz_cancel: "Skip / Keep Defaults",
+      wiz_apply: "✓ Save Setup & Download Selected",
     },
     pt: {
       grp_crisis: "Triagem Imediata & IA",
@@ -136,6 +177,9 @@
       nav_9: "9. Rádio & Comunidade",
       nav_10: "10. Saúde do Sistema",
       nav_11: "11. Manuais & Clínica",
+      nav_12: "12. Mapas & Pacotes Offline",
+      btn_topbar_packs: "🗺️ Mapas & Pacotes",
+      btn_download_full_maps: "⬇ Baixar Mapas Completos (EUA, Portugal, Brasil, Cidades)",
       btn_add_pdf: "📄 + Adicionar PDF / Ficheiros",
       h_emergency: "Painel de Emergência (Pronto Sem IA / Zero-LLM)",
       sub_emergency: "Protocolos determinísticos imediatos adaptados ao seu país — funciona sem LLM, sem internet e com bateria mínima.",
@@ -177,16 +221,44 @@
       lbl_pdf_tag: "Equipamento / Etiqueta (opcional)",
       lbl_pdf_collection: "Coleção / Pasta",
       h_my_uploaded_docs: "📚 Os Meus PDFs e Ficheiros Carregados",
-      h_maps: "Estação Cartográfica e Topográfica SIG Offline",
-      sub_maps: "Relevo sombreado 3D SRTM/ETOPO, curvas de nível, rios, albufeiras, estradas 1:10m, 6.125 cidades offline e perfil altimétrico — zero internet.",
-      wiz_title: "Configurar País, Infraestrutura Local & Idioma Principal",
-      wiz_sub: "O AEGIS adapta números de emergência, tensão/frequência elétrica, regras de rádio, mapas topográficos e terminologia institucional (traduzindo referências estrangeiras como FEMA/USDA para o contexto do seu país).",
-      wiz_step1: "1. Selecione o Seu País / Região Operacional",
-      wiz_step2: "2. Idioma Principal da Interface e Respostas da IA",
-      wiz_step3: "3. Motor de IA Local Predefinido (Apple Silicon MLX Offline)",
-      wiz_austere: "Modo Colapso de Infraestrutura (priorizar execução autónoma de campo quando socorro público e comércio estão indisponíveis)",
-      wiz_cancel: "Fechar",
-      wiz_apply: "✓ Guardar Configuração de País e Idioma",
+      h_maps: "Estação SIG Offline de Ruas, Bairros, Edifícios e Relevo 3D",
+      sub_maps: "Mapas vetoriais completos OpenStreetMap de ruas, avenidas, bairros, edifícios 3D e hospitais/fontes sobre relevo topográfico 3D SRTM/ETOPO — 100% offline.",
+      h_packs: "Experiências Regionais, Mapas Completos & Central de Pacotes Offline",
+      sub_packs: "Baixe mapas completos de ruas, bairros e edifícios de várias regiões (Portugal, Estados Unidos, Brasil, Europa, Ásia ou qualquer cidade), receba o dossiê da sua região e gira modelos de IA, ferramentas e manuais. O padrão vem sempre pré-selecionado e baixado por natureza.",
+      btn_reopen_onboarding: "🧭 Assistente de Onboarding",
+      btn_dl_recommended: "⬇ Baixar Todos os Padrões Recomendados",
+      ptab_all: "📦 Todas as Seções (Regional + Geral)",
+      ptab_regional: "🌍 Experiências Regionais & Mapas Completos",
+      ptab_city: "📍 Baixar Mapa de Qualquer Cidade / Raio (Zoom 0–15)",
+      ptab_general: "🛠️ Ferramentas Gerais, Modelos IA, Manuais & Enciclopédias",
+      lbl_reg_exp: "Pacote de Inteligência e Sobrevivência Regional Ativo",
+      lbl_inspect_region: "Inspecionar / Mudar Região:",
+      btn_activate_region: "✓ Ativar Esta Região",
+      h_reg_maps: "🗺️ Mapas Completos por País e Região (Ruas, Bairros, Edifícios e POIs)",
+      sub_reg_maps: "Selecione quantas regiões quiser (ex.: Portugal + Estados Unidos + Brasil + países europeus). Todos os mapas instalados fundem-se automaticamente offline.",
+      btn_dl_checked_maps: "⬇ Baixar Mapas Regionais Selecionados",
+      h_custom_city: "📍 Extrator de Mapa Completo por Cidade ou Coordenada (Zoom 0–15)",
+      sub_custom_city: "Extraia todas as ruas, becos, bairros, hospitais e edifícios de qualquer cidade ou coordenada do mundo.",
+      h_gen_packs: "🛠️ Ferramentas Gerais, Modelos IA MLX Offline, Manuais & Enciclopédias",
+      sub_gen_packs: "Recursos universais independentes de país. Os pacotes padrão vêm sempre pré-selecionados e baixados por natureza.",
+      btn_dl_checked_gen: "⬇ Baixar Pacotes Gerais Selecionados",
+      wiz_title: "Onboarding Personalizado — Região, Mapas Completos & Ferramentas",
+      wiz_sub: "Personalize o AEGIS-M4 para a sua região e idioma, receba inteligência regional de emergência/rede/rádio e baixe mapas completos de ruas e manuais (o padrão já vem marcado por natureza — ou clique em Saltar a qualquer momento).",
+      wiz_skip_top: "Saltar (Skip) →",
+      wiz_skip_bottom: "Saltar / Manter Padrão",
+      wiz_tab1: "Região, Idioma & Dossiê Regional",
+      wiz_tab2: "Mapas Regionais Completos (Multi-País)",
+      wiz_tab3: "Ferramentas Gerais, IA & Manuais",
+      wiz_s2_banner_title: "✓ Mapa Completo da Sua Região Pré-Selecionado por Padrão:",
+      wiz_s2_banner_body: "O mapa completo de ruas e bairros da sua região principal já está marcado por natureza. Marque também outras regiões (ex.: Estados Unidos, estados dos EUA, Brasil, Espanha, Reino Unido) se desejar baixá-las.",
+      wiz_s3_banner_title: "✓ Ferramentas Gerais, IA e Manuais Padrão Pré-Selecionados por Natureza:",
+      wiz_s3_banner_body: "As 32 calculadoras, 36 manuais práticos, relevo 3D SRTM, enciclopédia de 486k artigos, guias médicos/off-grid e o modelo AEGIS-E4B vêm marcados por padrão.",
+      wiz_step1: "Selecione o Seu País / Região Operacional Principal",
+      wiz_step2: "Idioma Principal da Interface e Respostas da IA",
+      wiz_step3: "Motor de IA Local Predefinido (Apple Silicon MLX Offline)",
+      wiz_austere: "Modo Colapso de Infraestrutura (priorizar execução autónoma DIY quando socorro público e comércio estão indisponíveis)",
+      wiz_cancel: "Saltar / Manter Padrão",
+      wiz_apply: "✓ Concluir & Baixar Selecionados",
     },
   };
 
@@ -235,6 +307,9 @@
       loadFieldManuals();
       loadClinicalConditions();
       loadJournalNotes();
+    }
+    if (name === "packs") {
+      loadPacksHub();
     }
   }
 
@@ -382,6 +457,245 @@
   }
 
   let wizardDraftCountry = "PT";
+
+  function renderDossierHtml(dos, isPt) {
+    if (!dos) return "";
+    const contactsHtml = (dos.contacts || [])
+      .map((c) => `<div><strong>${escHtml(c.number)}</strong> — ${escHtml(c.service)}</div>`)
+      .join("");
+    const hazardsHtml = (dos.priority_hazards || [])
+      .slice(0, 4)
+      .map((h) => `<li>${escHtml(h)}</li>`)
+      .join("");
+    const wpsHtml = (dos.waypoints || [])
+      .slice(0, 4)
+      .map((w) => `<span class="pill pill-muted" style="font-size:0.72rem">${escHtml(w.name.split("—")[0].trim())}</span>`)
+      .join(" ");
+    return (
+      `<div class="dossier-grid">` +
+      `<div class="dossier-tile"><div class="dossier-tile-title">🚨 ${isPt ? "Emergência & Antivenenos" : "Emergency & Poison Dispatch"}</div>${contactsHtml}</div>` +
+      `<div class="dossier-tile"><div class="dossier-tile-title">⚡ ${isPt ? "Rede Elétrica & Norma" : "Power Grid & Wiring Code"}</div><div>${escHtml(dos.power_grid_detail)}</div></div>` +
+      `<div class="dossier-tile"><div class="dossier-tile-title">📻 ${isPt ? "Escuta Rádio & LoRa Sem Licença" : "License-Exempt Radio & LoRa"}</div><div>${escHtml(dos.radio_watch)}</div></div>` +
+      `<div class="dossier-tile"><div class="dossier-tile-title">⚠️ ${isPt ? "Riscos Regionais Prioritários" : "Priority Regional Hazards"}</div><ul style="margin:2px 0 0 0;padding-left:16px">${hazardsHtml}</ul></div>` +
+      `<div class="dossier-tile"><div class="dossier-tile-title">🧪 ${isPt ? "Padrão Local de Lixívia/Cloro" : "Local Bleach Standard"}</div><div>${escHtml(dos.bleach_standard)}</div></div>` +
+      `<div class="dossier-tile"><div class="dossier-tile-title">🌱 ${isPt ? "Clima, Culturas & Waypoints" : "Climate, Staples & Waypoints"}</div><div><strong>${isPt ? "Culturas:" : "Crops:"}</strong> ${escHtml(dos.crop_staples)}</div><div style="margin-top:4px">${wpsHtml}</div></div>` +
+      `</div>`
+    );
+  }
+
+  function seedDefaultCheckedPacks(catalog, targetCountry) {
+    if (!catalog) return;
+    (catalog.general_packs || []).forEach((p) => {
+      if (p.default_checked || p.installed) {
+        state.checkedGeneralPacks.add(p.pack_id);
+      }
+    });
+    (catalog.regional_packs || []).forEach((p) => {
+      if (p.default_for_active_country || p.installed || (p.countries || []).includes(targetCountry) && p.default_checked) {
+        state.checkedRegionalPacks.add(p.pack_id);
+      }
+    });
+    state.packsDefaultsSeededForCountry = targetCountry;
+  }
+
+  async function fetchPacksCatalog(countryCode, langCode) {
+    const cc = countryCode || state.country || "PT";
+    const lc = langCode || state.lang || "pt-PT";
+    const resp = await fetch(`/api/packs/catalog?country=${encodeURIComponent(cc)}&lang=${encodeURIComponent(lc)}`);
+    if (!resp.ok) return null;
+    const cat = await resp.json();
+    state.packsCatalog = cat;
+    seedDefaultCheckedPacks(cat, cc);
+    return cat;
+  }
+
+  function updateWizardSelectionSummary() {
+    const sumEl = $("wiz-selection-summary");
+    if (!sumEl || !state.packsCatalog) return;
+    const isPt = (($("wizard-lang-select") && $("wizard-lang-select").value) || state.lang).toLowerCase().startsWith("pt");
+    const allItems = [...(state.packsCatalog.regional_packs || []), ...(state.packsCatalog.general_packs || [])];
+    let installedSel = 0;
+    let toDownloadSel = 0;
+    let dlMb = 0;
+    allItems.forEach((p) => {
+      const checked = p.section === "regional" ? state.checkedRegionalPacks.has(p.pack_id) : state.checkedGeneralPacks.has(p.pack_id);
+      if (!checked) return;
+      if (p.installed) installedSel += 1;
+      else {
+        toDownloadSel += 1;
+        dlMb += Number(p.est_size_mb || 0);
+      }
+    });
+    sumEl.textContent = isPt
+      ? `Selecionados: ${installedSel} já instalados ✓ · ${toDownloadSel} para baixar (~${Math.round(dlMb)} MB)`
+      : `Selected: ${installedSel} already installed ✓ · ${toDownloadSel} to download (~${Math.round(dlMb)} MB)`;
+  }
+
+  function renderPackCardHtml(p, isChecked, isPt, compactMode) {
+    const job = p.job;
+    const isRunning = job && (job.status === "queued" || job.status === "downloading");
+    const sizeLabel = p.installed && p.actual_size_mb > 0
+      ? `${p.actual_size_mb} MB`
+      : `~${p.est_size_mb} MB`;
+    const installedBadge = p.installed
+      ? `<span class="pill pill-installed">✓ ${isPt ? "INSTALADO" : "INSTALLED"} (${escHtml(sizeLabel)})</span>`
+      : `<span class="pill pill-muted">${escHtml(sizeLabel)}</span>`;
+    const defBadge = p.default_checked
+      ? `<span class="pill pill-default-rec">★ ${isPt ? "PADRÃO" : "DEFAULT"}</span>`
+      : "";
+    const zoomBadge = p.max_zoom
+      ? `<span class="pill pill-muted">Zoom 0–${escHtml(p.max_zoom)}</span>`
+      : "";
+
+    let progressHtml = "";
+    if (isRunning) {
+      progressHtml =
+        `<div>` +
+        `<div style="display:flex;justify-content:space-between;font-size:0.76rem;font-weight:700;color:var(--accent)">` +
+        `<span>⬇ ${escHtml(job.detail_msg || "Downloading...")}</span><span>${escHtml(job.progress_pct)}%</span>` +
+        `</div>` +
+        `<div class="pack-progress-track"><div class="pack-progress-fill" style="width:${Math.max(4, Number(job.progress_pct || 4))}%"></div></div>` +
+        `</div>`;
+    } else if (job && job.status === "failed") {
+      progressHtml = `<div style="font-size:0.76rem;color:var(--red-bg)">⚠️ ${escHtml(job.detail_msg || job.error || "Download failed")}</div>`;
+    }
+
+    let actionsHtml = "";
+    if (!compactMode) {
+      const openMapBtn = p.installed && p.kind === "pmtiles_map" && p.center
+        ? `<button type="button" class="btn btn-secondary btn-sm pack-fly-map-btn" data-lat="${p.center[0]}" data-lon="${p.center[1]}" data-zoom="${p.center[2] || 13.8}">🗺️ ${isPt ? "Ver Ruas no Mapa →" : "Open Street Map →"}</button>`
+        : "";
+      const dlSingleBtn = !p.installed && !isRunning
+        ? `<button type="button" class="btn btn-sm pack-dl-one-btn" data-packid="${escHtml(p.pack_id)}">⬇ ${isPt ? "Baixar Agora" : "Download Now"}</button>`
+        : "";
+      const delBtn = p.deletable && !isRunning
+        ? `<button type="button" class="btn btn-secondary btn-sm pack-del-btn" data-packid="${escHtml(p.pack_id)}" title="${isPt ? "Remover arquivo local" : "Remove local file"}">🗑</button>`
+        : "";
+      if (openMapBtn || dlSingleBtn || delBtn) {
+        actionsHtml = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px">${dlSingleBtn}${openMapBtn}${delBtn}</div>`;
+      }
+    }
+
+    return (
+      `<div class="pack-card ${isChecked ? "pack-checked" : ""} ${p.installed ? "pack-installed" : ""}" data-packcard="${escHtml(p.pack_id)}">` +
+      `<div>` +
+      `<div class="pack-card-header">` +
+      `<label style="margin:0;display:flex;align-items:flex-start;gap:8px;cursor:pointer;flex:1">` +
+      `<input type="checkbox" class="pack-sel-chk" data-packid="${escHtml(p.pack_id)}" data-packsec="${escHtml(p.section)}" ${isChecked ? "checked" : ""} style="width:auto;margin-top:3px" />` +
+      `<span class="pack-card-title">${escHtml(p.flag)} ${escHtml(p.title)}</span>` +
+      `</label>` +
+      `</div>` +
+      `<div class="pack-badges-row" style="margin:6px 0">${installedBadge}${defBadge}${zoomBadge}</div>` +
+      `<div class="pack-card-desc">${escHtml(p.description)}</div>` +
+      `</div>` +
+      `${progressHtml}${actionsHtml}` +
+      `</div>`
+    );
+  }
+
+  function bindPackCardEvents(container, onToggleCallback) {
+    if (!container) return;
+    container.querySelectorAll(".pack-sel-chk").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        const pid = chk.dataset.packid;
+        const sec = chk.dataset.packsec;
+        const setObj = sec === "regional" ? state.checkedRegionalPacks : state.checkedGeneralPacks;
+        if (chk.checked) setObj.add(pid);
+        else setObj.delete(pid);
+        const card = chk.closest(".pack-card");
+        if (card) card.classList.toggle("pack-checked", chk.checked);
+        updateWizardSelectionSummary();
+        if (onToggleCallback) onToggleCallback();
+      });
+    });
+    container.querySelectorAll(".pack-dl-one-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        await triggerPacksDownload([btn.dataset.packid]);
+      });
+    });
+    container.querySelectorAll(".pack-fly-map-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const la = parseFloat(btn.dataset.lat);
+        const lo = parseFloat(btn.dataset.lon);
+        const zm = parseFloat(btn.dataset.zoom || "14.0");
+        showSection("maps");
+        setTimeout(() => flyGisTo(la, lo, zm, "streets_topo"), 80);
+      });
+    });
+    container.querySelectorAll(".pack-del-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const pid = btn.dataset.packid;
+        await fetch(`/api/packs/${encodeURIComponent(pid)}`, { method: "DELETE" });
+        await loadPacksHub();
+      });
+    });
+  }
+
+  function renderWizardPacksLists() {
+    if (!state.packsCatalog) return;
+    const wLang = ($("wizard-lang-select") ? $("wizard-lang-select").value : state.lang) || "pt-PT";
+    const isPt = wLang.toLowerCase().startsWith("pt");
+
+    const regBox = $("wizard-regional-packs-list");
+    if (regBox) {
+      const regItems = (state.packsCatalog.regional_packs || []).filter((p) => {
+        if (state.wizRegionFilter === "ALL") return true;
+        if (state.wizRegionFilter === "RECOMMENDED") {
+          return p.default_for_active_country || p.installed || state.checkedRegionalPacks.has(p.pack_id) || (p.countries || []).includes(wizardDraftCountry) || (p.countries || []).includes("US");
+        }
+        return p.region_group === state.wizRegionFilter;
+      });
+      regBox.innerHTML = regItems
+        .map((p) => renderPackCardHtml(p, state.checkedRegionalPacks.has(p.pack_id), isPt, true))
+        .join("");
+      bindPackCardEvents(regBox);
+    }
+
+    const genBox = $("wizard-general-packs-list");
+    if (genBox) {
+      genBox.innerHTML = (state.packsCatalog.general_packs || [])
+        .map((p) => renderPackCardHtml(p, state.checkedGeneralPacks.has(p.pack_id), isPt, true))
+        .join("");
+      bindPackCardEvents(genBox);
+    }
+    updateWizardSelectionSummary();
+  }
+
+  function setWizardStep(stepNum) {
+    state.wizStep = Math.max(1, Math.min(3, Number(stepNum) || 1));
+    [1, 2, 3].forEach((n) => {
+      if ($("wiz-pane-" + n)) $("wiz-pane-" + n).style.display = n === state.wizStep ? "block" : "none";
+      if ($("wiz-tab-" + n)) $("wiz-tab-" + n).classList.toggle("active", n === state.wizStep);
+    });
+    if ($("wiz-prev-step-btn")) $("wiz-prev-step-btn").style.display = state.wizStep > 1 ? "inline-flex" : "none";
+    const isPt = (($("wizard-lang-select") && $("wizard-lang-select").value) || state.lang).toLowerCase().startsWith("pt");
+    if ($("wiz-next-step-btn")) {
+      if (state.wizStep === 3) {
+        $("wiz-next-step-btn").style.display = "none";
+      } else {
+        $("wiz-next-step-btn").style.display = "inline-flex";
+        $("wiz-next-step-btn").textContent =
+          state.wizStep === 1
+            ? isPt ? "Seguinte: Mapas Regionais →" : "Next: Regional Maps →"
+            : isPt ? "Seguinte: Ferramentas Gerais →" : "Next: General Tools →";
+      }
+    }
+    renderWizardPacksLists();
+  }
+
+  async function refreshWizardForCountryAndLang() {
+    const wLang = ($("wizard-lang-select") ? $("wizard-lang-select").value : state.lang) || "pt-PT";
+    const isPt = wLang.toLowerCase().startsWith("pt");
+    const cat = await fetchPacksCatalog(wizardDraftCountry, wLang);
+    if (cat && $("wizard-regional-dossier-box")) {
+      $("wizard-regional-dossier-box").innerHTML =
+        `<div style="font-weight:800;font-size:0.84rem;margin-bottom:8px;color:var(--accent)">` +
+        `🎁 ${isPt ? "O que você recebe automaticamente para " + escHtml(cat.regional_dossier.country_name) + ":" : "What you automatically receive for " + escHtml(cat.regional_dossier.country_name) + ":"}</div>` +
+        renderDossierHtml(cat.regional_dossier, isPt);
+    }
+    renderWizardPacksLists();
+  }
+
   function renderWizardCountryCards() {
     const grid = $("wizard-country-grid");
     if (!grid) return;
@@ -404,7 +718,7 @@
     const prev = $("wizard-country-preview");
     if (prev) {
       prev.innerHTML = isPt
-        ? `<strong>${escHtml(cur.flag)} ${escHtml(cur.name_pt)} — Ponte de Localização Ativa:</strong> Manuais internacionais (FEMA, USDA, OSHA, FM/TM) serão traduzidos para o seu idioma usando unidades métricas e referências locais: <strong>Proteção Civil:</strong> ${escHtml(ag.civil_protection || "")} · <strong>Saúde:</strong> ${escHtml(ag.health || "")} · <strong>Segurança Alimentar:</strong> ${escHtml(ag.food_safety || "")} · <strong>Telecom:</strong> ${escHtml(ag.telecom || "")}.`
+        ? `<strong>${escHtml(cur.flag)} ${escHtml(cur.name_pt)} — Ponte de Localização Ativa:</strong> Manuais internacionais (FEMA, USDA, OSHA, FM/TM) serão adaptados para o seu idioma com referências locais: <strong>Proteção Civil:</strong> ${escHtml(ag.civil_protection || "")} · <strong>Saúde:</strong> ${escHtml(ag.health || "")} · <strong>Segurança Alimentar:</strong> ${escHtml(ag.food_safety || "")} · <strong>Telecom:</strong> ${escHtml(ag.telecom || "")}.`
         : `<strong>${escHtml(cur.flag)} ${escHtml(cur.name_en)} — Localization Bridge Active:</strong> International technical manuals are automatically adapted to ${escHtml(cur.name_en)} context: <strong>Civil Protection:</strong> ${escHtml(ag.civil_protection || "")} · <strong>Health:</strong> ${escHtml(ag.health || "")} · <strong>Food Safety:</strong> ${escHtml(ag.food_safety || "")} · <strong>Spectrum:</strong> ${escHtml(ag.telecom || "")}.`;
     }
 
@@ -416,28 +730,346 @@
           $("wizard-lang-select").value = picked.default_language;
         }
         renderWizardCountryCards();
+        refreshWizardForCountryAndLang();
       });
     });
   }
 
-  function openSetupWizard() {
+  async function openSetupWizard() {
     wizardDraftCountry = state.country || "PT";
-    if ($("wizard-lang-select")) $("wizard-lang-select").value = state.lang || "en";
-    if ($("wizard-model-select")) $("wizard-model-select").value = state.defaultModelId || "";
+    if ($("wizard-lang-select")) $("wizard-lang-select").value = state.lang || "pt-PT";
+    if ($("wizard-model-select")) $("wizard-model-select").value = state.defaultModelId || "aegis-e4b-mlx-4bit";
     if ($("wizard-austere-chk")) $("wizard-austere-chk").checked = Boolean(state.austereMode);
     renderWizardCountryCards();
+    setWizardStep(1);
     if ($("setup-wizard-modal")) $("setup-wizard-modal").style.display = "flex";
+    await refreshWizardForCountryAndLang();
   }
 
   function closeSetupWizard() {
     if ($("setup-wizard-modal")) $("setup-wizard-modal").style.display = "none";
   }
 
+  async function skipSetupWizard() {
+    try {
+      localStorage.setItem("aegis_setup_v7", JSON.stringify({ skipped: true, country: state.country, lang: state.lang }));
+    } catch (_e) {}
+    fetch("/api/settings/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        country: state.country || "PT",
+        language: state.lang || "en",
+        default_model_id: state.defaultModelId || "",
+        austere_mode: Boolean(state.austereMode),
+        setup_completed: true,
+      }),
+    }).catch(() => {});
+    state.setupCompleted = true;
+    closeSetupWizard();
+  }
+
   if ($("open-setup-wizard-btn")) $("open-setup-wizard-btn").addEventListener("click", openSetupWizard);
   if ($("emerg-open-setup-btn")) $("emerg-open-setup-btn").addEventListener("click", openSetupWizard);
-  if ($("close-setup-wizard-btn")) $("close-setup-wizard-btn").addEventListener("click", closeSetupWizard);
-  if ($("cancel-setup-wizard-btn")) $("cancel-setup-wizard-btn").addEventListener("click", closeSetupWizard);
-  if ($("wizard-lang-select")) $("wizard-lang-select").addEventListener("change", renderWizardCountryCards);
+  if ($("packs-reopen-onboarding-btn")) $("packs-reopen-onboarding-btn").addEventListener("click", openSetupWizard);
+  if ($("close-setup-wizard-btn")) $("close-setup-wizard-btn").addEventListener("click", skipSetupWizard);
+  if ($("skip-setup-wizard-btn")) $("skip-setup-wizard-btn").addEventListener("click", skipSetupWizard);
+  if ($("cancel-setup-wizard-btn")) $("cancel-setup-wizard-btn").addEventListener("click", skipSetupWizard);
+  if ($("wizard-lang-select")) {
+    $("wizard-lang-select").addEventListener("change", () => {
+      renderWizardCountryCards();
+      refreshWizardForCountryAndLang();
+    });
+  }
+  [1, 2, 3].forEach((n) => {
+    if ($("wiz-tab-" + n)) $("wiz-tab-" + n).addEventListener("click", () => setWizardStep(n));
+  });
+  if ($("wiz-prev-step-btn")) $("wiz-prev-step-btn").addEventListener("click", () => setWizardStep(state.wizStep - 1));
+  if ($("wiz-next-step-btn")) $("wiz-next-step-btn").addEventListener("click", () => setWizardStep(state.wizStep + 1));
+
+  if ($("wiz-map-region-filter")) {
+    $("wiz-map-region-filter").querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("wiz-map-region-filter").querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.wizRegionFilter = btn.dataset.wrgroup || "ALL";
+        renderWizardPacksLists();
+      });
+    });
+  }
+
+  if ($("topbar-packs-btn")) $("topbar-packs-btn").addEventListener("click", () => showSection("packs"));
+  if ($("global-pack-dl-pill")) $("global-pack-dl-pill").addEventListener("click", () => showSection("packs"));
+  if ($("maps-open-packs-btn")) $("maps-open-packs-btn").addEventListener("click", () => showSection("packs"));
+
+  async function triggerPacksDownload(packIds) {
+    if (!packIds || !packIds.length) return;
+    const resp = await fetch("/api/packs/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pack_ids: packIds, skip_installed: true }),
+    });
+    if (resp.ok) {
+      startPackJobsPoller();
+      if ($("sec-packs") && $("sec-packs").classList.contains("active")) {
+        await loadPacksHub();
+      }
+    }
+  }
+
+  function startPackJobsPoller() {
+    if (state.jobsPollTimer) return;
+    const pollFn = async () => {
+      try {
+        const resp = await fetch("/api/packs/jobs");
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const jobs = data.jobs || [];
+        const active = jobs.filter((j) => j.status === "queued" || j.status === "downloading");
+        const pill = $("global-pack-dl-pill");
+        if (pill) {
+          if (active.length) {
+            const avg = Math.round(active.reduce((a, b) => a + Number(b.progress_pct || 0), 0) / active.length);
+            pill.style.display = "inline-flex";
+            pill.textContent = `⬇ ${active.length} Pack${active.length > 1 ? "s" : ""} (${avg}%)`;
+          } else {
+            pill.style.display = "none";
+          }
+        }
+        if ($("sec-packs") && $("sec-packs").classList.contains("active")) {
+          await loadPacksHub();
+        }
+        if (!active.length) {
+          clearInterval(state.jobsPollTimer);
+          state.jobsPollTimer = null;
+          renderInstalledStreetMapsStrip();
+          if (gis.mlMap) {
+            const src = gis.mlMap.getSource("protomaps_osm");
+            if (src && typeof src.setTiles === "function") {
+              src.setTiles([`${window.location.origin}/api/maps/vector-tiles/{z}/{x}/{y}.pbf`]);
+            }
+          }
+        }
+      } catch (_e) {}
+    };
+    pollFn();
+    state.jobsPollTimer = setInterval(pollFn, 1600);
+  }
+
+  async function loadPacksHub() {
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    const cat = await fetchPacksCatalog(state.country, state.lang);
+    if (!cat) return;
+
+    const kpiBar = $("packs-kpi-bar");
+    if (kpiBar) {
+      kpiBar.innerHTML =
+        `<div class="kpi-tile"><div class="kpi-label">${isPt ? "Região Operacional Ativa" : "Active Operational Region"}</div><div class="kpi-val">${escHtml(cat.regional_dossier.flag)} ${escHtml(cat.regional_dossier.country_name)}</div></div>` +
+        `<div class="kpi-tile"><div class="kpi-label">${isPt ? "Mapas Completos Instalados" : "Installed Street Map Packs"}</div><div class="kpi-val">${cat.summary.installed_regional_maps} / ${cat.summary.total_regional_maps}</div></div>` +
+        `<div class="kpi-tile"><div class="kpi-label">${isPt ? "Ferramentas & IA Instaladas" : "Installed General Packs"}</div><div class="kpi-val">${cat.summary.installed_general_packs} / ${cat.summary.total_general_packs}</div></div>` +
+        `<div class="kpi-tile"><div class="kpi-label">${isPt ? "Espaço Livre no SSD" : "Available SSD Storage"}</div><div class="kpi-val">${escHtml(cat.disk_free_gb)} GiB</div></div>`;
+    }
+
+    // Active download jobs box
+    try {
+      const jResp = await fetch("/api/packs/jobs");
+      if (jResp.ok) {
+        const jData = await jResp.json();
+        const jobs = (jData.jobs || []).slice(0, 6);
+        const activeJobs = jobs.filter((j) => j.status === "queued" || j.status === "downloading");
+        const jBox = $("packs-active-jobs-box");
+        if (jBox) {
+          if (activeJobs.length) {
+            jBox.style.display = "block";
+            jBox.innerHTML =
+              `<strong>⬇ ${isPt ? "Transferências Offline em Segundo Plano" : "Active Background Provisioning Jobs"} (${activeJobs.length}):</strong>` +
+              activeJobs
+                .map(
+                  (j) =>
+                    `<div style="margin-top:8px">` +
+                    `<div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:700"><span>${escHtml(j.title)}</span><span>${escHtml(j.progress_pct)}%</span></div>` +
+                    `<div style="font-size:0.76rem;color:var(--muted)">${escHtml(j.detail_msg)}</div>` +
+                    `<div class="pack-progress-track"><div class="pack-progress-fill" style="width:${Math.max(4, Number(j.progress_pct || 4))}%"></div></div>` +
+                    `</div>`
+                )
+                .join("");
+          } else {
+            jBox.style.display = "none";
+          }
+        }
+      }
+    } catch (_e) {}
+
+    // Populate Dossier Country Picker
+    const dosSel = $("packs-dossier-country-sel");
+    if (dosSel && state.countriesCatalog.length) {
+      if (!state.dossierInspectCountry) state.dossierInspectCountry = state.country || "PT";
+      dosSel.innerHTML = state.countriesCatalog
+        .map(
+          (c) =>
+            `<option value="${escHtml(c.code)}" ${c.code === state.dossierInspectCountry ? "selected" : ""}>${escHtml(c.flag)} ${escHtml(isPt ? c.name_pt : c.name_en)}</option>`
+        )
+        .join("");
+    }
+    let dosToRender = cat.regional_dossier;
+    if (state.dossierInspectCountry && state.dossierInspectCountry !== cat.active_country) {
+      const dr = await fetch(`/api/packs/regional-dossier?country=${encodeURIComponent(state.dossierInspectCountry)}&lang=${encodeURIComponent(state.lang)}`);
+      if (dr.ok) dosToRender = await dr.json();
+    }
+    if ($("packs-dossier-heading") && dosToRender) {
+      $("packs-dossier-heading").textContent = `${dosToRender.flag} ${dosToRender.country_name} — ${isPt ? "Dossiê Regional de Emergência, Rede, Rádio e Agronomia" : "Regional Emergency, Grid, Radio & Agronomy Briefing"}`;
+    }
+    if ($("packs-dossier-body") && dosToRender) {
+      $("packs-dossier-body").innerHTML = renderDossierHtml(dosToRender, isPt);
+    }
+
+    // Regional Street Map Cards
+    const regGrid = $("packs-regional-grid");
+    if (regGrid) {
+      const filteredReg = (cat.regional_packs || []).filter((p) => {
+        if (state.hubRegionFilter === "ALL") return true;
+        if (state.hubRegionFilter === "INSTALLED") return p.installed;
+        return p.region_group === state.hubRegionFilter;
+      });
+      regGrid.innerHTML = filteredReg
+        .map((p) => renderPackCardHtml(p, state.checkedRegionalPacks.has(p.pack_id), isPt, false))
+        .join("");
+      bindPackCardEvents(regGrid);
+    }
+
+    // General Tools / AI / Manuals Cards
+    const genGrid = $("packs-general-grid");
+    if (genGrid) {
+      genGrid.innerHTML = (cat.general_packs || [])
+        .map((p) => renderPackCardHtml(p, state.checkedGeneralPacks.has(p.pack_id), isPt, false))
+        .join("");
+      bindPackCardEvents(genGrid);
+    }
+  }
+
+  if ($("packs-section-tabs")) {
+    $("packs-section-tabs").querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("packs-section-tabs").querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.packtab || "all";
+        state.hubPackTab = tab;
+        document.querySelectorAll("#sec-packs .packs-panel").forEach((pnl) => {
+          pnl.style.display = tab === "all" || pnl.dataset.packpanel === tab ? "block" : "none";
+        });
+      });
+    });
+  }
+
+  if ($("packs-region-filter-bar")) {
+    $("packs-region-filter-bar").querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("packs-region-filter-bar").querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.hubRegionFilter = btn.dataset.rgroup || "ALL";
+        loadPacksHub();
+      });
+    });
+  }
+
+  if ($("packs-dossier-country-sel")) {
+    $("packs-dossier-country-sel").addEventListener("change", (ev) => {
+      state.dossierInspectCountry = ev.target.value;
+      loadPacksHub();
+    });
+  }
+
+  if ($("packs-activate-country-btn")) {
+    $("packs-activate-country-btn").addEventListener("click", async () => {
+      const chosen = ($("packs-dossier-country-sel") && $("packs-dossier-country-sel").value) || state.country;
+      const resp = await fetch("/api/settings/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          country: chosen,
+          language: state.lang || "pt-PT",
+          default_model_id: state.defaultModelId || "",
+          austere_mode: Boolean(state.austereMode),
+          setup_completed: true,
+        }),
+      });
+      if (resp.ok) {
+        const pd = await resp.json();
+        state.country = pd.country;
+        state.activeCountryProfile = pd.country_profile;
+        state.dossierInspectCountry = pd.country;
+        renderCountryContextWidgets();
+        await loadEmergencyDashboard();
+        await loadPacksHub();
+      }
+    });
+  }
+
+  if ($("packs-refresh-btn")) $("packs-refresh-btn").addEventListener("click", loadPacksHub);
+  if ($("packs-dl-checked-maps-btn")) {
+    $("packs-dl-checked-maps-btn").addEventListener("click", () => {
+      triggerPacksDownload(Array.from(state.checkedRegionalPacks));
+    });
+  }
+  if ($("packs-dl-checked-general-btn")) {
+    $("packs-dl-checked-general-btn").addEventListener("click", () => {
+      triggerPacksDownload(Array.from(state.checkedGeneralPacks));
+    });
+  }
+  if ($("packs-download-defaults-btn")) {
+    $("packs-download-defaults-btn").addEventListener("click", async () => {
+      const cat = state.packsCatalog || (await fetchPacksCatalog(state.country, state.lang));
+      if (!cat) return;
+      const defIds = [
+        ...(cat.regional_packs || []).filter((p) => p.default_checked && !p.installed).map((p) => p.pack_id),
+        ...(cat.general_packs || []).filter((p) => p.default_checked && !p.installed).map((p) => p.pack_id),
+      ];
+      const merged = Array.from(new Set([...defIds, ...state.checkedRegionalPacks, ...state.checkedGeneralPacks]));
+      await triggerPacksDownload(merged);
+    });
+  }
+
+  if ($("custom-city-presets")) {
+    $("custom-city-presets").querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if ($("cust-map-name")) $("cust-map-name").value = btn.dataset.cname || "";
+        if ($("cust-map-lat")) $("cust-map-lat").value = btn.dataset.lat || "";
+        if ($("cust-map-lon")) $("cust-map-lon").value = btn.dataset.lon || "";
+        if ($("cust-map-rad")) $("cust-map-rad").value = btn.dataset.rad || "35";
+      });
+    });
+  }
+
+  if ($("cust-map-dl-btn")) {
+    $("cust-map-dl-btn").addEventListener("click", async () => {
+      const nm = ($("cust-map-name") && $("cust-map-name").value.trim()) || "Custom Metro";
+      const la = parseFloat($("cust-map-lat").value);
+      const lo = parseFloat($("cust-map-lon").value);
+      const rad = parseFloat($("cust-map-rad").value || "35");
+      if (Number.isNaN(la) || Number.isNaN(lo)) return;
+      if ($("cust-map-msg")) $("cust-map-msg").textContent = "Starting custom street-map extraction...";
+      const resp = await fetch("/api/packs/custom-map", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: nm,
+          lat: la,
+          lon: lo,
+          radius_km: rad,
+          max_zoom: 15,
+          country: state.country || "INTL",
+        }),
+      });
+      if (resp.ok) {
+        const d = await resp.json();
+        if ($("cust-map-msg")) {
+          $("cust-map-msg").textContent = `✓ Queued ${d.pack.target_filename} — downloading streets, bairros & buildings in background...`;
+        }
+        startPackJobsPoller();
+        await loadPacksHub();
+      }
+    });
+  }
 
   if ($("save-setup-wizard-btn")) {
     $("save-setup-wizard-btn").addEventListener("click", async () => {
@@ -465,6 +1097,7 @@
         state.austereMode = profData.austere_mode;
         state.setupCompleted = true;
         state.activeCountryProfile = profData.country_profile;
+        state.dossierInspectCountry = profData.country;
       } else {
         state.country = chosenCountry;
         state.lang = chosenLang;
@@ -481,6 +1114,13 @@
       try {
         localStorage.setItem("aegis_setup_v7", JSON.stringify({ country: state.country, lang: state.lang, model: state.defaultModelId }));
       } catch (_e) {}
+
+      // Trigger background downloads for any checked regional or general packs not yet installed!
+      const selectedPackIds = Array.from(new Set([...state.checkedRegionalPacks, ...state.checkedGeneralPacks]));
+      if (selectedPackIds.length) {
+        triggerPacksDownload(selectedPackIds);
+      }
+
       closeSetupWizard();
       applyLanguageChrome();
       renderCountryContextWidgets();
@@ -1956,10 +2596,10 @@
   };
 
   const gis = {
-    lat: 39.55,
-    lon: -8.05,
-    zoom: 6.6,
-    style: "topo",
+    lat: 38.7169,
+    lon: -9.1395,
+    zoom: 13.8,
+    style: "streets_topo",
     toolMode: "pan",
     dragging: false,
     dragMoved: false,
@@ -1973,7 +2613,775 @@
     lastElevTs: 0,
     initialized: false,
     _fittedOnce: false,
+    mlMap: null,
+    mlReady: false,
+    mlFailed: false,
+    mlStyleTheme: null,
   };
+
+  const QUICK_STREET_HUBS = [
+    { name: "Lisboa", aliases: ["lisbon", "lisboa", "baixa", "chiado"], lat: 38.7139, lon: -9.1394, zoom: 14.6, country: "PT" },
+    { name: "Alfama", aliases: ["alfama", "santa apolonia", "castelo"], lat: 38.7123, lon: -9.1292, zoom: 15.6, country: "PT" },
+    { name: "Belém", aliases: ["belem", "ajuda", "restelo"], lat: 38.6976, lon: -9.2064, zoom: 14.8, country: "PT" },
+    { name: "Parque das Nações", aliases: ["parque das nacoes", "oriente", "olivais"], lat: 38.7686, lon: -9.0945, zoom: 14.8, country: "PT" },
+    { name: "Porto", aliases: ["porto", "oporto", "aliados", "cedofeita"], lat: 41.1496, lon: -8.6109, zoom: 14.6, country: "PT" },
+    { name: "Ribeira do Porto", aliases: ["ribeira", "gaia", "dom luis"], lat: 41.1408, lon: -8.6130, zoom: 15.6, country: "PT" },
+    { name: "Boavista", aliases: ["boavista", "matosinhos", "foz do douro"], lat: 41.1585, lon: -8.6435, zoom: 14.8, country: "PT" },
+    { name: "Coimbra", aliases: ["coimbra", "chuc", "baixa de coimbra"], lat: 40.2089, lon: -8.4265, zoom: 14.5, country: "PT" },
+    { name: "Braga", aliases: ["braga", "guimaraes"], lat: 41.5503, lon: -8.4270, zoom: 14.4, country: "PT" },
+    { name: "Faro", aliases: ["faro", "algarve", "portimao", "lagos"], lat: 37.0194, lon: -7.9304, zoom: 14.4, country: "PT" },
+    { name: "Évora", aliases: ["evora", "alentejo"], lat: 38.5714, lon: -7.9093, zoom: 14.5, country: "PT" },
+    { name: "Sintra & Cascais", aliases: ["sintra", "cascais", "oeiras"], lat: 38.6979, lon: -9.4215, zoom: 14.2, country: "PT" },
+    { name: "New York City — Manhattan", aliases: ["manhattan", "new york", "nyc", "midtown", "times square", "broadway"], lat: 40.7549, lon: -73.9840, zoom: 14.7, country: "US" },
+    { name: "Lower Manhattan & SoHo", aliases: ["soho", "wall street", "tribeca", "greenwich village", "chinatown"], lat: 40.7209, lon: -74.0007, zoom: 15.3, country: "US" },
+    { name: "Brooklyn & Williamsburg", aliases: ["brooklyn", "williamsburg", "dumbo", "park slope"], lat: 40.6928, lon: -73.9903, zoom: 14.5, country: "US" },
+    { name: "Queens & Astoria", aliases: ["queens", "astoria", "long island city", "flushing"], lat: 40.7644, lon: -73.9235, zoom: 14.4, country: "US" },
+    { name: "Harlem & Bronx", aliases: ["harlem", "bronx", "upper manhattan"], lat: 40.8116, lon: -73.9465, zoom: 14.5, country: "US" },
+    { name: "Washington DC", aliases: ["washington", "washington dc", "capitol hill", "georgetown"], lat: 38.9072, lon: -77.0369, zoom: 13.8, country: "US" },
+    { name: "Los Angeles", aliases: ["los angeles", "santa monica", "hollywood", "pasadena"], lat: 34.0522, lon: -118.2437, zoom: 13.4, country: "US" },
+    { name: "Miami", aliases: ["miami", "miami beach", "coral gables"], lat: 25.7617, lon: -80.1918, zoom: 13.5, country: "US" },
+    { name: "Chicago", aliases: ["chicago", "the loop"], lat: 41.8781, lon: -87.6298, zoom: 13.5, country: "US" },
+    { name: "Houston", aliases: ["houston"], lat: 29.7604, lon: -95.3698, zoom: 13.2, country: "US" },
+    { name: "Austin", aliases: ["austin"], lat: 30.2672, lon: -97.7431, zoom: 13.5, country: "US" },
+    { name: "Seattle", aliases: ["seattle"], lat: 47.6062, lon: -122.3321, zoom: 13.5, country: "US" },
+    { name: "São Paulo", aliases: ["sao paulo", "paulista", "pinheiros", "vila mariana"], lat: -23.5558, lon: -46.6396, zoom: 13.8, country: "BR" },
+    { name: "Rio de Janeiro", aliases: ["rio de janeiro", "copacabana", "ipanema", "centro rj"], lat: -22.9068, lon: -43.1729, zoom: 13.8, country: "BR" },
+    { name: "Brasília", aliases: ["brasilia", "plano piloto", "asa sul", "asa norte"], lat: -15.7939, lon: -47.8828, zoom: 13.6, country: "BR" },
+    { name: "Porto Alegre", aliases: ["porto alegre", "moinhos de vento"], lat: -30.0346, lon: -51.2177, zoom: 13.6, country: "BR" },
+    { name: "Madrid", aliases: ["madrid", "salamanca", "retiro"], lat: 40.4168, lon: -3.7038, zoom: 13.8, country: "ES" },
+    { name: "London", aliases: ["london", "westminster", "camden"], lat: 51.5074, lon: -0.1278, zoom: 13.8, country: "UK" },
+    { name: "Paris", aliases: ["paris", "marais", "montmartre"], lat: 48.8566, lon: 2.3522, zoom: 13.8, country: "FR" },
+    { name: "Berlin", aliases: ["berlin", "mitte", "kreuzberg"], lat: 52.5200, lon: 13.4050, zoom: 13.8, country: "DE" },
+    { name: "Tokyo", aliases: ["tokyo", "shinjuku", "shibuya"], lat: 35.6762, lon: 139.6503, zoom: 13.8, country: "JP" },
+  ];
+
+  function isMapLibreActiveStyle() {
+    return (gis.style === "streets_topo" || gis.style === "streets_night") && !gis.mlFailed && typeof window.maplibregl !== "undefined";
+  }
+
+  function buildWaypointsGeoJson() {
+    return {
+      type: "FeatureCollection",
+      features: (state.waypointsCache || []).map((f) => ({
+        type: "Feature",
+        geometry: f.geometry,
+        properties: {
+          name: (f.properties && f.properties.name) || "Waypoint",
+          short_name: ((f.properties && f.properties.name) || "Waypoint").split("—")[0].trim(),
+          category: (f.properties && f.properties.category) || "rally_point",
+          color: CAT_COLORS[(f.properties && f.properties.category) || "rally_point"] || "#c62828",
+        },
+      })),
+    };
+  }
+
+  function buildRouteGeoJson() {
+    const pts = gis.measurePts.length >= 2 ? gis.measurePts : state.activeRouteCoords;
+    if (!pts || pts.length < 2) {
+      return { type: "FeatureCollection", features: [] };
+    }
+    return {
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          geometry: {
+            type: "LineString",
+            coordinates: pts.map((p) => [p[1], p[0]]),
+          },
+          properties: {},
+        },
+      ],
+    };
+  }
+
+  function buildAegisMapLibreStyle(themeMode) {
+    const night = themeMode === "streets_night";
+    const origin = window.location.origin;
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    const locNameExpr = isPt
+      ? ["coalesce", ["get", "name:pt"], ["get", "name"], ["get", "name:en"], ""]
+      : ["coalesce", ["get", "name:en"], ["get", "name"], ""];
+
+    return {
+      version: 8,
+      name: night ? "AEGIS Offline Tactical Streets" : "AEGIS Offline Topographic & Street Hybrid",
+      glyphs: `${origin}/api/maps/glyphs/{fontstack}/{range}.pbf`,
+      sources: {
+        srtm_relief: {
+          type: "raster",
+          tiles: [`${origin}/api/maps/relief/${night ? "tactical" : "topo"}/{z}/{x}/{y}.png`],
+          tileSize: 256,
+          maxzoom: 12,
+          attribution: "AEGIS-M4 Offline SRTM/ETOPO 3D Relief",
+        },
+        protomaps_osm: {
+          type: "vector",
+          tiles: [`${origin}/api/maps/vector-tiles/{z}/{x}/{y}.pbf`],
+          minzoom: 0,
+          maxzoom: 14,
+          attribution: "© OpenStreetMap · Offline PMTiles",
+        },
+        aegis_route: {
+          type: "geojson",
+          data: buildRouteGeoJson(),
+        },
+        aegis_waypoints: {
+          type: "geojson",
+          data: buildWaypointsGeoJson(),
+        },
+      },
+      layers: [
+        {
+          id: "bg-base",
+          type: "background",
+          paint: { "background-color": night ? "#0d1724" : "#f1f3ee" },
+        },
+        {
+          id: "osm-earth",
+          type: "fill",
+          source: "protomaps_osm",
+          "source-layer": "earth",
+          paint: {
+            "fill-color": night ? "#142030" : "#f4f3ec",
+            "fill-opacity": 0.92,
+          },
+        },
+        {
+          id: "srtm-hillshade",
+          type: "raster",
+          source: "srtm_relief",
+          paint: {
+            "raster-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.90, 9, 0.58, 13, 0.30, 16, 0.18],
+          },
+        },
+        {
+          id: "osm-landcover",
+          type: "fill",
+          source: "protomaps_osm",
+          "source-layer": "landcover",
+          paint: {
+            "fill-color": [
+              "match",
+              ["get", "kind"],
+              ["wood", "forest"],
+              night ? "#152b26" : "#cde6c3",
+              ["grass", "meadow", "scrub", "farmland"],
+              night ? "#172924" : "#dfeed4",
+              night ? "#162432" : "#e8ece3",
+            ],
+            "fill-opacity": 0.52,
+          },
+        },
+        {
+          id: "osm-landuse",
+          type: "fill",
+          source: "protomaps_osm",
+          "source-layer": "landuse",
+          minzoom: 10,
+          paint: {
+            "fill-color": [
+              "match",
+              ["get", "kind"],
+              ["park", "garden", "nature_reserve", "forest", "pitch"],
+              night ? "#163329" : "#c7e7be",
+              ["hospital", "clinic"],
+              night ? "#3c1b24" : "#fde2e2",
+              ["school", "university", "college"],
+              night ? "#2d281b" : "#f7eed7",
+              ["industrial", "railway", "aerodrome"],
+              night ? "#1f2735" : "#e5e7eb",
+              night ? "#182434" : "#eceee8",
+            ],
+            "fill-opacity": 0.58,
+          },
+        },
+        {
+          id: "osm-water-fill",
+          type: "fill",
+          source: "protomaps_osm",
+          "source-layer": "water",
+          filter: ["in", ["geometry-type"], ["literal", ["Polygon", "MultiPolygon"]]],
+          paint: {
+            "fill-color": night ? "#143d63" : "#7cb7e8",
+            "fill-opacity": 0.88,
+          },
+        },
+        {
+          id: "osm-water-line",
+          type: "line",
+          source: "protomaps_osm",
+          "source-layer": "water",
+          filter: ["in", ["geometry-type"], ["literal", ["LineString", "MultiLineString"]]],
+          paint: {
+            "line-color": night ? "#2b7ec2" : "#4a96d6",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.9, 13, 2.2, 16, 4.0],
+          },
+        },
+        {
+          id: "osm-buildings-2d",
+          type: "fill",
+          source: "protomaps_osm",
+          "source-layer": "buildings",
+          minzoom: 13,
+          paint: {
+            "fill-color": night ? "#223247" : "#dfd9ce",
+            "fill-outline-color": night ? "#324966" : "#c6beb0",
+            "fill-opacity": 0.82,
+          },
+        },
+        {
+          id: "osm-buildings-3d",
+          type: "fill-extrusion",
+          source: "protomaps_osm",
+          "source-layer": "buildings",
+          minzoom: 14.2,
+          paint: {
+            "fill-extrusion-color": night ? "#273a52" : "#ded7ca",
+            "fill-extrusion-height": ["coalesce", ["get", "height"], 10],
+            "fill-extrusion-base": ["coalesce", ["get", "min_height"], 0],
+            "fill-extrusion-opacity": 0.72,
+          },
+        },
+        {
+          id: "osm-roads-paths",
+          type: "line",
+          source: "protomaps_osm",
+          "source-layer": "roads",
+          minzoom: 12.5,
+          filter: ["in", ["get", "kind"], ["literal", ["path", "pedestrian"]]],
+          paint: {
+            "line-color": night ? "#5aa469" : "#5c8d58",
+            "line-dasharray": [2, 1.6],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 12.5, 0.9, 16, 2.0],
+          },
+        },
+        {
+          id: "osm-roads-rail",
+          type: "line",
+          source: "protomaps_osm",
+          "source-layer": "roads",
+          minzoom: 10,
+          filter: ["==", ["get", "kind"], "rail"],
+          paint: {
+            "line-color": night ? "#64748b" : "#78828e",
+            "line-dasharray": [3, 2],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.9, 15, 2.0],
+          },
+        },
+        {
+          id: "osm-roads-casing",
+          type: "line",
+          source: "protomaps_osm",
+          "source-layer": "roads",
+          minzoom: 5,
+          filter: ["in", ["get", "kind"], ["literal", ["highway", "major_road", "medium_road", "minor_road", "other"]]],
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": [
+              "match",
+              ["get", "kind"],
+              "highway",
+              night ? "#92400e" : "#c26a1b",
+              "major_road",
+              night ? "#78350f" : "#cfa04c",
+              night ? "#0f172a" : "#bdb8ae",
+            ],
+            "line-width": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              5,
+              ["match", ["get", "kind"], "highway", 1.8, "major_road", 1.0, 0.0],
+              11,
+              ["match", ["get", "kind"], "highway", 4.6, "major_road", 3.2, "medium_road", 2.0, 0.8],
+              14,
+              ["match", ["get", "kind"], "highway", 9.0, "major_road", 7.2, "medium_road", 5.5, "minor_road", 3.8, 2.6],
+              17,
+              ["match", ["get", "kind"], "highway", 18.0, "major_road", 14.5, "medium_road", 11.5, "minor_road", 8.5, 5.5],
+            ],
+          },
+        },
+        {
+          id: "osm-roads-fill",
+          type: "line",
+          source: "protomaps_osm",
+          "source-layer": "roads",
+          minzoom: 5,
+          filter: ["in", ["get", "kind"], ["literal", ["highway", "major_road", "medium_road", "minor_road", "other"]]],
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": [
+              "match",
+              ["get", "kind"],
+              "highway",
+              night ? "#f59e0b" : "#f7b24d",
+              "major_road",
+              night ? "#d97706" : "#fde08d",
+              "medium_road",
+              night ? "#475569" : "#ffffff",
+              night ? "#334155" : "#ffffff",
+            ],
+            "line-width": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              5,
+              ["match", ["get", "kind"], "highway", 1.2, "major_road", 0.6, 0.0],
+              11,
+              ["match", ["get", "kind"], "highway", 3.2, "major_road", 2.1, "medium_road", 1.2, 0.4],
+              14,
+              ["match", ["get", "kind"], "highway", 6.8, "major_road", 5.4, "medium_road", 4.0, "minor_road", 2.5, 1.6],
+              17,
+              ["match", ["get", "kind"], "highway", 14.5, "major_road", 11.5, "medium_road", 9.0, "minor_road", 6.5, 4.0],
+            ],
+          },
+        },
+        {
+          id: "osm-boundaries",
+          type: "line",
+          source: "protomaps_osm",
+          "source-layer": "boundaries",
+          paint: {
+            "line-color": night ? "#94a3b8" : "#6b7280",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.8, 10, 1.6],
+            "line-dasharray": [3, 2],
+            "line-opacity": 0.65,
+          },
+        },
+        {
+          id: "aegis-route-casing",
+          type: "line",
+          source: "aegis_route",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": "#ffffff", "line-width": 6 },
+        },
+        {
+          id: "aegis-route-line",
+          type: "line",
+          source: "aegis_route",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": "#0071e3", "line-width": 3.5, "line-dasharray": [2, 1.5] },
+        },
+        {
+          id: "osm-road-labels",
+          type: "symbol",
+          source: "protomaps_osm",
+          "source-layer": "roads",
+          minzoom: 12.2,
+          layout: {
+            "symbol-placement": "line",
+            "text-field": ["coalesce", ["get", "name"], ""],
+            "text-font": ["Noto Sans Regular"],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 12.2, 10, 15, 11.5, 17, 13],
+            "symbol-spacing": 260,
+          },
+          paint: {
+            "text-color": night ? "#e2e8f0" : "#283240",
+            "text-halo-color": night ? "rgba(12, 20, 32, 0.92)" : "rgba(255, 255, 255, 0.94)",
+            "text-halo-width": 1.6,
+          },
+        },
+        {
+          id: "osm-water-labels",
+          type: "symbol",
+          source: "protomaps_osm",
+          "source-layer": "water",
+          minzoom: 10,
+          layout: {
+            "text-field": locNameExpr,
+            "text-font": ["Noto Sans Italic"],
+            "text-size": 11,
+          },
+          paint: {
+            "text-color": night ? "#7dd3fc" : "#1d5f96",
+            "text-halo-color": night ? "rgba(10, 22, 36, 0.85)" : "rgba(255, 255, 255, 0.85)",
+            "text-halo-width": 1.2,
+          },
+        },
+        {
+          id: "osm-poi-dots",
+          type: "circle",
+          source: "protomaps_osm",
+          "source-layer": "pois",
+          minzoom: 13.2,
+          paint: {
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 13.2, 3.2, 16, 5.5],
+            "circle-color": [
+              "match",
+              ["get", "kind"],
+              ["hospital", "clinic", "pharmacy", "doctors", "dentist"],
+              "#dc2626",
+              ["drinking_water", "spring", "water_well", "water_tower"],
+              "#0284c7",
+              ["fire_station", "police", "shelter", "townhall"],
+              "#d97706",
+              ["supermarket", "grocery", "convenience", "marketplace", "fuel"],
+              "#7c3aed",
+              ["peak", "camp_site", "park"],
+              "#16a34a",
+              "#475569",
+            ],
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 1.3,
+          },
+        },
+        {
+          id: "osm-poi-labels",
+          type: "symbol",
+          source: "protomaps_osm",
+          "source-layer": "pois",
+          minzoom: 13.8,
+          layout: {
+            "text-field": locNameExpr,
+            "text-font": ["Noto Sans Medium"],
+            "text-size": 10.5,
+            "text-offset": [0, 0.9],
+            "text-anchor": "top",
+            "text-max-width": 9,
+          },
+          paint: {
+            "text-color": [
+              "match",
+              ["get", "kind"],
+              ["hospital", "clinic", "pharmacy", "doctors"],
+              night ? "#fca5a5" : "#991b1b",
+              ["drinking_water", "spring", "water_well"],
+              night ? "#7dd3fc" : "#075985",
+              night ? "#cbd5e1" : "#334155",
+            ],
+            "text-halo-color": night ? "rgba(10, 16, 26, 0.92)" : "rgba(255, 255, 255, 0.94)",
+            "text-halo-width": 1.5,
+          },
+        },
+        {
+          id: "osm-neighbourhood-labels",
+          type: "symbol",
+          source: "protomaps_osm",
+          "source-layer": "places",
+          minzoom: 11.5,
+          filter: ["in", ["get", "kind"], ["literal", ["neighbourhood", "sublocality", "quarter", "macrohood"]]],
+          layout: {
+            "text-field": locNameExpr,
+            "text-font": ["Noto Sans Medium"],
+            "text-transform": "uppercase",
+            "text-letter-spacing": 0.08,
+            "text-size": ["interpolate", ["linear"], ["zoom"], 11.5, 10.5, 15, 13],
+            "text-max-width": 8,
+          },
+          paint: {
+            "text-color": night ? "#fbbf24" : "#5b4636",
+            "text-halo-color": night ? "rgba(10, 16, 26, 0.94)" : "rgba(255, 255, 255, 0.95)",
+            "text-halo-width": 1.8,
+          },
+        },
+        {
+          id: "osm-city-labels",
+          type: "symbol",
+          source: "protomaps_osm",
+          "source-layer": "places",
+          filter: ["in", ["get", "kind"], ["literal", ["locality", "region", "country"]]],
+          layout: {
+            "text-field": locNameExpr,
+            "text-font": ["Noto Sans Medium"],
+            "text-size": [
+              "match",
+              ["get", "kind"],
+              "country",
+              14,
+              "region",
+              12,
+              ["interpolate", ["linear"], ["zoom"], 5, 11, 12, 15],
+            ],
+            "text-max-width": 9,
+          },
+          paint: {
+            "text-color": night ? "#f8fafc" : "#111827",
+            "text-halo-color": night ? "rgba(8, 14, 24, 0.95)" : "rgba(255, 255, 255, 0.96)",
+            "text-halo-width": 2.0,
+          },
+        },
+        {
+          id: "aegis-waypoints-circle",
+          type: "circle",
+          source: "aegis_waypoints",
+          paint: {
+            "circle-radius": 7.5,
+            "circle-color": ["get", "color"],
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 2.2,
+          },
+        },
+        {
+          id: "aegis-waypoints-label",
+          type: "symbol",
+          source: "aegis_waypoints",
+          layout: {
+            "text-field": ["get", "short_name"],
+            "text-font": ["Noto Sans Medium"],
+            "text-size": 11.5,
+            "text-offset": [0, 1.05],
+            "text-anchor": "top",
+          },
+          paint: {
+            "text-color": night ? "#fde68a" : "#111827",
+            "text-halo-color": night ? "rgba(10, 15, 24, 0.94)" : "rgba(255, 255, 255, 0.96)",
+            "text-halo-width": 1.8,
+          },
+        },
+      ],
+    };
+  }
+
+  function syncMapLibreLayerVisibility() {
+    const m = gis.mlMap;
+    if (!m || !gis.mlReady) return;
+    const setVis = (ids, on) => {
+      ids.forEach((id) => {
+        if (m.getLayer(id)) {
+          m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+        }
+      });
+    };
+    setVis(["osm-buildings-2d", "osm-buildings-3d"], !$("lyr-buildings") || $("lyr-buildings").checked);
+    setVis(["osm-poi-dots", "osm-poi-labels"], !$("lyr-pois") || $("lyr-pois").checked);
+    setVis(["osm-roads-casing", "osm-roads-fill", "osm-roads-paths", "osm-roads-rail", "osm-road-labels"], !$("lyr-roads") || $("lyr-roads").checked);
+    setVis(["osm-neighbourhood-labels", "osm-city-labels"], !$("lyr-places") || $("lyr-places").checked);
+    setVis(["osm-water-fill", "osm-water-line", "osm-water-labels"], !$("lyr-rivers") || $("lyr-rivers").checked);
+    setVis(["srtm-hillshade"], !$("lyr-peaks") || $("lyr-peaks").checked);
+    setVis(["aegis-waypoints-circle", "aegis-waypoints-label"], !$("lyr-waypoints") || $("lyr-waypoints").checked);
+  }
+
+  function syncMapLibreGeoJsonSources() {
+    const m = gis.mlMap;
+    if (!m || !gis.mlReady) return;
+    const wpSrc = m.getSource("aegis_waypoints");
+    if (wpSrc) wpSrc.setData(buildWaypointsGeoJson());
+    const rtSrc = m.getSource("aegis_route");
+    if (rtSrc) rtSrc.setData(buildRouteGeoJson());
+  }
+
+  function updateScaleHudReadout() {
+    const mpp = (156543.03 * Math.cos((gis.lat * Math.PI) / 180.0)) / Math.pow(2, gis.zoom);
+    const barM = mpp * 110;
+    let label;
+    if (barM < 1000) {
+      label = `${Math.max(10, Math.round(barM / 10) * 10)} m · Street & Building Level`;
+    } else {
+      const barKm = barM / 1000.0;
+      const niceKm = barKm >= 100 ? Math.round(barKm / 50) * 50 : barKm >= 10 ? Math.round(barKm / 5) * 5 : Number(barKm.toFixed(1));
+      label = `${niceKm} km`;
+    }
+    if ($("gis-scale-readout")) {
+      $("gis-scale-readout").textContent = `Zoom ${gis.zoom.toFixed(1)} · 110px ≈ ${label}`;
+    }
+  }
+
+  function queryElevationReadoutThrottled(lat, lon) {
+    const now = performance.now();
+    if (now - gis.lastElevTs < 180) return;
+    gis.lastElevTs = now;
+    fetch(`/api/maps/elevation?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && $("gis-cursor-readout")) {
+          const ns = d.lat >= 0 ? "N" : "S";
+          const ew = d.lon >= 0 ? "E" : "W";
+          const utm = d.utm ? `UTM ${d.utm.utm_zone} ${Math.round(d.utm.easting_m)}E ${Math.round(d.utm.northing_m)}N` : "";
+          $("gis-cursor-readout").textContent = `WGS84: ${Math.abs(d.lat).toFixed(4)}° ${ns}, ${Math.abs(d.lon).toFixed(4)}° ${ew} · ${utm} · Elev: ${d.elevation_m} m ASL`;
+        }
+      })
+      .catch(() => {});
+  }
+
+  async function handleGisMapClickAt(lat, lon) {
+    if ($("wp-lat")) $("wp-lat").value = lat.toFixed(4);
+    if ($("wp-lon")) $("wp-lon").value = lon.toFixed(4);
+
+    if (gis.toolMode === "add_wp") {
+      const label = ($("wp-name").value || "").trim() || `Field Pin (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+      await fetch("/api/maps/waypoints", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          waypoint_id: "WP-USR-" + Date.now().toString().slice(-5),
+          name: label,
+          category: $("wp-cat").value,
+          lat: Number(lat.toFixed(5)),
+          lon: Number(lon.toFixed(5)),
+        }),
+      });
+      $("wp-name").value = "";
+      loadOfflineMap(false);
+    } else if (gis.toolMode === "measure") {
+      gis.measurePts.push([lat, lon]);
+      if ($("gis-clear-measure-btn")) $("gis-clear-measure-btn").style.display = "inline-flex";
+      syncMapLibreGeoJsonSources();
+      requestGisDraw();
+      if (gis.measurePts.length >= 2) {
+        const r = await fetch("/api/maps/elevation-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ coordinates: gis.measurePts, samples: 80 }),
+        });
+        if (r.ok) renderElevationChart(await r.json());
+      }
+    }
+  }
+
+  function ensureMapLibreEngine() {
+    const host = $("aegis-maplibre-map");
+    const canvas = $("aegis-gis-canvas");
+    if (!host) return;
+    const mapsSec = $("sec-maps");
+    if (!mapsSec || !mapsSec.classList.contains("active")) {
+      return;
+    }
+
+    if (!isMapLibreActiveStyle()) {
+      host.style.display = "none";
+      if (canvas) canvas.style.display = "block";
+      return;
+    }
+
+    host.style.display = "block";
+    if (canvas) canvas.style.display = "none";
+
+    if (gis.mlMap) {
+      if (gis.mlStyleTheme !== gis.style) {
+        gis.mlStyleTheme = gis.style;
+        gis.mlReady = false;
+        gis.mlMap.setStyle(buildAegisMapLibreStyle(gis.style));
+      } else {
+        gis.mlMap.resize();
+      }
+      return;
+    }
+
+    try {
+      gis.mlStyleTheme = gis.style;
+      const ml = new window.maplibregl.Map({
+        container: host,
+        style: buildAegisMapLibreStyle(gis.style),
+        center: [gis.lon, gis.lat],
+        zoom: gis.zoom,
+        minZoom: 1.8,
+        maxZoom: 18.8,
+        attributionControl: true,
+      });
+      gis.mlMap = ml;
+
+      ml.on("style.load", () => {
+        gis.mlReady = true;
+        syncMapLibreGeoJsonSources();
+        syncMapLibreLayerVisibility();
+      });
+      ml.on("load", () => {
+        gis.mlReady = true;
+        syncMapLibreGeoJsonSources();
+        syncMapLibreLayerVisibility();
+        updateScaleHudReadout();
+      });
+      ml.on("move", () => {
+        const c = ml.getCenter();
+        gis.lat = c.lat;
+        gis.lon = c.lng;
+        gis.zoom = ml.getZoom();
+        updateScaleHudReadout();
+      });
+      ml.on("mousemove", (ev) => {
+        if (ev && ev.lngLat) {
+          queryElevationReadoutThrottled(ev.lngLat.lat, ev.lngLat.lng);
+        }
+      });
+      ml.on("click", (ev) => {
+        if (ev && ev.lngLat) {
+          handleGisMapClickAt(ev.lngLat.lat, ev.lngLat.lng);
+        }
+      });
+      ml.on("error", (ev) => {
+        if (ev && ev.error && /webgl/i.test(String(ev.error.message || ""))) {
+          gis.mlFailed = true;
+          host.style.display = "none";
+          if (canvas) canvas.style.display = "block";
+          requestGisDraw();
+        }
+      });
+    } catch (_err) {
+      gis.mlFailed = true;
+      host.style.display = "none";
+      if (canvas) canvas.style.display = "block";
+    }
+  }
+
+  function flyGisTo(lat, lon, zoom, forceStyle) {
+    gis.lat = lat;
+    gis.lon = lon;
+    if (zoom != null) gis.zoom = zoom;
+    if (forceStyle && $("gis-style-select")) {
+      gis.style = forceStyle;
+      $("gis-style-select").value = forceStyle;
+    }
+    ensureMapLibreEngine();
+    if (isMapLibreActiveStyle() && gis.mlMap) {
+      gis.mlMap.jumpTo({ center: [gis.lon, gis.lat], zoom: gis.zoom });
+    }
+    updateScaleHudReadout();
+    requestGisDraw();
+  }
+
+  async function renderInstalledStreetMapsStrip() {
+    const strip = $("maps-installed-packs-strip");
+    if (!strip) return;
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    let installedMaps = [];
+    try {
+      const cat = state.packsCatalog || (await fetchPacksCatalog(state.country, state.lang));
+      if (cat && cat.regional_packs) {
+        installedMaps = cat.regional_packs.filter((p) => p.installed && p.kind === "pmtiles_map");
+      }
+    } catch (_e) {}
+
+    const quickBtns = [
+      { label: "🇵🇹 Lisboa — Alfama & Baixa", lat: 38.7139, lon: -9.1365, zoom: 14.9 },
+      { label: "🇵🇹 Porto — Ribeira & Centro", lat: 41.1465, lon: -8.6118, zoom: 14.9 },
+      { label: "🇵🇹 Coimbra — Centro", lat: 40.2089, lon: -8.4265, zoom: 14.5 },
+      { label: "🗽 NYC — Manhattan & Brooklyn", lat: 40.7420, lon: -73.9890, zoom: 14.7 },
+      { label: "🇺🇸 USA — National Network", lat: 39.50, lon: -98.35, zoom: 4.5 },
+    ];
+    installedMaps.forEach((m) => {
+      if (
+        m.center &&
+        !["map-pt-complete", "map-us-nyc-metro", "map-us-national-overview"].includes(m.pack_id)
+      ) {
+        quickBtns.push({
+          label: `${m.flag} ${m.title.split("—")[0].trim()}`,
+          lat: m.center[0],
+          lon: m.center[1],
+          zoom: m.center[2] || 13.8,
+        });
+      }
+    });
+
+    strip.innerHTML =
+      `<span style="font-size:0.78rem;font-weight:700;color:var(--muted);align-self:center">${isPt ? " Ir para Ruas & Bairros:" : " Street & Bairro Quick-Jump:"}</span>` +
+      quickBtns
+        .map(
+          (b) =>
+            `<button type="button" class="chip-btn gis-quick-city-btn" data-lat="${b.lat}" data-lon="${b.lon}" data-zoom="${b.zoom}">${escHtml(b.label)}</button>`
+        )
+        .join("") +
+      `<button type="button" class="chip-btn active" id="strip-more-maps-btn">⬇ ${isPt ? "+ Baixar Outros Países / Estados" : "+ Download More Countries / States"}</button>`;
+
+    strip.querySelectorAll(".gis-quick-city-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        flyGisTo(parseFloat(btn.dataset.lat), parseFloat(btn.dataset.lon), parseFloat(btn.dataset.zoom), "streets_topo");
+      });
+    });
+    if ($("strip-more-maps-btn")) {
+      $("strip-more-maps-btn").addEventListener("click", () => showSection("packs"));
+    }
+  }
 
   function lonToWorldX(lon, zoom) {
     return ((lon + 180.0) / 360.0) * 256.0 * Math.pow(2, zoom);
@@ -2070,6 +3478,10 @@
   }
 
   function drawGisCanvas() {
+    if (isMapLibreActiveStyle() && gis.mlMap) {
+      updateScaleHudReadout();
+      return;
+    }
     const canvas = $("aegis-gis-canvas");
     const vp = $("gis-viewport");
     if (!canvas || !vp) return;
@@ -2357,12 +3769,7 @@
 
     ctx.restore();
 
-    const mpp = (156543.03 * Math.cos((gis.lat * Math.PI) / 180.0)) / Math.pow(2, gis.zoom);
-    const barKm = (mpp * 110) / 1000.0;
-    const niceKm = barKm >= 100 ? Math.round(barKm / 50) * 50 : barKm >= 10 ? Math.round(barKm / 5) * 5 : barKm >= 1 ? Math.round(barKm) : Number(barKm.toFixed(2));
-    if ($("gis-scale-readout")) {
-      $("gis-scale-readout").textContent = `Zoom ${gis.zoom.toFixed(1)} · 110px ≈ ${niceKm} km`;
-    }
+    updateScaleHudReadout();
   }
 
   function renderElevationChart(prof) {
@@ -2406,17 +3813,18 @@
 
   function flyGisToActiveCountry() {
     const c = getCountryObj(state.country);
-    if (c && c.map_view) {
-      gis.lat = c.map_view.lat;
-      gis.lon = c.map_view.lon;
-      gis.zoom = c.map_view.zoom;
-      if ($("wp-lat")) $("wp-lat").value = c.map_view.lat.toFixed(4);
-      if ($("wp-lon")) $("wp-lon").value = c.map_view.lon.toFixed(4);
+    if (c && c.code === "PT") {
+      // Default Portugal view right onto Lisbon street & neighborhood level, or fit country when clicked
+      flyGisTo(38.7169, -9.1395, 13.6);
+    } else if (c && c.code === "US") {
+      flyGisTo(40.7420, -73.9890, 13.6);
+    } else if (c && c.map_view) {
+      flyGisTo(c.map_view.lat, c.map_view.lon, c.map_view.zoom);
     }
+    if ($("wp-lat")) $("wp-lat").value = gis.lat.toFixed(4);
+    if ($("wp-lon")) $("wp-lon").value = gis.lon.toFixed(4);
     if ($("sec-maps") && $("sec-maps").classList.contains("active")) {
       loadOfflineMap(false);
-    } else {
-      requestGisDraw();
     }
   }
 
@@ -2541,33 +3949,70 @@
       { passive: false }
     );
 
-    if ($("gis-zoom-in-btn")) $("gis-zoom-in-btn").addEventListener("click", () => { gis.zoom = Math.min(14.5, gis.zoom + 0.8); requestGisDraw(); });
-    if ($("gis-zoom-out-btn")) $("gis-zoom-out-btn").addEventListener("click", () => { gis.zoom = Math.max(2.0, gis.zoom - 0.8); requestGisDraw(); });
-    if ($("gis-fit-country-btn")) $("gis-fit-country-btn").addEventListener("click", flyGisToActiveCountry);
-    if ($("gis-world-btn")) $("gis-world-btn").addEventListener("click", () => { gis.lat = 22; gis.lon = 5; gis.zoom = 2.3; requestGisDraw(); });
+    if ($("gis-zoom-in-btn")) {
+      $("gis-zoom-in-btn").addEventListener("click", () => {
+        if (isMapLibreActiveStyle() && gis.mlMap) gis.mlMap.zoomIn();
+        else flyGisTo(gis.lat, gis.lon, Math.min(18.5, gis.zoom + 0.9));
+      });
+    }
+    if ($("gis-zoom-out-btn")) {
+      $("gis-zoom-out-btn").addEventListener("click", () => {
+        if (isMapLibreActiveStyle() && gis.mlMap) gis.mlMap.zoomOut();
+        else flyGisTo(gis.lat, gis.lon, Math.max(2.0, gis.zoom - 0.9));
+      });
+    }
+    if ($("gis-pitch-btn")) {
+      $("gis-pitch-btn").addEventListener("click", () => {
+        if (isMapLibreActiveStyle() && gis.mlMap) {
+          const nextPitch = gis.mlMap.getPitch() > 15 ? 0 : 52;
+          gis.mlMap.easeTo({ pitch: nextPitch, zoom: Math.max(gis.mlMap.getZoom(), nextPitch > 0 ? 15.0 : gis.mlMap.getZoom()) });
+        }
+      });
+    }
+    if ($("gis-fit-country-btn")) {
+      $("gis-fit-country-btn").addEventListener("click", () => {
+        const c = getCountryObj(state.country);
+        if (c && c.map_view) flyGisTo(c.map_view.lat, c.map_view.lon, c.map_view.zoom);
+      });
+    }
+    if ($("gis-world-btn")) $("gis-world-btn").addEventListener("click", () => flyGisTo(22, 5, 2.3));
     if ($("gis-fullscreen-btn")) {
       $("gis-fullscreen-btn").addEventListener("click", () => {
         $("aegis-gis-workstation").classList.toggle("gis-fullscreen");
-        setTimeout(requestGisDraw, 60);
+        setTimeout(() => {
+          if (gis.mlMap) gis.mlMap.resize();
+          requestGisDraw();
+        }, 70);
       });
     }
     if ($("gis-style-select")) {
       $("gis-style-select").addEventListener("change", (ev) => {
         gis.style = ev.target.value;
-        requestGisDraw();
+        ensureMapLibreEngine();
+        if (!isMapLibreActiveStyle()) {
+          gis.zoom = Math.min(14.5, gis.zoom);
+          requestGisDraw();
+        } else if (gis.mlMap) {
+          gis.mlMap.jumpTo({ center: [gis.lon, gis.lat], zoom: gis.zoom });
+        }
       });
     }
     if ($("gis-tool-mode")) {
       $("gis-tool-mode").addEventListener("change", (ev) => {
         gis.toolMode = ev.target.value;
         canvas.style.cursor = gis.toolMode === "pan" ? "grab" : "crosshair";
+        if (gis.mlMap) {
+          gis.mlMap.getCanvas().style.cursor = gis.toolMode === "pan" ? "" : "crosshair";
+        }
       });
     }
     if ($("gis-clear-measure-btn")) {
       $("gis-clear-measure-btn").addEventListener("click", () => {
         gis.measurePts = [];
+        state.activeRouteCoords = null;
         $("gis-clear-measure-btn").style.display = "none";
         if ($("route-elevation-box")) $("route-elevation-box").style.display = "none";
+        syncMapLibreGeoJsonSources();
         requestGisDraw();
       });
     }
@@ -2584,25 +4029,33 @@
       if (!q) return;
       const coordMatch = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
       if (coordMatch) {
-        gis.lat = parseFloat(coordMatch[1]);
-        gis.lon = parseFloat(coordMatch[2]);
-        gis.zoom = Math.max(gis.zoom, 9.5);
-        requestGisDraw();
+        flyGisTo(parseFloat(coordMatch[1]), parseFloat(coordMatch[2]), Math.max(gis.zoom, 14.2));
         return;
       }
       const needle = normFold(q);
       const candidates = [];
 
-      // 1. Check active waypoints & landmarks (e.g. Serra da Estrela, Alqueva, hospitals)
+      // 0. High-detail neighborhoods (bairros) & city street hubs
+      for (const hub of QUICK_STREET_HUBS) {
+        const hName = normFold(hub.name);
+        const matchedAlias = (hub.aliases || []).some((a) => normFold(a).includes(needle) || needle.includes(normFold(a)));
+        if (hName.includes(needle) || matchedAlias) {
+          let sc = 9000 + (hName === needle || (hub.aliases || []).includes(needle) ? 8000 : 0);
+          if (hub.country === state.country) sc += 3000;
+          candidates.push({ lat: hub.lat, lon: hub.lon, zoom: hub.zoom, score: sc });
+        }
+      }
+
+      // 1. Check active waypoints & landmarks
       for (const f of state.waypointsCache || []) {
         const nm = normFold(f.properties && f.properties.name);
         if (nm && nm.includes(needle)) {
           let sc = 4500 + (nm.startsWith(needle) ? 2500 : 0) + (nm === needle ? 5000 : 0);
-          candidates.push({ lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], zoom: 9.4, score: sc });
+          candidates.push({ lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], zoom: 14.4, score: sc });
         }
       }
 
-      // 2. Rank 6,125 offline cities & 644 mountain peaks (boosting exact match, active country & population)
+      // 2. Rank 6,125 offline cities & 644 mountain peaks
       if (gis.vectors) {
         const actCountry = (state.country === "UK" ? "GB" : state.country) || "PT";
         for (const p of gis.vectors.places || []) {
@@ -2613,22 +4066,19 @@
           else if (nm.startsWith(needle)) sc += 3000;
           if (p.country === actCountry) sc += 5000;
           if (p.capital) sc += 600;
-          candidates.push({ lat: p.lat, lon: p.lon, zoom: 9.0, score: sc });
+          candidates.push({ lat: p.lat, lon: p.lon, zoom: 13.8, score: sc });
         }
         for (const pk of gis.vectors.peaks || []) {
           const nm = normFold(pk.name);
           if (!nm || !nm.includes(needle)) continue;
           let sc = 3500 + (nm === needle ? 9000 : nm.startsWith(needle) ? 2500 : 0);
-          candidates.push({ lat: pk.lat, lon: pk.lon, zoom: 9.2, score: sc });
+          candidates.push({ lat: pk.lat, lon: pk.lon, zoom: 11.5, score: sc });
         }
       }
 
       if (candidates.length) {
         candidates.sort((a, b) => b.score - a.score);
-        gis.lat = candidates[0].lat;
-        gis.lon = candidates[0].lon;
-        gis.zoom = candidates[0].zoom;
-        requestGisDraw();
+        flyGisTo(candidates[0].lat, candidates[0].lon, candidates[0].zoom);
       }
     };
     if ($("gis-place-go-btn")) $("gis-place-go-btn").addEventListener("click", runPlaceSearch);
@@ -2638,10 +4088,18 @@
       });
     }
 
-    ["lyr-rivers", "lyr-roads", "lyr-places", "lyr-peaks", "lyr-grid", "lyr-waypoints"].forEach((id) => {
-      if ($(id)) $(id).addEventListener("change", requestGisDraw);
+    ["lyr-buildings", "lyr-pois", "lyr-rivers", "lyr-roads", "lyr-places", "lyr-peaks", "lyr-grid", "lyr-waypoints"].forEach((id) => {
+      if ($(id)) {
+        $(id).addEventListener("change", () => {
+          syncMapLibreLayerVisibility();
+          requestGisDraw();
+        });
+      }
     });
-    window.addEventListener("resize", requestGisDraw);
+    window.addEventListener("resize", () => {
+      if (gis.mlMap) gis.mlMap.resize();
+      requestGisDraw();
+    });
   }
 
   async function loadOfflineMap(fitCountryIfFirst) {
@@ -2650,16 +4108,31 @@
     if (fitCountryIfFirst && !gis._fittedOnce) {
       gis._fittedOnce = true;
       const c = getCountryObj(state.country);
-      if (c && c.map_view) {
+      if (c && c.code === "PT") {
+        gis.lat = 38.7169;
+        gis.lon = -9.1395;
+        gis.zoom = 13.8;
+      } else if (c && c.code === "US") {
+        gis.lat = 40.7420;
+        gis.lon = -73.9890;
+        gis.zoom = 13.8;
+      } else if (c && c.map_view) {
         gis.lat = c.map_view.lat;
         gis.lon = c.map_view.lon;
         gis.zoom = c.map_view.zoom;
       }
     }
+    ensureMapLibreEngine();
+    if (isMapLibreActiveStyle() && gis.mlMap) {
+      gis.mlMap.resize();
+      gis.mlMap.jumpTo({ center: [gis.lon, gis.lat], zoom: gis.zoom });
+    }
+    renderInstalledStreetMapsStrip();
 
     const resp = await fetch(`/api/maps/geojson?country=${encodeURIComponent(state.country || "PT")}`);
     const geo = await resp.json();
     state.waypointsCache = geo.features || [];
+    syncMapLibreGeoJsonSources();
     $("map-vintage-banner").innerHTML =
       `<strong>${escHtml(geo.metadata.region || "")} · Map Vintage: ${escHtml(geo.metadata.map_vintage_date)} (${escHtml(geo.metadata.datum)})</strong> — ${escHtml(geo.metadata.currency_warning)}`;
 
@@ -2680,10 +4153,7 @@
 
     $("wp-list").querySelectorAll(".wp-fly-item").forEach((el) => {
       el.addEventListener("click", () => {
-        gis.lat = parseFloat(el.dataset.lat);
-        gis.lon = parseFloat(el.dataset.lon);
-        gis.zoom = Math.max(gis.zoom, 8.8);
-        requestGisDraw();
+        flyGisTo(parseFloat(el.dataset.lat), parseFloat(el.dataset.lon), Math.max(gis.zoom, 14.5));
       });
     });
     $("wp-list").querySelectorAll(".wp-del-btn").forEach((b) => {
@@ -2701,6 +4171,7 @@
     if (state.waypointsCache.length >= 2) {
       $("route-dest-sel").selectedIndex = 1;
     }
+    updateScaleHudReadout();
     requestGisDraw();
   }
 
@@ -2721,8 +4192,7 @@
       }),
     });
     $("wp-name").value = "";
-    gis.lat = la;
-    gis.lon = lo;
+    flyGisTo(la, lo, Math.max(gis.zoom, 14.2));
     loadOfflineMap(false);
   });
 
@@ -2740,9 +4210,8 @@
       const c2 = [f2.geometry.coordinates[1], f2.geometry.coordinates[0]];
       state.activeRouteCoords = [c1, c2];
       gis.measurePts = [];
-      gis.lat = (c1[0] + c2[0]) * 0.5;
-      gis.lon = (c1[1] + c2[1]) * 0.5;
-      requestGisDraw();
+      syncMapLibreGeoJsonSources();
+      flyGisTo((c1[0] + c2[0]) * 0.5, (c1[1] + c2[1]) * 0.5, Math.min(gis.zoom, 11.5));
 
       const profResp = await fetch("/api/maps/elevation-profile", {
         method: "POST",
@@ -2771,13 +4240,14 @@
       const resp = await fetch("/api/maps/upload-pack", { method: "POST", body: fd });
       const d = await resp.json();
       $("gpx-import-msg").textContent = resp.ok
-        ? `✓ Installed offline tile archive ${d.filename} (${d.size_mb} MB) — switch layer to 'Local MBTiles / PMTiles Pack'`
+        ? `✓ Installed offline street/vector archive ${d.filename} (${d.size_mb} MB) — active immediately!`
         : `Map pack import failed: ${d.detail || ""}`;
-      if (resp.ok && $("gis-style-select")) {
-        $("gis-style-select").value = "mbtiles";
-        gis.style = "mbtiles";
-        gis.tileCache.clear();
-        requestGisDraw();
+      if (resp.ok) {
+        await fetchPacksCatalog(state.country, state.lang);
+        renderInstalledStreetMapsStrip();
+        if (gis.mlMap && gis.mlMap.getSource("protomaps_osm")) {
+          gis.mlMap.getSource("protomaps_osm").setTiles([`${window.location.origin}/api/maps/vector-tiles/{z}/{x}/{y}.pbf`]);
+        }
       }
       return;
     }

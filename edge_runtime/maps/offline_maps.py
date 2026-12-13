@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 import gzip
 import json
+import math
 import struct
+import threading
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
@@ -492,11 +495,34 @@ def build_pmtiles_v3_bytes(
     return bytes(header) + root_dir_gz + meta_gz + bytes(tile_blobs)
 
 
+def _tile_zxy_bbox_wgs84(z: int, x: int, y: int) -> tuple[float, float, float, float]:
+    """Return Web Mercator tile bounding box (min_lon, min_lat, max_lon, max_lat) in WGS84 degrees."""
+    n = float(1 << max(0, z))
+    min_lon = (x / n) * 360.0 - 180.0
+    max_lon = ((x + 1) / n) * 360.0 - 180.0
+    max_lat = math.degrees(math.atan(math.sinh(math.pi * (1.0 - 2.0 * y / n))))
+    min_lat = math.degrees(math.atan(math.sinh(math.pi * (1.0 - 2.0 * (y + 1) / n))))
+    return (min_lon, min_lat, max_lon, max_lat)
+
+
 class PMTilesReader:
-    """Pure-Python offline ProtoMaps `.pmtiles` v3 single-file vector/raster reader."""
+    """Pure-Python offline ProtoMaps `.pmtiles` v3 single-file & multi-region vector/raster reader."""
+
+    _MAX_LEAF_CACHE = 512
 
     def __init__(self, maps_dir: Path | None = None) -> None:
         self.maps_dir = maps_dir
+        self._lock = threading.Lock()
+        # filename -> (mtime_ns, size_bytes, hdr, root_entries, metadata)
+        self._archive_cache: dict[
+            str,
+            tuple[int, int, dict[str, Any], list[tuple[int, int, int, int]], dict[str, Any]],
+        ] = {}
+        # (filename, mtime_ns, dir_off, dir_len) -> leaf_entries
+        self._leaf_cache: OrderedDict[
+            tuple[str, int, int, int],
+            list[tuple[int, int, int, int]],
+        ] = OrderedDict()
 
     @staticmethod
     def parse_header(header_bytes: bytes) -> dict[str, Any]:
@@ -525,34 +551,83 @@ class PMTilesReader:
             "center": [vals[22] / 1e7, vals[23] / 1e7, vals[21]],
         }
 
+    def _get_cached_archive(
+        self, p: Path
+    ) -> tuple[int, int, dict[str, Any], list[tuple[int, int, int, int]], dict[str, Any]] | None:
+        try:
+            st = p.stat()
+        except OSError:
+            return None
+        mtime_ns = st.st_mtime_ns
+        size_b = st.st_size
+        with self._lock:
+            cached = self._archive_cache.get(p.name)
+            if cached and cached[0] == mtime_ns and cached[1] == size_b:
+                return cached
+
+        try:
+            with p.open("rb") as f:
+                hdr = self.parse_header(f.read(_PMTILES_HEADER_BYTES))
+                meta: dict[str, Any] = {}
+                if hdr["json_metadata_bytes"] > 0:
+                    f.seek(hdr["json_metadata_offset"])
+                    raw_m = _decompress_pmtiles_buf(f.read(hdr["json_metadata_bytes"]), hdr["internal_compression"])
+                    meta = json.loads(raw_m.decode("utf-8", errors="replace"))
+                f.seek(hdr["root_dir_offset"])
+                root_buf = _decompress_pmtiles_buf(f.read(hdr["root_dir_bytes"]), hdr["internal_compression"])
+                root_entries = _deserialize_pmtiles_dir(root_buf)
+        except Exception:
+            return None
+
+        record = (mtime_ns, size_b, hdr, root_entries, meta)
+        with self._lock:
+            self._archive_cache[p.name] = record
+        return record
+
+    def _get_cached_leaf(
+        self, f: Any, fname: str, mtime_ns: int, hdr: dict[str, Any], dir_off: int, dir_len: int
+    ) -> list[tuple[int, int, int, int]]:
+        key = (fname, mtime_ns, dir_off, dir_len)
+        with self._lock:
+            hit = self._leaf_cache.get(key)
+            if hit is not None:
+                self._leaf_cache.move_to_end(key)
+                return hit
+        f.seek(dir_off)
+        dir_buf = _decompress_pmtiles_buf(f.read(dir_len), hdr["internal_compression"])
+        entries = _deserialize_pmtiles_dir(dir_buf)
+        with self._lock:
+            self._leaf_cache[key] = entries
+            self._leaf_cache.move_to_end(key)
+            while len(self._leaf_cache) > self._MAX_LEAF_CACHE:
+                self._leaf_cache.popitem(last=False)
+        return entries
+
     def list_pmtiles(self) -> list[dict[str, Any]]:
         if not self.maps_dir or not self.maps_dir.exists():
             return []
         out: list[dict[str, Any]] = []
         for p in sorted(self.maps_dir.glob("*.pmtiles")):
-            try:
-                with p.open("rb") as f:
-                    hdr = self.parse_header(f.read(_PMTILES_HEADER_BYTES))
-                    meta: dict[str, Any] = {}
-                    if hdr["json_metadata_bytes"] > 0:
-                        f.seek(hdr["json_metadata_offset"])
-                        raw_m = _decompress_pmtiles_buf(f.read(hdr["json_metadata_bytes"]), hdr["internal_compression"])
-                        meta = json.loads(raw_m.decode("utf-8", errors="replace"))
-                out.append(
-                    {
-                        "filename": p.name,
-                        "format": "pmtiles_v3",
-                        "size_mb": round(p.stat().st_size / 1e6, 3),
-                        "min_zoom": hdr["min_zoom"],
-                        "max_zoom": hdr["max_zoom"],
-                        "bounds": hdr["bounds"],
-                        "tiles_count": hdr["addressed_tiles_count"],
-                        "mime_type": _PMTILES_MIME_BY_TYPE.get(hdr["tile_type"], "application/octet-stream"),
-                        "metadata": meta,
-                    }
-                )
-            except Exception:
+            rec = self._get_cached_archive(p)
+            if rec is None:
                 continue
+            _, size_b, hdr, _, meta = rec
+            out.append(
+                {
+                    "filename": p.name,
+                    "format": "pmtiles_v3",
+                    "size_mb": round(size_b / 1e6, 3),
+                    "min_zoom": hdr["min_zoom"],
+                    "max_zoom": hdr["max_zoom"],
+                    "bounds": hdr["bounds"],
+                    "center": hdr["center"],
+                    "tiles_count": hdr["addressed_tiles_count"],
+                    "tile_type": hdr["tile_type"],
+                    "mime_type": _PMTILES_MIME_BY_TYPE.get(hdr["tile_type"], "application/octet-stream"),
+                    "metadata": meta,
+                }
+            )
+        out.sort(key=lambda d: (-int(d["max_zoom"]), float(d["size_mb"])))
         return out
 
     @staticmethod
@@ -576,44 +651,90 @@ class PMTilesReader:
             return (tid, off, ln, rl)
         return None
 
-    def get_tile(self, z: int, x: int, y: int, filename: str | None = None) -> tuple[bytes, str] | None:
-        """Read tile (z, x, y) directly from local `.pmtiles` v3 file (handles root + nested leaf directories)."""
+    @staticmethod
+    def _bounds_intersect(bounds: list[float], tile_bbox: tuple[float, float, float, float]) -> bool:
+        if len(bounds) != 4:
+            return True
+        b_min_lon, b_min_lat, b_max_lon, b_max_lat = bounds
+        if b_max_lon <= b_min_lon or b_max_lat <= b_min_lat:
+            return True
+        t_min_lon, t_min_lat, t_max_lon, t_max_lat = tile_bbox
+        return not (
+            t_max_lon < b_min_lon
+            or t_min_lon > b_max_lon
+            or t_max_lat < b_min_lat
+            or t_min_lat > b_max_lat
+        )
+
+    def get_tile_fast(
+        self,
+        z: int,
+        x: int,
+        y: int,
+        filename: str | None = None,
+        allow_gzip_passthrough: bool = False,
+        only_vector: bool = False,
+    ) -> tuple[bytes, str, bool] | None:
+        """Fast multi-region PMTiles lookup returning (payload_bytes, mime_type, is_gzipped)."""
         if not self.maps_dir or not self.maps_dir.exists():
             return None
         try:
             target_id = zxy_to_pmtiles_id(z, x, y)
+            tile_bbox = _tile_zxy_bbox_wgs84(z, x, y)
         except ValueError:
             return None
 
-        candidates = [self.maps_dir / filename] if filename else sorted(self.maps_dir.glob("*.pmtiles"))
-        for p in candidates:
+        raw_paths = [self.maps_dir / filename] if filename else list(self.maps_dir.glob("*.pmtiles"))
+        loaded: list[tuple[Path, int, int, dict[str, Any], list[tuple[int, int, int, int]]]] = []
+        for p in raw_paths:
             if not p.exists():
                 continue
+            rec = self._get_cached_archive(p)
+            if rec is None:
+                continue
+            mtime_ns, size_b, hdr, root_entries, _ = rec
+            if only_vector and hdr["tile_type"] != 1:
+                continue
+            if not (hdr["min_zoom"] <= z <= hdr["max_zoom"]):
+                continue
+            if not self._bounds_intersect(hdr["bounds"], tile_bbox):
+                continue
+            loaded.append((p, mtime_ns, size_b, hdr, root_entries))
+
+        # Prioritize highest-zoom regional/city packs first, then smaller specific extracts over coarse wide extracts
+        loaded.sort(key=lambda item: (-int(item[3]["max_zoom"]), int(item[2])))
+
+        for p, mtime_ns, _, hdr, root_entries in loaded:
             try:
+                hit = self._find_entry(root_entries, target_id)
+                if hit is None:
+                    continue
+                _, off, ln, rl = hit
                 with p.open("rb") as f:
-                    hdr = self.parse_header(f.read(_PMTILES_HEADER_BYTES))
-                    if not (hdr["min_zoom"] <= z <= hdr["max_zoom"]):
-                        continue
-                    dir_off = hdr["root_dir_offset"]
-                    dir_len = hdr["root_dir_bytes"]
                     for _depth in range(5):
-                        f.seek(dir_off)
-                        dir_buf = _decompress_pmtiles_buf(f.read(dir_len), hdr["internal_compression"])
-                        entries = _deserialize_pmtiles_dir(dir_buf)
-                        hit = self._find_entry(entries, target_id)
-                        if hit is None:
+                        if rl > 0:
+                            f.seek(hdr["tile_data_offset"] + off)
+                            tile_raw = f.read(ln)
+                            mime = _PMTILES_MIME_BY_TYPE.get(hdr["tile_type"], "application/octet-stream")
+                            if hdr["tile_compression"] == 2:
+                                if allow_gzip_passthrough:
+                                    return tile_raw, mime, True
+                                tile_raw = gzip.decompress(tile_raw)
+                            return tile_raw, mime, False
+                        dir_off = hdr["leaf_dirs_offset"] + off
+                        leaf_entries = self._get_cached_leaf(f, p.name, mtime_ns, hdr, dir_off, ln)
+                        leaf_hit = self._find_entry(leaf_entries, target_id)
+                        if leaf_hit is None:
                             break
-                        _, off, ln, rl = hit
-                        if rl == 0:
-                            dir_off = hdr["leaf_dirs_offset"] + off
-                            dir_len = ln
-                            continue
-                        f.seek(hdr["tile_data_offset"] + off)
-                        tile_raw = f.read(ln)
-                        if hdr["tile_compression"] == 2:
-                            tile_raw = gzip.decompress(tile_raw)
-                        mime = _PMTILES_MIME_BY_TYPE.get(hdr["tile_type"], "application/octet-stream")
-                        return tile_raw, mime
+                        _, off, ln, rl = leaf_hit
             except Exception:
                 continue
         return None
+
+    def get_tile(self, z: int, x: int, y: int, filename: str | None = None) -> tuple[bytes, str] | None:
+        """Read tile (z, x, y) directly from local `.pmtiles` v3 file (handles root + nested leaf directories)."""
+        res = self.get_tile_fast(z, x, y, filename=filename, allow_gzip_passthrough=False)
+        if res is None:
+            return None
+        raw, mime, _ = res
+        return raw, mime

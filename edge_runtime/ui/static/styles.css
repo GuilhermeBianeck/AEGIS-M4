@@ -150,12 +150,12 @@ code {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
-  padding: 8px 16px;
+  padding: 8px 14px;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 10px;
 }
 
 .brand {
@@ -250,10 +250,11 @@ code {
 
 .controls {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  max-width: 100%;
 }
 
 /* App Shell & Sidebar */
@@ -990,6 +991,179 @@ body.high-contrast .region-pill-btn:hover {
 #aegis-gis-canvas:active {
   cursor: grabbing;
 }
+.maplibre-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.maplibre-host .maplibregl-ctrl-attrib {
+  font-size: 0.70rem;
+  background: rgba(255, 255, 255, 0.78);
+  color: #1d2430;
+  border-radius: 6px;
+  margin: 0 8px 42px 0;
+}
+body.dark-mode .maplibre-host .maplibregl-ctrl-attrib {
+  background: rgba(15, 22, 34, 0.82);
+  color: #dbe6f5;
+}
+
+/* Custom 3-Step Skippable Onboarding & Regional/General Packs Hub */
+.onboarding-steps-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.onboarding-step-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+.onboarding-step-tab:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.onboarding-step-tab.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.onboarding-step-tab .step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.onboarding-step-tab.active .step-num {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.onboarding-dossier-preview {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-alt);
+  padding: 12px 14px;
+  margin-top: 8px;
+}
+.dossier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: 10px;
+}
+.dossier-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+.dossier-tile-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.packs-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+  gap: 12px;
+}
+.pack-card {
+  background: var(--surface-alt);
+  border: 1.5px solid var(--border);
+  border-radius: 13px;
+  padding: 13px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.pack-card.pack-checked {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.pack-card.pack-installed {
+  border-left: 4px solid var(--green-bg);
+}
+.pack-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pack-card-title {
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.32;
+  color: var(--text);
+}
+.pack-card-desc {
+  font-size: 0.80rem;
+  color: var(--muted);
+  line-height: 1.42;
+}
+.pack-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-items: center;
+}
+.pill-installed {
+  background: var(--green-soft);
+  color: var(--green-bg);
+  border: 1px solid var(--green-bg);
+  font-weight: 700;
+}
+.pill-default-rec {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  font-weight: 700;
+}
+.pack-progress-track {
+  width: 100%;
+  height: 7px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.pack-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+@media (max-width: 760px) {
+  .onboarding-steps-bar {
+    grid-template-columns: 1fr;
+  }
+}
 .gis-hud-overlay {
   position: absolute;
   bottom: 10px;
@@ -1032,7 +1206,7 @@ body.high-contrast .region-pill-btn:hover {
   border-top: 1px solid var(--border-subtle);
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1380px) {
   .topbar {
     flex-wrap: wrap;
   }

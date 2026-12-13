@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AEGIS-M4 — Offline Survival &amp; Engineering Intelligence Workstation</title>
+  <link rel="stylesheet" href="/static/vendor/maplibre/maplibre-gl.css" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -29,9 +30,11 @@
     </div>
 
     <div class="controls" role="region" aria-label="Regional Profile, Accessibility and Language Controls">
-      <button type="button" class="region-pill-btn" id="open-setup-wizard-btn" title="Change Country, Grid, Radio Rules &amp; Main Language">
+      <button type="button" class="region-pill-btn" id="open-setup-wizard-btn" title="Custom Onboarding: Country, Regional Packs &amp; Language">
         <span id="region-pill-text">🇵🇹 Portugal · EN · 230V/50Hz</span>
       </button>
+      <button type="button" class="btn btn-secondary btn-sm" id="topbar-packs-btn" data-i18n="btn_topbar_packs">🗺️ Maps &amp; Packs</button>
+      <span id="global-pack-dl-pill" class="pill pill-offline" style="display:none; cursor:pointer" title="View active map &amp; content downloads">⬇ Downloading...</span>
       <button type="button" class="btn btn-sm" id="topbar-add-files-btn" data-i18n="btn_add_pdf">📄 + Add PDF / Files</button>
       <select id="lang-select" aria-label="Language" style="width:auto">
         <option value="en">English (EN)</option>
@@ -86,6 +89,9 @@
       </button>
       <button class="nav-btn" data-section="workbench" id="nav-workbench">
         <span data-i18n="nav_11">11. Field Manuals &amp; Clinical</span>
+      </button>
+      <button class="nav-btn" data-section="packs" id="nav-packs">
+        <span data-i18n="nav_12">12. Regional &amp; Map Packs</span>
       </button>
     </nav>
 
@@ -529,34 +535,37 @@
         </div>
       </section>
 
-      <!-- 6. OFFLINE SHADED-RELIEF TOPOGRAPHIC GIS WORKSTATION -->
+      <!-- 6. OFFLINE STREET, NEIGHBORHOOD, BUILDING & 3D SHADED-RELIEF TOPOGRAPHIC GIS WORKSTATION -->
       <section id="sec-maps" class="section" aria-labelledby="h-maps">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px">
           <div>
-            <h1 id="h-maps" data-i18n="h_maps">Offline Topographic &amp; Hydrographic GIS Workstation</h1>
-            <p class="section-subtitle" style="margin-bottom:4px" data-i18n="sub_maps">3D SRTM/ETOPO shaded-relief terrain, contour lines, 1:10m rivers, lakes, highway corridors, 6,125 offline cities, and terrain elevation profiling — zero internet.</p>
+            <h1 id="h-maps" data-i18n="h_maps">Offline Street, Neighborhood &amp; 3D Topographic GIS Workstation</h1>
+            <p class="section-subtitle" style="margin-bottom:4px" data-i18n="sub_maps">Complete OpenStreetMap vector streets, neighborhoods (bairros), 3D buildings &amp; survival POIs layered over 3D SRTM/ETOPO shaded-relief terrain — 100% air-gapped.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+            <button type="button" class="btn btn-sm" id="maps-open-packs-btn" data-i18n="btn_download_full_maps">⬇ Download Complete Country / US / City Maps</button>
             <a class="btn btn-secondary btn-sm" href="/api/maps/gpx" download="aegis_waypoints.gpx">⬇ Export GPX 1.1</a>
             <label for="gpx-import-input" class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer">⬆ Import GPX / MBTiles / PMTiles</label>
             <input type="file" id="gpx-import-input" accept=".gpx,.xml,.mbtiles,.pmtiles" style="display:none" />
           </div>
         </div>
 
-        <div id="map-vintage-banner" class="contact-banner" style="background:var(--amber-soft); border-color:var(--amber-bg); margin-bottom:12px"></div>
+        <div id="map-vintage-banner" class="contact-banner" style="background:var(--amber-soft); border-color:var(--amber-bg); margin-bottom:10px"></div>
+        <div id="maps-installed-packs-strip" class="chip-bar" style="margin-bottom:10px" aria-label="Quick Jump to Installed Street Maps"></div>
         <span id="gpx-import-msg" style="font-size:0.83rem; color:var(--muted); display:block; margin-bottom:6px"></span>
 
         <div class="gis-workstation" id="aegis-gis-workstation">
           <div class="gis-toolbar">
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center">
-              <select id="gis-style-select" style="width:auto; padding:6px 10px; font-size:0.84rem" aria-label="Base Terrain Style">
-                <option value="topo">🏔️ Topographic Shaded Relief + Contours</option>
+              <select id="gis-style-select" style="width:auto; padding:6px 10px; font-size:0.84rem" aria-label="Base Terrain &amp; Street Style">
+                <option value="streets_topo">🏙️ Complete Streets, Bairros &amp; Buildings + 3D Relief</option>
+                <option value="streets_night">🌙 Tactical Dark Streets, Buildings &amp; POIs</option>
+                <option value="topo">🏔️ Macro 3D SRTM Topographic Relief + Contours</option>
                 <option value="physical">🌲 Physical &amp; Watershed Atlas</option>
-                <option value="tactical">🌙 Tactical Low-Light Relief</option>
-                <option value="mbtiles">🗺️ Local MBTiles / PMTiles Pack</option>
+                <option value="tactical">🛰️ Tactical Low-Light Relief Canvas</option>
               </select>
               <select id="gis-tool-mode" style="width:auto; padding:6px 10px; font-size:0.84rem" aria-label="Map Click Tool">
-                <option value="pan">🖐 Pan &amp; Inspect Terrain</option>
+                <option value="pan">🖐 Pan &amp; Inspect Streets / Terrain</option>
                 <option value="add_wp">📍 Click Map to Drop Waypoint</option>
                 <option value="measure">📏 Click Map to Measure Route &amp; Elevation</option>
               </select>
@@ -564,37 +573,41 @@
             </div>
 
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center">
-              <input id="gis-place-search" placeholder="Find city, peak or lat,lon (e.g. Porto, Coimbra, São Paulo, 38.72,-9.14)" style="width:270px; padding:6px 10px; font-size:0.84rem" />
+              <input id="gis-place-search" placeholder="Search city, neighborhood or lat,lon (e.g. Lisboa, Alfama, Manhattan, Porto)" style="width:285px; padding:6px 10px; font-size:0.84rem" />
               <button type="button" class="btn btn-sm" id="gis-place-go-btn">Go</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="gis-fit-country-btn">🎯 Fit Active Country</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="gis-fit-country-btn">🎯 Fit Country</button>
               <button type="button" class="btn btn-secondary btn-sm" id="gis-world-btn">🌍 World</button>
               <button type="button" class="btn btn-secondary btn-sm" id="gis-fullscreen-btn">⛶ Fullscreen</button>
             </div>
           </div>
 
           <div class="gis-viewport" id="gis-viewport">
-            <canvas id="aegis-gis-canvas" aria-label="Interactive Offline Topographic Map"></canvas>
+            <div id="aegis-maplibre-map" class="maplibre-host" aria-label="Interactive Offline Street, Neighborhood and Topographic Map"></div>
+            <canvas id="aegis-gis-canvas" aria-label="Interactive Offline Topographic Map" style="display:none"></canvas>
             <svg id="offline-map-svg" viewBox="0 0 400 460" style="display:none"></svg>
 
             <div class="gis-zoom-stack">
               <button type="button" class="btn btn-secondary btn-sm" id="gis-zoom-in-btn" title="Zoom In">+</button>
               <button type="button" class="btn btn-secondary btn-sm" id="gis-zoom-out-btn" title="Zoom Out">−</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="gis-pitch-btn" title="Toggle 3D Tilt View">3D</button>
             </div>
 
             <div class="gis-hud-overlay">
               <div class="gis-hud-pill" id="gis-cursor-readout">WGS84: --.----° N, --.----° E · UTM -- · Elev: -- m ASL</div>
-              <div class="gis-hud-pill" id="gis-scale-readout">Zoom 6.6 · Scale: 50 km</div>
+              <div class="gis-hud-pill" id="gis-scale-readout">Zoom 13.5 · Street &amp; Bairro Level</div>
             </div>
           </div>
 
           <div class="gis-layer-bar">
             <strong style="font-size:0.78rem; text-transform:uppercase; color:var(--muted)">Layers:</strong>
-            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-rivers" checked style="width:auto" /> Rivers &amp; Reservoirs</label>
-            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-roads" checked style="width:auto" /> Highway Corridors</label>
-            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-places" checked style="width:auto" /> Cities &amp; Settlements</label>
-            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-peaks" checked style="width:auto" /> Mountain Peaks</label>
-            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-grid" checked style="width:auto" /> Coordinate Graticule</label>
-            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-waypoints" checked style="width:auto" /> Waypoints &amp; Landmarks</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-buildings" checked style="width:auto" /> 3D Buildings</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-pois" checked style="width:auto" /> Hospitals, Water &amp; POIs</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-roads" checked style="width:auto" /> Streets &amp; Highways</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-places" checked style="width:auto" /> Bairros &amp; Cities</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-rivers" checked style="width:auto" /> Rivers &amp; Water</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-peaks" checked style="width:auto" /> Relief Shading</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-waypoints" checked style="width:auto" /> Survival Waypoints</label>
+            <label style="margin:0; display:inline-flex; align-items:center; gap:4px"><input type="checkbox" id="lyr-grid" checked style="width:auto" /> Graticule (Macro)</label>
           </div>
         </div>
 
@@ -882,6 +895,113 @@
           <div id="cyber-out" class="structured-output" style="margin-top:12px">Zero-network cryptographic, AES-256-GCM vault, and LAN subnet output.</div>
         </div>
       </section>
+
+      <!-- 12. REGIONAL EXPERIENCES, COMPLETE STREET MAPS & GENERAL OFFLINE PACKS HUB -->
+      <section id="sec-packs" class="section" aria-labelledby="h-packs">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px">
+          <div>
+            <h1 id="h-packs" data-i18n="h_packs">Regional Experiences, Complete Street Maps &amp; Offline Packs Hub</h1>
+            <p class="section-subtitle" style="margin-bottom:0" data-i18n="sub_packs">Download complete street, neighborhood (bairro) &amp; building maps for multiple countries (USA, Portugal, Brazil, Europe, Asia-Pacific or any custom city), view your regional survival dossier, and manage general AI models, tools &amp; manuals. Recommended defaults are always pre-selected by nature.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="btn btn-secondary btn-sm" id="packs-reopen-onboarding-btn" data-i18n="btn_reopen_onboarding">🧭 Custom Onboarding Wizard</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="packs-refresh-btn">↻ Refresh Status</button>
+            <button type="button" class="btn btn-sm" id="packs-download-defaults-btn" data-i18n="btn_dl_recommended">⬇ Download All Pre-Selected Defaults</button>
+          </div>
+        </div>
+
+        <div id="packs-kpi-bar" class="grid-kpi" style="margin-bottom:14px"></div>
+        <div id="packs-active-jobs-box" class="card callout-info" style="display:none; margin-bottom:16px"></div>
+
+        <!-- TAB SWITCHER: REGIONAL EXPERIENCES & MAPS vs GENERAL TOOLS, AI & MANUALS -->
+        <div class="chip-bar" id="packs-section-tabs" role="tablist" style="margin-bottom:14px">
+          <button type="button" class="chip-btn active" data-packtab="all" data-i18n="ptab_all">📦 All Sections (Regional + General)</button>
+          <button type="button" class="chip-btn" data-packtab="regional" data-i18n="ptab_regional">🌍 Regional Experiences &amp; Complete Street Maps</button>
+          <button type="button" class="chip-btn" data-packtab="custom_city" data-i18n="ptab_city">📍 Download Any City / Radius Map (Zoom 0–15)</button>
+          <button type="button" class="chip-btn" data-packtab="general" data-i18n="ptab_general">🛠️ General Tools, AI Models, Manuals &amp; Encyclopedias</button>
+        </div>
+
+        <!-- A. REGIONAL SURVIVAL INTELLIGENCE DOSSIER ("WHAT YOU RECEIVE FOR YOUR REGION") -->
+        <div class="card packs-panel" id="packs-regional-dossier-card" data-packpanel="regional" style="margin-bottom:16px">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px">
+            <div>
+              <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent)" data-i18n="lbl_reg_exp">Active Regional Survival Intelligence Package</div>
+              <h2 id="packs-dossier-heading" style="margin:2px 0 0 0">Regional Infrastructure, Emergency, Radio &amp; Agronomy Briefing</h2>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap">
+              <label for="packs-dossier-country-sel" style="margin:0; font-size:0.83rem; font-weight:600" data-i18n="lbl_inspect_region">Inspect / Switch Region:</label>
+              <select id="packs-dossier-country-sel" style="width:auto; padding:6px 10px; font-size:0.85rem"></select>
+              <button type="button" class="btn btn-sm" id="packs-activate-country-btn" data-i18n="btn_activate_region">✓ Set as Active Region</button>
+            </div>
+          </div>
+          <div id="packs-dossier-body"></div>
+        </div>
+
+        <!-- B. MULTI-REGION COMPLETE STREET, NEIGHBORHOOD & BUILDING MAP PACKS -->
+        <div class="card packs-panel" id="packs-regional-maps-card" data-packpanel="regional" style="margin-bottom:16px">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px">
+            <div>
+              <h2 style="margin:0" data-i18n="h_reg_maps">🗺️ Complete Country &amp; Regional Street Maps (Streets, Bairros, Buildings &amp; POIs)</h2>
+              <p class="section-subtitle" style="margin:3px 0 0 0" data-i18n="sub_reg_maps">Select as many regions as you need (e.g., Portugal + United States + Brazil + European countries). All installed packs merge seamlessly in the Offline GIS Map.</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="packs-dl-checked-maps-btn" data-i18n="btn_dl_checked_maps">⬇ Download Selected Regional Maps</button>
+          </div>
+
+          <div class="chip-bar" id="packs-region-filter-bar" style="margin-bottom:12px">
+            <button type="button" class="chip-btn active" data-rgroup="ALL">🌍 All Regions</button>
+            <button type="button" class="chip-btn" data-rgroup="United States">🇺🇸 United States (National &amp; Regions)</button>
+            <button type="button" class="chip-btn" data-rgroup="Portugal & Europe">🇵🇹🇪🇺 Portugal &amp; Europe</button>
+            <button type="button" class="chip-btn" data-rgroup="Brasil & Latin America">🇧🇷 Brasil</button>
+            <button type="button" class="chip-btn" data-rgroup="Americas & Asia-Pacific">🌎 Canada, Australia &amp; Japan</button>
+            <button type="button" class="chip-btn" data-rgroup="INSTALLED">✓ Installed on Disk</button>
+          </div>
+
+          <div id="packs-regional-grid" class="packs-cards-grid"></div>
+        </div>
+
+        <!-- C. CUSTOM CITY / COORDINATE RADIUS COMPLETE STREET MAP EXTRACTOR -->
+        <div class="card packs-panel" id="packs-custom-city-card" data-packpanel="custom_city" style="margin-bottom:16px">
+          <h2 style="margin:0 0 4px 0" data-i18n="h_custom_city">📍 Custom City or Coordinate Radius Map Extractor (Ultra-Detail Zoom 0–15)</h2>
+          <p class="section-subtitle" style="margin-bottom:10px" data-i18n="sub_custom_city">Need ultra-dense street, alley, neighborhood &amp; building coverage for any specific city in the world? Pick a quick preset or enter coordinates and radius.</p>
+
+          <div class="chip-bar" id="custom-city-presets" style="margin-bottom:12px">
+            <button type="button" class="chip-btn" data-cname="Lisboa &amp; Margem Sul" data-lat="38.7223" data-lon="-9.1393" data-rad="30">🇵🇹 Lisboa (30 km)</button>
+            <button type="button" class="chip-btn" data-cname="Grande Porto" data-lat="41.1579" data-lon="-8.6291" data-rad="28">🇵🇹 Porto (28 km)</button>
+            <button type="button" class="chip-btn" data-cname="Washington DC Metro" data-lat="38.9072" data-lon="-77.0369" data-rad="35">🇺🇸 Washington DC (35 km)</button>
+            <button type="button" class="chip-btn" data-cname="Los Angeles Metro" data-lat="34.0522" data-lon="-118.2437" data-rad="45">🇺🇸 Los Angeles (45 km)</button>
+            <button type="button" class="chip-btn" data-cname="Miami &amp; Dade" data-lat="25.7617" data-lon="-80.1918" data-rad="35">🇺🇸 Miami (35 km)</button>
+            <button type="button" class="chip-btn" data-cname="Chicago Metro" data-lat="41.8781" data-lon="-87.6298" data-rad="38">🇺🇸 Chicago (38 km)</button>
+            <button type="button" class="chip-btn" data-cname="Austin / Central TX" data-lat="30.2672" data-lon="-97.7431" data-rad="32">🇺🇸 Austin (32 km)</button>
+            <button type="button" class="chip-btn" data-cname="São Paulo Metro" data-lat="-23.5505" data-lon="-46.6333" data-rad="40">🇧🇷 São Paulo (40 km)</button>
+            <button type="button" class="chip-btn" data-cname="Rio de Janeiro" data-lat="-22.9068" data-lon="-43.1729" data-rad="35">🇧🇷 Rio de Janeiro (35 km)</button>
+            <button type="button" class="chip-btn" data-cname="London M25" data-lat="51.5074" data-lon="-0.1278" data-rad="35">🇬🇧 London (35 km)</button>
+          </div>
+
+          <div class="grid" style="margin-top:0">
+            <div><label for="cust-map-name" style="margin-top:0">City / Area Label</label><input id="cust-map-name" value="Miami &amp; Dade" placeholder="e.g., Denver Metro, Faro, Curitiba" /></div>
+            <div><label for="cust-map-lat" style="margin-top:0">Center Latitude (WGS84)</label><input id="cust-map-lat" type="number" step="0.0001" value="25.7617" /></div>
+            <div><label for="cust-map-lon" style="margin-top:0">Center Longitude (WGS84)</label><input id="cust-map-lon" type="number" step="0.0001" value="-80.1918" /></div>
+            <div><label for="cust-map-rad" style="margin-top:0">Radius (5–150 km)</label><input id="cust-map-rad" type="number" min="5" max="150" value="35" /></div>
+          </div>
+          <div style="margin-top:12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+            <button type="button" class="btn" id="cust-map-dl-btn">⬇ Extract &amp; Install Complete Street Map (Zoom 0–15)</button>
+            <span id="cust-map-msg" style="font-size:0.85rem; color:var(--muted)"></span>
+          </div>
+        </div>
+
+        <!-- D. GENERAL TOOLS, AI MODELS, FIELD MANUALS & OFFLINE ENCYCLOPEDIAS -->
+        <div class="card packs-panel" id="packs-general-tools-card" data-packpanel="general">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px">
+            <div>
+              <h2 style="margin:0" data-i18n="h_gen_packs">🛠️ General Survival Tools, Local MLX AI Models, Field Manuals &amp; Encyclopedias</h2>
+              <p class="section-subtitle" style="margin:3px 0 0 0" data-i18n="sub_gen_packs">Universal country-agnostic capabilities. Standard core packs are always downloaded and pre-selected by default.</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="packs-dl-checked-general-btn" data-i18n="btn_dl_checked_gen">⬇ Download Selected General Packs</button>
+          </div>
+
+          <div id="packs-general-grid" class="packs-cards-grid"></div>
+        </div>
+      </section>
       <footer style="margin-top:28px; padding-top:14px; border-top:1px solid var(--border); font-size:0.78rem; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px">
         <span>⚠️ <strong>Life-Safety Notice:</strong> Educational &amp; emergency preparedness reference only — not a medical device or licensed engineering certification. Always call emergency services (112 / 911 / 192) when reachable.</span>
         <span>
@@ -892,52 +1012,104 @@
     </main>
   </div>
 
-  <!-- INITIAL REGIONAL & LANGUAGE SETUP WIZARD MODAL -->
+  <!-- CUSTOM SKIPPABLE 3-STEP ONBOARDING & REGIONAL/GENERAL PACK PROVISIONING WIZARD -->
   <div id="setup-wizard-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="wizard-heading">
-    <div class="wizard-dialog">
-      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px">
-        <div>
-          <span class="pill pill-offline">AEGIS-M4 REGIONAL &amp; LANGUAGE SETUP</span>
-          <h1 id="wizard-heading" style="margin-top:6px" data-i18n="wiz_title">Configure Your Country, Infrastructure &amp; Main Language</h1>
-          <p class="section-subtitle" style="margin-bottom:0" data-i18n="wiz_sub">AEGIS adapts emergency contacts, electrical voltage/frequency, radio spectrum rules, offline GIS maps, and institutional terminology (replacing foreign acronyms like "FEMA" with your country's context) while keeping universal technical knowledge available in your language.</p>
+    <div class="wizard-dialog" style="width:min(1020px, 96vw)">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap">
+        <div style="flex:1; min-width:260px">
+          <span class="pill pill-offline">AEGIS-M4 CUSTOM ONBOARDING &amp; OFFLINE PROVISIONING</span>
+          <h1 id="wizard-heading" style="margin-top:6px" data-i18n="wiz_title">Customize Your Region, Complete Offline Maps &amp; Survival Toolkit</h1>
+          <p class="section-subtitle" style="margin-bottom:0" data-i18n="wiz_sub">Tailor AEGIS-M4 to your country and language, receive regional emergency/grid/radio intelligence, and download complete street maps &amp; tools (recommended defaults are pre-selected by nature — or skip anytime).</p>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" id="close-setup-wizard-btn">✕</button>
-      </div>
-
-      <h3 style="margin-top:14px" data-i18n="wiz_step1">1. Select Your Country / Operational Region</h3>
-      <div id="wizard-country-grid" class="country-cards-grid"></div>
-
-      <div id="wizard-country-preview" class="callout callout-info" style="margin:10px 0"></div>
-
-      <div class="grid" style="margin-top:10px">
-        <div>
-          <label for="wizard-lang-select" style="margin-top:0" data-i18n="wiz_step2">2. Main Interface &amp; AI Response Language</label>
-          <select id="wizard-lang-select">
-            <option value="pt-PT">Português (Portugal — PT-PT)</option>
-            <option value="pt-BR">Português (Brasil — PT-BR)</option>
-            <option value="en">English (International — EN)</option>
-          </select>
-        </div>
-        <div>
-          <label for="wizard-model-select" style="margin-top:0" data-i18n="wiz_step3">3. Default Local AI Engine (Offline Apple Silicon MLX)</label>
-          <select id="wizard-model-select">
-            <option value="aegis-e4b-mlx-4bit">⚡ AEGIS-E4B (Fast · ~35 tok/s · 3.94 GB RAM)</option>
-            <option value="aegis-12b-mlx-4bit">🧠 AEGIS-12B (Maximum Reasoning · ~14 tok/s · 6.27 GB RAM)</option>
-            <option value="">📐 Deterministic Reference Mode (Zero-LLM / Instant)</option>
-          </select>
+        <div style="display:flex; gap:8px; align-items:center">
+          <button type="button" class="btn btn-secondary btn-sm" id="skip-setup-wizard-btn" data-i18n="wiz_skip_top">Skip Setup →</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="close-setup-wizard-btn" aria-label="Close">✕</button>
         </div>
       </div>
 
-      <div style="margin-top:12px">
-        <label style="display:inline-flex; align-items:center; gap:8px; font-weight:600; margin:0">
-          <input type="checkbox" id="wizard-austere-chk" checked style="width:auto" />
-          <span data-i18n="wiz_austere">Collapsed Infrastructure Mode (prioritize self-reliant field execution when emergency dispatch &amp; shops are unreachable)</span>
-        </label>
+      <!-- 3-STEP INTERACTIVE STEPPER -->
+      <div class="onboarding-steps-bar" id="wizard-steps-bar" role="tablist" style="margin-top:14px">
+        <button type="button" class="onboarding-step-tab active" data-wizstep="1" id="wiz-tab-1">
+          <span class="step-num">1</span> <span data-i18n="wiz_tab1">Region, Language &amp; Regional Briefing</span>
+        </button>
+        <button type="button" class="onboarding-step-tab" data-wizstep="2" id="wiz-tab-2">
+          <span class="step-num">2</span> <span data-i18n="wiz_tab2">Regional Street Maps (Multi-Country)</span>
+        </button>
+        <button type="button" class="onboarding-step-tab" data-wizstep="3" id="wiz-tab-3">
+          <span class="step-num">3</span> <span data-i18n="wiz_tab3">General Tools, AI Models &amp; Manuals</span>
+        </button>
       </div>
 
-      <div style="margin-top:18px; display:flex; justify-content:flex-end; gap:10px">
-        <button type="button" class="btn btn-secondary" id="cancel-setup-wizard-btn" data-i18n="wiz_cancel">Keep Current Settings</button>
-        <button type="button" class="btn" id="save-setup-wizard-btn" data-i18n="wiz_apply">✓ Save Country &amp; Language Setup</button>
+      <!-- STEP 1: PRIMARY COUNTRY, LANGUAGE & REGIONAL INTELLIGENCE PREVIEW -->
+      <div id="wiz-pane-1" class="wiz-step-pane">
+        <div class="grid" style="margin-top:12px">
+          <div>
+            <label for="wizard-lang-select" style="margin-top:0" data-i18n="wiz_step2">Main Interface &amp; AI Response Language</label>
+            <select id="wizard-lang-select">
+              <option value="pt-PT">Português (Portugal — PT-PT)</option>
+              <option value="pt-BR">Português (Brasil — PT-BR)</option>
+              <option value="en">English (International — EN)</option>
+            </select>
+          </div>
+          <div>
+            <label for="wizard-model-select" style="margin-top:0" data-i18n="wiz_step3">Default Local AI Engine (Offline Apple Silicon MLX)</label>
+            <select id="wizard-model-select">
+              <option value="aegis-e4b-mlx-4bit">⚡ AEGIS-E4B (Recommended Default · ~35 tok/s · 3.94 GB RAM)</option>
+              <option value="aegis-12b-mlx-4bit">🧠 AEGIS-12B (Deep Reasoning · ~14 tok/s · 6.27 GB RAM)</option>
+              <option value="">📐 Deterministic Reference Mode (Zero-LLM / Instant)</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 style="margin-top:14px; margin-bottom:6px" data-i18n="wiz_step1">Select Your Primary Country / Operational Region</h3>
+        <div id="wizard-country-grid" class="country-cards-grid"></div>
+
+        <div id="wizard-country-preview" class="callout callout-info" style="margin:10px 0"></div>
+        <div id="wizard-regional-dossier-box" class="onboarding-dossier-preview"></div>
+      </div>
+
+      <!-- STEP 2: REGIONAL EXPERIENCES & COMPLETE MULTI-REGION STREET MAPS -->
+      <div id="wiz-pane-2" class="wiz-step-pane" style="display:none">
+        <div class="callout callout-info" style="margin-top:12px; margin-bottom:10px">
+          <strong data-i18n="wiz_s2_banner_title">✓ Default Regional Map Pre-Selected Automatically:</strong>
+          <span data-i18n="wiz_s2_banner_body">Your primary region's complete street &amp; neighborhood map is pre-selected by default. Check any additional countries or US regions below (e.g., United States, Brazil, Spain, UK) to download them alongside your primary region.</span>
+        </div>
+        <div class="chip-bar" id="wiz-map-region-filter" style="margin-bottom:10px">
+          <button type="button" class="chip-btn active" data-wrgroup="RECOMMENDED">⭐ Your Region &amp; Recommended</button>
+          <button type="button" class="chip-btn" data-wrgroup="United States">🇺🇸 United States</button>
+          <button type="button" class="chip-btn" data-wrgroup="Portugal & Europe">🇵🇹🇪🇺 Portugal &amp; Europe</button>
+          <button type="button" class="chip-btn" data-wrgroup="Brasil & Latin America">🇧🇷 Brasil</button>
+          <button type="button" class="chip-btn" data-wrgroup="ALL">🌍 All Available Regions</button>
+        </div>
+        <div id="wizard-regional-packs-list" class="packs-cards-grid" style="max-height:44vh; overflow-y:auto; padding-right:4px"></div>
+      </div>
+
+      <!-- STEP 3: GENERAL TOOLS, AI MODELS, FIELD MANUALS & ENCYCLOPEDIAS -->
+      <div id="wiz-pane-3" class="wiz-step-pane" style="display:none">
+        <div class="callout callout-action" style="margin-top:12px; margin-bottom:10px">
+          <strong data-i18n="wiz_s3_banner_title">✓ Recommended General Tools &amp; Manuals Pre-Selected by Nature:</strong>
+          <span data-i18n="wiz_s3_banner_body">Core calculators, 36 field manuals, 3D SRTM terrain, the 486k practical encyclopedia, medical/off-grid guides, and AEGIS-E4B are pre-checked by default. Items already on disk are marked INSTALLED ✓.</span>
+        </div>
+        <div id="wizard-general-packs-list" class="packs-cards-grid" style="max-height:42vh; overflow-y:auto; padding-right:4px"></div>
+
+        <div style="margin-top:12px">
+          <label style="display:inline-flex; align-items:center; gap:8px; font-weight:600; margin:0">
+            <input type="checkbox" id="wizard-austere-chk" checked style="width:auto" />
+            <span data-i18n="wiz_austere">Collapsed Infrastructure Mode (prioritize self-reliant DIY execution when emergency dispatch &amp; shops are unreachable)</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-top:18px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px">
+        <div style="display:flex; gap:8px; align-items:center">
+          <button type="button" class="btn btn-secondary" id="cancel-setup-wizard-btn" data-i18n="wiz_skip_bottom">Skip / Keep Defaults</button>
+          <span id="wiz-selection-summary" style="font-size:0.82rem; color:var(--muted)"></span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center">
+          <button type="button" class="btn btn-secondary" id="wiz-prev-step-btn" style="display:none">← Back</button>
+          <button type="button" class="btn btn-secondary" id="wiz-next-step-btn">Next: Maps &amp; Packs →</button>
+          <button type="button" class="btn" id="save-setup-wizard-btn" data-i18n="wiz_apply">✓ Save Setup &amp; Download Selected</button>
+        </div>
       </div>
     </div>
   </div>
@@ -983,6 +1155,7 @@
     </div>
   </div>
 
+  <script src="/static/vendor/maplibre/maplibre-gl.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>
