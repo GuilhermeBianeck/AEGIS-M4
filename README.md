@@ -235,6 +235,7 @@ make verify-integrity    # Verifies Ed25519 cryptographic signatures & SHA-256 d
 | **[THREAT_MODEL.md](THREAT_MODEL.md)** | Prompt-injection quarantine, tampered knowledge packs, air-gap leakage, and hardware degradation |
 | **[PERFORMANCE_BUDGET.md](PERFORMANCE_BUDGET.md)** | 16 GB Apple Silicon unified-memory budget, Metal KV-cache limits, and throughput benchmarks |
 | **[COVERAGE_MATRIX.md](COVERAGE_MATRIX.md)** | Honest 24-domain survival coverage audit and documented operational boundaries |
+| **[DAY7_PERSONA_100_AUDIT.md](DAY7_PERSONA_100_AUDIT.md)** | **Live empirical 100-scenario Day-7 collapse persona stress-test (`#001`–`#100`) & gap-remediation blueprint** |
 | **[COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md)** | Detailed technical comparison against Survival LLM, Project NOMAD, and DIY LocalLLaMA kits |
 | **[SECURITY.md](SECURITY.md)** / **[CONTRIBUTING.md](CONTRIBUTING.md)** | Vulnerability & safety-defect reporting policy and contribution verification gates |
 

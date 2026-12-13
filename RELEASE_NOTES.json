@@ -13,13 +13,15 @@
         "Added built-in Application & Repository Updater (`edge_runtime/updater/app_updater.py`) checking `origin/main` Git commits, remote `RELEASE_NOTES.json`, and GitHub Releases while degrading silently when air-gapped.",
         "Interactive Update Confirmation Modal automatically prompts the user when new repository commits or releases exist, displaying faithful release notes + exact commit SHAs, authors, dates, and changed files.",
         "1-click safe fast-forward update (`POST /api/updater/apply`) preserving user databases, uploaded PDFs, and offline maps, with Ed25519 pack re-verification and 1-click commit rollback (`POST /api/updater/rollback`).",
-        "Added `CHANGELOG.md`, `RELEASE_NOTES.json`, and `scripts/sync_release_notes.py` to guarantee release notes always remain synchronized with real repository changes."
+        "Added `CHANGELOG.md`, `RELEASE_NOTES.json`, and `scripts/sync_release_notes.py` to guarantee release notes always remain synchronized with real repository changes.",
+        "Added live empirical 100-scenario Day-7 total-collapse persona stress-test (`DAY7_PERSONA_100_AUDIT.md` & `scripts/audit_day7_persona_100.py`) auditing every subsystem and specifying 10 P0–P2 gap-remediation blueprints."
       ],
       "highlights_pt": [
         "Adicionado Updater integrado do Programa e Repositório (`edge_runtime/updater/app_updater.py`) que verifica novos commits em `origin/main`, `RELEASE_NOTES.json` remoto e GitHub Releases, mantendo funcionamento 100% silencioso quando offline.",
         "Modal interativo de confirmação de atualização pergunta ao utilizador se deseja atualizar e apresenta Release Notes fiéis às alterações reais (notas da versão + lista exata de commits, hashes SHA, datas e ficheiros modificados).",
         "Atualização segura em 1 clique (`POST /api/updater/apply`) preservando bases de dados locais, PDFs pessoais e mapas instalados, com revalidação criptográfica Ed25519 e opção de reversão/rollback (`POST /api/updater/rollback`).",
-        "Criados `CHANGELOG.md`, `RELEASE_NOTES.json` e `scripts/sync_release_notes.py` para manter o histórico de atualizações permanentemente fiel ao repositório."
+        "Criados `CHANGELOG.md`, `RELEASE_NOTES.json` e `scripts/sync_release_notes.py` para manter o histórico de atualizações permanentemente fiel ao repositório.",
+        "Adicionada auditoria empírica ao vivo com 100 cenários de sobrevivência no Dia 7 de colapso total (`DAY7_PERSONA_100_AUDIT.md` e `scripts/audit_day7_persona_100.py`), mapeando cobertura real e especificações de engenharia para fechar cada lacuna."
       ],
       "breaking_changes": false,
       "requires_restart": true
