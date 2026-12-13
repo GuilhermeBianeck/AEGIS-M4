@@ -126,8 +126,12 @@ def main() -> int:
 
     from cloud_pipeline.training.hf_release_packager import upload_release_folder_to_hf_hub, write_hf_release_bundle
 
-    is_e4b = ("e4b" in args.target_id.lower()) or ("gemma-4" in args.target_id.lower())
-    base_model = "google/gemma-4-E4B-it" if is_e4b else "google/gemma-3-12b-it"
+    is_e4b = ("e4b" in args.target_id.lower()) or ("gemma-4-e4b" in args.target_id.lower())
+    base_model = (
+        "google/gemma-4-E4B-it"
+        if is_e4b
+        else ("google/gemma-3-12b-it" if "gemma-3" in args.target_id.lower() else "google/gemma-4-12B-it")
+    )
     bundle_info = write_hf_release_bundle(
         checkpoint_dir=out_dir,
         base_model=base_model,

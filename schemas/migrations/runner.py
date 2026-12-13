@@ -31,7 +31,7 @@ def run_migrations(conn: sqlite3.Connection, migrations_dir: Path | None = None)
     )
 
     directory = migrations_dir or MIGRATIONS_DIR
-    sql_files = sorted(directory.glob("*.sql"))
+    sql_files = sorted(p for p in directory.glob("*.sql") if not p.name.startswith("._"))
     applied: list[str] = []
 
     existing = {

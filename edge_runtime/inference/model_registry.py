@@ -66,25 +66,27 @@ class MLXModelRegistry:
         self._specs: list[ModelSpec] = [
             ModelSpec(
                 model_id="aegis-12b-mlx-4bit",
-                hf_repo_id="local/AEGIS-12B-MLX-4bit",
+                hf_repo_id="Ggabc/AEGIS-12B",
                 profile=OperatingProfile.FULL,
                 quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
                 estimated_weights_gb=7.5,
                 max_context_tokens=24576,
                 supports_vision=True,
-                notes="AEGIS-12B (Gemma 3 12B derivative) fine-tuned via SFT+DPO & quantized to 4-bit MLX.",
-                local_snapshot_path=_resolve_local_dist_model("aegis-12b-mlx-4bit", "aegis-gemma-3-12b-mlx-4bit"),
+                notes="AEGIS-12B (Gemma 4 12B Apache-2.0 derivative) fine-tuned via v6.0 SFT+DPO & quantized to 4-bit MLX.",
+                local_snapshot_path=_resolve_local_dist_model("aegis-12b-mlx-4bit", "aegis-gemma-3-12b-mlx-4bit")
+                or _resolve_local_hf_snapshot("Ggabc/AEGIS-12B-MLX-4bit"),
             ),
             ModelSpec(
                 model_id="aegis-e4b-mlx-4bit",
-                hf_repo_id="local/AEGIS-E4B-MLX-4bit",
+                hf_repo_id="Ggabc/AEGIS-E4B",
                 profile=OperatingProfile.FULL,
                 quantization="4-bit MLX (Cloud SFT+DPO Fine-Tuned)",
                 estimated_weights_gb=5.0,
                 max_context_tokens=24576,
                 supports_vision=True,
-                notes="AEGIS-E4B (Gemma 4 E4B multimodal derivative) fine-tuned via SFT+DPO & quantized to 4-bit MLX.",
-                local_snapshot_path=_resolve_local_dist_model("aegis-e4b-mlx-4bit", "aegis-gemma-4-e4b-mlx-4bit"),
+                notes="AEGIS-E4B (Gemma 4 E4B Apache-2.0 multimodal derivative) fine-tuned via v6.0 SFT+DPO & quantized to 4-bit MLX.",
+                local_snapshot_path=_resolve_local_dist_model("aegis-e4b-mlx-4bit", "aegis-gemma-4-e4b-mlx-4bit")
+                or _resolve_local_hf_snapshot("Ggabc/AEGIS-E4B-MLX-4bit"),
             ),
             ModelSpec(
                 model_id="aegis-gemma-3-12b-mlx-4bit",

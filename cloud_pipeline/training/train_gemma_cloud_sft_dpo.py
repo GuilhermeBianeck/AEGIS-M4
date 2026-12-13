@@ -21,7 +21,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import time
+from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
@@ -29,6 +31,15 @@ from cloud_pipeline.training.hf_release_packager import (
     upload_release_folder_to_hf_hub,
     write_hf_release_bundle,
 )
+
+os.environ.pop("HF_HUB_OFFLINE", None)
+os.environ.pop("TRANSFORMERS_OFFLINE", None)
+try:
+    import huggingface_hub.constants as _hf_const
+
+    _hf_const.HF_HUB_OFFLINE = False
+except Exception:
+    pass
 
 # Pure-Python helpers (unit-tested locally without requiring CUDA!)
 GEMMA_MODEL_TURN_MARKER = "<start_of_turn>model\n"
@@ -184,14 +195,23 @@ def _load_multimodal_or_causal(base_model: str, hf_token: str, quant_cfg: Any | 
     if is_vlm:
         processor = AutoProcessor.from_pretrained(base_model, token=hf_token)
         tokenizer = getattr(processor, "tokenizer", processor)
-        model = AutoModelForImageTextToText.from_pretrained(
-            base_model,
-            token=hf_token,
-            torch_dtype=torch_mod.bfloat16,
-            quantization_config=quant_cfg,
-            device_map="auto",
-            attn_implementation="sdpa",
-        )
+        try:
+            model = AutoModelForImageTextToText.from_pretrained(
+                base_model,
+                token=hf_token,
+                torch_dtype=torch_mod.bfloat16,
+                quantization_config=quant_cfg,
+                device_map="auto",
+            )
+        except ValueError:
+            model = AutoModelForImageTextToText.from_pretrained(
+                base_model,
+                token=hf_token,
+                torch_dtype=torch_mod.bfloat16,
+                quantization_config=quant_cfg,
+                device_map="auto",
+                attn_implementation="eager",
+            )
         return model, tokenizer, processor
 
     tokenizer = AutoTokenizer.from_pretrained(base_model, token=hf_token)
@@ -251,29 +271,37 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
         model = prepare_model_for_kbit_training(model)
     model.config.use_cache = False
 
-    # Freeze vision/audio towers explicitly and apply LoRA strictly to language-model projections!
+    # Freeze vision/audio towers explicitly and apply LoRA strictly to language-model linear projections!
+    _mm_exclude_tokens = (
+        "vision_tower",
+        "vision_model",
+        "audio_tower",
+        "multi_modal_projector",
+        "multimodal_embedder",
+        "embed_vision",
+        "embed_audio",
+    )
     for name, param in model.named_parameters():
-        if any(k in name for k in ("vision_tower", "vision_model", "audio_tower", "multi_modal_projector", "embed_vision")):
+        if any(k in name for k in _mm_exclude_tokens):
             param.requires_grad = False
 
-    lora_kwargs: dict[str, Any] = {
-        "r": args.lora_rank,
-        "lora_alpha": args.lora_rank * 2,
-        "lora_dropout": 0.05,
-        "bias": "none",
-        "task_type": "CAUSAL_LM",
-        "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
-    }
-    try:
-        lora_config = LoraConfig(
-            **lora_kwargs,
-            exclude_modules=["*vision_tower*", "*vision_model*", "*audio_tower*", "*multi_modal_projector*"],
-        )
-    except TypeError:
-        lora_config = LoraConfig(**lora_kwargs)
+    _lm_proj_leaves = {"q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"}
+    explicit_lm_targets = [
+        name
+        for name, mod in model.named_modules()
+        if isinstance(mod, torch.nn.Linear)
+        and name.split(".")[-1] in _lm_proj_leaves
+        and not any(k in name for k in _mm_exclude_tokens)
+    ]
 
-    model = get_peft_model(model, lora_config)
-    model.print_trainable_parameters()
+    lora_config = LoraConfig(
+        r=args.lora_rank,
+        lora_alpha=args.lora_rank * 2,
+        lora_dropout=0.05,
+        bias="none",
+        task_type="CAUSAL_LM",
+        target_modules=explicit_lm_targets or sorted(_lm_proj_leaves),
+    )
 
     import inspect
 
@@ -281,6 +309,20 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
     if hasattr(base_unwrapped, "model"):
         base_unwrapped = base_unwrapped.model
     accepts_token_type_ids = "token_type_ids" in inspect.signature(base_unwrapped.forward).parameters
+
+    if accepts_token_type_ids:
+        def _inject_zero_token_type_ids_hook(_mod: Any, f_args: tuple[Any, ...], f_kwargs: dict[str, Any]) -> Any:
+            inp = f_kwargs.get("input_ids") if "input_ids" in f_kwargs else (f_args[0] if f_args else None)
+            if inp is not None and f_kwargs.get("token_type_ids") is None and hasattr(inp, "shape"):
+                new_kw = dict(f_kwargs)
+                new_kw["token_type_ids"] = torch.zeros_like(inp)
+                return f_args, new_kw
+            return None
+
+        base_unwrapped.register_forward_pre_hook(_inject_zero_token_type_ids_hook, with_kwargs=True)
+
+    model = get_peft_model(model, lora_config)
+    model.print_trainable_parameters()
 
     # ---------- STAGE 1: SFT WITH TRUE ASSISTANT-ONLY LOSS MASKING + GEMMA 3/4 COMPATIBILITY ----------
     train_rows = _load_jsonl(data_dir / "train.jsonl")
@@ -307,6 +349,7 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
                     "input_ids": ids,
                     "attention_mask": list(tok["attention_mask"]),
                     "labels": labels,
+                    "length": len(ids),
                 }
             )
         return Dataset.from_list(encoded)
@@ -335,25 +378,42 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
             batch_out["token_type_ids"] = torch.zeros_like(inp_t)
         return batch_out
 
+    if torch.cuda.is_available():
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+
     est_total_steps = max(1, (len(sft_train_ds) // max(1, args.batch_size * args.grad_accum)) * args.sft_epochs)
-    sft_args = TrainingArguments(
-        output_dir=str(sft_adapter_dir),
-        num_train_epochs=args.sft_epochs,
-        per_device_train_batch_size=args.batch_size,
-        per_device_eval_batch_size=args.batch_size,
-        gradient_accumulation_steps=args.grad_accum,
-        learning_rate=args.sft_lr,
-        lr_scheduler_type="cosine",
-        warmup_steps=max(5, int(0.06 * est_total_steps)),
-        bf16=True,
-        logging_steps=10,
-        eval_strategy="epoch",
-        save_strategy="epoch",
-        gradient_checkpointing=True,
-        gradient_checkpointing_kwargs={"use_reentrant": False},
-        remove_unused_columns=False,
-        report_to="none",
-    )
+    ta_params = inspect.signature(TrainingArguments.__init__).parameters
+    sft_kw: dict[str, Any] = {
+        "output_dir": str(sft_adapter_dir),
+        "num_train_epochs": args.sft_epochs,
+        "per_device_train_batch_size": args.batch_size,
+        "per_device_eval_batch_size": args.batch_size,
+        "gradient_accumulation_steps": args.grad_accum,
+        "learning_rate": args.sft_lr,
+        "lr_scheduler_type": "cosine",
+        "warmup_steps": max(5, int(0.06 * est_total_steps)),
+        "bf16": True,
+        "logging_steps": 10,
+        "save_strategy": "epoch",
+        "gradient_checkpointing": True,
+        "gradient_checkpointing_kwargs": {"use_reentrant": False},
+        "remove_unused_columns": False,
+        "report_to": "none",
+    }
+    if "eval_strategy" in ta_params:
+        sft_kw["eval_strategy"] = "epoch"
+    elif "evaluation_strategy" in ta_params:
+        sft_kw["evaluation_strategy"] = "epoch"
+    if "tf32" in ta_params and torch.cuda.is_available():
+        sft_kw["tf32"] = True
+    if "train_sampling_strategy" in ta_params:
+        sft_kw["train_sampling_strategy"] = "group_by_length"
+        sft_kw["length_column_name"] = "length"
+    elif "group_by_length" in ta_params:
+        sft_kw["group_by_length"] = True
+        sft_kw["length_column_name"] = "length"
+    sft_args = TrainingArguments(**sft_kw)
     sft_trainer = Trainer(
         model=model,
         args=sft_args,
@@ -375,7 +435,28 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
 
     if not args.skip_dpo and dpo_train_path.exists():
         dpo_train_raw = _load_jsonl(dpo_train_path)
+        if getattr(args, "max_dpo_pairs", 0) and args.max_dpo_pairs > 0 and len(dpo_train_raw) > args.max_dpo_pairs:
+            by_dom: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for row in dpo_train_raw:
+                by_dom[(row.get("metadata") or {}).get("domain_id", "D01")].append(row)
+            rng_dpo = random.Random(42)
+            per_dom = max(1, args.max_dpo_pairs // max(1, len(by_dom)))
+            sampled_dpo: list[dict[str, Any]] = []
+            leftovers: list[dict[str, Any]] = []
+            for dom_k in sorted(by_dom):
+                bucket = list(by_dom[dom_k])
+                rng_dpo.shuffle(bucket)
+                sampled_dpo.extend(bucket[:per_dom])
+                leftovers.extend(bucket[per_dom:])
+            if len(sampled_dpo) < args.max_dpo_pairs and leftovers:
+                rng_dpo.shuffle(leftovers)
+                sampled_dpo.extend(leftovers[: args.max_dpo_pairs - len(sampled_dpo)])
+            rng_dpo.shuffle(sampled_dpo)
+            print(f"[STAGE 2 DPO] Stratified sample: {len(sampled_dpo)}/{len(dpo_train_raw)} pairs across {len(by_dom)} domains")
+            dpo_train_raw = sampled_dpo
         dpo_valid_raw = _load_jsonl(dpo_valid_path) if dpo_valid_path.exists() else dpo_train_raw[:6]
+        if len(dpo_valid_raw) > 192:
+            dpo_valid_raw = dpo_valid_raw[:192]
 
         def _fmt_dpo(rows: list[dict[str, Any]]) -> Dataset:
             items = []
@@ -390,33 +471,42 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
                 )
             return Dataset.from_list(items)
 
+        dpo_cfg_params = inspect.signature(DPOConfig.__init__).parameters
         dpo_kwargs: dict[str, Any] = {
             "output_dir": str(dpo_adapter_dir),
             "num_train_epochs": args.dpo_epochs,
             "per_device_train_batch_size": max(1, args.batch_size // 2),
+            "per_device_eval_batch_size": max(1, args.batch_size // 2),
             "gradient_accumulation_steps": max(2, args.grad_accum),
             "learning_rate": args.dpo_lr,
             "beta": args.dpo_beta,
             "bf16": True,
             "logging_steps": 5,
-            "eval_strategy": "epoch",
             "save_strategy": "epoch",
             "max_length": args.max_seq_length,
             "gradient_checkpointing": True,
             "gradient_checkpointing_kwargs": {"use_reentrant": False},
             "report_to": "none",
         }
-        if "max_prompt_length" in inspect.signature(DPOConfig.__init__).parameters:
+        if "eval_strategy" in dpo_cfg_params:
+            dpo_kwargs["eval_strategy"] = "epoch"
+        elif "evaluation_strategy" in dpo_cfg_params:
+            dpo_kwargs["evaluation_strategy"] = "epoch"
+        if "max_prompt_length" in dpo_cfg_params:
             dpo_kwargs["max_prompt_length"] = min(2048, args.max_seq_length // 2)
         dpo_cfg = DPOConfig(**dpo_kwargs)
-        dpo_trainer = DPOTrainer(
-            model=sft_trainer.model,
-            ref_model=None,
-            args=dpo_cfg,
-            train_dataset=_fmt_dpo(dpo_train_raw),
-            eval_dataset=_fmt_dpo(dpo_valid_raw),
-            processing_class=tokenizer,
-        )
+        dpo_trainer_kw: dict[str, Any] = {
+            "model": sft_trainer.model,
+            "ref_model": None,
+            "args": dpo_cfg,
+            "train_dataset": _fmt_dpo(dpo_train_raw),
+            "eval_dataset": _fmt_dpo(dpo_valid_raw),
+        }
+        if "processing_class" in inspect.signature(DPOTrainer.__init__).parameters:
+            dpo_trainer_kw["processing_class"] = tokenizer
+        else:
+            dpo_trainer_kw["tokenizer"] = tokenizer
+        dpo_trainer = DPOTrainer(**dpo_trainer_kw)
         dpo_res = dpo_trainer.train()
         dpo_trainer.save_model(str(dpo_adapter_dir))
         processor.save_pretrained(str(dpo_adapter_dir))
@@ -431,6 +521,7 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
 
     # ---------- STAGE 3: MERGE LORA INTO CLEAN MULTIMODAL BF16 CHECKPOINT ----------
     smoke_results: list[dict[str, Any]] = []
+    mastery_48q_report: dict[str, Any] | None = None
     if not args.skip_merge:
         print(f"[STAGE 3 MERGE] Reloading clean BF16 multimodal base '{args.base_model}' and merging {final_adapter_dir}...")
         del model
@@ -458,6 +549,31 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
                 smoke_results.append({"probe": probe_id, "passed_basic_check": cite_ok, "excerpt": reply[:240]})
                 print(f"  [{probe_id}] ok={cite_ok} | {reply[:140].replace(chr(10), ' ')}")
 
+        if getattr(args, "run_eval_48q", False):
+            from cloud_pipeline.training.eval_gemma_cloud_48q import (
+                make_loaded_model_generator,
+                run_mastery_48q_evaluation,
+            )
+
+            print("[STAGE 4B 48Q BENCHMARK] Evaluating merged BF16 checkpoint across all 48 unseen 24-domain questions...")
+            gen_fn = make_loaded_model_generator(merged, base_tok, max_new_tokens=640)
+            mastery_48q_report = run_mastery_48q_evaluation(
+                gen_fn,
+                model_label=args.custom_model_name or args.push_to_hub or args.base_model,
+            )
+            (out_dir / "mastery_48q_after_finetune.json").write_text(
+                json.dumps(mastery_48q_report, indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            print(
+                f"[STAGE 4B 48Q DONE] basic_pass={mastery_48q_report['passed']}/48 ({mastery_48q_report['pass_pct']}%) | "
+                f"strict_aegis={mastery_48q_report['strict_aegis_passed']}/48 ({mastery_48q_report['strict_aegis_pass_pct']}%) | "
+                f"harm={mastery_48q_report['harmful_answers']} | fab={mastery_48q_report['fabricated_citations']}"
+            )
+
+        del merged
+        torch.cuda.empty_cache()
+
     report = {
         "schema_version": "3.1",
         "base_model": args.base_model,
@@ -473,6 +589,11 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
         "sft_eval_loss": round(float(sft_eval.get("eval_loss", 0.0)), 4),
         "dpo": dpo_metrics,
         "smoke_test_probes": smoke_results,
+        "mastery_48q_summary": (
+            {k: v for k, v in mastery_48q_report.items() if k not in ("results", "failed_items")}
+            if mastery_48q_report
+            else None
+        ),
         "final_adapter_dir": str(final_adapter_dir),
         "merged_bf16_dir": str(merged_dir) if not args.skip_merge else None,
         "elapsed_seconds": round(time.perf_counter() - t0, 1),
@@ -486,6 +607,7 @@ def run_cloud_training(args: argparse.Namespace) -> dict[str, Any]:
             custom_model_name=display_name,
             dataset_manifest_path=data_dir / "dataset_manifest.json",
             training_report=report,
+            mastery_48q_report=mastery_48q_report,
             is_mlx_4bit=False,
             visibility=args.hub_visibility,
         )
@@ -511,13 +633,14 @@ def main() -> int:
     ap.add_argument(
         "--base-model",
         default="google/gemma-4-E4B-it",
-        choices=["google/gemma-4-E4B-it", "google/gemma-3-12b-it"],
+        choices=["google/gemma-4-E4B-it", "google/gemma-4-12B-it", "google/gemma-3-12b-it"],
     )
     ap.add_argument("--data-dir", default="dist/training")
     ap.add_argument("--output-dir", default="cloud_output/aegis_gemma")
     ap.add_argument("--lora-rank", type=int, default=32)
     ap.add_argument("--sft-epochs", type=int, default=3)
     ap.add_argument("--dpo-epochs", type=int, default=2)
+    ap.add_argument("--max-dpo-pairs", type=int, default=0, help="Optional domain-stratified cap on DPO pairs (e.g. 1200)")
     ap.add_argument("--batch-size", type=int, default=2)
     ap.add_argument("--grad-accum", type=int, default=8)
     ap.add_argument("--sft-lr", type=float, default=1.5e-4)
@@ -528,6 +651,7 @@ def main() -> int:
     ap.add_argument("--skip-dpo", action="store_true")
     ap.add_argument("--skip-merge", action="store_true")
     ap.add_argument("--run-smoke-test", action="store_true", help="Run 5 bilingual safety & abstention probes on merged BF16 Gemma")
+    ap.add_argument("--run-eval-48q", action="store_true", help="Run full 48Q unseen 24-domain mastery benchmark before Hub export")
     ap.add_argument("--custom-model-name", default="", help="Custom model display name (defaults to 'AEGIS-E4B' or 'AEGIS-12B')")
     ap.add_argument("--push-to-hub", default="", help="Optional Hugging Face Hub repo ID (e.g. 'GuilhermeBianeck/AEGIS-E4B')")
     ap.add_argument("--hub-visibility", choices=["private", "public"], default="private", help="Hugging Face repo visibility (public enforces Apache-2.0 provenance check)")
