@@ -13,8 +13,8 @@ import sqlite3
 import sys
 from pathlib import Path
 
-OUT_DIR = Path("/Users/guilhermeab/.gemini/antigravity/brain/f5242fac-5b6e-483a-8449-0fb84cad6626/scratch/manual_repairs_v60")
-SEED_DB = Path("/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/seed_pack/aegis_seed_corpus.db")
+OUT_DIR = Path("./dist/tmp/manual_repairs_v60")
+SEED_DB = Path("./dist/seed_pack/aegis_seed_corpus.db")
 
 UNIT_RE = re.compile(
     r"\d+(?:[.,]\d+)?\s*(?:"

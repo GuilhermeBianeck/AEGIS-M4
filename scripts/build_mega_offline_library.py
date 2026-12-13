@@ -1215,6 +1215,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Build AEGIS-M4 v8.0 Mega Offline Library")
     parser.add_argument("--skip-distill", action="store_true", help="Skip temporary ZIM/CSV distillation phase")
     parser.add_argument("--skip-zims", action="store_true", help="Skip permanent native ZIM downloads")
+    parser.add_argument(
+        "--commercial-only",
+        action="store_true",
+        help="Exclude CC BY-NC-SA / non-commercial sources (wikiHow, iFixit, WHO/IFRC, zimgit, ERG 2024) for commercial deployments",
+    )
     args = parser.parse_args()
 
     ENC_DIR.mkdir(parents=True, exist_ok=True)
@@ -1232,18 +1237,28 @@ def main() -> None:
     ingest_micromort_and_risk_references(conn)
 
     # 2. 16 Standalone Military, Survival, Nuclear, HAZMAT, WHO & IFRC PDFs
-    ingest_standalone_manuals(conn)
+    if not args.commercial_only:
+        ingest_standalone_manuals(conn)
 
     if not args.skip_distill:
-        # 3. wikiHow (~215,000 how-to articles)
-        ingest_wikihow(conn)
+        # 3. wikiHow (~215,000 how-to articles — CC BY-NC-SA 3.0 non-commercial)
+        if not args.commercial_only:
+            ingest_wikihow(conn)
 
         # 4. Distill image-heavy ZIMs into compact FTS5 text BEFORE downloading large permanent ZIMs
         for spec in DISTILLED_ZIM_SPECS:
+            if args.commercial_only and spec["source_key"] in ("ifixiten", "ifixitpt"):
+                continue
             distill_zim_to_sqlite(conn, catalog, spec)
 
     if not args.skip_zims:
-        # 5. Download all 39 permanent fast native `.zim` archives (+ extract embedded PDFs)
+        # 5. Download permanent fast native `.zim` archives (+ extract embedded PDFs)
+        if args.commercial_only:
+            global PERMANENT_ZIM_SPECS
+            PERMANENT_ZIM_SPECS = [
+                s for s in PERMANENT_ZIM_SPECS
+                if not str(s.get("kiwix_key", ("",))[0]).startswith("zimgit-")
+            ]
         download_permanent_zims(conn, catalog)
 
     # Optimize FTS5 b-tree segments for ultra-fast (<5 ms) runtime queries

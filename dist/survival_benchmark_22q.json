@@ -1,7 +1,7 @@
 {
   "evaluated_at_utc": "2026-12-11T00:48:49.604093+00:00",
   "model_id": "lfm2.5-1.2b-mlx-4bit",
-  "qlora_adapter_used": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/lora_adapters/lfm2.5-1.2b-mlx-4bit",
+  "qlora_adapter_used": "./dist/lora_adapters/lfm2.5-1.2b-mlx-4bit",
   "raw_base_model": {
     "total_questions": 22,
     "main_point_right": 16,

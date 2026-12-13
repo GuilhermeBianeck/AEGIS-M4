@@ -1,8 +1,8 @@
 {
   "trained_at_utc": "2026-12-11T00:45:07.193176+00:00",
   "model_id": "lfm2.5-1.2b-mlx-4bit",
-  "base_snapshot": "/Users/guilhermeab/.cache/huggingface/hub/models--LiquidAI--LFM2.5-1.2B-Instruct-MLX-4bit/snapshots/7ccafdb04c36936f4f1c4685198c6c9a40275932",
-  "adapter_dir": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/lora_adapters/lfm2.5-1.2b-mlx-4bit",
+  "base_snapshot": "~/.cache/huggingface/hub/models--LiquidAI--LFM2.5-1.2B-Instruct-MLX-4bit/snapshots/7ccafdb04c36936f4f1c4685198c6c9a40275932",
+  "adapter_dir": "./dist/lora_adapters/lfm2.5-1.2b-mlx-4bit",
   "iters": 100,
   "batch_size": 2,
   "num_layers": 8,

@@ -4,12 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aegis-m4"
-version = "0.1.0"
-description = "AEGIS-M4: Air-gapped, evidence-grounded, multimodal offline survival and infrastructure intelligence system for Apple Silicon."
+version = "8.0.0"
+description = "AEGIS-M4: Air-gapped offline survival, engineering & infrastructure intelligence workstation for Apple Silicon (11.5M+ offline articles, 32 deterministic calculators, 3D SRTM GIS, fine-tuned Gemma 4 MLX)."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
-license = { text = "Apache-2.0" }
-authors = [{ name = "AEGIS-M4 Engineering Team" }]
+license = { file = "LICENSE" }
+authors = [{ name = "Guilherme Bianeck & AEGIS-M4 Contributors" }]
 
 dependencies = [
     "pydantic>=2.9.0,<3.0.0",
@@ -36,6 +36,7 @@ ingestion = [
     "libzim>=3.6.0",
     "python-docx>=1.1.0",
     "beautifulsoup4>=4.12.0",
+    "lxml>=5.2.0",
 ]
 runtime = [
     "mlx>=0.22.0",

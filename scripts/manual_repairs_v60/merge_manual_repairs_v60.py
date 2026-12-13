@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-ROOT = Path("/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4")
+ROOT = Path(".")
 sys.path.insert(0, str(ROOT))
 
 from cloud_pipeline.training.generate_distillation_dataset import (
@@ -28,7 +28,7 @@ from cloud_pipeline.training.local_depth_and_physics_repair_v58 import (
     repair_json_latex_corruptions,
 )
 
-BASE_DIR = Path("/Users/guilhermeab/.gemini/antigravity/brain/f5242fac-5b6e-483a-8449-0fb84cad6626/scratch/manual_repairs_v60")
+BASE_DIR = Path("./dist/tmp/manual_repairs_v60")
 TRAIN_DIR = ROOT / "dist" / "training"
 
 sys.path.insert(0, str(BASE_DIR))

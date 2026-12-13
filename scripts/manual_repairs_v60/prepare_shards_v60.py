@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-ROOT = Path("/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4")
+ROOT = Path(".")
 sys.path.insert(0, str(ROOT))
 
 from cloud_pipeline.training.expand_v56_zero_rescue_a100 import load_clean_evidence_by_domain
@@ -49,9 +49,9 @@ from scripts.curate_and_repair_v53_dataset import (
     reframe_grid_down_emergency_calls,
 )
 
-OUT_DIR = Path("/Users/guilhermeab/.gemini/antigravity/brain/f5242fac-5b6e-483a-8449-0fb84cad6626/scratch/manual_repairs_v60")
-V57_TAR = Path("/Users/guilhermeab/.gemini/antigravity/brain/f5242fac-5b6e-483a-8449-0fb84cad6626/scratch/cloud_dataset_v56/aegis_v57_zero_evasion_curated_final.tar.gz")
-V55_TAR = Path("/Users/guilhermeab/.gemini/antigravity/brain/f5242fac-5b6e-483a-8449-0fb84cad6626/scratch/aegis_v55_curated_backup.tar.gz")
+OUT_DIR = Path("./dist/tmp/manual_repairs_v60")
+V57_TAR = Path("./dist/tmp/cloud_dataset_v56/aegis_v57_zero_evasion_curated_final.tar.gz")
+V55_TAR = Path("./dist/tmp/aegis_v55_curated_backup.tar.gz")
 
 UNIT_RE = re.compile(
     r"\d+(?:[.,]\d+)?\s*(?:"

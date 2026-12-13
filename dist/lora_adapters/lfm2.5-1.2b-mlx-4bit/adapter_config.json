@@ -1,9 +1,9 @@
 {
-    "adapter_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/lora_adapters/lfm2.5-1.2b-mlx-4bit",
+    "adapter_path": "./dist/lora_adapters/lfm2.5-1.2b-mlx-4bit",
     "batch_size": 2,
     "clear_cache_threshold": 0,
     "config": null,
-    "data": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/training",
+    "data": "./dist/training",
     "fine_tune_type": "lora",
     "grad_accumulation_steps": 1,
     "grad_checkpoint": true,
@@ -17,7 +17,7 @@
     "lr_schedule": null,
     "mask_prompt": false,
     "max_seq_length": 1024,
-    "model": "/Users/guilhermeab/.cache/huggingface/hub/models--LiquidAI--LFM2.5-1.2B-Instruct-MLX-4bit/snapshots/7ccafdb04c36936f4f1c4685198c6c9a40275932",
+    "model": "~/.cache/huggingface/hub/models--LiquidAI--LFM2.5-1.2B-Instruct-MLX-4bit/snapshots/7ccafdb04c36936f4f1c4685198c6c9a40275932",
     "num_layers": 8,
     "optimizer": "adam",
     "optimizer_config": {

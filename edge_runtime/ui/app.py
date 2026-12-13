@@ -373,6 +373,18 @@ def create_app(
     def index() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 
+    @app.get("/terms", response_class=PlainTextResponse)
+    def terms_and_disclaimer_doc() -> PlainTextResponse:
+        p = ROOT / "TERMS_AND_DISCLAIMER.md"
+        txt = p.read_text(encoding="utf-8") if p.exists() else "See TERMS_AND_DISCLAIMER.md"
+        return PlainTextResponse(content=txt, media_type="text/plain; charset=utf-8")
+
+    @app.get("/sources", response_class=PlainTextResponse)
+    def sources_and_licenses_doc() -> PlainTextResponse:
+        p = ROOT / "SOURCES_AND_LICENSES.md"
+        txt = p.read_text(encoding="utf-8") if p.exists() else "See SOURCES_AND_LICENSES.md"
+        return PlainTextResponse(content=txt, media_type="text/plain; charset=utf-8")
+
     @app.get("/favicon.ico")
     def favicon() -> Response:
         svg = (

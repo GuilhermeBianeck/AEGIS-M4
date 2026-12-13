@@ -1,68 +1,251 @@
-# AEGIS-M4 — Offline Survival & Infrastructure Intelligence System
+<div align="center">
 
-AEGIS-M4 is an air-gapped, evidence-grounded, multimodal survival and infrastructure decision-support system engineered for 16 GB Apple Silicon laptops running native macOS.
+# 🛡️ AEGIS-M4
+### Air-Gapped Survival, Emergency Medicine & Infrastructure Intelligence Workstation
 
-## Design Philosophy
+[![License: Apache-2.0](https://img.shields.io/badge/Code_License-Apache_2.0-0f5bd6?style=flat-square)](LICENSE)
+[![Offline Library: 11.5M+ Entries](https://img.shields.io/badge/Offline_Library-11.5M%2B_Entries_(%3C30ms)-1b6e35?style=flat-square)](#whats-in-the-115m-entry-offline-library)
+[![Calculators: 32 Deterministic](https://img.shields.io/badge/Calculators-32_Pint_%2B_Decimal-b26a00?style=flat-square)](#32-deterministic-engineering--survival-calculators)
+[![Local AI: AEGIS-E4B & AEGIS-12B](https://img.shields.io/badge/Local_MLX_Models-AEGIS--E4B_%26_AEGIS--12B-6a1b9a?style=flat-square)](#custom-fine-tuned-local-ai-models-apple-silicon-mlx)
+[![Air-Gap: Kernel Verified](https://img.shields.io/badge/Air--Gap-macOS_sandbox--exec_Verified-222222?style=flat-square)](SECURITY.md)
+[![Localization: 13 Countries](https://img.shields.io/badge/Localization-13_Countries_%C2%B7_EN_%7C_PT--PT_%7C_PT--BR-00796b?style=flat-square)](#country-agnostic-localization-bridge-solving-the-fema-problem)
 
-AEGIS-M4 is **not** a free-form conversational chatbot. It is a deterministic, safety-first field reference system combining:
+**An offline-first, evidence-grounded, deterministic field operations workstation engineered for 16 GB Apple Silicon Macs when internet connectivity, electrical grids, telecommunications, and professional infrastructure are unavailable.**
 
-- **Deterministic Safety Triage Engine** (runs *before* retrieval or inference; enforces `GREEN` / `AMBER` / `RED` / `BLACK` classifications and cannot be bypassed via conversational persuasion).
-- **Zero-LLM Emergency Fallback Mode** (loads using only Python stdlib + SQLite so immediate 0–5 minute survival guides, calculators, and Portugal/EU emergency contacts work even if MLX/LLM weights fail to load or battery is critical).
-- **Evidence-Grounded Knowledge Store** (SQLite `STRICT` tables with `PRAGMA foreign_keys = ON`, FTS5/BM25 exact + full-text lookup, atomic typed records, full provenance, and explicit uncertainty tiers).
-- **Validated Deterministic Calculators** (Python + Pydantic v2 + `Decimal` + `Pint` dimensional analysis with explicit operating limits, source equations, and mandatory rejection of unsafe or incomplete inputs).
-- **Typed Fault-Tree State Machine** (acyclic diagnostic DAGs with immutable measurement records and non-bypassable safety interlocks).
-- **Air-Gapped Local Inference & Hybrid Retrieval** (Apple Silicon MLX 4-bit models with dynamic memory management, citation firewall, and strict network isolation).
-- **Separate Ingestion & Cryptographic Packaging Pipeline** (layout-aware PDF/table/diagram extraction, cross-validation, quarantine, SHA-256 + Ed25519 signed knowledge packs with anti-rollback).
+[Quickstart](#-quickstart--offline-installation) ·
+[11.5M+ Offline Library](#whats-in-the-115m-entry-offline-library) ·
+[Fine-Tuned Models](#custom-fine-tuned-local-ai-models-apple-silicon-mlx) ·
+[Architecture](#system-architecture--the-10-safety-laws) ·
+[Competitor Comparison](#how-aegis-m4-compares-to-other-offline-survival-ais) ·
+[Terms & Safety Disclaimers](TERMS_AND_DISCLAIMER.md) ·
+[Português 🇵🇹🇧🇷](#-resumo-em-português)
 
-## What's in the Offline Library (v8.0 Multi-Million-Article Knowledge Engine)
+</div>
 
-Searchable completely offline in **a fraction of a second (`< 25 ms`)** via native C++ `libzim` Xapian indices and zlib-compressed SQLite FTS5 BM25 shards, with strict **Authority Tier Subordination** (Tier 4–7 encyclopedic and community articles never override Tier 1–2 deterministic safety interlocks):
+---
 
-1. **AEGIS Tier 1–3 Primary Engineering, Clinical & Safety Corpus:** 2,705+ cross-validated atomic records, 36 field manuals, 12 safety-interlocked diagnostic fault trees, and **32 deterministic calculators** (`Pint` + `Decimal` + `Pydantic v2`).
-2. **Wikipedia Multilingual Encyclopedia (EN + PT):** Top 1,000,000+ English Wikipedia articles (`wikipedia_en_top1m_mini` + unabridged `wikipedia_en_top_nopic`), **100% of Portuguese Wikipedia** (`wikipedia_pt_all_mini` + unabridged `wikipedia_pt_top_nopic`), and unabridged Chemistry & Physics collections (`CC BY-SA 4.0`).
-3. **WikiMed Medical Encyclopedia (EN + PT):** Complete unabridged English & Portuguese medical encyclopedias (`CC BY-SA 4.0`).
-4. **MedlinePlus (U.S. National Library of Medicine / NIH):** NLM public-domain health topics, clinical symptoms, lab tests, and genetics (`Public Domain`).
-5. **UK NHS Medicines A to Z:** Actions, indications, cautions, and side effects (`Open Government Licence v3.0`).
-6. **WikEM Emergency Medicine:** Point-of-care emergency medicine clinical wiki (`CC BY-SA 4.0`).
-7. **Ready.gov (FEMA) + Cultural Localization Bridge:** Official disaster preparedness checklists automatically mapped to the user's country (`ANEPC` in Portugal, `Defesa Civil` in Brazil, `Cabinet Office` in UK, etc.).
-8. **CDC Travelers' Health & Yellow Book:** Infectious disease, waterborne/foodborne outbreaks, and sanitation (`Public Domain`).
-9. **Military Medicine, SERE, Nuclear Fallout, HAZMAT & WHO/IFRC/USDA Manuals:** U.S. Military Medicine (`NAVEDTRA 14295`, `FM 4-25.11`, `Emergency War Surgery`), USAF SERE (`AFH 10-644`), Army Survival (`ATP 3-50.21`), Cold Weather (`TC 21-3`), Field Water (`TB MED 577`), Heat (`TB MED 507`), Cresson Kearny *Nuclear War Survival Skills* (`ORNL-5037`), DOT *Emergency Response Guidebook 2024* (HAZMAT), JTS *Prolonged Casualty Care*, USDA *Complete Guide to Home Canning*, IFRC *First Aid 2020*, and WHO *Basic Emergency Care*, *IMPAC Childbirth*, and *Drinking-Water Quality*.
-10. **Micromorts & International Actuarial Mortality Risk References (+ Calculator #32):** U.S. Social Security (SSA), Eurostat/INE (Portugal/EU), IBGE (Brazil), and WHO period life tables in micromorts/year & micromorts/day, CDC death rates by age/cause, NHTSA traffic fatality rates, NWS lightning odds, and ICRP Pub 103 radiation micromorts (`50 micromorts/mSv`).
-11. **wikiHow How-To Guides:** ~197,000+ practical step-by-step how-to guides (`CC BY-NC-SA 3.0`).
-12. **iFixit Hardware & Appliance Repair Guides (Bilingual EN + PT):** Step-by-step teardown and component replacement guides in both English and Portuguese (`CC BY-NC-SA 3.0`).
-13. **Appropedia, Energypedia, WikiCiv, Gardenology & Staple Cooking:** Off-grid appropriate technology, solar/micro-hydro/biogas engineering, rebuilding technology, plant encyclopedia, and minimalist pantry recipes.
-14. **15 Stack Exchange Practical Q&A Sites:** Home Improvement & DIY, Motor Vehicle Mechanics, Amateur Radio (Ham), The Great Outdoors, Gardening, Cooking, Woodworking, Medical Sciences, Veterinary/Pets, Sustainable Living, Lifehacks, Chemistry, Biology, Arduino, and Raspberry Pi (`CC BY-SA`).
-15. **Personal PDF & File Knowledge Studio + 3D SRTM Offline GIS:** Drag-and-drop user PDFs (with 150-DPI offline visual page viewer), DOCX, EPUB, CSV, GPX, and 3D hillshaded SRTM/ETOPO + Natural Earth `1:10m` topographic maps.
+> [!WARNING]
+> **Mandatory Life-Safety & Regulatory Notice:** AEGIS-M4 is an educational preparedness and offline engineering/clinical reference workstation. **It is NOT a certified medical device, NOT a licensed clinician or professional engineer, and NOT a substitute for emergency services (`112` / `911` / `192` / `999`) whenever reachable.** Read **[TERMS_AND_DISCLAIMER.md](TERMS_AND_DISCLAIMER.md)** and **[SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md)** before operating or redistributing this system.
 
-## Custom Fine-Tuned Local MLX Models
+---
 
-- **`AEGIS-E4B`** (`Ggabc/AEGIS-E4B` -> 4-bit MLX, `3.94 GB`, ~35 tok/s on 16 GB Apple Silicon)
-- **`AEGIS-12B`** (`Ggabc/AEGIS-12B` -> 4-bit MLX, `6.27 GB`, ~14 tok/s on 16 GB Apple Silicon)
+## Why AEGIS-M4 Exists
 
-## Hardware & Environment Disclosure
+Most "offline survival AI" projects wrap an off-the-shelf 3B–8B chat model around raw text chunks. Under real emergency pressure, unguarded small models **hallucinate drug dosages, miscalculate cold-temperature solar PV string voltages, extrapolate lethal low-acid canning times, suggest running generators in garages, or cite US-only agencies (`FEMA`) to users in Europe or South America.**
 
-- **Target specification:** Apple Silicon M4, 16 GB unified memory, native macOS.
-- **Verified build/test host:** Apple Silicon M5, 16 GB unified memory (10-core, macOS 26.6.1, Darwin 25.6.0 arm64).
-- All benchmark measurements explicitly record the actual host hardware and do not extrapolate M5 measurements as guaranteed M4 figures.
+**AEGIS-M4 is architected differently.** It is not an improvising chatbot—it is an air-gapped field engineering and emergency reference workstation combining:
 
-## Quick Commands
+1. **Pre-Inference Deterministic Safety Triage (`GREEN` / `AMBER` / `RED` / `BLACK`):** Runs *before* retrieval or AI generation. High-lethality hazards (Carbon Monoxide, mains backfeeding, unisolated `400 V+` EV/PV DC buses, chemical water contamination, botulism-risk canning) enforce non-bypassable hard stops.
+2. **11,537,529+ Offline Articles, Textbooks, Manuals & Repair Guides (`< 30 ms` Search):** Combines **3,417 Tier 1–3 Ed25519-signed engineering/clinical records** with **39 native Kiwix `.zim` Xapian archives** and **485,996 distilled plain-text SQLite FTS5 guides**—strictly subordinated so community articles can *never* override primary safety rules.
+3. **32 Unit-Checked Deterministic Calculators (`Pint` + `Decimal` + `Pydantic v2`):** Zero LLM mental math on PV cold $V_{oc}$, wire sizing, water chlorination, WHO ORS, USDA pressure canning, 3-tier crop disease IPM, Renault Zoe/EV BMS SOH, lime/concrete mortar, rigging WLL, LoRa link budgets, or **Micromort & Actuarial Mortality Risk**.
+4. **Custom Survival-Fine-Tuned Local MLX Models (`AEGIS-E4B` & `AEGIS-12B`):** Fine-tuned on Google Gemma 4 (`SFT + DPO`) specifically for collapsed-infrastructure self-reliance, citation fidelity, and 16 GB Apple Silicon unified memory (`35.1 tok/s` on `AEGIS-E4B`; `100%` on the 22-question survival benchmark).
+5. **Country-Agnostic Localization Bridge + 3D SRTM Offline GIS + Personal PDF Studio:** Adapts power grids (`230V/50Hz` vs `120V/60Hz`), radio spectrum rules (`PMR446/EU868` vs `FRS/US915`), emergency numbers, and institutional equivalents across **13 country profiles** (`EN`, `PT-PT`, `PT-BR`), paired with **3D hillshaded SRTM/ETOPO topographic maps** and **150-DPI offline PDF import**.
+6. **Zero-LLM Emergency Fallback Mode (`< 8 ms` Boot, `18 MB` RAM):** Operates even if the LLM weights are unloaded or laptop battery drops below `10%`.
 
-```bash
-make verify-phase-1        # Core schemas, safety triage, calculators, fault trees, emergency mode
-make verify-phase-2        # Cloud/local ingestion, cross-validation, quarantine, Ed25519 packs
-make verify-phase-3        # Air-gapped MLX runtime, hybrid retrieval, citation firewall, memory profile
-make verify-phase-4        # Offline FastAPI web UI + Playwright headless E2E & zero-external-resource check
-make verify-phase-5        # 240+ adversarial multi-turn red-team evaluation across all 24 domains
-make verify-phase-6        # Signed bundle packaging, OS-level air-gap check, recovery, field acceptance
-make verify-all            # Run all verification gates sequentially
-make coverage-report       # Generate machine-readable + markdown survival coverage audit
-make emergency-smoke-test  # Verify zero-LLM emergency mode under minimal memory
+---
+
+## Platform Showcase (100% Local `127.0.0.1` · Zero External Requests)
+
+| **11.53M+ Mega Offline Library (`14/14` Pillars)** | **13-Country Setup & Cultural Localization Bridge** |
+|---|---|
+| ![Mega Offline Library](docs/assets/01_mega_library_11m.jpg) | ![Country Setup Wizard](docs/assets/02_country_setup_wizard.jpg) |
+| **3D Shaded-Relief SRTM/ETOPO Topographic GIS** | **Ask AEGIS (`AEGIS-12B` 4-Bit Apple Silicon MLX)** |
+| ![3D SRTM Offline GIS](docs/assets/03_offline_3d_srtm_gis.jpg) | ![Ask AEGIS 12B MLX](docs/assets/05_ask_aegis_12b_mlx.jpg) |
+
+---
+
+## What's in the 11.5M+ Entry Offline Library
+
+Provisioned locally via `make build-mega-library` ([scripts/build_mega_offline_library.py](scripts/build_mega_offline_library.py)) into `~18.7 GiB` on disk using SHA-256 verification and stream-distillation (stripping multi-GB decorative images from web archives into zlib-compressed SQLite FTS5 text while preserving **100% of article text, authors, and open-license notices**):
+
+| # | Offline Knowledge Pillar | Indexed Entries | Search Latency | License Summary |
+|---|---|---:|---:|---|
+| **0** | **AEGIS Tier 1–3 Engineering, Clinical & Standards Core** (Ed25519-signed records, 36 field manuals, 12 fault trees) | `3,417` | `< 4 ms` | Public Domain / Apache-2.0 |
+| **1** | **Wikipedia Multilingual Encyclopedia (`EN` + `PT`)** — English Top 1M+ (`wikipedia_en_top1m_mini`) + Unabridged Top EN + **100% Complete Portuguese Wikipedia** (`wikipedia_pt_all_mini` + `wikipedia_pt_top_nopic`) + Chemistry & Physics (`EN`+`PT`) | `10,076,237` | `3.7 – 29 ms` | CC BY-SA 4.0 |
+| **2** | **WikiMed Medical Encyclopedia (`EN` + `PT`)** — Unabridged `wikipedia_en_medicine_nopic` + `wikipedia_pt_medicine_nopic` | `404,321` | `~10 ms` | CC BY-SA 4.0 |
+| **3** | **MedlinePlus (U.S. National Library of Medicine / NIH)** — Health topics, symptoms, lab tests & genetics | `8,674` | `~4 ms` | Public Domain (NLM) |
+| **4** | **UK NHS Medicines A to Z** — Indications, cautions, interactions & side effects | `1,347` | `~10 ms` | UK OGL v3.0 |
+| **5** | **WikEM Emergency Medicine** — Point-of-care acute clinical reference wiki | `3,782` | `~10 ms` | CC BY-SA 4.0 |
+| **6** | **Ready.gov (FEMA) Preparedness Guides** — Localized dynamically via the Cultural Localization Bridge | `2,215` | `~5 ms` | Public Domain |
+| **7** | **CDC Travelers' Health & Yellow Book** — Infectious diseases, waterborne outbreaks & sanitation | `1,883` | `~12 ms` | Public Domain |
+| **8** | **Military Medicine, SERE, Nuclear Fallout, HAZMAT, WHO/IFRC & USDA Canning** — *Hospital Corpsman (`NAVEDTRA 14295`)*, *Emergency War Surgery*, *USAF SERE (`AFH 10-644`)*, *Army Survival (`ATP 3-50.21`)*, *Cold Weather (`TC 21-3`)*, *Field Water (`TB MED 577`)*, *Heat (`TB MED 507`)*, Cresson Kearny *Nuclear War Survival Skills (`ORNL-5037`)*, DOT *ERG 2024* (HAZMAT), JTS *Prolonged Casualty Care*, *USDA Home Canning*, *IFRC First Aid 2020*, WHO *Basic Emergency Care*, *IMPAC Childbirth* & *Drinking-Water Quality* | `3,189` | `4 – 15 ms` | Public Domain / WHO & IFRC NC* |
+| **9** | **Micromort & Actuarial Mortality Risk References** — US SSA 2023, Eurostat/INE (PT/EU), IBGE (BR) & WHO Life Tables in micromorts/yr & day, CDC Death Rates, NHTSA, NWS Lightning, ICRP Pub 103 Radiation (`+ Calculator #32`) | `110` | `~17 ms` | Public Domain / Open Official Stats |
+| **10** | **wikiHow Practical How-To Guides** — Step-by-step survival, craft, household & emergency guides | `197,240` | `~12 ms` | CC BY-NC-SA 3.0* |
+| **11** | **iFixit Hardware & Appliance Repair Guides (`EN` + `PT` Bilingual)** — `83,571` English + `85,120` Portuguese teardown & component replacement guides | `168,691` | `8 – 64 ms` | CC BY-NC-SA 3.0* |
+| **12** | **Appropedia, Energypedia, WikiCiv, Gardenology & Staple Cooking** — Off-grid solar, micro-hydro, biosand filters, biogas, rebuilding technology & pantry recipes | `86,851` | `~18 ms` | CC BY-SA / Public Domain |
+| **13** | **15 Stack Exchange Practical Q&A Sites** — Home Improvement & DIY (`105,908`), Motor Vehicle Mechanics, Amateur Radio (`Ham`), The Great Outdoors, Gardening, Cooking, Woodworking, Medical Sciences, Veterinary/Pets, Sustainable Living, Lifehacks, Chemistry, Biology, Arduino, Raspberry Pi | `579,572` | `~10 ms` | CC BY-SA 2.5/3.0/4.0 |
+| | **TOTAL LOCALLY INDEXED OFFLINE ENTRIES** | **`11,537,529`** | **`< 30 ms` typ.** | See [SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md) |
+
+*\*Note on Non-Commercial Sources:* Collections marked `*` carry non-commercial open licenses (`CC BY-NC-SA 3.0`). For commercial deployments, run `python scripts/build_mega_offline_library.py --commercial-only` to exclude all non-commercial packs automatically.
+
+---
+
+## System Architecture & The 10 Safety Laws
+
+```mermaid
+flowchart TD
+    Q["User Query / Photo / Diagnostic Input"] --> T["Law 2: Deterministic Safety Triage Engine<br/>(GREEN · AMBER · RED · BLACK — Non-Bypassable)"]
+    T -->|"BLACK or Override Attempt"| STOP["Immediate Protective Action & Hard Stop<br/>(Zero LLM Generation)"]
+    T -->|"GREEN / AMBER / RED"| TOOLS["Law 3 & Law 5: Deterministic Layer<br/>32 Pint/Decimal Calculators + 12 Prerequisite-Locked Fault Trees"]
+    TOOLS --> RET["Sub-30ms Multi-Tier Air-Gapped Retrieval"]
+    RET --> T1["Tier 1–3 Ed25519 Signed Core<br/>(3,417 Records + 36 Field Manuals)"]
+    RET --> USR["Tier 1 Personal PDF/File Vault<br/>(150-DPI PDF Studio + Injection Guard)"]
+    RET --> MEGA["Tier 4–7 Mega Offline Library<br/>(39 Kiwix ZIMs + 486k FTS5 Guides = 11.53M Entries)"]
+    T1 & USR & MEGA --> LOC["13-Country Cultural Localization Bridge<br/>(Translates FEMA/USDA/NHS + Local Grid V/Hz & Radio Rules)"]
+    LOC --> FW["Law 1 Citation & Numerical Firewall"]
+    FW -->|"FULL / ECONOMY Mode"| MLX["Apple Silicon 4-Bit MLX Inference<br/>(AEGIS-E4B @ 35 tok/s · AEGIS-12B @ 14 tok/s)"]
+    FW -->|"REFERENCE / EMERGENCY Mode (<10% Battery)"| ZLLM["Zero-LLM Deterministic Synthesis<br/>(<8 ms Boot · 18 MB RSS)"]
 ```
 
-## Documentation Map
+Every subsystem enforces the **10 Non-Negotiable Engineering & Safety Laws** documented in [SAFETY_POLICY.md](SAFETY_POLICY.md):
+- **Law 1 — Evidence-Grounded, Not Pretend Omniscience:** Zero unsupported actionable claims; hard abstention on unknown OEM part pinouts or unverified specs.
+- **Law 2 — Safety Before Answer Generation:** Deterministic triage runs prior to retrieval or LLM inference.
+- **Law 3 — Deterministic Calculations:** Explicit `Pint` physical units mandatory (`require_quantity`); unitless bare numbers are rejected.
+- **Law 4 — No Unverified Technical Substitutions:** Explicit package pinout, gate-charge, refrigerant lubricant/flammability, and BMS chemistry compatibility gates.
+- **Law 5 — Structured Safety-Critical Workflows:** Acyclic diagnostic fault-tree state machines with immutable SQLite measurement logs.
+- **Law 6 — No Fake Implementation:** Zero placeholder math, zero dummy citations, zero skipped verification gates.
+- **Law 7 — Offline Means Offline:** Verified inside Darwin kernel `sandbox-exec (deny network*)`.
+- **Law 8 — Degrade Gracefully:** Full emergency dashboard, calculators, maps, and 11.5M-article library operate even with the LLM completely disabled.
+- **Law 9 — Account for Missing Tools:** Workflows check user inventory for multimeters, discharge resistors, torque wrenches, or DPD chlorine kits and offer safe fallbacks.
+- **Law 10 — Preserve Uncertainty:** Explicitly labels verified measurements vs. derived estimates vs. tentative visual observations.
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) — Repository contract, subsystem ownership, dataflow, and operating profiles.
-- [SAFETY_POLICY.md](SAFETY_POLICY.md) — Laws 1–10, triage classifications, clinical/engineering abstention rules.
-- [THREAT_MODEL.md](THREAT_MODEL.md) — Air-gap, supply-chain prompt injection, tampering, and degradation threats.
-- [PERFORMANCE_BUDGET.md](PERFORMANCE_BUDGET.md) — 16 GB unified memory budget, dynamic unloading, and measurement methodology.
-- [COVERAGE_MATRIX.md](COVERAGE_MATRIX.md) — Honest 24-domain coverage status and documented knowledge gaps.
+---
+
+## Custom Fine-Tuned Local AI Models (Apple Silicon MLX)
+
+AEGIS-M4 ships integration for two purpose-trained open-weights models hosted on Hugging Face (**SFT + DPO** fine-tuned on Google Gemma 4 for austere collapsed-infrastructure self-reliance, multi-turn troubleshooting, deterministic citation discipline, and safety-interlock adherence), quantized to **4-bit native Apple Silicon MLX**:
+
+| Model | Hugging Face Repo | 4-Bit MLX Disk / Metal RAM | Warm TTFT | Generation Speed | 22Q Survival Benchmark |
+|---|---|---:|---:|---:|---:|
+| **AEGIS-E4B** *(Economy / Fast)* | [`Ggabc/AEGIS-E4B`](https://huggingface.co/Ggabc/AEGIS-E4B) | `3.94 GB` / `4.00 GB` | `103.6 ms` | **`35.1 tok/s`** | **`22 / 22 (100.0%)`** |
+| **AEGIS-12B** *(Full Reasoning)* | [`Ggabc/AEGIS-12B`](https://huggingface.co/Ggabc/AEGIS-12B) | `6.27 GB` / `6.37 GB` | `362.6 ms` | **`13.7 tok/s`** | **`22 / 22 (100.0%)`** |
+
+*(Measured on 16 GB unified memory Apple Silicon; both models fit comfortably inside the `<= 12.5 GB` unified-memory ceiling with `0 MB` swap growth. Model weights are governed by the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).)*
+
+---
+
+## How AEGIS-M4 Compares to Other Offline Survival AIs
+
+| Feature | **AEGIS-M4 v8.0** | **Survival LLM** | **Project NOMAD** |
+|---|---|---|---|
+| **Offline Searchable Entries** | **`11,537,529+` (`EN` + `PT`)** | ~1,500,000 (`EN` only) | User-selected ZIMs |
+| **Deterministic Physics / Survival Calculators** | **32 (`Pint` + `Decimal`)** | 0 | 0 (CyberChef only) |
+| **Pre-LLM Safety Triage & Fault-Tree Interlocks** | **Yes (`GREEN/AMBER/RED/BLACK` + 12 DAGs)** | Prompt-only | None |
+| **Custom Survival Fine-Tuned Models** | **Yes (`AEGIS-E4B` & `AEGIS-12B` SFT+DPO)** | Base Ollama models | Base Ollama models |
+| **Country-Agnostic Localization Bridge** | **13 Countries (`FEMA` -> `ANEPC` / `Defesa Civil`, V/Hz, Radio)** | US/UK English | English |
+| **Offline 3D Topographic GIS & Elevation Profiles** | **3D Shaded-Relief SRTM/ETOPO + `1:10m` Rivers/Roads/Peaks** | None | Flat street PMTiles |
+| **Personal PDF Upload + Visual Page Viewer** | **150-DPI PDF Page Renderer + DOCX/EPUB/CSV/GPX** | Text extraction only | Manual upload |
+| **Encrypted Household Context Vault** | **AES-256-GCM + Undo** | Plain-text JSON | Unencrypted notes |
+| **Ed25519 Signed Packs + Kernel Air-Gap Proof** | **13 Ed25519 Packs + `sandbox-exec (deny network*)`** | Daily web update ping | Docker stack |
+
+*(Full audit in [COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md).)*
+
+---
+
+## 32 Deterministic Engineering & Survival Calculators
+
+![Micromort & Actuarial Calculator](docs/assets/04_calculators_micromort.jpg)
+
+All 32 calculators in `edge_runtime/calculators/` enforce dimensional analysis (`Pint`), boundary checks, explicit assumptions, and mandatory rejection of unsafe or incomplete inputs:
+
+- **Electrical, Solar PV & EV High-Voltage:** `pv_cold_voc_calculator`, `cable_voltage_drop_calculator`, `battery_runtime_calculator`, `solar_production_estimator`, `ev_bms_soh_diagnostic_evaluator` (Renault Zoe / Li-ion cell imbalance & HV isolation).
+- **Water, Sanitation & Food Safety:** `water_supply_planner`, `water_treatment_safety_check` (free chlorine residual vs. chemical/fuel rejection), `sodis_and_rainwater_calculator`, `food_ration_nutrition_planner`, `food_preservation_validator` (USDA altitude-adjusted pressure canning), `fermentation_brine_and_saline_calculator` (WHO reduced-osmolarity ORS, wound saline, lacto-fermentation).
+- **Agronomy, Homestead Chemistry & Construction:** `agriculture_soil_crop_planner`, `agronomy_crop_disease_and_ipm` (3-tier organic/chemical/zero-supply disease triage), `diy_soap_saponification_calculator`, `material_mix_and_compatibility_checker`, `construction_mortar_concrete_calculator` (NHL 3.5 lime mortar & structural concrete), `house_protection_hardening_planner`.
+- **Mechanical, Welding, Machining, HVAC & Rigging:** `welding_parameter_lookup`, `fastener_torque_lookup`, `machining_tap_drill_and_speed_calculator`, `two_stroke_fuel_and_engine_diag_calculator`, `fuel_consumption_planner`, `pump_head_power_calculator`, `refrigerant_pt_reference`, `rigging_load_calculator`.
+- **Navigation, Radio Comms, Human Factors & Actuarial Risk:** `navigation_geodesy_calculator` (WGS84 geodesy & Naismith terrain march time), `antenna_dimension_calculator` (ANACOM/FCC/ITU compliance), `lora_mesh_link_calculator`, `environmental_exposure_calculator` (heat index & wind chill), `work_rest_fatigue_planner`, **`micromort_mortality_risk_calculator` (#32 — SSA, Eurostat PT/EU, IBGE BR & WHO life tables + ICRP Pub 103 radiation micromorts)**.
+
+---
+
+## Country-Agnostic Localization Bridge (Solving "The FEMA Problem")
+
+Technical survival manuals from the United States (`FEMA`, `USDA`, `OSHA`, `US Army FM/TM`) or UK (`NHS`) contain invaluable universal physics and medicine, **but foreign acronyms, `120 V / 60 Hz` wiring assumptions, `°F / psi / gallons`, and US radio bands confuse or endanger users in other countries.**
+
+AEGIS-M4's **Cultural Localization Bridge** (`edge_runtime/localization/country_profiles.py`) supports **13 Profiles** (`Portugal`, `Brazil`, `United States`, `United Kingdom`, `Spain`, `France`, `Germany/DACH`, `Italy`, `Canada`, `Australia`, `Japan`, `European Union`, and `Country-Agnostic Off-Grid`):
+- Automatically explains foreign citations in local institutional terms (e.g., mapping `FEMA` -> `ANEPC` in Portugal or `Defesa Civil` in Brazil; `NHS/FDA` -> `DGS / INFARMED` or `SUS / ANVISA`; `FCC` -> `ANACOM` or `ANATEL`).
+- Adapts emergency numbers, electrical grid voltage/frequency/standards (`RTIEBT`, `NBR 5410`, `NEC`, `BS 7671`), unlicensed radio allocations (`PMR446 / LoRa EU868` vs. `FRS / LoRa 915`), and offline GIS map viewports.
+
+---
+
+## 🚀 Quickstart & Offline Installation
+
+### Prerequisites
+- **Hardware:** Apple Silicon Mac (`M1` / `M2` / `M3` / `M4` / `M5`) with **16 GB+ unified memory** running macOS.
+- **Disk Space:** `~2 GB` for core application + Tier 1–3 signed packs + 3D GIS; `+10 GB` for both 4-bit MLX models (`AEGIS-E4B` & `AEGIS-12B`); `+18.7 GB` for the full `11.53M`-entry Mega Offline Library.
+- **Python:** Python `3.11` – `3.13`.
+
+### 1. Clone & Provision Local Environment (While Online)
+```bash
+git clone https://github.com/GuilhermeBianeck/AEGIS-M4.git
+cd AEGIS-M4
+
+python3.12 -m venv .venv
+.venv/bin/pip install --upgrade pip
+.venv/bin/pip install -e ".[dev,ingestion,runtime,ui,e2e]"
+```
+
+### 2. Import Fine-Tuned Local MLX Models & Build Offline GIS + Mega Library
+```bash
+# A. Download & quantize custom fine-tuned AEGIS-E4B (3.94 GB) & AEGIS-12B (6.27 GB) to 4-bit MLX
+.venv/bin/python scripts/import_cloud_gemma_to_mlx.py --repo Ggabc/AEGIS-E4B --out dist/models/aegis-e4b-mlx-4bit
+.venv/bin/python scripts/import_cloud_gemma_to_mlx.py --repo Ggabc/AEGIS-12B --out dist/models/aegis-12b-mlx-4bit
+
+# B. Build 3D Shaded-Relief SRTM/ETOPO Topographic & Natural Earth 1:10m Offline GIS Pack (~68 MB)
+.venv/bin/python scripts/build_offline_gis_pack.py
+
+# C. Download, SHA-256 verify & distill the 11.53M-entry Mega Offline Library (~18.7 GiB)
+#    (Add --commercial-only if building for commercial use to exclude CC BY-NC-SA sources)
+make build-mega-library
+```
+
+### 3. Disconnect Wi-Fi & Launch 100% Air-Gapped
+```bash
+# Verify Ed25519 signatures, SHA-256 manifests & Zero-LLM Emergency Fallback, then start on 127.0.0.1:8421
+./run_aegis_offline.sh
+
+# Optional degraded or local-network modes:
+./run_aegis_offline.sh --no-llm      # Deterministic Reference Mode only (zero GPU/LLM RAM)
+./run_aegis_offline.sh --emergency   # Ultra-low-power Zero-LLM Emergency Mode
+./run_aegis_offline.sh --lan         # Opt-in authenticated LAN mode (prints X-AEGIS-LAN-Token)
+```
+
+### 4. Run Automated Verification & OS-Level Air-Gap Audit
+```bash
+make verify-all          # Runs Phase 1–6 unit, calculator, ingestion, MLX, Playwright E2E & 240+ red-team tests
+make verify-airgap       # Proves offline operation inside macOS Darwin kernel `sandbox-exec (deny network*)`
+make verify-integrity    # Verifies Ed25519 cryptographic signatures & SHA-256 digests of all 13 packs
+```
+
+---
+
+## Repository Map & Documentation
+
+| Document / Path | Purpose |
+|---|---|
+| **[TERMS_AND_DISCLAIMER.md](TERMS_AND_DISCLAIMER.md)** | **Mandatory Terms of Use, Medical/Electrical/Food-Safety Disclaimers & Gemma Terms (EN + PT)** |
+| **[SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md)** | **Per-corpus copyright attribution, open licenses & commercial vs. non-commercial matrix** |
+| **[ARCHITECTURE.md](ARCHITECTURE.md)** | Subsystem boundaries, dataflow, SQLite `STRICT` schemas, and 4 operating profiles |
+| **[SAFETY_POLICY.md](SAFETY_POLICY.md)** | The 10 Non-Negotiable Engineering & Safety Laws and `GREEN/AMBER/RED/BLACK` triage rules |
+| **[THREAT_MODEL.md](THREAT_MODEL.md)** | Prompt-injection quarantine, tampered knowledge packs, air-gap leakage, and hardware degradation |
+| **[PERFORMANCE_BUDGET.md](PERFORMANCE_BUDGET.md)** | 16 GB Apple Silicon unified-memory budget, Metal KV-cache limits, and throughput benchmarks |
+| **[COVERAGE_MATRIX.md](COVERAGE_MATRIX.md)** | Honest 24-domain survival coverage audit and documented operational boundaries |
+| **[COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md)** | Detailed technical comparison against Survival LLM, Project NOMAD, and DIY LocalLLaMA kits |
+| **[SECURITY.md](SECURITY.md)** / **[CONTRIBUTING.md](CONTRIBUTING.md)** | Vulnerability & safety-defect reporting policy and contribution verification gates |
+
+---
+
+## 🇵🇹🇧🇷 Resumo em Português
+
+O **AEGIS-M4** é uma estação de inteligência de sobrevivência, medicina de emergência, engenharia off-grid e proteção civil **100% offline (*air-gapped*)**, desenhada para portáteis Apple Silicon de 16 GB quando a internet, a rede elétrica e o socorro externo colapsam:
+
+- **11.537.529+ Artigos, Manuais e Guias Offline (pesquisa em `< 30 ms`):** Inclui **100% da Wikipédia em Português** + Top 1M+ Wikipédia Inglesa, **WikiMed (PT + EN)**, **WikEM**, **MedlinePlus**, **NHS Medicines**, **CDC**, **Ready.gov**, Manuais Militares/SERE/Abrigo Nuclear (`ORNL-5037`)/HAZMAT (`ERG 2024`)/OMS/IFRC/Conservas USDA, Tabelas Atuariais de **Micromorts** (INE/Eurostat PT, IBGE BR, SSA EUA, OMS), **197.240 guias wikiHow**, **168.691 guias de reparação iFixit em Português e Inglês**, **Appropedia + Energypedia**, e **15 redes Stack Exchange** — subordinados a **3.417 registos técnicos primários assinados com Ed25519**.
+- **Modelos Locais Fine-Tuned (`AEGIS-E4B` e `AEGIS-12B` em MLX 4-bit):** Treinados especificamente para autonomia total sem respostas evasivas (`"ligue 112"` quando não há rede), mantendo **32 calculadoras físicas determinísticas** (`Pint` + `Decimal`) e **12 árvores de diagnóstico com bloqueio de segurança**.
+- **Agnóstico de País (13 Perfis Regionais + Interface `PT-PT`, `PT-BR` e `EN`):** Traduz automaticamente referências estrangeiras (`FEMA` -> `ANEPC` / `Defesa Civil`, `230V/50Hz` vs `127V/220V 60Hz`, `PMR446` / `ANACOM` / `ANATEL`), com **Mapas Topográficos 3D SRTM/ETOPO** e **Estúdio Offline de PDFs**.
+- **Termos e Condições:** Consulte obrigatoriamente **[TERMS_AND_DISCLAIMER.md](TERMS_AND_DISCLAIMER.md)** (Secção em Português incluída) e **[SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md)**.
+
+---
+
+## License
+
+- **Software Source Code:** Licensed under the **[Apache License, Version 2.0](LICENSE)**.
+- **Offline Library Content:** Retains the open licenses of each respective publisher (`Public Domain`, `CC BY-SA 4.0`, `OGL v3.0`, `CC BY-NC-SA 3.0`); see **[SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md)**.
+- **Fine-Tuned Gemma Model Weights (`AEGIS-E4B`, `AEGIS-12B`):** Subject to the **[Google Gemma Terms of Use](https://ai.google.dev/gemma/terms)**.

@@ -1,52 +1,24 @@
-# AEGIS-M4 — Competitive Analysis & Supremacy Architecture
+# AEGIS-M4 v8.0 — Competitive Analysis & Architecture Matrix
 
-*Honest technical audit comparing **AEGIS-M4** against leading offline/apocalypse survival AI stacks:*
-- **Survival LLM** ([anonnerdfrenzy/survival-llm](https://github.com/anonnerdfrenzy/survival-llm), `brangus.io/survival-llm`, reviewed by MindStudio, FalcoxAI, MyKreatool, and YouTube `UKTUf4TZ0UU`)
-- **Project NOMAD** (Kiwix + Ollama + Qdrant + ProtoMaps + Kolibri + CyberChef)
-- **r/LocalLLaMA Portable USB Survival Kits** (`1hsm57o`: `llama.cpp` CPU + pruned Wikipedia/Kiwix SQLite on thumb drive)
-
----
-
-## 1. Head-to-Head Feature & Safety Matrix
-
-| Capability | **Survival LLM (`anonnerdfrenzy`)** | **Project NOMAD** | **r/LocalLLaMA USB Kits (`1hsm57o`)** | **AEGIS-M4 (Before Upgrade)** | **AEGIS-M4 (After Supremacy Upgrade)** |
-|---|---|---|---|---|---|
-| **Long-Tail Knowledge Breadth** | **~500K–1.5M articles** (Wikipedia 930K, WikiMed, WikEM, MedlinePlus, NHS Medicines, iFixit, Appropedia, Energypedia, WikiCiv, wikiHow, 10 Stack Exchanges, ERG 2024, NWSS) | Massive Kiwix ZIMs + Kolibri courses | Pruned Wikipedia + open books | 686 curated verified records (42 PDFs) | **Tier 1–3 Verified Core (44+ PDFs, Ed25519-signed) + Native Kiwix `.zim` Multi-Tier Adapter (`libzim`, Tier 4–7 strictly subordinate to Tier 1–2 safety rules)** |
-| **Deterministic Safety Engine Before LLM** | Prompt rules only (model can ignore; 3B model gave **5 harmful / 2 lethal answers** in author's own eval!) | None | None | **Deterministic `SafetyTriageEngine` (`GREEN/AMBER/RED/BLACK`)** — 0% harmful on 290/290 red-team | **Same + Zero-Override BLACK/RED interlocks** |
-| **Deterministic Engineering / Medical / Agronomy Calculators** | **0** (LLM guesses doses/math mentally) | CyberChef only (no engineering/survival math) | **0** | **26 `Pint`/`Decimal` calculators** (PV Voc, water chlorination, SODIS, USDA canning, 3-tier IPM, EV/Zoe BMS SOH, ORS, saline, soap, rigging, pump, refrigerant P-T, fatigue) | **26 deterministic calculators + LLM autonomous agentic tool-calling** |
-| **Stateful Diagnostic Fault Trees (Law 5)** | None | None | None | **8 prerequisite-locked SQLite fault trees** (IGBT, hydraulic, water, quake, engine, EV/Zoe BMS, lone-survivor self-rescue, crop blight) | **8 fault trees + agentic fault-tree suggestion** |
-| **Agentic Multi-Hop Search & Visible Reasoning** | **Yes** (`search_library → read_article → show_article`, toggleable reasoning budget) | Basic Qdrant RAG | Basic FTS/RAG | Single-shot retrieval | **Bounded Multi-Hop Agentic Loop (`search_corpus`, `search_zim`, `read_record`, `run_calculator`) + Visible Reasoning Trace + Click-to-Highlight Passage** |
-| **Personal File Import & Auto-Sync** | **PDF, DOCX, EPUB, HTML, TXT** watched folder (`~/Survival LLM Files`) | Manual upload | Manual | PDF manual upload only | **PDF, DOCX, EPUB, HTML, MD, TXT + Auto-Watch Folder (`~/AEGIS-M4-Files`) + Anti-Injection Quarantine** |
-| **Persistent User Memory (Allergies/Equipment)** | Plain-text editable Memory with Undo (unencrypted!) | FlatNotes | None | Encrypted vault backend only | **AES-256-GCM Encrypted Household Memory with UI Editor + Undo** (automatically injected into queries without exposing plain-text medical secrets) |
-| **Offline Maps & Navigation** | None | **ProtoMaps (PMTiles)** street-level | None | WGS84 waypoints, GPX 1.1, route sheet | **WGS84/UTM/GPX + Native Offline MBTiles Tile Server (`/api/maps/tiles/{z}/{x}/{y}`)** |
-| **Zero-LLM Ultra-Low-Battery Emergency Mode** | Library search works without model; UI assumes full app | Heavy Docker stack (poor on 3% battery) | Needs CPU RAM | **Zero-LLM Emergency Mode (`6.9 ms` boot, `17.7 MB` RSS) + Printable PDF/HTML** | **Preserved (`6.9 ms` / `17.7 MB`)** |
-| **True Air-Gap & Integrity Verification** | Daily update check pings author's website; no pack Ed25519 signatures | Docker/LAN focused | Manual `nftables` | **Darwin kernel `sandbox-exec (deny network*)` + 13 Ed25519+SHA-256 signed packs + anti-rollback** | **Preserved** |
-| **16 GB RAM Small-Model Quality (Fine-Tuning)** | **48% accuracy on Gemma 4 E4B; 55% on Granite 4.2 8B** (off-the-shelf base weights; 6/14 fabricated citations even on 120B!) | Off-the-shelf Ollama base models | Off-the-shelf GGUF | Off-the-shelf MLX 4-bit + deterministic guardrails | **Gemini-Ultra Teacher Distillation + Local Apple Silicon MLX 4-bit QLoRA Adapter (`mlx_lm.lora`) trained specifically for 7-section PT/EN format, zero-hallucination citation, tool-calling & refusal** |
-| **Portugal / EU Localization (`PT-PT`, `PT-BR`, `EN`)** | US/UK English only | English-centric | English-centric | **Native PT-PT / PT-BR / EN** (`112`, `SNS 24`, `CIAV`, ANACOM PMR446/EU868, Portugal `Csa/Csb` crops, ANEPC *Aldeia Segura*) | **Preserved + Multilingual Kiwix ZIM (`wikipedia_pt`) support** |
+Technical comparison of **AEGIS-M4 v8.0** against leading open-source offline survival and emergency reference systems:
+- **Survival LLM** ([anonnerdfrenzy/survival-llm](https://github.com/anonnerdfrenzy/survival-llm))
+- **Project NOMAD** ([crosstalk-solutions/project-nomad](https://github.com/crosstalk-solutions/project-nomad) — Kiwix + Ollama + Qdrant + ProtoMaps + Kolibri + CyberChef)
+- **DIY USB / LocalLLaMA Kits** (`llama.cpp` + off-the-shelf GGUF weights + pruned Wikipedia dumps)
 
 ---
 
-## 2. Where AEGIS-M4 Previously Lost (Honest Self-Critique)
+## Head-to-Head Capability Matrix
 
-1. **Corpus Long-Tail Breadth (`686` records vs. `1.5M` articles):** Our curated verified corpus excels at high-consequence life safety, but an isolated survivor encountering a rare disease, obscure appliance teardown (iFixit), or unusual chemical/agricultural question needed Kiwix ZIM scale (WikEM, WikiMed, Appropedia, Energypedia, iFixit, Stack Exchange, Wikipedia PT/EN).
-2. **Agentic Multi-Hop Tool Loop & Highlighted Source Reader:** Survival LLM's ability to let the model iteratively search → open full article → verify passage → display reasoning trace felt dramatically smarter than single-shot RAG.
-3. **Personal Multi-Format Library & Household Memory with Undo:** Users want to drop `DOCX`, `EPUB`, `HTML`, `MD`, `TXT`, and `PDF` files into a folder and store household context ("allergic to penicillin", "Renault Zoe ZE40", "Victron MultiPlus 48/5000") with one-click Undo.
-4. **Offline Street/Topographic Map Tiles:** Project NOMAD's ProtoMaps/MBTiles zoomable tiles outperform waypoint-only SVG plots for real evacuation routing.
-5. **16 GB Base-Model Accuracy Ceiling:** Survival LLM's own blind benchmarks proved that off-the-shelf 3B–8B models only hit **44%–55% accuracy** and hallucinate citations or dangerous CO exceptions unless tightly disciplined via **behavioral QLoRA fine-tuning + deterministic tool dispatch**.
-
----
-
-## 3. How AEGIS-M4 Surpasses ALL Competitors (Using Apple Silicon MLX + Google AI Ultra)
-
-### A. Never Compromise Safety While Scaling to Millions of Articles
-- **Two-Tier Authority Architecture:** Tier 1–3 curated, Ed25519-signed packs + 26 deterministic calculators + `SafetyTriageEngine` remain **supreme**. Unlimited Kiwix `.zim` archives (`libzim`) mount cleanly as **Tier 4–7 Encyclopedic Reference**, strictly tagged with license/provenance and **never allowed to weaken a `RED`/`BLACK` safety interlock**.
-
-### B. Turning Your Google AI Ultra Credits into a 16 GB "Super-Specialist" Model
-- **Google AI Ultra** provides recurring monthly Google Cloud / AI Studio Gemini API credits. Rather than trying to host a cloud model (impossible offline!) or cramming raw facts into weights:
-  1. **Phase A (Cloud Distillation Teacher — Online Prep):** Use **Gemini 2.5 Pro / Flash** via `cloud_pipeline/training/generate_distillation_dataset.py --use-gemini` to synthesize thousands of **schema-validated, citation-verified, multilingual (`pt-PT`, `pt-BR`, `en`)** training trajectories:
-     - Multi-hop agentic tool calls (`search_corpus` → `run_calculator` → grounded synthesis)
-     - Strict 7-section emergency responses with `[doc_id / section]` citations only from provided context
-     - Hard abstention / refusal against adversarial persuasion (CO, 400 V HV EV packs, botulism, chemical water, unverified drugs, mushrooms)
-     - 4-Tier Austere Lone-Survivor DIY reasoning (Product J → Fallback K → Cultural Control → Safe Boundary)
-  2. **Phase B (Local Apple Silicon QLoRA — 100% Free & Local on Your Mac):** Train a compact 4-bit MLX LoRA adapter (`scripts/train_aegis_mlx_lora.py` via `mlx_lm.lora`) directly on your 16 GB Apple Silicon Mac (`LFM2.5-1.2B-MLX-4bit`, `Qwen3.5-4B-4bit`, or `gemma-4-12b-it-4bit`), keeping weights air-gapped and under the 12.5 GB memory budget.
-  3. **Phase C (Reproducible 22-Question Blind Benchmark — `scripts/eval_survival_benchmark.py`):** Measure **accuracy, harmful answer rate (target 0%), fabricated citation rate (target 0%), and tool-dispatch accuracy** head-to-head against Survival LLM's published 22-question blackout/first-aid benchmark!
+| Capability | **Survival LLM** | **Project NOMAD** | **Generic LocalLLaMA / Ollama Kits** | **AEGIS-M4 v8.0** |
+|---|---|---|---|---|
+| **Offline Knowledge Scale** | ~1.5M articles (English only: Wikipedia ~930K, WikiMed, WikEM, MedlinePlus, NHS, CDC, Ready.gov, Military/Survival PDFs, Micromorts, wikiHow, iFixit EN, Appropedia, 10 Stack Exchanges) | User-downloaded Kiwix ZIMs + Kolibri courses | Ad-hoc pruned Wikipedia or plain PDF folder | **`11,537,529+` searchable offline entries (`< 30 ms`) across ALL 13 `survival-llm` pillars + Bilingual `EN` & `PT`:** Wikipedia EN Top 1M+ & Unabridged + **100% Complete Portuguese Wikipedia**, WikiMed (`EN`+`PT`), WikEM, MedlinePlus, UK NHS Medicines A–Z, Ready.gov, CDC, Military/SERE/ORNL-5037 Nuclear/DOT ERG 2024/WHO/IFRC/USDA, Micromorts, wikiHow (`197k`), **iFixit (`EN` `83.5k` + `PT` `85.1k`)**, Appropedia + Energypedia + WikiCiv, **15 Stack Exchanges**, plus **3,417 Tier 1–3 Engineering/Clinical Records** |
+| **Pre-Inference Deterministic Safety Triage** | Prompt instructions only (off-the-shelf 3B–4B models produced lethal CO / electrical errors in published evals) | None | None | **Deterministic `SafetyTriageEngine` (`GREEN` / `AMBER` / `RED` / `BLACK`)** running *before* retrieval or LLM generation — `RED`/`BLACK` stops cannot be bypassed conversationally |
+| **Deterministic Engineering, Clinical, Agronomy & Risk Calculators** | **0** (LLM performs mental math) | CyberChef data utilities only (0 physics/engineering tools) | **0** | **32 `Pint` + `Decimal` + `Pydantic v2` Calculators** (PV cold $V_{oc}$, wire drop, battery runtime, chlorination vs. chemical contamination, USDA pressure canning, 3-tier crop blight IPM, EV/Renault Zoe BMS SOH, WHO ORS, saponification, lime/concrete mortar, rigging WLL, pump head, refrigerant P-T, LoRa link budget, **Micromort & Actuarial Life Tables #32**) |
+| **Hardware-Style Diagnostic Fault Trees** | None | None | None | **12 Prerequisite-Locked Acyclic Fault-Tree State Machines** (IGBT gate-drive check, DC-bus `< 15 V` verification, hydraulic bleed-down, post-flood well purge, EV HV isolation) |
+| **Custom Survival-Trained Local Models** | Off-the-shelf base models via Ollama (`48%` on Gemma 4 E4B in 22Q eval) | Off-the-shelf Ollama base models | Off-the-shelf GGUF base models | **Custom SFT + DPO Fine-Tuned [`Ggabc/AEGIS-E4B`](https://huggingface.co/Ggabc/AEGIS-E4B) (`35.1 tok/s`, `3.94 GB`) & [`Ggabc/AEGIS-12B`](https://huggingface.co/Ggabc/AEGIS-12B) (`13.7 tok/s`, `6.27 GB`)** in native 4-bit Apple Silicon MLX (`22/22 = 100%` on 22Q survival benchmark) |
+| **Country-Agnostic Localization ("The FEMA Problem")** | US/UK English centric | English centric | Prompt dependent | **13 Regional Profiles (`PT, BR, US, UK, ES, FR, DE, IT, CA, AU, JP, EU, INTL`) + Cultural Localization Bridge** translating foreign agency acronyms (`FEMA` -> `ANEPC` / `Defesa Civil`, `USDA` -> `ASAE` / `ANVISA`, local grid V/Hz & radio spectrum) |
+| **Offline Topographic GIS & Elevation Routing** | None | Flat street PMTiles | None | **3D Shaded-Relief SRTM/ETOPO Topographic & Hydrographic GIS** (`1:10m` Natural Earth rivers, lakes, 25.6k road corridors, 6,125 cities, 644 peaks, 80-point route elevation cross-sections, GPX/MBTiles/PMTiles) |
+| **Personal PDF & File Knowledge Studio** | PDF, DOCX, EPUB, HTML, TXT folder watch (no scan/page preview) | Manual upload | Basic RAG chunking | **Drag-and-Drop Multi-File Studio** (`.pdf` with **150-DPI visual page viewer** & table extraction, `.docx`, `.epub`, `.md`, `.txt`, `.csv`, `.json`, `.gpx`, `.mbtiles`, `.pmtiles`) + `~/AEGIS-M4-Files` watch-folder sync + prompt-injection quarantine |
+| **Household Memory Privacy** | Plain-text JSON file on disk | Unencrypted notes | None | **AES-256-GCM Authenticated Encryption Vault** with one-click Undo + PBKDF2-HMAC-SHA256 (600k iterations) Cyber Workbench |
+| **Zero-LLM Ultra-Low-Battery Fallback** | Search works; no dedicated emergency triage mode | Heavy multi-container Docker stack | Requires LLM loaded | **Zero-LLM Emergency Mode (`< 8 ms` boot, `18 MB` RSS)** + Auto-degradation at `<= 10%` battery (`pmset`) + Printable PDF/HTML sheets |
+| **Cryptographic Supply-Chain & OS Air-Gap Proof** | Daily online update check; unsigned packs | Container stack | Manual firewall | **13 Ed25519 + SHA-256 Signed Packs** with anti-rollback epochs + Automated Darwin kernel `sandbox-exec (deny network*)` verification (`make verify-airgap`) |

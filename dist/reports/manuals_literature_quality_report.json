@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "db_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/seed_pack/aegis_seed_corpus.db",
+  "db_path": "./dist/seed_pack/aegis_seed_corpus.db",
   "db_size_mb": 31.26,
   "verified_source_documents": 85,
   "total_verified_records": 2705,
