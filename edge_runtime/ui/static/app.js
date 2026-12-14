@@ -1125,9 +1125,9 @@
       }
       if ($("lang-select")) $("lang-select").value = state.lang;
       if ($("ask-model")) {
-        $("ask-model").value = state.defaultModelId;
+        $("ask-model").value = state.defaultModelId === "auto" ? "" : state.defaultModelId;
         if (state.defaultModelId && $("ask-profile")) {
-          $("ask-profile").value = state.defaultModelId.includes("e4b") ? "ECONOMY" : "FULL";
+          $("ask-profile").value = (state.defaultModelId === "auto" || state.defaultModelId.includes("e4b")) ? "ECONOMY" : "FULL";
         }
       }
       try {
@@ -1191,9 +1191,9 @@
           if ($("lang-select")) $("lang-select").value = state.lang;
         }
         if (state.defaultModelId && $("ask-model")) {
-          $("ask-model").value = state.defaultModelId;
+          $("ask-model").value = state.defaultModelId === "auto" ? "" : state.defaultModelId;
           if ($("ask-profile")) {
-            $("ask-profile").value = state.defaultModelId.includes("e4b") ? "ECONOMY" : "FULL";
+            $("ask-profile").value = (state.defaultModelId === "auto" || state.defaultModelId.includes("e4b")) ? "ECONOMY" : "FULL";
           }
         }
       }
@@ -2149,19 +2149,37 @@
   $("photo-upload-input").addEventListener("change", async (ev) => {
     const f = ev.target.files[0];
     if (!f) return;
-    const fd = new FormData();
-    fd.append("file", f);
-    const resp = await fetch("/api/library/photo-inspect", { method: "POST", body: fd });
-    const data = await resp.json();
+    const useVlm = $("photo-vlm-chk") ? $("photo-vlm-chk").checked : false;
+    const vlmPrompt = $("photo-vlm-prompt") ? $("photo-vlm-prompt").value.trim() : "";
     const out = $("photo-inspect-out");
     out.style.display = "block";
+    if (useVlm) {
+      out.innerHTML = `<strong>Running offline MedGemma 2 multimodal vision analysis on ${escHtml(f.name)}...</strong>`;
+    }
+    const fd = new FormData();
+    fd.append("file", f);
+    if (useVlm) {
+      fd.append("use_vlm", "true");
+      if (vlmPrompt) fd.append("prompt", vlmPrompt);
+    }
+    const resp = await fetch("/api/library/photo-inspect", { method: "POST", body: fd });
+    const data = await resp.json();
+    const vlmBlock = data.vlm_used
+      ? `<div class="callout callout-info" style="margin:8px 0">` +
+        `<strong>⚕️ Offline VLM (${escHtml(data.vlm_model_used || "MedGemma 2")} · ${escHtml(data.tokens_per_sec || 0)} tok/s):</strong>` +
+        `<div style="margin-top:4px;white-space:pre-wrap">${escHtml(data.vlm_analysis || "")}</div>` +
+        `</div>`
+      : data.vlm_error
+      ? `<p style="margin:6px 0;color:var(--red-bg)"><strong>Offline VLM Unavailable:</strong> ${escHtml(data.vlm_error)}</p>`
+      : "";
     out.innerHTML =
       `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px">` +
       `<strong>Photo Inspection: ${escHtml(data.filename || f.name)}</strong>` +
       `<span class="pill pill-AMBER">${escHtml(data.status)}</span>` +
       `</div>` +
       `<p style="margin:6px 0"><strong>Safety Notice (Law 10):</strong> ${escHtml(data.safety_notice)}</p>` +
-      `<small>Size: ${escHtml(data.size_bytes)} bytes · SHA-256: <code>${escHtml((data.sha256 || "").slice(0, 20))}...</code></small>`;
+      vlmBlock +
+      `<small>Size: ${escHtml(data.size_bytes != null ? data.size_bytes : data.bytes)} bytes · SHA-256: <code>${escHtml((data.sha256 || "").slice(0, 20))}...</code></small>`;
   });
 
   function renderImportSummary(data) {

@@ -164,8 +164,9 @@
             <div>
               <label for="ask-model" data-i18n="lbl_ask_model">Local MLX Model</label>
               <select id="ask-model">
-                <option value="">Auto (Profile Default / Deterministic)</option>
+                <option value="">Auto (Smart Router — AEGIS-E4B + MedGemma 2 Clinical)</option>
                 <option value="aegis-e4b-mlx-4bit">AEGIS-E4B (Gemma 4 E4B · 4-bit MLX 3.94 GB)</option>
+                <option value="medgemma-2-e4b-mlx-4bit">⚕️ MedGemma 2 E4B (Clinical &amp; Medical Vision · 4-bit MLX 5.15 GB)</option>
                 <option value="aegis-12b-mlx-4bit">AEGIS-12B (Gemma 4 12B · 4-bit MLX 6.27 GB)</option>
               </select>
             </div>
@@ -462,7 +463,14 @@
               </g>
             </svg>
           </div>
-          <label for="photo-upload-input" style="margin-top:14px">Local Camera / Equipment Photo Inspection (Marked TENTATIVE — Law 10)</label>
+          <label for="photo-upload-input" style="margin-top:14px">Local Camera / Medication Label / Equipment Photo Inspection (Marked TENTATIVE — Law 10)</label>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:8px">
+            <label style="margin:0; font-size:0.86rem; display:inline-flex; align-items:center; gap:6px">
+              <input type="checkbox" id="photo-vlm-chk" style="width:auto" />
+              <span>⚕️ Run Offline MedGemma 2 Multimodal Vision Analysis (mlx-vlm)</span>
+            </label>
+            <input id="photo-vlm-prompt" placeholder="Optional visual question (e.g., Read drug mg/mL concentration and expiry warning)" style="flex:1; min-width:240px" />
+          </div>
           <input type="file" id="photo-upload-input" accept="image/*" />
           <div id="photo-inspect-out" class="callout callout-warn" style="display:none"></div>
         </div>
@@ -1085,7 +1093,9 @@
           <div>
             <label for="wizard-model-select" style="margin-top:0" data-i18n="wiz_step3">Default Local AI Engine (Offline Apple Silicon MLX)</label>
             <select id="wizard-model-select">
+              <option value="auto">✨ Auto Smart Router (AEGIS-E4B + MedGemma 2 for Medical)</option>
               <option value="aegis-e4b-mlx-4bit">⚡ AEGIS-E4B (Recommended Default · ~35 tok/s · 3.94 GB RAM)</option>
+              <option value="medgemma-2-e4b-mlx-4bit">⚕️ MedGemma 2 E4B (Clinical &amp; Medical Vision · 5.15 GB RAM)</option>
               <option value="aegis-12b-mlx-4bit">🧠 AEGIS-12B (Deep Reasoning · ~14 tok/s · 6.27 GB RAM)</option>
               <option value="">📐 Deterministic Reference Mode (Zero-LLM / Instant)</option>
             </select>

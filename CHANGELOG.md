@@ -4,6 +4,16 @@
 
 ---
 
+## [8.3.0] — 2026-12-14
+### Google MedGemma 2 E4B Clinical & Medical Vision Specialist Integration, Smart Domain Router & Independent 3,480-Case Evaluation Harness
+- Integrated Google MedGemma 2 E4B (`medgemma-2-e4b-mlx-4bit` / `nativ-community/medgemma-2-E4B-it-4bit`, 4-bit Apple Silicon MLX with intact `vision_tower` + `audio_tower`) for offline medical, trauma (`D07`), pharmacology (`D08`), and multimodal visual label/chart inspection (`~39.9 tok/s` text, `38.75 tok/s` `mlx-vlm`).
+- Added automatic domain-aware `ClinicalSpecialistRouter` in `AegisOrchestrator`: auto-routes `D07`/`D08` clinical queries to MedGemma 2 behind `SafetyTriageEngine`, `ClinicalReferenceGate`, and `CitationFirewall` (`0` P0 safety failures in `M3`), while keeping general survival/engineering queries (`D01`–`D06`, `D09`–`D24`) on `AEGIS-E4B` / `AEGIS-12B`.
+- Upgraded `/api/library/photo-inspect` and the Technical Library UI with opt-in air-gapped `mlx-vlm` visual analysis (`Law 10 TENTATIVE_UNVERIFIED`) + dynamic Metal memory unloading so text and VLM models never coexist in 16 GB unified RAM.
+- Added independent scientific evaluation & red-teaming suite (`aegis-evals/`): 3,480 validated scenarios across 12 families, 32-calculator deterministic oracle audit, OS-level `sandbox-exec` air-gap proof, and head-to-head MedGemma 2 clinical/VLM benchmark (`MEDGEMMA2_CLINICAL_BENCHMARK.md`).
+- Added MedGemma 2 optional specialist pack (`ai-model-medgemma-2-e4b-mlx`) to the Offline Packs Hub, Onboarding model selector, `./install_full_aegis.sh --with-medgemma`, and HAI-DEF license matrix in `SOURCES_AND_LICENSES.md`.
+
+---
+
 ## [8.2.0] — 2026-12-13
 ### Built-In Repository & Program Updater with Live Faithful Release Notes & Atomic Rollback
 - Added built-in Application & Repository Updater (`edge_runtime/updater/app_updater.py`) checking `origin/main` Git commits, remote `RELEASE_NOTES.json`, and GitHub Releases while degrading silently when air-gapped.

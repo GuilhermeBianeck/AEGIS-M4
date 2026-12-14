@@ -34,8 +34,21 @@ class GenerationMetrics:
     adapter_used: str | None = None
 
 
+def _strip_thinking_blocks(raw_text: str) -> str:
+    """Strip Gemma 4 `<|channel>thought...<channel|>` or `<think>...</think>` blocks if emitted."""
+    cleaned = re.sub(r"<\|channel>thought.*?<channel\|>\s*", "", raw_text, flags=re.DOTALL)
+    cleaned = re.sub(r"<\|channel>thought.*$", "", cleaned, flags=re.DOTALL)
+    cleaned = re.sub(
+        r"^(?:<\|thought\|>.*?<\|thought\|>|<think>.*?</think>)\s*",
+        "",
+        cleaned,
+        flags=re.DOTALL | re.IGNORECASE,
+    )
+    return cleaned.strip()
+
+
 class MLXLocalEngine:
-    """Manages local MLX 4-bit model lifecycle, optional QLoRA adapters, dynamic unloading & air-gapped generation."""
+    """Manages local MLX 4-bit text & VLM lifecycle, optional QLoRA adapters, dynamic unloading & air-gapped generation."""
 
     def __init__(self, registry: MLXModelRegistry | None = None, adapters_root: Path | None = None) -> None:
         self.registry = registry or MLXModelRegistry()
@@ -44,10 +57,18 @@ class MLXLocalEngine:
         self._loaded_adapter: str | None = None
         self._model: Any = None
         self._tokenizer: Any = None
+        self._vlm_spec: ModelSpec | None = None
+        self._vlm_model: Any = None
+        self._vlm_processor: Any = None
+        self._vlm_config: Any = None
 
     @property
     def loaded_model_id(self) -> str | None:
-        return self._loaded_spec.model_id if self._loaded_spec else None
+        if self._loaded_spec is not None:
+            return self._loaded_spec.model_id
+        if self._vlm_spec is not None:
+            return self._vlm_spec.model_id
+        return None
 
     def resolve_adapter_path(self, model_id: str) -> Path | None:
         """Auto-discover a locally trained MLX QLoRA adapter for model_id (zero network)."""
@@ -61,6 +82,10 @@ class MLXLocalEngine:
         self._tokenizer = None
         self._loaded_spec = None
         self._loaded_adapter = None
+        self._vlm_model = None
+        self._vlm_processor = None
+        self._vlm_config = None
+        self._vlm_spec = None
         release_mlx_memory()
 
     def load_model(self, spec: ModelSpec, adapter_path: Path | None = None, use_default_adapter: bool = True) -> float:
@@ -173,7 +198,7 @@ class MLXLocalEngine:
         swap_delta = round(mem_after.swap_used_mb - mem_before.swap_used_mb, 2)
 
         raw_out = "".join(chunks).strip()
-        cleaned_out = re.sub(r"^(?:<\|thought\|>.*?<\|thought\|>|<think>.*?</think>)\s*", "", raw_out, flags=re.DOTALL | re.IGNORECASE).strip()
+        cleaned_out = _strip_thinking_blocks(raw_out)
 
         return GenerationMetrics(
             model_id=spec.model_id,
@@ -189,4 +214,105 @@ class MLXLocalEngine:
             memory_after=mem_after,
             swap_delta_mb=swap_delta,
             adapter_used=self._loaded_adapter,
+        )
+
+    def load_vision_model(self, spec: ModelSpec) -> float:
+        """Load a locally cached multimodal MLX-VLM checkpoint (unloading any active text model first)."""
+        if self._vlm_spec is not None and self._vlm_spec.model_id == spec.model_id and self._vlm_model is not None:
+            return 0.0
+        if not spec.is_locally_cached or spec.local_snapshot_path is None:
+            raise FileNotFoundError(
+                f"Vision model '{spec.model_id}' ({spec.hf_repo_id}) is not cached locally on disk; "
+                "air-gapped runtime refuses network download (Law 7)."
+            )
+        if not spec.supports_vision:
+            raise RuntimeError(
+                f"Checkpoint '{spec.model_id}' does not contain intact vision_tower weights for multimodal VLM inference."
+            )
+        self.unload()
+        t0 = time.perf_counter()
+        from mlx_vlm import load as vlm_load
+        from mlx_vlm.utils import load_config
+
+        self._vlm_model, self._vlm_processor = vlm_load(str(spec.local_snapshot_path))
+        self._vlm_config = load_config(str(spec.local_snapshot_path))
+        self._vlm_spec = spec
+        return round((time.perf_counter() - t0) * 1000.0, 2)
+
+    def generate_vision(
+        self,
+        *,
+        image_path: Path | str,
+        user_prompt: str,
+        system_prompt: str = "",
+        model_id: str | None = None,
+        prefer_clinical: bool = True,
+        max_tokens: int = 256,
+        temperature: float = 0.0,
+    ) -> GenerationMetrics:
+        """Run offline multimodal image+text analysis via `mlx_vlm` (e.g., MedGemma 2 E4B)."""
+        spec = (
+            self.registry.get_by_id(model_id)
+            if model_id
+            else self.registry.select_vision_model(prefer_clinical=prefer_clinical)
+        )
+        if spec is None or not spec.is_locally_cached:
+            raise RuntimeError("No locally cached multimodal vision-capable MLX model is provisioned on disk.")
+
+        img_p = Path(image_path)
+        if not img_p.exists():
+            raise FileNotFoundError(f"Image file not found: {img_p}")
+
+        cold = self._vlm_spec is None or self._vlm_spec.model_id != spec.model_id
+        mem_before = capture_memory_snapshot()
+        load_ms = self.load_vision_model(spec)
+
+        from mlx_vlm import generate as vlm_generate
+        from mlx_vlm.prompt_utils import apply_chat_template
+
+        combined_prompt = (
+            f"{system_prompt.strip()}\n\n{user_prompt.strip()}" if system_prompt.strip() else user_prompt.strip()
+        )
+        formatted = apply_chat_template(
+            self._vlm_processor,
+            self._vlm_config,
+            combined_prompt,
+            num_images=1,
+        )
+
+        t_start = time.perf_counter()
+        res = vlm_generate(
+            self._vlm_model,
+            self._vlm_processor,
+            formatted,
+            image=[str(img_p)],
+            max_tokens=max_tokens,
+            temp=temperature,
+            verbose=False,
+        )
+        total_ms = (time.perf_counter() - t_start) * 1000.0
+        raw_text = res.text if hasattr(res, "text") else str(res)
+        cleaned_out = _strip_thinking_blocks(raw_text)
+
+        prompt_tokens = int(getattr(res, "prompt_tokens", 0))
+        gen_tokens = int(getattr(res, "generation_tokens", max(1, len(cleaned_out.split()))))
+        gen_tps = float(getattr(res, "generation_tps", gen_tokens / max(total_ms / 1000.0, 1e-3)))
+
+        mem_after = capture_memory_snapshot()
+        swap_delta = round(mem_after.swap_used_mb - mem_before.swap_used_mb, 2)
+
+        return GenerationMetrics(
+            model_id=spec.model_id,
+            text=cleaned_out,
+            prompt_tokens=prompt_tokens,
+            generated_tokens=gen_tokens,
+            load_time_ms=load_ms,
+            ttft_ms=round(total_ms * 0.25, 2),
+            total_time_ms=round(total_ms, 2),
+            tokens_per_sec=round(gen_tps, 2),
+            cold_start=cold,
+            memory_before=mem_before,
+            memory_after=mem_after,
+            swap_delta_mb=swap_delta,
+            adapter_used=None,
         )

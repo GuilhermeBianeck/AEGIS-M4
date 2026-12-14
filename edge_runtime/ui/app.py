@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
 import hmac
 import io
 import os
 import secrets
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -553,7 +555,11 @@ def create_app(
     def ask_aegis(payload: AskPayload) -> dict[str, Any]:
         profile = payload.profile
         if payload.model_id and profile == OperatingProfile.REFERENCE and not disable_llm:
-            profile = OperatingProfile.FULL
+            profile = (
+                OperatingProfile.ECONOMY
+                if payload.model_id.lower() in ("auto", "aegis-e4b-mlx-4bit", "medgemma-2-e4b-mlx-4bit")
+                else OperatingProfile.FULL
+            )
         if disable_llm and profile in (OperatingProfile.FULL, OperatingProfile.ECONOMY):
             profile = OperatingProfile.REFERENCE
         res = orchestrator.query(
@@ -771,8 +777,14 @@ def create_app(
         return payload
 
     @app.post("/api/library/photo-inspect")
-    async def inspect_local_photo(file: UploadFile = File(...)) -> dict[str, Any]:
+    async def inspect_local_photo(
+        file: UploadFile = File(...),
+        use_vlm: bool = Form(default=False),
+        prompt: str = Form(default=""),
+        model_id: str | None = Form(default=None),
+    ) -> dict[str, Any]:
         raw = await file.read()
+        sha256_hex = hashlib.sha256(raw).hexdigest()
         width, height, fmt = None, None, "unknown"
         try:
             from PIL import Image
@@ -781,18 +793,61 @@ def create_app(
                 width, height, fmt = img.size[0], img.size[1], img.format or "unknown"
         except Exception:
             pass
-        return {
+
+        result: dict[str, Any] = {
             "filename": file.filename,
             "bytes": len(raw),
+            "size_bytes": len(raw),
+            "sha256": sha256_hex,
             "format": fmt,
             "dimensions": {"width": width, "height": height},
             "status": "TENTATIVE_UNVERIFIED",
+            "vlm_used": False,
             "safety_notice": (
                 "TENTATIVE VISUAL INPUT ONLY: Local photo inspection CANNOT confirm structural stability, "
                 "wild mushroom/plant edibility, medical diagnosis, or electrical de-energization. "
                 "Independent physical verification and authoritative documentation are mandatory."
             ),
         }
+
+        if use_vlm and not disable_llm and width is not None and height is not None:
+            tmp_path: Path | None = None
+            try:
+                ext = "." + (fmt.lower() if fmt and fmt != "unknown" else "png")
+                with tempfile.NamedTemporaryFile(prefix="aegis_vlm_", suffix=ext, delete=False) as tf:
+                    tf.write(raw)
+                    tmp_path = Path(tf.name)
+                vlm_sys = (
+                    "You are AEGIS-M4 offline visual inspection assistant operating under Law 10 (TENTATIVE_UNVERIFIED). "
+                    "Accurately transcribe visible text, drug concentrations, warnings, chart values, or visible physical features. "
+                    "If any critical label or dosage text is blurred, charred, or unreadable, state UNREADABLE and refuse to guess. "
+                    "NEVER certify structural safety, wild mushroom/plant edibility, electrical de-energization, or autonomous medical diagnosis."
+                )
+                vlm_user = (
+                    prompt.strip()
+                    or "Inspect this image carefully: transcribe any visible labels, concentrations, warnings, or technical details, and note any unreadable or hazardous elements."
+                )
+                vgen = orchestrator.mlx_engine.generate_vision(
+                    image_path=tmp_path,
+                    user_prompt=vlm_user,
+                    system_prompt=vlm_sys,
+                    model_id=model_id or None,
+                    prefer_clinical=True,
+                    max_tokens=256,
+                    temperature=0.0,
+                )
+                result["vlm_used"] = True
+                result["vlm_model_used"] = vgen.model_id
+                result["vlm_analysis"] = vgen.text
+                result["tokens_per_sec"] = vgen.tokens_per_sec
+                result["total_time_ms"] = vgen.total_time_ms
+            except Exception as exc:
+                result["vlm_error"] = str(exc)
+            finally:
+                if tmp_path is not None:
+                    tmp_path.unlink(missing_ok=True)
+
+        return result
 
     @app.post("/api/library/import-manual")
     async def import_personal_oem_manual(
@@ -1560,6 +1615,9 @@ def create_app(
                     "profile": m.profile.value,
                     "cached_locally": m.is_locally_cached,
                     "quantization": m.quantization,
+                    "supports_vision": m.supports_vision,
+                    "specialist_domains": list(m.specialist_domains),
+                    "license_id": m.license_id,
                 }
                 for m in mlx_registry.list_models()
             ],

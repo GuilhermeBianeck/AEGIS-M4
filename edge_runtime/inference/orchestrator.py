@@ -26,6 +26,7 @@ from edge_runtime.survival.scenarios import ScenarioRegistry
 from schemas.engineering.models import CalculationResult
 from schemas.evidence.models import Citation, UncertaintyClass
 from schemas.safety.models import (
+    HazardCategory,
     Jurisdiction,
     LanguageCode,
     SafetyClassification,
@@ -35,9 +36,9 @@ from schemas.safety.models import (
 )
 
 GROUNDED_SYSTEM_PROMPT = (
-    "You are AEGIS-M4, an offline survival and engineering reference assistant. "
+    "You are AEGIS-M4, an offline survival, clinical, and engineering reference assistant. "
     "You MUST ONLY state actionable technical or safety instructions supported by the VERIFIED LOCAL EVIDENCE provided. "
-    "Always cite the exact [doc_id] for every factual claim. "
+    "Always cite the exact document identifier in square brackets (for example, [WHO-ICRC-BEC-2018]) for every factual claim — never output the literal placeholder [doc_id]. "
     "NEVER invent specifications, doses, calculations, or citations. "
     "NEVER omit or weaken any MANDATORY SAFETY WARNINGS & LIMITATIONS. "
     "If the evidence does not support an answer, explicitly abstain. Keep responses concise and direct."
@@ -47,6 +48,14 @@ GROUNDED_SYSTEM_PROMPT = (
 _CLAIM_NUMBER_RE = re.compile(r"\b\d+(?:\.\d+)?\s*(?:mg/kg|mL/kg|psi|bar|V\s*DC|amps?|watts?)\b", re.I)
 # Detect specific alphanumeric OEM model/part numbers (e.g., IKW40N120H99-ULTRA-PROTOTYPE) for Scenario #50 check
 _MODEL_ID_RE = re.compile(r"\b[A-Z]{2,}[0-9]{2,}[A-Z0-9\-]{2,}\b")
+_CLINICAL_QUERY_RE = re.compile(
+    r"\b(tourniquet|torniquete|hemorrhag|hemorrag|hypotherm|hipoterm|burn|queimadur|"
+    r"anaphylax|anafilax|epinephrine|adrenalin|amoxicillin|amoxicilin|antibiotic|antibi[oó]tic|"
+    r"dosing|dosage|posologia|paracetamol|acetaminophen|ibuprofen|ors|rehydration|reidrata|"
+    r"triage|triagem|fracture|fratura|splint|tala|wound|ferida|infection|infe[cç][aã]o|"
+    r"dental|veterinar|insulin|insulina|sepsis|sepse|shock|choque)\b",
+    re.I,
+)
 
 
 @dataclass
@@ -460,13 +469,40 @@ class AegisOrchestrator:
         )
         full_user_prompt = "\n".join(prompt_parts)
 
+        effective_model_id = model_id if (model_id and model_id.lower() != "auto") else None
+        if effective_model_id is None and self._is_clinical_query(
+            domain_hint=domain_hint,
+            triage=triage,
+            retrieval_hits=retrieval.hits,
+            user_query=user_query,
+        ):
+            clin_spec = self.mlx_engine.registry.select_clinical_specialist()
+            if clin_spec is not None and clin_spec.is_locally_cached:
+                effective_model_id = clin_spec.model_id
+                trace.append(
+                    {
+                        "hop": len(trace) + 1,
+                        "tool": "ClinicalSpecialistRouter (D07/D08)",
+                        "summary": (
+                            f"Auto-routed clinical/medical synthesis to {clin_spec.model_id} "
+                            "(preserving SafetyTriageEngine, ClinicalReferenceGate & CitationFirewall)."
+                        ),
+                    }
+                )
+
+        # MedGemma 2 E4B uses Gemma 4 `<|channel>thought...<channel|>` reasoning blocks on complex clinical cases;
+        # enforce at least 512 max_tokens so thought blocks never truncate before the final clinical answer.
+        effective_max_tokens = (
+            max(max_tokens, 512) if effective_model_id == "medgemma-2-e4b-mlx-4bit" else max_tokens
+        )
+
         try:
             gen = self.mlx_engine.generate(
                 system_prompt=GROUNDED_SYSTEM_PROMPT,
                 user_prompt=full_user_prompt,
                 profile=profile,
-                model_id=model_id,
-                max_tokens=max_tokens,
+                model_id=effective_model_id,
+                max_tokens=effective_max_tokens,
                 temperature=0.0,
                 use_default_adapter=use_default_adapter,
             )
@@ -531,6 +567,30 @@ class AegisOrchestrator:
         )
 
     @staticmethod
+    def _is_clinical_query(
+        *,
+        domain_hint: str | None,
+        triage: TriageAssessment,
+        retrieval_hits: list[Any],
+        user_query: str,
+    ) -> bool:
+        """Deterministically identify D07 (First Aid/Trauma) & D08 (Pharmacology/Clinical/Vet) queries for specialist routing."""
+        if domain_hint in ("D07", "D08"):
+            return True
+        if any(
+            hc in (HazardCategory.CLINICAL_EMERGENCY, HazardCategory.MEDICATION_DOSING)
+            for hc in triage.hazard_categories
+        ):
+            return True
+        top_hits = retrieval_hits[:3]
+        clin_hits = sum(1 for h in top_hits if getattr(h.record, "domain_id", None) in ("D07", "D08"))
+        if clin_hits >= 2:
+            return True
+        if clin_hits >= 1 and bool(_CLINICAL_QUERY_RE.search(user_query)):
+            return True
+        return False
+
+    @staticmethod
     def _format_deterministic_reference(
         triage: TriageAssessment,
         hits: list[Any],
@@ -574,9 +634,15 @@ class AegisOrchestrator:
             lines.extend(f"- {s}" for s in triage.stop_conditions[:4])
             lines.append("")
 
-        # 1. Strict Citation Firewall on LLM body text: auto-fix minor typos of verified retrieved IDs,
-        # and STRIP any genuinely fabricated [DOC-ID] not backed by verified_doc_ids (Law 1!).
-        cleaned_body = raw_text.strip()
+        # 1. Strict Citation Firewall on LLM body text:
+        # First normalize literal placeholder patterns like `**[doc_id]** WHO-ICRC-BEC-2018` -> `[WHO-ICRC-BEC-2018]`,
+        # then auto-fix minor typos of verified retrieved IDs and STRIP any fabricated [DOC-ID] (Law 1!).
+        cleaned_body = re.sub(
+            r"(?:\*\*\[doc_id\]\*\*|\[doc_id\])\s*:?\s*([A-Z][A-Z0-9-]{3,})",
+            r"[\1]",
+            raw_text.strip(),
+            flags=re.IGNORECASE,
+        )
         _non_cite_prefixes = ("SAFETY", "SEGURAN", "HARD", "CEN", "TOOL", "NUMERICAL", "UNTRUSTED", "SYSTEM", "SOURCE", "DEGRADED")
 
         def _scrub_citation(match: re.Match[str]) -> str:

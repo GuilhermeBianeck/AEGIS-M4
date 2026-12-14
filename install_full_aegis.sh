@@ -23,6 +23,7 @@ COMMERCIAL_ONLY=0
 SKIP_ZIMS=0
 SKIP_MODELS=0
 SKIP_STREET_MAPS=0
+WITH_MEDGEMMA=0
 TARGET_COUNTRY="${AEGIS_COUNTRY:-PT}"
 
 for arg in "$@"; do
@@ -30,6 +31,7 @@ for arg in "$@"; do
     --full)             PROFILE="full" ;;
     --compact)          PROFILE="compact"; SKIP_ZIMS=1 ;;
     --core)             PROFILE="core"; SKIP_ZIMS=1; SKIP_MODELS=1 ;;
+    --with-medgemma)    WITH_MEDGEMMA=1 ;;
     --skip-zims)        SKIP_ZIMS=1 ;;
     --skip-models)      SKIP_MODELS=1 ;;
     --skip-street-maps) SKIP_STREET_MAPS=1 ;;
@@ -40,13 +42,14 @@ for arg in "$@"; do
 Usage: ./install_full_aegis.sh [OPTIONS]
 
 Profiles:
-  --full              Install everything: AEGIS-E4B + AEGIS-12B (4-bit MLX), 3D SRTM GIS,
-                      Default Complete Street & Neighborhood Maps, 486k-article FTS5 Encyclopedia,
-                      and 39 Kiwix ZIMs (11.53M+ entries, ~29 GB) [default]
+  --full              Install everything: AEGIS-E4B + AEGIS-12B + MedGemma 2 E4B (4-bit MLX),
+                      3D SRTM GIS, Default Complete Street & Neighborhood Maps, 486k-article FTS5
+                      Encyclopedia, and 39 Kiwix ZIMs (11.53M+ entries) [default]
   --compact           Install AEGIS-E4B (4-bit MLX), 3D SRTM GIS, Default Street Maps, and 486k FTS5 DB (~6.6 GB)
+  --with-medgemma     Also provision Google MedGemma 2 E4B (4-bit MLX clinical & medical VLM specialist, 5.15 GB)
   --core              Install Python environment, Tier 1-3 signed packs, 32 calculators, 3D SRTM GIS & Street Maps (~650 MB)
   --country=CODE      Pre-install complete street & neighborhood maps for country CODE (PT, US, BR, ES, UK, FR, DE, IT, CA, AU, JP)
-  --commercial-only   Build offline library excluding non-commercial (CC BY-NC-SA) collections
+  --commercial-only   Build offline library excluding non-commercial (CC BY-NC-SA) and HAI-DEF collections
   --skip-zims         Skip downloading the 39 native Kiwix .zim archives (16.7 GB)
   --skip-models       Skip downloading local 4-bit MLX LLM weights
   --skip-street-maps  Skip downloading complete OpenStreetMap/Protomaps street .pmtiles packs
@@ -179,18 +182,22 @@ fi
 # ---------------------------------------------------------------------------
 if [[ "$SKIP_MODELS" -eq 0 ]]; then
   echo "[3/6] Provisioning Pre-Quantized 4-Bit Apple Silicon MLX Models ..."
-  "$PYTHON" - "$PROFILE" <<'PY'
+  "$PYTHON" - "$PROFILE" "$WITH_MEDGEMMA" "$COMMERCIAL_ONLY" <<'PY'
 import sys
 from pathlib import Path
 from huggingface_hub import snapshot_download
 
 profile = sys.argv[1]
+with_medgemma = sys.argv[2] == "1"
+commercial_only = sys.argv[3] == "1"
 models = [("Ggabc/AEGIS-E4B-MLX-4bit", Path("dist/models/aegis-e4b-mlx-4bit"))]
 if profile == "full":
     models.append(("Ggabc/AEGIS-12B-MLX-4bit", Path("dist/models/aegis-12b-mlx-4bit")))
+if (profile == "full" or with_medgemma) and not commercial_only:
+    models.append(("nativ-community/medgemma-2-E4B-it-4bit", Path("dist/models/medgemma-2-e4b-mlx-4bit")))
 
 for repo_id, target_dir in models:
-    if (target_dir / "config.json").exists() and any(target_dir.glob("*.safetensors")):
+    if (target_dir / "config.json").exists() and any(target_dir.resolve().glob("*.safetensors")):
         print(f"  [SKIP] {target_dir.name} already installed locally.")
         continue
     target_dir.mkdir(parents=True, exist_ok=True)

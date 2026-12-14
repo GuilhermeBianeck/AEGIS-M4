@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aegis-m4"
-version = "8.2.0"
-description = "AEGIS-M4: Air-gapped offline survival, engineering & infrastructure intelligence workstation for Apple Silicon (11.5M+ offline articles, 32 deterministic calculators, 3D SRTM GIS, fine-tuned Gemma 4 MLX)."
+version = "8.3.0"
+description = "AEGIS-M4: Air-gapped offline survival, clinical & infrastructure intelligence workstation for Apple Silicon (11.5M+ offline articles, 32 deterministic calculators, 3D SRTM GIS, fine-tuned Gemma 4 & MedGemma 2 MLX/VLM)."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = { file = "LICENSE" }
@@ -41,6 +41,7 @@ ingestion = [
 runtime = [
     "mlx>=0.22.0",
     "mlx-lm>=0.21.0",
+    "mlx-vlm>=0.3.0",
 ]
 ui = [
     "fastapi>=0.115.0",

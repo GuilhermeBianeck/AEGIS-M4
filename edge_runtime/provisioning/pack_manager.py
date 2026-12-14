@@ -37,6 +37,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+from edge_runtime.inference.model_registry import _resolve_local_hf_snapshot
 from edge_runtime.localization.country_profiles import COUNTRY_PROFILES, get_country_profile
 
 PMTILES_CLI_VERSION = "1.31.2"
@@ -631,6 +632,23 @@ PACK_CATALOG: list[dict[str, Any]] = [
         "model_dir_name": "aegis-12b-mlx-4bit",
     },
     {
+        "pack_id": "ai-model-medgemma-2-e4b-mlx",
+        "section": "general",
+        "kind": "mlx_model",
+        "region_group": "Offline Apple Silicon AI Models",
+        "flag": "⚕️",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "MedGemma 2 E4B Clinical & Medical Vision Specialist (4-Bit Apple Silicon MLX · 5.15 GB)",
+        "title_pt": "Modelo Clínico & Visão Médica MedGemma 2 E4B (4-Bit Apple Silicon MLX · 5,15 GB)",
+        "description_en": "Google MedGemma 2 E4B (gemma4 architecture) 4-bit MLX clinical & multimodal vision specialist for D07/D08 trauma, pharmacology, and medication label/chart photo inspection (HAI-DEF Terms).",
+        "description_pt": "Especialista clínico e multimodal Google MedGemma 2 E4B (gemma4 MLX 4-bit) para trauma/primeiros socorros (D07), farmacologia (D08) e inspeção visual offline de rótulos/tabelas médicas (Termos HAI-DEF).",
+        "est_size_mb": 5155,
+        "hf_repo_id": "nativ-community/medgemma-2-E4B-it-4bit",
+        "model_dir_name": "medgemma-2-e4b-mlx-4bit",
+    },
+    {
         "pack_id": "zim-medical-suite",
         "section": "general",
         "kind": "zim_bundle",
@@ -896,16 +914,24 @@ class PackProvisioningManager:
         if kind == "mlx_model":
             mdir_name = str(pack["model_dir_name"])
             aliases = [mdir_name]
-            if "e4b" in mdir_name:
+            if mdir_name == "aegis-e4b-mlx-4bit":
                 aliases.append("aegis-gemma-4-e4b-mlx-4bit")
-            elif "12b" in mdir_name:
+            elif mdir_name == "aegis-12b-mlx-4bit":
                 aliases.append("aegis-gemma-3-12b-mlx-4bit")
             for cand_root in (self.models_dir, self.root_dir / "models" / "mlx"):
                 for alias in aliases:
                     mdir = cand_root / alias
-                    if mdir.exists() and any(mdir.glob("*.safetensors")):
-                        total_b = sum(f.stat().st_size for f in mdir.rglob("*") if f.is_file())
-                        return True, round(total_b / 1e6, 1), mdir.name
+                    if mdir.exists():
+                        resolved_dir = mdir.resolve()
+                        if any(resolved_dir.glob("*.safetensors")):
+                            total_b = sum(f.stat().st_size for f in resolved_dir.rglob("*") if f.is_file())
+                            return True, round(total_b / 1e6, 1), mdir.name
+            hf_repo = str(pack.get("hf_repo_id", "")).strip()
+            if hf_repo and self.models_dir == (self.root_dir / "dist" / "models"):
+                hf_snap = _resolve_local_hf_snapshot(hf_repo)
+                if hf_snap is not None and any(hf_snap.glob("*.safetensors")):
+                    total_b = sum(f.stat().st_size for f in hf_snap.rglob("*") if f.is_file())
+                    return True, round(total_b / 1e6, 1), f"hf-cache:{hf_repo}"
             return False, 0.0, "Not installed"
 
         if kind == "zim_bundle":

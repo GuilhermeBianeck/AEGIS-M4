@@ -8,7 +8,7 @@
 [![HF Dataset: Offline Library](https://img.shields.io/badge/%F0%9F%A4%97_Offline_Packs-AEGIS--M4--Offline--Library-ffb300?style=flat-square)](https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library)
 [![Offline Library: 11.5M+ Entries](https://img.shields.io/badge/Offline_Library-11.5M%2B_Entries_(%3C30ms)-1b6e35?style=flat-square)](#whats-in-the-115m-entry-offline-library)
 [![Calculators: 32 Deterministic](https://img.shields.io/badge/Calculators-32_Pint_%2B_Decimal-b26a00?style=flat-square)](#32-deterministic-engineering--survival-calculators)
-[![Local AI: AEGIS-E4B & AEGIS-12B](https://img.shields.io/badge/Local_MLX_Models-AEGIS--E4B_%26_AEGIS--12B-6a1b9a?style=flat-square)](#custom-fine-tuned-local-ai-models-apple-silicon-mlx)
+[![Local AI: AEGIS-E4B, AEGIS-12B & MedGemma 2](https://img.shields.io/badge/Local_MLX_Models-AEGIS--E4B_%C2%B7_AEGIS--12B_%C2%B7_MedGemma_2-6a1b9a?style=flat-square)](#custom-fine-tuned-local-ai-models--official-offline-data-mirrors)
 [![Air-Gap: Kernel Verified](https://img.shields.io/badge/Air--Gap-macOS_sandbox--exec_Verified-222222?style=flat-square)](SECURITY.md)
 [![Localization: 13 Countries](https://img.shields.io/badge/Localization-13_Countries_%C2%B7_EN_%7C_PT--PT_%7C_PT--BR-00796b?style=flat-square)](#country-agnostic-localization-bridge-solving-the-fema-problem)
 
@@ -40,7 +40,7 @@ Most "offline survival AI" projects wrap an off-the-shelf 3B–8B chat model aro
 1. **Pre-Inference Deterministic Safety Triage (`GREEN` / `AMBER` / `RED` / `BLACK`):** Runs *before* retrieval or AI generation. High-lethality hazards (Carbon Monoxide, mains backfeeding, unisolated `400 V+` EV/PV DC buses, chemical water contamination, botulism-risk canning) enforce non-bypassable hard stops.
 2. **11,537,529+ Offline Articles, Textbooks, Manuals & Repair Guides (`< 30 ms` Search):** Combines **3,417 Tier 1–3 Ed25519-signed engineering/clinical records** with **39 native Kiwix `.zim` Xapian archives** and **485,996 distilled plain-text SQLite FTS5 guides**—strictly subordinated so community articles can *never* override primary safety rules.
 3. **32 Unit-Checked Deterministic Calculators (`Pint` + `Decimal` + `Pydantic v2`):** Zero LLM mental math on PV cold $V_{oc}$, wire sizing, water chlorination, WHO ORS, USDA pressure canning, 3-tier crop disease IPM, Renault Zoe/EV BMS SOH, lime/concrete mortar, rigging WLL, LoRa link budgets, or **Micromort & Actuarial Mortality Risk**.
-4. **Custom Survival-Fine-Tuned Local MLX Models (`AEGIS-E4B` & `AEGIS-12B`):** Fine-tuned on Google Gemma 4 (`SFT + DPO`) specifically for collapsed-infrastructure self-reliance, citation fidelity, and 16 GB Apple Silicon unified memory (`35.1 tok/s` on `AEGIS-E4B`; `100%` on the 22-question survival benchmark).
+4. **Custom Survival-Fine-Tuned & Clinical Specialist Local MLX Models (`AEGIS-E4B`, `AEGIS-12B` & `MedGemma 2 E4B`):** Combines Google Gemma 4 survival-tuned checkpoints (`SFT + DPO`, `35.1 tok/s` on `AEGIS-E4B`) with automatic domain-aware routing of `D07`/`D08` medical queries and offline medication-label/clinical-chart photo inspection (`mlx-vlm`) to **Google MedGemma 2 E4B** (`4-bit MLX`, `~34 tok/s`), strictly behind deterministic safety interlocks.
 5. **Country-Agnostic Localization Bridge + Street/Neighborhood & 3D SRTM Offline GIS + Custom Onboarding:** Adapts power grids (`230V/50Hz` vs `120V/60Hz`), radio spectrum rules (`PMR446/EU868` vs `FRS/US915`), emergency numbers, and institutional equivalents across **13 country profiles** (`EN`, `PT-PT`, `PT-BR`). Features a **skippable 3-step Custom Onboarding & Regional/General Packs Hub** (with recommended defaults pre-selected & downloaded by nature), **complete OpenStreetMap vector street, neighborhood (`bairro`), 3D building & survival POI maps** layered over **3D SRTM/ETOPO shaded relief**, and **150-DPI offline PDF import**.
 6. **Zero-LLM Emergency Fallback Mode (`< 8 ms` Boot, `18 MB` RAM) + Built-In Faithful Updater:** Operates even if the LLM weights are unloaded or laptop battery drops below `10%`, and includes a built-in **Repository, Program & Offline Signed-Pack Updater** (`Section 10` / Topbar `v8.2.0` pill) that prompts with faithful bilingual release notes (`RELEASE_NOTES.json` + exact Git commit deltas) whenever new updates arrive, with 1-click atomic rollback and air-gapped USB `.tar.gz` update support.
 
@@ -95,7 +95,7 @@ flowchart TD
     RET --> MEGA["Tier 4–7 Mega Offline Library<br/>(39 Kiwix ZIMs + 486k FTS5 Guides = 11.53M Entries)"]
     T1 & USR & MEGA --> LOC["13-Country Cultural Localization Bridge<br/>(Translates FEMA/USDA/NHS + Local Grid V/Hz & Radio Rules)"]
     LOC --> FW["Law 1 Citation & Numerical Firewall"]
-    FW -->|"FULL / ECONOMY Mode"| MLX["Apple Silicon 4-Bit MLX Inference<br/>(AEGIS-E4B @ 35 tok/s · AEGIS-12B @ 14 tok/s)"]
+    FW -->|"FULL / ECONOMY Mode"| MLX["Apple Silicon 4-Bit MLX Smart Router<br/>(AEGIS-E4B @ 35 tok/s · AEGIS-12B @ 14 tok/s · MedGemma 2 E4B Clinical + VLM)"]
     FW -->|"REFERENCE / EMERGENCY Mode (<10% Battery)"| ZLLM["Zero-LLM Deterministic Synthesis<br/>(<8 ms Boot · 18 MB RSS)"]
 ```
 
@@ -119,12 +119,13 @@ Because GitHub blocks `> 100 MB` files inside raw `git push` commits, all multi-
 
 ### 1. Ready-to-Run 4-Bit Apple Silicon MLX Models (Zero Local Conversion Needed)
 
-| Model | Ready-to-Run 4-Bit MLX Repo | BF16 Master Checkpoint | 4-Bit Disk / Metal RAM | Warm TTFT | Speed | 22Q Survival Eval |
-|---|---|---|---:|---:|---:|---:|
-| **AEGIS-E4B** *(Fast / Economy)* | [`Ggabc/AEGIS-E4B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-E4B-MLX-4bit) | [`Ggabc/AEGIS-E4B`](https://huggingface.co/Ggabc/AEGIS-E4B) | `3.94 GB` / `4.00 GB` | `103.6 ms` | **`35.1 tok/s`** | **`22 / 22 (100.0%)`** |
-| **AEGIS-12B** *(Deep Reasoning)* | [`Ggabc/AEGIS-12B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-12B-MLX-4bit) | [`Ggabc/AEGIS-12B`](https://huggingface.co/Ggabc/AEGIS-12B) | `6.27 GB` / `6.37 GB` | `362.6 ms` | **`13.7 tok/s`** | **`22 / 22 (100.0%)`** |
+| Model | Ready-to-Run 4-Bit MLX Repo | Master Checkpoint | 4-Bit Disk / Metal RAM | Warm TTFT | Speed | Role & Multimodal Vision |
+|---|---|---|---:|---:|---:|---|
+| **AEGIS-E4B** *(Fast / Economy)* | [`Ggabc/AEGIS-E4B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-E4B-MLX-4bit) | [`Ggabc/AEGIS-E4B`](https://huggingface.co/Ggabc/AEGIS-E4B) | `3.94 GB` / `4.00 GB` | `103.6 ms` | **`35.1 tok/s`** | General 24-domain survival & engineering (`22/22` survival eval) |
+| **MedGemma 2 E4B** *(Clinical & VLM Specialist)* | [`nativ-community/medgemma-2-E4B-it-4bit`](https://huggingface.co/nativ-community/medgemma-2-E4B-it-4bit) | [`google/medgemma-2-E4B-it`](https://huggingface.co/google/medgemma-2-E4B-it) | `5.15 GB` / `6.43 GB` | `118.0 ms` | **`~34.4 tok/s`** | Auto-routed `D07`/`D08` clinical specialist + offline `mlx-vlm` label/chart vision |
+| **AEGIS-12B** *(Deep Reasoning)* | [`Ggabc/AEGIS-12B-MLX-4bit`](https://huggingface.co/Ggabc/AEGIS-12B-MLX-4bit) | [`Ggabc/AEGIS-12B`](https://huggingface.co/Ggabc/AEGIS-12B) | `6.27 GB` / `6.37 GB` | `362.6 ms` | **`13.7 tok/s`** | Multi-system engineering & deep diagnostics (`22/22` survival eval) |
 
-*(Measured on 16 GB unified memory Apple Silicon; both models fit inside the `<= 12.5 GB` unified-memory budget with `0 MB` swap growth. Model weights are governed by the [Gemma Terms of Use](https://ai.google.dev/gemma/terms).)*
+*(Measured on 16 GB unified memory Apple Silicon; dynamic model unloading ensures only one 4-bit checkpoint occupies Metal RAM at a time, staying well inside the `<= 12.5 GB` unified-memory ceiling. `AEGIS-E4B` / `AEGIS-12B` weights are governed by the [Gemma Terms of Use](https://ai.google.dev/gemma/terms); `MedGemma 2 E4B` is an optional clinical specialist checkpoint governed by the [Google Health AI Developer Foundations (HAI-DEF) Terms of Use](https://developers.google.com/health-ai-developer-foundations/terms).)*
 
 ### 2. Official Pre-Compiled Offline Encyclopedias & 3D SRTM GIS Bundles
 
@@ -259,3 +260,4 @@ O **AEGIS-M4** é uma estação de inteligência de sobrevivência, medicina de 
 - **Software Source Code:** Licensed under the **[Apache License, Version 2.0](LICENSE)**.
 - **Offline Library Content:** Retains the open licenses of each respective publisher (`Public Domain`, `CC BY-SA 4.0`, `OGL v3.0`, `CC BY-NC-SA 3.0`); see **[SOURCES_AND_LICENSES.md](SOURCES_AND_LICENSES.md)**.
 - **Fine-Tuned Gemma Model Weights (`AEGIS-E4B`, `AEGIS-12B`):** Subject to the **[Google Gemma Terms of Use](https://ai.google.dev/gemma/terms)**.
+- **Optional Clinical Specialist Weights (`MedGemma 2 E4B`):** Subject to the **[Google Health AI Developer Foundations (HAI-DEF) Terms of Use](https://developers.google.com/health-ai-developer-foundations/terms)**.

@@ -95,17 +95,20 @@ def _push_upstream_release(producer: Path, new_version: str, title_en: str, titl
 
 def test_release_notes_manifest_sync_and_changelog_route(tmp_path: Path) -> None:
     assert verify_consistency() == 0
+    root_dir = Path(__file__).resolve().parent.parent.parent
+    expected_ver = json.loads((root_dir / "RELEASE_NOTES.json").read_text(encoding="utf-8"))["current_version"]
     app = create_app(db_path=tmp_path / "sync.db", disable_llm=True)
     client = TestClient(app)
 
     r_cl = client.get("/changelog")
     assert r_cl.status_code == 200
+    assert f"## [{expected_ver}]" in r_cl.text
     assert "## [8.2.0]" in r_cl.text
 
     r_st = client.get("/api/updater/status?lang=pt-PT")
     assert r_st.status_code == 200
     st = r_st.json()
-    assert st["current_version"] == "8.2.0"
+    assert st["current_version"] == expected_ver
     assert len(st["installed_releases"]) >= 4
 
 
