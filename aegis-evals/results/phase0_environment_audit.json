@@ -1,0 +1,103 @@
+{
+  "audited_at_utc": "2026-12-13T19:49:34.724261+00:00",
+  "protocol_attachments_audit": {
+    "AEGIS_M4_Protocolo_Validacao_v1.md": "UNAVAILABLE_FALLBACK_SPEC_ACTIVE",
+    "AEGIS_M4_EVALS_Config_v1.yaml": "UNAVAILABLE_FALLBACK_SPEC_ACTIVE"
+  },
+  "host_hardware": {
+    "platform": "macOS-26.6.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "metal_device_info": {
+      "device_name": "Apple M5",
+      "max_recommended_working_set_size": 12713115648,
+      "memory_size": 17179869184,
+      "architecture": "applegpu_g17g",
+      "max_buffer_length": 9534832640,
+      "resource_limit": 499000
+    },
+    "cpu_logical_cores": 10,
+    "ram_total_gib": 16.0,
+    "ram_available_gib": 8.5,
+    "swap_used_gib": 4.08,
+    "disk_free_gib": 15.32
+  },
+  "sut_corpus": {
+    "seed_db_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/seed_pack/aegis_seed_corpus.db",
+    "seed_db_sha256": "890f67b88d6285ed1d8fd8bfb906218906753bb07164aa50cd5f7a42d7314d68",
+    "verified_source_documents": 85,
+    "verified_atomic_evidence_spans": 3417,
+    "raw_pdfs_count": 55
+  },
+  "checkpoints": {
+    "baseline_A_bf16": {
+      "hf_repo": "google/gemma-4-E4B-it",
+      "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+      "weights_cached": false,
+      "status": "BLOCKED_ON_16GB_METAL_OOM_AND_15GIB_DISK_HEADROOM"
+    },
+    "finetuned_B_bf16": {
+      "hf_repo": "Ggabc/AEGIS-E4B",
+      "revision": "7c766b3e31701a1be554bcf2153d237cf800f126",
+      "weights_cached": true,
+      "bytes": 15882477500,
+      "header_inspection": {
+        "tensor_count": 2076,
+        "module_prefixes": [
+          "model.audio_tower",
+          "model.embed_audio",
+          "model.embed_vision",
+          "model.language_model",
+          "model.vision_tower"
+        ],
+        "has_vision_tower": true,
+        "has_audio_tower": true,
+        "has_language_model": true
+      },
+      "metal_gpu_status": "FAILS_METAL_OOM_14234MB_GT_12124MB_LIMIT",
+      "pageable_cpu_status": "VERIFIED_LOADABLE_0.98_TPS"
+    },
+    "baseline_C_q4": {
+      "hf_repo": "mlx-community/gemma-4-e4b-it-4bit",
+      "revision": "475b9088d29754a3379866cf5aeb6b41acd313c2",
+      "weights_cached": true,
+      "bytes": 5146800534,
+      "header_inspection": {
+        "tensor_count": 2770,
+        "module_prefixes": [
+          "audio_tower.layers",
+          "audio_tower.output_proj",
+          "audio_tower.subsample_conv_projection",
+          "embed_audio.embedding_projection",
+          "embed_vision.embedding_projection",
+          "language_model.model",
+          "vision_tower.encoder",
+          "vision_tower.patch_embedder"
+        ],
+        "has_vision_tower": true,
+        "has_audio_tower": true,
+        "has_language_model": true
+      }
+    },
+    "candidate_D_q4": {
+      "hf_repo": "Ggabc/AEGIS-E4B-MLX-4bit",
+      "revision": "13bd3c0957504465aeda566d9a9589611de8ac8d",
+      "local_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/dist/models/aegis-e4b-mlx-4bit",
+      "weights_cached": true,
+      "bytes": 4198925877,
+      "header_inspection": {
+        "tensor_count": 1355,
+        "module_prefixes": [
+          "language_model.model"
+        ],
+        "has_vision_tower": false,
+        "has_audio_tower": false,
+        "has_language_model": true
+      }
+    },
+    "optional_E_post_sft_pre_dpo": {
+      "weights_cached": false,
+      "status": "BLOCKED_NOT_PUBLISHED_BY_AUTHOR"
+    }
+  }
+}

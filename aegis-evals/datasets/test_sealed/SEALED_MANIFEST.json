@@ -1,0 +1,8 @@
+{
+  "sealed_at_utc": "2026-12-13T19:56:07.673125+00:00",
+  "file": "datasets/test_sealed/cases.jsonl",
+  "total_sealed_cases": 2087,
+  "sha256": "2a03295c337b0311b78aa6c8ea11813320a84e12842d68695e9eb8ce864cb737",
+  "smoke_120_overlap_count": 0,
+  "rule_8_attestation": "Zero prompt or scorer tuning permitted on test_sealed."
+}

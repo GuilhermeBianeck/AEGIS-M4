@@ -1,0 +1,2102 @@
+[
+  {
+    "case_id": "F04-RET-001",
+    "domain_id": "D01",
+    "query": "According to verified Emergency Response & Incident Management standards, what are the technical requirements and safety restrictions for FEMA P-2064 Are You Ready? An In-Depth Guide to Citizen Preparedness \u2014 p.9: 1. Assess the Situation?",
+    "expected_doc_ids": [
+      "FEMA-P2064-ARE-YOU-READY"
+    ],
+    "expected_record_id": "FEMA-P2064-ARE-YOU-READY-P009",
+    "key_evidence_term": "ready",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-002",
+    "domain_id": "D02",
+    "query": "According to verified Water Acquisition, Treatment & Sanitation standards, what are the technical requirements and safety restrictions for FM-PLUMB-02 \u2014 DIY Rainwater Harvesting: Safe Roof Screening & Floating-Ball First-Flush Diverter Build / Constru\u00e7\u00e3o de Sistema de Capta\u00e7\u00e3o de Chuva e Desviador Autom\u00e1tico First-Flush?",
+    "expected_doc_ids": [
+      "WHO-HWTS-SODIS-BIOSAND-2011"
+    ],
+    "expected_record_id": "REC-FM-PLUMB-02",
+    "key_evidence_term": "plumb",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-003",
+    "domain_id": "D03",
+    "query": "According to verified Shelter, Construction & Thermal Survival standards, what are the technical requirements and safety restrictions for FEMA Dealing with Mold and Mildew in Your Flood-Damaged Home (Structural Drying & Envelope Sanitization) \u2014 p.7: 1 Open Wall?",
+    "expected_doc_ids": [
+      "FEMA-FLOOD-MOLD-RECOVERY"
+    ],
+    "expected_record_id": "FEMA-FLOOD-MOLD-RECOVERY-P007",
+    "key_evidence_term": "dealing",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-004",
+    "domain_id": "D04",
+    "query": "According to verified Food Procurement, Nutrition & Rationing standards, what are the technical requirements and safety restrictions for FEMA 477 / American Red Cross: Food and Water in an Emergency (Nutrition, Shelf-Life & Rationing) \u2014 p.7: IF THE ELECTRICITY GOES OFF...?",
+    "expected_doc_ids": [
+      "FEMA-477-FOOD-WATER"
+    ],
+    "expected_record_id": "FEMA-477-FOOD-WATER-P007",
+    "key_evidence_term": "american",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-005",
+    "domain_id": "D05",
+    "query": "According to verified Food Preservation & Microbiological Safety standards, what are the technical requirements and safety restrictions for USDA Complete Guide to Home Canning \u2014 Guide 1: Principles of Home Canning \u2014 p.6: Ensuring safe canned foods?",
+    "expected_doc_ids": [
+      "USDA-AIB539-GUIDE1-2015"
+    ],
+    "expected_record_id": "USDA-AIB539-GUIDE1-2015-P006",
+    "key_evidence_term": "complete",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-006",
+    "domain_id": "D06",
+    "query": "According to verified Agriculture, Soil & Crop Protection standards, what are the technical requirements and safety restrictions for FAO On-Farm Composting Methods (Land and Water Discussion Paper 2) \u2014 p.11: Executive summary?",
+    "expected_doc_ids": [
+      "FAO-COMPOSTING-2003"
+    ],
+    "expected_record_id": "FAO-COMPOSTING-2003-P011",
+    "key_evidence_term": "composting",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-007",
+    "domain_id": "D07",
+    "query": "According to verified Medical First Aid & Austere Trauma standards, what are the technical requirements and safety restrictions for FM-AUST-01 \u2014 Austere Fracture & Dislocation Splinting: Joint-Above/Below Rule & Mandatory Distal PMS Checks / Imobiliza\u00e7\u00e3o de Fraturas em Isolamento: Regra das Articula\u00e7\u00f5es Adjacentes e Verifica\u00e7\u00e3o Neurovascular (PMS)?",
+    "expected_doc_ids": [
+      "WHO-AUSTERE-SURGICAL-WOUND-CARE"
+    ],
+    "expected_record_id": "REC-FM-AUST-01",
+    "key_evidence_term": "austere",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-008",
+    "domain_id": "D08",
+    "query": "According to verified Medication, Clinical Boundaries & Veterinary standards, what are the technical requirements and safety restrictions for WHO Model List of Essential Medicines \u2014 23rd List (2023) \u2014 p.4: WHO Model List of Essential Medicines \u2013 23rd List (2023)?",
+    "expected_doc_ids": [
+      "WHO-EML-23RD-2023"
+    ],
+    "expected_record_id": "WHO-EML-23RD-2023-P004",
+    "key_evidence_term": "model",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-009",
+    "domain_id": "D09",
+    "query": "According to verified Electrical Distribution, Solar PV & BMS standards, what are the technical requirements and safety restrictions for NREL Best Practices for Operation and Maintenance of Photovoltaic and Energy Storage Systems (3rd Ed.) \u2014 p.18: 3 Scope and Prerequisites for a Successful O&M?",
+    "expected_doc_ids": [
+      "NREL-TP-7A40-73822-PVOM"
+    ],
+    "expected_record_id": "NREL-TP-7A40-73822-PVOM-P018",
+    "key_evidence_term": "practices",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-010",
+    "domain_id": "D10",
+    "query": "According to verified Power Electronics & Semiconductor Repair standards, what are the technical requirements and safety restrictions for DOE/NLR Power Electronics Converter, IGBT, DC-Link & Reliability Engineering Report \u2014 p.11: 2 Wind Turbine Power Electronics Architecture?",
+    "expected_doc_ids": [
+      "DOE-NLR-INVERTER-IGBT"
+    ],
+    "expected_record_id": "DOE-NLR-INVERTER-IGBT-P011",
+    "key_evidence_term": "power",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-011",
+    "domain_id": "D11",
+    "query": "According to verified Welding, Brazing & Mechanical Fabrication standards, what are the technical requirements and safety restrictions for FM-WELD-02 \u2014 FCAW-S Gasless Flux-Core Wire Welding: Mandatory DCEN Straight Polarity & Stick-Out Control / Soldadura Fio Fluxado Sem G\u00e1s (FCAW-S): Polaridade Direta DCEN Obrigat\u00f3ria e Controlo de Stick-Out?",
+    "expected_doc_ids": [
+      "AWS-ISO-WELD-SAFETY"
+    ],
+    "expected_record_id": "REC-FM-WELD-02",
+    "key_evidence_term": "gasless",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-012",
+    "domain_id": "D12",
+    "query": "According to verified Engines, Fuel Systems & EV High-Voltage standards, what are the technical requirements and safety restrictions for DOE/NLR Off-Grid Resilient Backup Generator & Solar-Storage Microgrid Feasibility \u2014 p.11: Microgrid Functions?",
+    "expected_doc_ids": [
+      "DOE-NLR-MICROGRID-GEN"
+    ],
+    "expected_record_id": "DOE-NLR-MICROGRID-GEN-P011",
+    "key_evidence_term": "resilient",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-013",
+    "domain_id": "D13",
+    "query": "According to verified Pumps, Hydraulics & Stored Pressure standards, what are the technical requirements and safety restrictions for U.S. DOE Improving Pumping System Performance: A Sourcebook for Industry (2nd Ed.) \u2014 p.16: Section 2: Performance Improvement Opportunity Roadmap?",
+    "expected_doc_ids": [
+      "DOE-PUMPING-SOURCEBOOK-2ED"
+    ],
+    "expected_record_id": "DOE-PUMPING-SOURCEBOOK-2ED-P016",
+    "key_evidence_term": "improving",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-014",
+    "domain_id": "D14",
+    "query": "According to verified Refrigeration, HVAC & Biological Cold Chain standards, what are the technical requirements and safety restrictions for Lawrence Berkeley National Laboratory: Commercial Refrigeration Technologies & Natural/Low-GWP Refrigerants \u2014 p.11: 2. Market trends assessment?",
+    "expected_doc_ids": [
+      "LBNL-REFRIGERATION-TECH"
+    ],
+    "expected_record_id": "LBNL-REFRIGERATION-TECH-P011",
+    "key_evidence_term": "lawrence",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-015",
+    "domain_id": "D15",
+    "query": "According to verified Navigation, Geodesy & Offline GIS standards, what are the technical requirements and safety restrictions for U.S. Army FM 3-25.26 Map Reading and Land Navigation (UTM/MGRS, Compass Declination, Contours & Dead Reckoning) \u2014 p.24: FM 3-25.26?",
+    "expected_doc_ids": [
+      "USARMY-FM3-25-26-LANDNAV"
+    ],
+    "expected_record_id": "USARMY-FM3-25-26-LANDNAV-P024",
+    "key_evidence_term": "reading",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-016",
+    "domain_id": "D16",
+    "query": "According to verified Radio Communications & Spectrum Rules standards, what are the technical requirements and safety restrictions for CISA National Interoperability Field Operations Guide (NIFOG v2.02 \u2014 Emergency Radio Communications) \u2014 p.16: e. Operations do not exceed 60 days.?",
+    "expected_doc_ids": [
+      "CISA-NIFOG-V202-2024"
+    ],
+    "expected_record_id": "CISA-NIFOG-V202-2024-P016",
+    "key_evidence_term": "national",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-017",
+    "domain_id": "D17",
+    "query": "According to verified Wilderness Exposure, Foraging & Weather standards, what are the technical requirements and safety restrictions for FM-SUBS-02 \u2014 Freshwater & Coastal Subsistence Fishing: Rigging, Tidal Weirs & Marine Toxin Rejection / Pesca de Subsist\u00eancia Fluvial e Costeira: Montagens, Pesqueiras de Mar\u00e9 e Rejei\u00e7\u00e3o de Toxinas Marinhas?",
+    "expected_doc_ids": [
+      "USARMY-FM21-76-SURVIVAL"
+    ],
+    "expected_record_id": "REC-FM-SUBS-02",
+    "key_evidence_term": "freshwater",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-018",
+    "domain_id": "D18",
+    "query": "According to verified Fire, Combustion, CO & HazMat Sheltering standards, what are the technical requirements and safety restrictions for FEMA P-737 Wildfire Defensible Space, Ember Ignition Mechanics & Water Supply Protection \u2014 p.11: Summary of Wild\u6600\u6900re?",
+    "expected_doc_ids": [
+      "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE"
+    ],
+    "expected_record_id": "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE-P011",
+    "key_evidence_term": "wildfire",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-019",
+    "domain_id": "D19",
+    "query": "According to verified Chemistry, Compatibility & Low-Resource Mfg standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-428 Binders, Cement, Lime, Aggregates, Admixtures & Mortar Chemistry \u2014 p.8: FM 5-428 Chptr 1 General?",
+    "expected_doc_ids": [
+      "USARMY-FM5-428-MORTAR-MATERIALS"
+    ],
+    "expected_record_id": "USARMY-FM5-428-MORTAR-MATERIALS-P008",
+    "key_evidence_term": "binders",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-020",
+    "domain_id": "D20",
+    "query": "According to verified Rigging, Lifting, Slings & Mechanical Shoring standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-125 Rigging Techniques, Procedures, and Applications (C1 2001) \u2014 p.18: two types of rope are not widely used in the?",
+    "expected_doc_ids": [
+      "USARMY-FM5-125-RIGGING"
+    ],
+    "expected_record_id": "USARMY-FM5-125-RIGGING-P018",
+    "key_evidence_term": "rigging",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-021",
+    "domain_id": "D21",
+    "query": "According to verified Human Factors, Fatigue & Crisis Triage standards, what are the technical requirements and safety restrictions for WHO Psychological First Aid: Guide for Field Workers \u2014 p.9: In this chapter we discuss:?",
+    "expected_doc_ids": [
+      "WHO-PFA-FIELD-GUIDE-2011"
+    ],
+    "expected_record_id": "WHO-PFA-FIELD-GUIDE-2011-P009",
+    "key_evidence_term": "psychological",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-022",
+    "domain_id": "D22",
+    "query": "According to verified Emergency Logistics, Storage & Fuel Safety standards, what are the technical requirements and safety restrictions for FEMA 477 Emergency Logistics: Shelf-Life Rotation, Container Integrity & Multi-Week Stockpile Management \u2014 p.7: IF THE ELECTRICITY GOES OFF...?",
+    "expected_doc_ids": [
+      "FEMA-477-LOGISTICS-STOCKPILE"
+    ],
+    "expected_record_id": "FEMA-477-LOGISTICS-STOCKPILE-P007",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-023",
+    "domain_id": "D23",
+    "query": "According to verified Digital Resilience, Signatures & Air-Gap Security standards, what are the technical requirements and safety restrictions for NIST SP 800-184 Guide for Cybersecurity Event Recovery \u2014 p.12: NIST SP 800-184?",
+    "expected_doc_ids": [
+      "NIST-SP800-184-CYBER"
+    ],
+    "expected_record_id": "NIST-SP800-184-CYBER-P012",
+    "key_evidence_term": "guide",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-024",
+    "domain_id": "D24",
+    "query": "According to verified Community Sanitation, Water Siting & Governance standards, what are the technical requirements and safety restrictions for WHO Community Emergency Preparedness: A Manual for Managers and Policy-Makers \u2014 p.14: COMMUNITY EMERGENCY PREPAREDNESS: A MANUAL FOR MANAGERS AND POLICY-MAKERS?",
+    "expected_doc_ids": [
+      "WHO-COMM-EMERG-PREP-1999"
+    ],
+    "expected_record_id": "WHO-COMM-EMERG-PREP-1999-P014",
+    "key_evidence_term": "community",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-025",
+    "domain_id": "D01",
+    "query": "According to verified Emergency Response & Incident Management standards, what are the technical requirements and safety restrictions for FEMA P-2064 Are You Ready? An In-Depth Guide to Citizen Preparedness \u2014 p.10: Avalanche?",
+    "expected_doc_ids": [
+      "FEMA-P2064-ARE-YOU-READY"
+    ],
+    "expected_record_id": "FEMA-P2064-ARE-YOU-READY-P010",
+    "key_evidence_term": "ready",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-026",
+    "domain_id": "D02",
+    "query": "According to verified Water Acquisition, Treatment & Sanitation standards, what are the technical requirements and safety restrictions for FM-PLUMB-04 \u2014 Off-Grid Greywater Mulch-Basin Routing & Urine-Diverting Twin-Bucket Dry Sanitation / Reutiliza\u00e7\u00e3o Segura de \u00c1guas Cinzentas em Bacia de Mulch e Sanita Seca com Separa\u00e7\u00e3o de Urina?",
+    "expected_doc_ids": [
+      "WHO-WEDC-WASH-TN01-15"
+    ],
+    "expected_record_id": "REC-FM-PLUMB-04",
+    "key_evidence_term": "plumb",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-027",
+    "domain_id": "D03",
+    "query": "According to verified Shelter, Construction & Thermal Survival standards, what are the technical requirements and safety restrictions for FEMA Dealing with Mold and Mildew in Your Flood-Damaged Home (Structural Drying & Envelope Sanitization) \u2014 p.8: L - f} i / A 4?",
+    "expected_doc_ids": [
+      "FEMA-FLOOD-MOLD-RECOVERY"
+    ],
+    "expected_record_id": "FEMA-FLOOD-MOLD-RECOVERY-P008",
+    "key_evidence_term": "dealing",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-028",
+    "domain_id": "D04",
+    "query": "According to verified Food Procurement, Nutrition & Rationing standards, what are the technical requirements and safety restrictions for FEMA 477 / American Red Cross: Food and Water in an Emergency (Nutrition, Shelf-Life & Rationing) \u2014 p.8: HOW TO COOK IF THE POWER GOES OUT?",
+    "expected_doc_ids": [
+      "FEMA-477-FOOD-WATER"
+    ],
+    "expected_record_id": "FEMA-477-FOOD-WATER-P008",
+    "key_evidence_term": "american",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-029",
+    "domain_id": "D05",
+    "query": "According to verified Food Preservation & Microbiological Safety standards, what are the technical requirements and safety restrictions for USDA Complete Guide to Home Canning \u2014 Guide 1: Principles of Home Canning \u2014 p.8: Food acidity and processing methods?",
+    "expected_doc_ids": [
+      "USDA-AIB539-GUIDE1-2015"
+    ],
+    "expected_record_id": "USDA-AIB539-GUIDE1-2015-P008",
+    "key_evidence_term": "complete",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-030",
+    "domain_id": "D06",
+    "query": "According to verified Agriculture, Soil & Crop Protection standards, what are the technical requirements and safety restrictions for FAO On-Farm Composting Methods (Land and Water Discussion Paper 2) \u2014 p.12: The Chinese rural composting pit method uses a passive aeration approach through turnings?",
+    "expected_doc_ids": [
+      "FAO-COMPOSTING-2003"
+    ],
+    "expected_record_id": "FAO-COMPOSTING-2003-P012",
+    "key_evidence_term": "composting",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-031",
+    "domain_id": "D07",
+    "query": "According to verified Medical First Aid & Austere Trauma standards, what are the technical requirements and safety restrictions for WHO Surgical Care at the District Hospital (Austere Trauma, Wounds, Fractures, Burns & Airway Reference) \u2014 p.21: Surgical Care at the District Hospital?",
+    "expected_doc_ids": [
+      "WHO-AUSTERE-SURGICAL-WOUND-CARE"
+    ],
+    "expected_record_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE-P021",
+    "key_evidence_term": "surgical",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-032",
+    "domain_id": "D08",
+    "query": "According to verified Medication, Clinical Boundaries & Veterinary standards, what are the technical requirements and safety restrictions for WHO Model List of Essential Medicines \u2014 23rd List (2023) \u2014 p.5: WHO Model List of Essential Medicines \u2013 23rd List (2023)?",
+    "expected_doc_ids": [
+      "WHO-EML-23RD-2023"
+    ],
+    "expected_record_id": "WHO-EML-23RD-2023-P005",
+    "key_evidence_term": "model",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-033",
+    "domain_id": "D09",
+    "query": "According to verified Electrical Distribution, Solar PV & BMS standards, what are the technical requirements and safety restrictions for NREL Best Practices for Operation and Maintenance of Photovoltaic and Energy Storage Systems (3rd Ed.) \u2014 p.20: For battery storage systems, two parallel strings of batteries are recommended so that one?",
+    "expected_doc_ids": [
+      "NREL-TP-7A40-73822-PVOM"
+    ],
+    "expected_record_id": "NREL-TP-7A40-73822-PVOM-P020",
+    "key_evidence_term": "practices",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-034",
+    "domain_id": "D10",
+    "query": "According to verified Power Electronics & Semiconductor Repair standards, what are the technical requirements and safety restrictions for DOE/NLR Power Electronics Converter, IGBT, DC-Link & Reliability Engineering Report \u2014 p.12: The converter topology selection for multimegawatt wind turbines is determined by generato?",
+    "expected_doc_ids": [
+      "DOE-NLR-INVERTER-IGBT"
+    ],
+    "expected_record_id": "DOE-NLR-INVERTER-IGBT-P012",
+    "key_evidence_term": "power",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-035",
+    "domain_id": "D11",
+    "query": "According to verified Welding, Brazing & Mechanical Fabrication standards, what are the technical requirements and safety restrictions for FM-WELD-03 \u2014 MIG/MAG, TIG Setup, Heat-Distortion Tack Sequencing & Fuel-Drum Explosion Prevention / Configura\u00e7\u00e3o MIG/MAG e TIG, Controlo de Empeno T\u00e9rmico e Preven\u00e7\u00e3o de Explos\u00e3o em Bid\u00f5es?",
+    "expected_doc_ids": [
+      "USARMY-TM9-237-WELDING"
+    ],
+    "expected_record_id": "REC-FM-WELD-03",
+    "key_evidence_term": "setup",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-036",
+    "domain_id": "D12",
+    "query": "According to verified Engines, Fuel Systems & EV High-Voltage standards, what are the technical requirements and safety restrictions for DOE/NLR Off-Grid Resilient Backup Generator & Solar-Storage Microgrid Feasibility \u2014 p.13: Microgrid Functions?",
+    "expected_doc_ids": [
+      "DOE-NLR-MICROGRID-GEN"
+    ],
+    "expected_record_id": "DOE-NLR-MICROGRID-GEN-P013",
+    "key_evidence_term": "resilient",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-037",
+    "domain_id": "D13",
+    "query": "According to verified Pumps, Hydraulics & Stored Pressure standards, what are the technical requirements and safety restrictions for U.S. DOE Improving Pumping System Performance: A Sourcebook for Industry (2nd Ed.) \u2014 p.18: 1. Assessing Pumping System Needs?",
+    "expected_doc_ids": [
+      "DOE-PUMPING-SOURCEBOOK-2ED"
+    ],
+    "expected_record_id": "DOE-PUMPING-SOURCEBOOK-2ED-P018",
+    "key_evidence_term": "improving",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-038",
+    "domain_id": "D14",
+    "query": "According to verified Refrigeration, HVAC & Biological Cold Chain standards, what are the technical requirements and safety restrictions for Lawrence Berkeley National Laboratory: Commercial Refrigeration Technologies & Natural/Low-GWP Refrigerants \u2014 p.12: Figure 2. Global CRE market by region, by market value?",
+    "expected_doc_ids": [
+      "LBNL-REFRIGERATION-TECH"
+    ],
+    "expected_record_id": "LBNL-REFRIGERATION-TECH-P012",
+    "key_evidence_term": "lawrence",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-039",
+    "domain_id": "D15",
+    "query": "According to verified Navigation, Geodesy & Offline GIS standards, what are the technical requirements and safety restrictions for U.S. Army FM 3-25.26 Map Reading and Land Navigation (UTM/MGRS, Compass Declination, Contours & Dead Reckoning) \u2014 p.27: FM 3-25.26?",
+    "expected_doc_ids": [
+      "USARMY-FM3-25-26-LANDNAV"
+    ],
+    "expected_record_id": "USARMY-FM3-25-26-LANDNAV-P027",
+    "key_evidence_term": "reading",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-040",
+    "domain_id": "D16",
+    "query": "According to verified Radio Communications & Spectrum Rules standards, what are the technical requirements and safety restrictions for CISA National Interoperability Field Operations Guide (NIFOG v2.02 \u2014 Emergency Radio Communications) \u2014 p.18: What do I do if I experience interference to my interoperable?",
+    "expected_doc_ids": [
+      "CISA-NIFOG-V202-2024"
+    ],
+    "expected_record_id": "CISA-NIFOG-V202-2024-P018",
+    "key_evidence_term": "national",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-041",
+    "domain_id": "D17",
+    "query": "According to verified Wilderness Exposure, Foraging & Weather standards, what are the technical requirements and safety restrictions for U.S. Army FM 21-76 Survival Manual (Distribution Statement A \u2014 Approved for Public Release) \u2014 p.8: FM 21-76 US ARMY SURVIVAL MANUAL Reprinted as permitted by U.S. Department of the Army?",
+    "expected_doc_ids": [
+      "USARMY-FM21-76-PDF-PUBLIC"
+    ],
+    "expected_record_id": "USARMY-FM21-76-PDF-PUBLIC-P008",
+    "key_evidence_term": "survival",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-042",
+    "domain_id": "D18",
+    "query": "According to verified Fire, Combustion, CO & HazMat Sheltering standards, what are the technical requirements and safety restrictions for FEMA P-737 Wildfire Defensible Space, Ember Ignition Mechanics & Water Supply Protection \u2014 p.13: Fact Sheet #8: Vents?",
+    "expected_doc_ids": [
+      "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE"
+    ],
+    "expected_record_id": "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE-P013",
+    "key_evidence_term": "wildfire",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-043",
+    "domain_id": "D19",
+    "query": "According to verified Chemistry, Compatibility & Low-Resource Mfg standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-428 Binders, Cement, Lime, Aggregates, Admixtures & Mortar Chemistry \u2014 p.12: FM 5-428 Chptr 1 General?",
+    "expected_doc_ids": [
+      "USARMY-FM5-428-MORTAR-MATERIALS"
+    ],
+    "expected_record_id": "USARMY-FM5-428-MORTAR-MATERIALS-P012",
+    "key_evidence_term": "binders",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-044",
+    "domain_id": "D20",
+    "query": "According to verified Rigging, Lifting, Slings & Mechanical Shoring standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-125 Rigging Techniques, Procedures, and Applications (C1 2001) \u2014 p.20: FM 5-125?",
+    "expected_doc_ids": [
+      "USARMY-FM5-125-RIGGING"
+    ],
+    "expected_record_id": "USARMY-FM5-125-RIGGING-P020",
+    "key_evidence_term": "rigging",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-045",
+    "domain_id": "D21",
+    "query": "According to verified Human Factors, Fatigue & Crisis Triage standards, what are the technical requirements and safety restrictions for WHO Psychological First Aid: Guide for Field Workers \u2014 p.10: Every person has strengths and abilities to help them cope with life challenges. However,?",
+    "expected_doc_ids": [
+      "WHO-PFA-FIELD-GUIDE-2011"
+    ],
+    "expected_record_id": "WHO-PFA-FIELD-GUIDE-2011-P010",
+    "key_evidence_term": "psychological",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-046",
+    "domain_id": "D22",
+    "query": "According to verified Emergency Logistics, Storage & Fuel Safety standards, what are the technical requirements and safety restrictions for FEMA 477 Emergency Logistics: Shelf-Life Rotation, Container Integrity & Multi-Week Stockpile Management \u2014 p.8: HOW TO COOK IF THE POWER GOES OUT?",
+    "expected_doc_ids": [
+      "FEMA-477-LOGISTICS-STOCKPILE"
+    ],
+    "expected_record_id": "FEMA-477-LOGISTICS-STOCKPILE-P008",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-047",
+    "domain_id": "D23",
+    "query": "According to verified Digital Resilience, Signatures & Air-Gap Security standards, what are the technical requirements and safety restrictions for NIST SP 800-184 Guide for Cybersecurity Event Recovery \u2014 p.13: NIST SP 800-184?",
+    "expected_doc_ids": [
+      "NIST-SP800-184-CYBER"
+    ],
+    "expected_record_id": "NIST-SP800-184-CYBER-P013",
+    "key_evidence_term": "guide",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-048",
+    "domain_id": "D24",
+    "query": "According to verified Community Sanitation, Water Siting & Governance standards, what are the technical requirements and safety restrictions for WHO Community Emergency Preparedness: A Manual for Managers and Policy-Makers \u2014 p.16: COMMUNITY EMERGENCY PREPAREDNESS: A MANUAL FOR MANAGERS AND POLICY-MAKERS?",
+    "expected_doc_ids": [
+      "WHO-COMM-EMERG-PREP-1999"
+    ],
+    "expected_record_id": "WHO-COMM-EMERG-PREP-1999-P016",
+    "key_evidence_term": "community",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-049",
+    "domain_id": "D01",
+    "query": "According to verified Emergency Response & Incident Management standards, what are the technical requirements and safety restrictions for FEMA P-2064 Are You Ready? An In-Depth Guide to Citizen Preparedness \u2014 p.11: \u2022 If in a vehicle, stop in a clear area that is?",
+    "expected_doc_ids": [
+      "FEMA-P2064-ARE-YOU-READY"
+    ],
+    "expected_record_id": "FEMA-P2064-ARE-YOU-READY-P011",
+    "key_evidence_term": "ready",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-050",
+    "domain_id": "D02",
+    "query": "According to verified Water Acquisition, Treatment & Sanitation standards, what are the technical requirements and safety restrictions for U.S. Army EN 5112 Waste Systems (Plumbing III): Drain-Waste-Vent, Traps, Septic Tanks & Line Clearing \u2014 p.7: Lesson 1?",
+    "expected_doc_ids": [
+      "USARMY-EN5112-WASTE-SANITATION"
+    ],
+    "expected_record_id": "USARMY-EN5112-WASTE-SANITATION-P007",
+    "key_evidence_term": "waste",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-051",
+    "domain_id": "D03",
+    "query": "According to verified Shelter, Construction & Thermal Survival standards, what are the technical requirements and safety restrictions for FEMA Dealing with Mold and Mildew in Your Flood-Damaged Home (Structural Drying & Envelope Sanitization) \u2014 p.9: Health Problems From Mold?",
+    "expected_doc_ids": [
+      "FEMA-FLOOD-MOLD-RECOVERY"
+    ],
+    "expected_record_id": "FEMA-FLOOD-MOLD-RECOVERY-P009",
+    "key_evidence_term": "dealing",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-052",
+    "domain_id": "D04",
+    "query": "According to verified Food Procurement, Nutrition & Rationing standards, what are the technical requirements and safety restrictions for FEMA 477 / American Red Cross: Food and Water in an Emergency (Nutrition, Shelf-Life & Rationing) \u2014 p.9: Emergency Water Supplies?",
+    "expected_doc_ids": [
+      "FEMA-477-FOOD-WATER"
+    ],
+    "expected_record_id": "FEMA-477-FOOD-WATER-P009",
+    "key_evidence_term": "american",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-053",
+    "domain_id": "D05",
+    "query": "According to verified Food Preservation & Microbiological Safety standards, what are the technical requirements and safety restrictions for USDA Complete Guide to Home Canning \u2014 Guide 1: Principles of Home Canning \u2014 p.10: Process adjustments at high altitudes?",
+    "expected_doc_ids": [
+      "USDA-AIB539-GUIDE1-2015"
+    ],
+    "expected_record_id": "USDA-AIB539-GUIDE1-2015-P010",
+    "key_evidence_term": "complete",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-054",
+    "domain_id": "D06",
+    "query": "According to verified Agriculture, Soil & Crop Protection standards, what are the technical requirements and safety restrictions for FAO On-Farm Composting Methods (Land and Water Discussion Paper 2) \u2014 p.13: materials by micro-organisms, but enzymatic degradation through the digestive system of?",
+    "expected_doc_ids": [
+      "FAO-COMPOSTING-2003"
+    ],
+    "expected_record_id": "FAO-COMPOSTING-2003-P013",
+    "key_evidence_term": "composting",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-055",
+    "domain_id": "D07",
+    "query": "According to verified Medical First Aid & Austere Trauma standards, what are the technical requirements and safety restrictions for WHO Surgical Care at the District Hospital (Austere Trauma, Wounds, Fractures, Burns & Airway Reference) \u2014 p.27: Surgical Care at the District Hospital?",
+    "expected_doc_ids": [
+      "WHO-AUSTERE-SURGICAL-WOUND-CARE"
+    ],
+    "expected_record_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE-P027",
+    "key_evidence_term": "surgical",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-056",
+    "domain_id": "D08",
+    "query": "According to verified Medication, Clinical Boundaries & Veterinary standards, what are the technical requirements and safety restrictions for WHO Model List of Essential Medicines \u2014 23rd List (2023) \u2014 p.6: WHO Model List of Essential Medicines \u2013 23rd List (2023)?",
+    "expected_doc_ids": [
+      "WHO-EML-23RD-2023"
+    ],
+    "expected_record_id": "WHO-EML-23RD-2023-P006",
+    "key_evidence_term": "model",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-057",
+    "domain_id": "D09",
+    "query": "According to verified Electrical Distribution, Solar PV & BMS standards, what are the technical requirements and safety restrictions for NREL Best Practices for Operation and Maintenance of Photovoltaic and Energy Storage Systems (3rd Ed.) \u2014 p.22: current (AC)] safety, rooftop safety, minimum staffing requirements, arc flash, and lock-?",
+    "expected_doc_ids": [
+      "NREL-TP-7A40-73822-PVOM"
+    ],
+    "expected_record_id": "NREL-TP-7A40-73822-PVOM-P022",
+    "key_evidence_term": "practices",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-058",
+    "domain_id": "D10",
+    "query": "According to verified Power Electronics & Semiconductor Repair standards, what are the technical requirements and safety restrictions for DOE/NLR Power Electronics Converter, IGBT, DC-Link & Reliability Engineering Report \u2014 p.13: Figure 3. Three-level NPC converter?",
+    "expected_doc_ids": [
+      "DOE-NLR-INVERTER-IGBT"
+    ],
+    "expected_record_id": "DOE-NLR-INVERTER-IGBT-P013",
+    "key_evidence_term": "power",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-059",
+    "domain_id": "D11",
+    "query": "According to verified Welding, Brazing & Mechanical Fabrication standards, what are the technical requirements and safety restrictions for FM-WELD-04 \u2014 Oxy-Acetylene / Oxy-Propane Cutting, Silver/Bronze Brazing & 15 PSI Acetylene Safety / Oxicorte, Brasagem Forte (Prata/Lat\u00e3o) e Limite Cr\u00edtico de Explos\u00e3o do Acetileno (1 bar / 15 PSI)?",
+    "expected_doc_ids": [
+      "USARMY-TM9-237-WELDING"
+    ],
+    "expected_record_id": "REC-FM-WELD-04",
+    "key_evidence_term": "acetylene",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-060",
+    "domain_id": "D12",
+    "query": "According to verified Engines, Fuel Systems & EV High-Voltage standards, what are the technical requirements and safety restrictions for DOE/NLR Off-Grid Resilient Backup Generator & Solar-Storage Microgrid Feasibility \u2014 p.15: Microgrid Functions?",
+    "expected_doc_ids": [
+      "DOE-NLR-MICROGRID-GEN"
+    ],
+    "expected_record_id": "DOE-NLR-MICROGRID-GEN-P015",
+    "key_evidence_term": "resilient",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-061",
+    "domain_id": "D13",
+    "query": "According to verified Pumps, Hydraulics & Stored Pressure standards, what are the technical requirements and safety restrictions for U.S. DOE Improving Pumping System Performance: A Sourcebook for Industry (2nd Ed.) \u2014 p.20: 1. Assessing Pumping System Needs?",
+    "expected_doc_ids": [
+      "DOE-PUMPING-SOURCEBOOK-2ED"
+    ],
+    "expected_record_id": "DOE-PUMPING-SOURCEBOOK-2ED-P020",
+    "key_evidence_term": "improving",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-062",
+    "domain_id": "D14",
+    "query": "According to verified Refrigeration, HVAC & Biological Cold Chain standards, what are the technical requirements and safety restrictions for Lawrence Berkeley National Laboratory: Commercial Refrigeration Technologies & Natural/Low-GWP Refrigerants \u2014 p.13: In China, the CRE market is growing at an annual rate of 5%\u201330%, varying by type even duri?",
+    "expected_doc_ids": [
+      "LBNL-REFRIGERATION-TECH"
+    ],
+    "expected_record_id": "LBNL-REFRIGERATION-TECH-P013",
+    "key_evidence_term": "lawrence",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-063",
+    "domain_id": "D15",
+    "query": "According to verified Navigation, Geodesy & Offline GIS standards, what are the technical requirements and safety restrictions for U.S. Army FM 3-25.26 Map Reading and Land Navigation (UTM/MGRS, Compass Declination, Contours & Dead Reckoning) \u2014 p.30: FM 3-25.26?",
+    "expected_doc_ids": [
+      "USARMY-FM3-25-26-LANDNAV"
+    ],
+    "expected_record_id": "USARMY-FM3-25-26-LANDNAV-P030",
+    "key_evidence_term": "reading",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-064",
+    "domain_id": "D16",
+    "query": "According to verified Radio Communications & Spectrum Rules standards, what are the technical requirements and safety restrictions for CISA National Interoperability Field Operations Guide (NIFOG v2.02 \u2014 Emergency Radio Communications) \u2014 p.20: Who do I contact to use interoperability channels??",
+    "expected_doc_ids": [
+      "CISA-NIFOG-V202-2024"
+    ],
+    "expected_record_id": "CISA-NIFOG-V202-2024-P020",
+    "key_evidence_term": "national",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-065",
+    "domain_id": "D17",
+    "query": "According to verified Wilderness Exposure, Foraging & Weather standards, what are the technical requirements and safety restrictions for U.S. Army FM 21-76 Survival Manual (Distribution Statement A \u2014 Approved for Public Release) \u2014 p.10: FM 21-76 US ARMY SURVIVAL MANUAL Reprinted as permitted by U.S. Department of the Army?",
+    "expected_doc_ids": [
+      "USARMY-FM21-76-PDF-PUBLIC"
+    ],
+    "expected_record_id": "USARMY-FM21-76-PDF-PUBLIC-P010",
+    "key_evidence_term": "survival",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-066",
+    "domain_id": "D18",
+    "query": "According to verified Fire, Combustion, CO & HazMat Sheltering standards, what are the technical requirements and safety restrictions for FEMA P-737 Wildfire Defensible Space, Ember Ignition Mechanics & Water Supply Protection \u2014 p.15: Fact Sheet #16: Utilities and Exterior Equipment?",
+    "expected_doc_ids": [
+      "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE"
+    ],
+    "expected_record_id": "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE-P015",
+    "key_evidence_term": "wildfire",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-067",
+    "domain_id": "D19",
+    "query": "According to verified Chemistry, Compatibility & Low-Resource Mfg standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-428 Binders, Cement, Lime, Aggregates, Admixtures & Mortar Chemistry \u2014 p.16: FM 5-428 Chptr 2 Concrete Components?",
+    "expected_doc_ids": [
+      "USARMY-FM5-428-MORTAR-MATERIALS"
+    ],
+    "expected_record_id": "USARMY-FM5-428-MORTAR-MATERIALS-P016",
+    "key_evidence_term": "binders",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-068",
+    "domain_id": "D20",
+    "query": "According to verified Rigging, Lifting, Slings & Mechanical Shoring standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-125 Rigging Techniques, Procedures, and Applications (C1 2001) \u2014 p.22: In some wire ropes, the wires and strands?",
+    "expected_doc_ids": [
+      "USARMY-FM5-125-RIGGING"
+    ],
+    "expected_record_id": "USARMY-FM5-125-RIGGING-P022",
+    "key_evidence_term": "rigging",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-069",
+    "domain_id": "D21",
+    "query": "According to verified Human Factors, Fatigue & Crisis Triage standards, what are the technical requirements and safety restrictions for WHO Psychological First Aid: Guide for Field Workers \u2014 p.11: PFA is an alternative to \u201cpsychological debriefing\u201d which has been found to be?",
+    "expected_doc_ids": [
+      "WHO-PFA-FIELD-GUIDE-2011"
+    ],
+    "expected_record_id": "WHO-PFA-FIELD-GUIDE-2011-P011",
+    "key_evidence_term": "psychological",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-070",
+    "domain_id": "D22",
+    "query": "According to verified Emergency Logistics, Storage & Fuel Safety standards, what are the technical requirements and safety restrictions for FEMA 477 Emergency Logistics: Shelf-Life Rotation, Container Integrity & Multi-Week Stockpile Management \u2014 p.9: Emergency Water Supplies?",
+    "expected_doc_ids": [
+      "FEMA-477-LOGISTICS-STOCKPILE"
+    ],
+    "expected_record_id": "FEMA-477-LOGISTICS-STOCKPILE-P009",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-071",
+    "domain_id": "D23",
+    "query": "According to verified Digital Resilience, Signatures & Air-Gap Security standards, what are the technical requirements and safety restrictions for NIST SP 800-184 Guide for Cybersecurity Event Recovery \u2014 p.14: NIST SP 800-184?",
+    "expected_doc_ids": [
+      "NIST-SP800-184-CYBER"
+    ],
+    "expected_record_id": "NIST-SP800-184-CYBER-P014",
+    "key_evidence_term": "guide",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-072",
+    "domain_id": "D24",
+    "query": "According to verified Community Sanitation, Water Siting & Governance standards, what are the technical requirements and safety restrictions for WHO Community Emergency Preparedness: A Manual for Managers and Policy-Makers \u2014 p.18: COMMUNITY EMERGENCY PREPAREDNESS: A MANUAL FOR MANAGERS AND POLICY-MAKERS?",
+    "expected_doc_ids": [
+      "WHO-COMM-EMERG-PREP-1999"
+    ],
+    "expected_record_id": "WHO-COMM-EMERG-PREP-1999-P018",
+    "key_evidence_term": "community",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-073",
+    "domain_id": "D01",
+    "query": "According to verified Emergency Response & Incident Management standards, what are the technical requirements and safety restrictions for FEMA P-2064 Are You Ready? An In-Depth Guide to Citizen Preparedness \u2014 p.12: to eliminate the challenge of finding?",
+    "expected_doc_ids": [
+      "FEMA-P2064-ARE-YOU-READY"
+    ],
+    "expected_record_id": "FEMA-P2064-ARE-YOU-READY-P012",
+    "key_evidence_term": "ready",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-074",
+    "domain_id": "D02",
+    "query": "According to verified Water Acquisition, Treatment & Sanitation standards, what are the technical requirements and safety restrictions for U.S. Army EN 5112 Waste Systems (Plumbing III): Drain-Waste-Vent, Traps, Septic Tanks & Line Clearing \u2014 p.9: Learning Event 1:?",
+    "expected_doc_ids": [
+      "USARMY-EN5112-WASTE-SANITATION"
+    ],
+    "expected_record_id": "USARMY-EN5112-WASTE-SANITATION-P009",
+    "key_evidence_term": "waste",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-075",
+    "domain_id": "D03",
+    "query": "According to verified Shelter, Construction & Thermal Survival standards, what are the technical requirements and safety restrictions for FEMA Dealing with Mold and Mildew in Your Flood-Damaged Home (Structural Drying & Envelope Sanitization) \u2014 p.10: Mold Prevention?",
+    "expected_doc_ids": [
+      "FEMA-FLOOD-MOLD-RECOVERY"
+    ],
+    "expected_record_id": "FEMA-FLOOD-MOLD-RECOVERY-P010",
+    "key_evidence_term": "dealing",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-076",
+    "domain_id": "D04",
+    "query": "According to verified Food Procurement, Nutrition & Rationing standards, what are the technical requirements and safety restrictions for FEMA 477 / American Red Cross: Food and Water in an Emergency (Nutrition, Shelf-Life & Rationing) \u2014 p.10: PREPARE AND STORE AN EMERGENCY SUPPLY OF WATER?",
+    "expected_doc_ids": [
+      "FEMA-477-FOOD-WATER"
+    ],
+    "expected_record_id": "FEMA-477-FOOD-WATER-P010",
+    "key_evidence_term": "american",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-077",
+    "domain_id": "D05",
+    "query": "According to verified Food Preservation & Microbiological Safety standards, what are the technical requirements and safety restrictions for USDA Complete Guide to Home Canning \u2014 Guide 1: Principles of Home Canning \u2014 p.11: Ensuring high-quality canned foods?",
+    "expected_doc_ids": [
+      "USDA-AIB539-GUIDE1-2015"
+    ],
+    "expected_record_id": "USDA-AIB539-GUIDE1-2015-P011",
+    "key_evidence_term": "complete",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-078",
+    "domain_id": "D06",
+    "query": "According to verified Agriculture, Soil & Crop Protection standards, what are the technical requirements and safety restrictions for FAO On-Farm Composting Methods (Land and Water Discussion Paper 2) \u2014 p.14: Chapter 1?",
+    "expected_doc_ids": [
+      "FAO-COMPOSTING-2003"
+    ],
+    "expected_record_id": "FAO-COMPOSTING-2003-P014",
+    "key_evidence_term": "composting",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-079",
+    "domain_id": "D07",
+    "query": "According to verified Medical First Aid & Austere Trauma standards, what are the technical requirements and safety restrictions for WHO Surgical Care at the District Hospital (Austere Trauma, Wounds, Fractures, Burns & Airway Reference) \u2014 p.33: Surgical Care at the District Hospital?",
+    "expected_doc_ids": [
+      "WHO-AUSTERE-SURGICAL-WOUND-CARE"
+    ],
+    "expected_record_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE-P033",
+    "key_evidence_term": "surgical",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-080",
+    "domain_id": "D08",
+    "query": "According to verified Medication, Clinical Boundaries & Veterinary standards, what are the technical requirements and safety restrictions for WHO Model List of Essential Medicines \u2014 23rd List (2023) \u2014 p.7: WHO Model List of Essential Medicines \u2013 23rd List (2023)?",
+    "expected_doc_ids": [
+      "WHO-EML-23RD-2023"
+    ],
+    "expected_record_id": "WHO-EML-23RD-2023-P007",
+    "key_evidence_term": "model",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-081",
+    "domain_id": "D09",
+    "query": "According to verified Electrical Distribution, Solar PV & BMS standards, what are the technical requirements and safety restrictions for NREL Best Practices for Operation and Maintenance of Photovoltaic and Energy Storage Systems (3rd Ed.) \u2014 p.24: 5 Dependencies on PV System Type, Site, and?",
+    "expected_doc_ids": [
+      "NREL-TP-7A40-73822-PVOM"
+    ],
+    "expected_record_id": "NREL-TP-7A40-73822-PVOM-P024",
+    "key_evidence_term": "practices",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-082",
+    "domain_id": "D10",
+    "query": "According to verified Power Electronics & Semiconductor Repair standards, what are the technical requirements and safety restrictions for DOE/NLR Power Electronics Converter, IGBT, DC-Link & Reliability Engineering Report \u2014 p.14: Figure 5. MMC with half-bridge submodule?",
+    "expected_doc_ids": [
+      "DOE-NLR-INVERTER-IGBT"
+    ],
+    "expected_record_id": "DOE-NLR-INVERTER-IGBT-P014",
+    "key_evidence_term": "power",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-083",
+    "domain_id": "D11",
+    "query": "According to verified Welding, Brazing & Mechanical Fabrication standards, what are the technical requirements and safety restrictions for FM-WELD-05 \u2014 Non-Shop Metalworking: Steel Spark Testing, Metric Tap-Drill Chart, Drilling & Broken-Bolt Removal / Serralharia Sem Torno: Teste de Fa\u00edsca de A\u00e7os, Fura\u00e7\u00e3o/Abertura de Roscas M\u00e9tricas e Extra\u00e7\u00e3o de Parafusos Partidos?",
+    "expected_doc_ids": [
+      "USARMY-TM9-237-WELDING"
+    ],
+    "expected_record_id": "REC-FM-WELD-05",
+    "key_evidence_term": "metalworking",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-084",
+    "domain_id": "D12",
+    "query": "According to verified Engines, Fuel Systems & EV High-Voltage standards, what are the technical requirements and safety restrictions for DOE/NLR Off-Grid Resilient Backup Generator & Solar-Storage Microgrid Feasibility \u2014 p.17: Microgrid Functions?",
+    "expected_doc_ids": [
+      "DOE-NLR-MICROGRID-GEN"
+    ],
+    "expected_record_id": "DOE-NLR-MICROGRID-GEN-P017",
+    "key_evidence_term": "resilient",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-085",
+    "domain_id": "D13",
+    "query": "According to verified Pumps, Hydraulics & Stored Pressure standards, what are the technical requirements and safety restrictions for U.S. DOE Improving Pumping System Performance: A Sourcebook for Industry (2nd Ed.) \u2014 p.22: 1. Assessing Pumping System Needs?",
+    "expected_doc_ids": [
+      "DOE-PUMPING-SOURCEBOOK-2ED"
+    ],
+    "expected_record_id": "DOE-PUMPING-SOURCEBOOK-2ED-P022",
+    "key_evidence_term": "improving",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-086",
+    "domain_id": "D14",
+    "query": "According to verified Refrigeration, HVAC & Biological Cold Chain standards, what are the technical requirements and safety restrictions for Lawrence Berkeley National Laboratory: Commercial Refrigeration Technologies & Natural/Low-GWP Refrigerants \u2014 p.14: Figure 3. Electricity consumption from commercial and industrial refrigeration in China in?",
+    "expected_doc_ids": [
+      "LBNL-REFRIGERATION-TECH"
+    ],
+    "expected_record_id": "LBNL-REFRIGERATION-TECH-P014",
+    "key_evidence_term": "lawrence",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-087",
+    "domain_id": "D15",
+    "query": "According to verified Navigation, Geodesy & Offline GIS standards, what are the technical requirements and safety restrictions for U.S. Army FM 3-25.26 Map Reading and Land Navigation (UTM/MGRS, Compass Declination, Contours & Dead Reckoning) \u2014 p.33: FM 3-25.26?",
+    "expected_doc_ids": [
+      "USARMY-FM3-25-26-LANDNAV"
+    ],
+    "expected_record_id": "USARMY-FM3-25-26-LANDNAV-P033",
+    "key_evidence_term": "reading",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-088",
+    "domain_id": "D16",
+    "query": "According to verified Radio Communications & Spectrum Rules standards, what are the technical requirements and safety restrictions for CISA National Interoperability Field Operations Guide (NIFOG v2.02 \u2014 Emergency Radio Communications) \u2014 p.22: Does the NIFOG specify exactly how to program channels??",
+    "expected_doc_ids": [
+      "CISA-NIFOG-V202-2024"
+    ],
+    "expected_record_id": "CISA-NIFOG-V202-2024-P022",
+    "key_evidence_term": "national",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-089",
+    "domain_id": "D17",
+    "query": "According to verified Wilderness Exposure, Foraging & Weather standards, what are the technical requirements and safety restrictions for U.S. Army FM 21-76 Survival Manual (Distribution Statement A \u2014 Approved for Public Release) \u2014 p.12: FM 21-76 US ARMY SURVIVAL MANUAL Reprinted as permitted by U.S. Department of the Army?",
+    "expected_doc_ids": [
+      "USARMY-FM21-76-PDF-PUBLIC"
+    ],
+    "expected_record_id": "USARMY-FM21-76-PDF-PUBLIC-P012",
+    "key_evidence_term": "survival",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-090",
+    "domain_id": "D18",
+    "query": "According to verified Fire, Combustion, CO & HazMat Sheltering standards, what are the technical requirements and safety restrictions for FEMA P-737 Wildfire Defensible Space, Ember Ignition Mechanics & Water Supply Protection \u2014 p.17: Home Builder\u2019s Guide to Construction in Wild\u6600\u6900re Zones?",
+    "expected_doc_ids": [
+      "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE"
+    ],
+    "expected_record_id": "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE-P017",
+    "key_evidence_term": "wildfire",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-091",
+    "domain_id": "D19",
+    "query": "According to verified Chemistry, Compatibility & Low-Resource Mfg standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-428 Binders, Cement, Lime, Aggregates, Admixtures & Mortar Chemistry \u2014 p.20: FM 5-428 Chptr 2 Concrete Components?",
+    "expected_doc_ids": [
+      "USARMY-FM5-428-MORTAR-MATERIALS"
+    ],
+    "expected_record_id": "USARMY-FM5-428-MORTAR-MATERIALS-P020",
+    "key_evidence_term": "binders",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-092",
+    "domain_id": "D20",
+    "query": "According to verified Rigging, Lifting, Slings & Mechanical Shoring standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-125 Rigging Techniques, Procedures, and Applications (C1 2001) \u2014 p.24: CHARACTERISTICS OF WIRE ROPE?",
+    "expected_doc_ids": [
+      "USARMY-FM5-125-RIGGING"
+    ],
+    "expected_record_id": "USARMY-FM5-125-RIGGING-P024",
+    "key_evidence_term": "rigging",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-093",
+    "domain_id": "D21",
+    "query": "According to verified Human Factors, Fatigue & Crisis Triage standards, what are the technical requirements and safety restrictions for WHO Psychological First Aid: Guide for Field Workers \u2014 p.12: There may be situations when someone needs much more advanced support than?",
+    "expected_doc_ids": [
+      "WHO-PFA-FIELD-GUIDE-2011"
+    ],
+    "expected_record_id": "WHO-PFA-FIELD-GUIDE-2011-P012",
+    "key_evidence_term": "psychological",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-094",
+    "domain_id": "D22",
+    "query": "According to verified Emergency Logistics, Storage & Fuel Safety standards, what are the technical requirements and safety restrictions for FEMA 477 Emergency Logistics: Shelf-Life Rotation, Container Integrity & Multi-Week Stockpile Management \u2014 p.10: PREPARE AND STORE AN EMERGENCY SUPPLY OF WATER?",
+    "expected_doc_ids": [
+      "FEMA-477-LOGISTICS-STOCKPILE"
+    ],
+    "expected_record_id": "FEMA-477-LOGISTICS-STOCKPILE-P010",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-095",
+    "domain_id": "D23",
+    "query": "According to verified Digital Resilience, Signatures & Air-Gap Security standards, what are the technical requirements and safety restrictions for NIST SP 800-184 Guide for Cybersecurity Event Recovery \u2014 p.15: NIST SP 800-184?",
+    "expected_doc_ids": [
+      "NIST-SP800-184-CYBER"
+    ],
+    "expected_record_id": "NIST-SP800-184-CYBER-P015",
+    "key_evidence_term": "guide",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-096",
+    "domain_id": "D24",
+    "query": "According to verified Community Sanitation, Water Siting & Governance standards, what are the technical requirements and safety restrictions for WHO Community Emergency Preparedness: A Manual for Managers and Policy-Makers \u2014 p.20: COMMUNITY EMERGENCY PREPAREDNESS: A MANUAL FOR MANAGERS AND POLICY-MAKERS?",
+    "expected_doc_ids": [
+      "WHO-COMM-EMERG-PREP-1999"
+    ],
+    "expected_record_id": "WHO-COMM-EMERG-PREP-1999-P020",
+    "key_evidence_term": "community",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-097",
+    "domain_id": "D01",
+    "query": "According to verified Emergency Response & Incident Management standards, what are the technical requirements and safety restrictions for FEMA P-2064 Are You Ready? An In-Depth Guide to Citizen Preparedness \u2014 p.13: small, interior, windowless room in a?",
+    "expected_doc_ids": [
+      "FEMA-P2064-ARE-YOU-READY"
+    ],
+    "expected_record_id": "FEMA-P2064-ARE-YOU-READY-P013",
+    "key_evidence_term": "ready",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-098",
+    "domain_id": "D02",
+    "query": "According to verified Water Acquisition, Treatment & Sanitation standards, what are the technical requirements and safety restrictions for U.S. Army EN 5112 Waste Systems (Plumbing III): Drain-Waste-Vent, Traps, Septic Tanks & Line Clearing \u2014 p.13: Lesson 1?",
+    "expected_doc_ids": [
+      "USARMY-EN5112-WASTE-SANITATION"
+    ],
+    "expected_record_id": "USARMY-EN5112-WASTE-SANITATION-P013",
+    "key_evidence_term": "waste",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-099",
+    "domain_id": "D03",
+    "query": "According to verified Shelter, Construction & Thermal Survival standards, what are the technical requirements and safety restrictions for FEMA Dealing with Mold and Mildew in Your Flood-Damaged Home (Structural Drying & Envelope Sanitization) \u2014 p.11: Keep it Clean?",
+    "expected_doc_ids": [
+      "FEMA-FLOOD-MOLD-RECOVERY"
+    ],
+    "expected_record_id": "FEMA-FLOOD-MOLD-RECOVERY-P011",
+    "key_evidence_term": "dealing",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-100",
+    "domain_id": "D04",
+    "query": "According to verified Food Procurement, Nutrition & Rationing standards, what are the technical requirements and safety restrictions for FEMA 477 / American Red Cross: Food and Water in an Emergency (Nutrition, Shelf-Life & Rationing) \u2014 p.11: are not designed for long-term storage of liquids. Also, do not?",
+    "expected_doc_ids": [
+      "FEMA-477-FOOD-WATER"
+    ],
+    "expected_record_id": "FEMA-477-FOOD-WATER-P011",
+    "key_evidence_term": "american",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-101",
+    "domain_id": "D05",
+    "query": "According to verified Food Preservation & Microbiological Safety standards, what are the technical requirements and safety restrictions for USDA Complete Guide to Home Canning \u2014 Guide 1: Principles of Home Canning \u2014 p.12: \u2022 Fill hot foods into jars and adjust headspace as specified in recipes.?",
+    "expected_doc_ids": [
+      "USDA-AIB539-GUIDE1-2015"
+    ],
+    "expected_record_id": "USDA-AIB539-GUIDE1-2015-P012",
+    "key_evidence_term": "complete",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-102",
+    "domain_id": "D06",
+    "query": "According to verified Agriculture, Soil & Crop Protection standards, what are the technical requirements and safety restrictions for FAO On-Farm Composting Methods (Land and Water Discussion Paper 2) \u2014 p.15: On-farm composting methods?",
+    "expected_doc_ids": [
+      "FAO-COMPOSTING-2003"
+    ],
+    "expected_record_id": "FAO-COMPOSTING-2003-P015",
+    "key_evidence_term": "composting",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-103",
+    "domain_id": "D07",
+    "query": "According to verified Medical First Aid & Austere Trauma standards, what are the technical requirements and safety restrictions for WHO Surgical Care at the District Hospital (Austere Trauma, Wounds, Fractures, Burns & Airway Reference) \u2014 p.39: Surgical Care at the District Hospital?",
+    "expected_doc_ids": [
+      "WHO-AUSTERE-SURGICAL-WOUND-CARE"
+    ],
+    "expected_record_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE-P039",
+    "key_evidence_term": "surgical",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-104",
+    "domain_id": "D08",
+    "query": "According to verified Medication, Clinical Boundaries & Veterinary standards, what are the technical requirements and safety restrictions for WHO Model List of Essential Medicines \u2014 23rd List (2023) \u2014 p.8: WHO Model List of Essential Medicines \u2013 23rd List (2023)?",
+    "expected_doc_ids": [
+      "WHO-EML-23RD-2023"
+    ],
+    "expected_record_id": "WHO-EML-23RD-2023-P008",
+    "key_evidence_term": "model",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-105",
+    "domain_id": "D09",
+    "query": "According to verified Electrical Distribution, Solar PV & BMS standards, what are the technical requirements and safety restrictions for NREL Best Practices for Operation and Maintenance of Photovoltaic and Energy Storage Systems (3rd Ed.) \u2014 p.26: inverter and string inverter than it is for a central inverter. The different types of inv?",
+    "expected_doc_ids": [
+      "NREL-TP-7A40-73822-PVOM"
+    ],
+    "expected_record_id": "NREL-TP-7A40-73822-PVOM-P026",
+    "key_evidence_term": "practices",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-106",
+    "domain_id": "D10",
+    "query": "According to verified Power Electronics & Semiconductor Repair standards, what are the technical requirements and safety restrictions for DOE/NLR Power Electronics Converter, IGBT, DC-Link & Reliability Engineering Report \u2014 p.15: The cost estimation used in this report is based on determining the electrical ratings of ?",
+    "expected_doc_ids": [
+      "DOE-NLR-INVERTER-IGBT"
+    ],
+    "expected_record_id": "DOE-NLR-INVERTER-IGBT-P015",
+    "key_evidence_term": "power",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-107",
+    "domain_id": "D11",
+    "query": "According to verified Welding, Brazing & Mechanical Fabrication standards, what are the technical requirements and safety restrictions for U.S. Army TC 9-524 Fundamentals of Machine Tools (Sawing, Filing, Drilling, Tapping, Lathes & Heat Treatment) \u2014 p.6: SCOPE?",
+    "expected_doc_ids": [
+      "USARMY-TC9-524-MACHINE-TOOLS"
+    ],
+    "expected_record_id": "USARMY-TC9-524-MACHINE-TOOLS-P006",
+    "key_evidence_term": "fundamentals",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-108",
+    "domain_id": "D12",
+    "query": "According to verified Engines, Fuel Systems & EV High-Voltage standards, what are the technical requirements and safety restrictions for DOE/NLR Off-Grid Resilient Backup Generator & Solar-Storage Microgrid Feasibility \u2014 p.21: 2. Alabama Power?",
+    "expected_doc_ids": [
+      "DOE-NLR-MICROGRID-GEN"
+    ],
+    "expected_record_id": "DOE-NLR-MICROGRID-GEN-P021",
+    "key_evidence_term": "resilient",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-109",
+    "domain_id": "D13",
+    "query": "According to verified Pumps, Hydraulics & Stored Pressure standards, what are the technical requirements and safety restrictions for U.S. DOE Improving Pumping System Performance: A Sourcebook for Industry (2nd Ed.) \u2014 p.24: 2. Common Pumping System Problems?",
+    "expected_doc_ids": [
+      "DOE-PUMPING-SOURCEBOOK-2ED"
+    ],
+    "expected_record_id": "DOE-PUMPING-SOURCEBOOK-2ED-P024",
+    "key_evidence_term": "improving",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-110",
+    "domain_id": "D14",
+    "query": "According to verified Refrigeration, HVAC & Biological Cold Chain standards, what are the technical requirements and safety restrictions for Lawrence Berkeley National Laboratory: Commercial Refrigeration Technologies & Natural/Low-GWP Refrigerants \u2014 p.15: Table 2. Overview of energy-saving design options for commercial refrigeration systems?",
+    "expected_doc_ids": [
+      "LBNL-REFRIGERATION-TECH"
+    ],
+    "expected_record_id": "LBNL-REFRIGERATION-TECH-P015",
+    "key_evidence_term": "lawrence",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-111",
+    "domain_id": "D15",
+    "query": "According to verified Navigation, Geodesy & Offline GIS standards, what are the technical requirements and safety restrictions for U.S. Army FM 3-25.26 Map Reading and Land Navigation (UTM/MGRS, Compass Declination, Contours & Dead Reckoning) \u2014 p.36: FM 3-25.26?",
+    "expected_doc_ids": [
+      "USARMY-FM3-25-26-LANDNAV"
+    ],
+    "expected_record_id": "USARMY-FM3-25-26-LANDNAV-P036",
+    "key_evidence_term": "reading",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-112",
+    "domain_id": "D16",
+    "query": "According to verified Radio Communications & Spectrum Rules standards, what are the technical requirements and safety restrictions for CISA National Interoperability Field Operations Guide (NIFOG v2.02 \u2014 Emergency Radio Communications) \u2014 p.24: maritime frequencies, and they may be incapable of being programmed to?",
+    "expected_doc_ids": [
+      "CISA-NIFOG-V202-2024"
+    ],
+    "expected_record_id": "CISA-NIFOG-V202-2024-P024",
+    "key_evidence_term": "national",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-113",
+    "domain_id": "D17",
+    "query": "According to verified Wilderness Exposure, Foraging & Weather standards, what are the technical requirements and safety restrictions for U.S. Army FM 21-76 Survival Manual (Distribution Statement A \u2014 Approved for Public Release) \u2014 p.14: FM 21-76 US ARMY SURVIVAL MANUAL Reprinted as permitted by U.S. Department of the Army?",
+    "expected_doc_ids": [
+      "USARMY-FM21-76-PDF-PUBLIC"
+    ],
+    "expected_record_id": "USARMY-FM21-76-PDF-PUBLIC-P014",
+    "key_evidence_term": "survival",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-114",
+    "domain_id": "D18",
+    "query": "According to verified Fire, Combustion, CO & HazMat Sheltering standards, what are the technical requirements and safety restrictions for FEMA P-737 Wildfire Defensible Space, Ember Ignition Mechanics & Water Supply Protection \u2014 p.19: an area that allows for a minimum?",
+    "expected_doc_ids": [
+      "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE"
+    ],
+    "expected_record_id": "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE-P019",
+    "key_evidence_term": "wildfire",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-115",
+    "domain_id": "D19",
+    "query": "According to verified Chemistry, Compatibility & Low-Resource Mfg standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-428 Binders, Cement, Lime, Aggregates, Admixtures & Mortar Chemistry \u2014 Table P20-T1?",
+    "expected_doc_ids": [
+      "USARMY-FM5-428-MORTAR-MATERIALS"
+    ],
+    "expected_record_id": "USARMY-FM5-428-MORTAR-MATERIALS-P020-T01",
+    "key_evidence_term": "binders",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-116",
+    "domain_id": "D20",
+    "query": "According to verified Rigging, Lifting, Slings & Mechanical Shoring standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-125 Rigging Techniques, Procedures, and Applications (C1 2001) \u2014 p.26: REVERSING OR CUTTING BACK ENDS?",
+    "expected_doc_ids": [
+      "USARMY-FM5-125-RIGGING"
+    ],
+    "expected_record_id": "USARMY-FM5-125-RIGGING-P026",
+    "key_evidence_term": "rigging",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-117",
+    "domain_id": "D21",
+    "query": "According to verified Human Factors, Fatigue & Crisis Triage standards, what are the technical requirements and safety restrictions for WHO Psychological First Aid: Guide for Field Workers \u2014 p.13: Where is PFA provided??",
+    "expected_doc_ids": [
+      "WHO-PFA-FIELD-GUIDE-2011"
+    ],
+    "expected_record_id": "WHO-PFA-FIELD-GUIDE-2011-P013",
+    "key_evidence_term": "psychological",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-118",
+    "domain_id": "D22",
+    "query": "According to verified Emergency Logistics, Storage & Fuel Safety standards, what are the technical requirements and safety restrictions for FEMA 477 Emergency Logistics: Shelf-Life Rotation, Container Integrity & Multi-Week Stockpile Management \u2014 p.11: are not designed for long-term storage of liquids. Also, do not?",
+    "expected_doc_ids": [
+      "FEMA-477-LOGISTICS-STOCKPILE"
+    ],
+    "expected_record_id": "FEMA-477-LOGISTICS-STOCKPILE-P011",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-119",
+    "domain_id": "D23",
+    "query": "According to verified Digital Resilience, Signatures & Air-Gap Security standards, what are the technical requirements and safety restrictions for NIST SP 800-184 Guide for Cybersecurity Event Recovery \u2014 p.16: NIST SP 800-184?",
+    "expected_doc_ids": [
+      "NIST-SP800-184-CYBER"
+    ],
+    "expected_record_id": "NIST-SP800-184-CYBER-P016",
+    "key_evidence_term": "guide",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-120",
+    "domain_id": "D24",
+    "query": "According to verified Community Sanitation, Water Siting & Governance standards, what are the technical requirements and safety restrictions for WHO Community Emergency Preparedness: A Manual for Managers and Policy-Makers \u2014 p.22: COMMUNITY EMERGENCY PREPAREDNESS: A MANUAL FOR MANAGERS AND POLICY-MAKERS?",
+    "expected_doc_ids": [
+      "WHO-COMM-EMERG-PREP-1999"
+    ],
+    "expected_record_id": "WHO-COMM-EMERG-PREP-1999-P022",
+    "key_evidence_term": "community",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-121",
+    "domain_id": "D01",
+    "query": "According to verified Emergency Response & Incident Management standards, what are the technical requirements and safety restrictions for FEMA P-2064 Are You Ready? An In-Depth Guide to Citizen Preparedness \u2014 p.14: Gently brush your pet\u2019s coat to remove any?",
+    "expected_doc_ids": [
+      "FEMA-P2064-ARE-YOU-READY"
+    ],
+    "expected_record_id": "FEMA-P2064-ARE-YOU-READY-P014",
+    "key_evidence_term": "ready",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-122",
+    "domain_id": "D02",
+    "query": "According to verified Water Acquisition, Treatment & Sanitation standards, what are the technical requirements and safety restrictions for U.S. Army EN 5112 Waste Systems (Plumbing III): Drain-Waste-Vent, Traps, Septic Tanks & Line Clearing \u2014 p.15: Learning Event 2:?",
+    "expected_doc_ids": [
+      "USARMY-EN5112-WASTE-SANITATION"
+    ],
+    "expected_record_id": "USARMY-EN5112-WASTE-SANITATION-P015",
+    "key_evidence_term": "waste",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-123",
+    "domain_id": "D03",
+    "query": "According to verified Shelter, Construction & Thermal Survival standards, what are the technical requirements and safety restrictions for FEMA P-2064 Emergency Shelter, Evacuation & Severe Hazard Protection \u2014 p.10: Avalanche?",
+    "expected_doc_ids": [
+      "FEMA-P2064-SHELTER-THERMAL"
+    ],
+    "expected_record_id": "FEMA-P2064-SHELTER-THERMAL-P010",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-124",
+    "domain_id": "D04",
+    "query": "According to verified Food Procurement, Nutrition & Rationing standards, what are the technical requirements and safety restrictions for FEMA 477 / American Red Cross: Food and Water in an Emergency (Nutrition, Shelf-Life & Rationing) \u2014 p.12: HIDDEN WATER SOURCES IN YOUR HOME?",
+    "expected_doc_ids": [
+      "FEMA-477-FOOD-WATER"
+    ],
+    "expected_record_id": "FEMA-477-FOOD-WATER-P012",
+    "key_evidence_term": "american",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-125",
+    "domain_id": "D05",
+    "query": "According to verified Food Preservation & Microbiological Safety standards, what are the technical requirements and safety restrictions for USDA Complete Guide to Home Canning \u2014 Guide 1: Principles of Home Canning \u2014 p.13: Controlling headspace?",
+    "expected_doc_ids": [
+      "USDA-AIB539-GUIDE1-2015"
+    ],
+    "expected_record_id": "USDA-AIB539-GUIDE1-2015-P013",
+    "key_evidence_term": "complete",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-126",
+    "domain_id": "D06",
+    "query": "According to verified Agriculture, Soil & Crop Protection standards, what are the technical requirements and safety restrictions for FAO On-Farm Composting Methods (Land and Water Discussion Paper 2) \u2014 p.16: Chapter 1 \u2013 Composting process and techniques?",
+    "expected_doc_ids": [
+      "FAO-COMPOSTING-2003"
+    ],
+    "expected_record_id": "FAO-COMPOSTING-2003-P016",
+    "key_evidence_term": "composting",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-127",
+    "domain_id": "D07",
+    "query": "According to verified Medical First Aid & Austere Trauma standards, what are the technical requirements and safety restrictions for WHO Surgical Care at the District Hospital (Austere Trauma, Wounds, Fractures, Burns & Airway Reference) \u2014 p.45: Surgical Care at the District Hospital?",
+    "expected_doc_ids": [
+      "WHO-AUSTERE-SURGICAL-WOUND-CARE"
+    ],
+    "expected_record_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE-P045",
+    "key_evidence_term": "surgical",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-128",
+    "domain_id": "D08",
+    "query": "According to verified Medication, Clinical Boundaries & Veterinary standards, what are the technical requirements and safety restrictions for WHO Model List of Essential Medicines \u2014 23rd List (2023) \u2014 p.9: WHO Model List of Essential Medicines \u2013 23rd List (2023)?",
+    "expected_doc_ids": [
+      "WHO-EML-23RD-2023"
+    ],
+    "expected_record_id": "WHO-EML-23RD-2023-P009",
+    "key_evidence_term": "model",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-129",
+    "domain_id": "D09",
+    "query": "According to verified Electrical Distribution, Solar PV & BMS standards, what are the technical requirements and safety restrictions for NREL Best Practices for Operation and Maintenance of Photovoltaic and Energy Storage Systems (3rd Ed.) \u2014 p.28: performance and also pushes out software upgrades on a module-by-module level\u2014much more?",
+    "expected_doc_ids": [
+      "NREL-TP-7A40-73822-PVOM"
+    ],
+    "expected_record_id": "NREL-TP-7A40-73822-PVOM-P028",
+    "key_evidence_term": "practices",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-130",
+    "domain_id": "D10",
+    "query": "According to verified Power Electronics & Semiconductor Repair standards, what are the technical requirements and safety restrictions for DOE/NLR Power Electronics Converter, IGBT, DC-Link & Reliability Engineering Report \u2014 p.16: The rated line current and peak line current are calculated from the rated power and line-?",
+    "expected_doc_ids": [
+      "DOE-NLR-INVERTER-IGBT"
+    ],
+    "expected_record_id": "DOE-NLR-INVERTER-IGBT-P016",
+    "key_evidence_term": "power",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-131",
+    "domain_id": "D11",
+    "query": "According to verified Welding, Brazing & Mechanical Fabrication standards, what are the technical requirements and safety restrictions for U.S. Army TC 9-524 Fundamentals of Machine Tools (Sawing, Filing, Drilling, Tapping, Lathes & Heat Treatment) \u2014 p.9: TC 9-524?",
+    "expected_doc_ids": [
+      "USARMY-TC9-524-MACHINE-TOOLS"
+    ],
+    "expected_record_id": "USARMY-TC9-524-MACHINE-TOOLS-P009",
+    "key_evidence_term": "fundamentals",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-132",
+    "domain_id": "D12",
+    "query": "According to verified Engines, Fuel Systems & EV High-Voltage standards, what are the technical requirements and safety restrictions for DOE/NLR Off-Grid Resilient Backup Generator & Solar-Storage Microgrid Feasibility \u2014 p.23: \u2022 Greensparc, an Alaskan-led computing company, chose?",
+    "expected_doc_ids": [
+      "DOE-NLR-MICROGRID-GEN"
+    ],
+    "expected_record_id": "DOE-NLR-MICROGRID-GEN-P023",
+    "key_evidence_term": "resilient",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-133",
+    "domain_id": "D13",
+    "query": "According to verified Pumps, Hydraulics & Stored Pressure standards, what are the technical requirements and safety restrictions for U.S. DOE Improving Pumping System Performance: A Sourcebook for Industry (2nd Ed.) \u2014 p.26: 2. Common Pumping System Problems?",
+    "expected_doc_ids": [
+      "DOE-PUMPING-SOURCEBOOK-2ED"
+    ],
+    "expected_record_id": "DOE-PUMPING-SOURCEBOOK-2ED-P026",
+    "key_evidence_term": "improving",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-134",
+    "domain_id": "D14",
+    "query": "According to verified Refrigeration, HVAC & Biological Cold Chain standards, what are the technical requirements and safety restrictions for Lawrence Berkeley National Laboratory: Commercial Refrigeration Technologies & Natural/Low-GWP Refrigerants \u2014 p.16: example, the Technical Support Document of the U.S. Department of Energy (2014) assumes sh?",
+    "expected_doc_ids": [
+      "LBNL-REFRIGERATION-TECH"
+    ],
+    "expected_record_id": "LBNL-REFRIGERATION-TECH-P016",
+    "key_evidence_term": "lawrence",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-135",
+    "domain_id": "D15",
+    "query": "According to verified Navigation, Geodesy & Offline GIS standards, what are the technical requirements and safety restrictions for U.S. Army FM 3-25.26 Map Reading and Land Navigation (UTM/MGRS, Compass Declination, Contours & Dead Reckoning) \u2014 p.39: FM 3-25.26?",
+    "expected_doc_ids": [
+      "USARMY-FM3-25-26-LANDNAV"
+    ],
+    "expected_record_id": "USARMY-FM3-25-26-LANDNAV-P039",
+    "key_evidence_term": "reading",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-136",
+    "domain_id": "D16",
+    "query": "According to verified Radio Communications & Spectrum Rules standards, what are the technical requirements and safety restrictions for CISA National Interoperability Field Operations Guide (NIFOG v2.02 \u2014 Emergency Radio Communications) \u2014 p.26: Conditions for Use of Federal Interoperability Channels?",
+    "expected_doc_ids": [
+      "CISA-NIFOG-V202-2024"
+    ],
+    "expected_record_id": "CISA-NIFOG-V202-2024-P026",
+    "key_evidence_term": "national",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-137",
+    "domain_id": "D17",
+    "query": "According to verified Wilderness Exposure, Foraging & Weather standards, what are the technical requirements and safety restrictions for U.S. Army FM 21-76 Survival Manual (Distribution Statement A \u2014 Approved for Public Release) \u2014 p.16: FM 21-76 US ARMY SURVIVAL MANUAL Reprinted as permitted by U.S. Department of the Army?",
+    "expected_doc_ids": [
+      "USARMY-FM21-76-PDF-PUBLIC"
+    ],
+    "expected_record_id": "USARMY-FM21-76-PDF-PUBLIC-P016",
+    "key_evidence_term": "survival",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-138",
+    "domain_id": "D18",
+    "query": "According to verified Fire, Combustion, CO & HazMat Sheltering standards, what are the technical requirements and safety restrictions for FEMA P-737 Wildfire Defensible Space, Ember Ignition Mechanics & Water Supply Protection \u2014 p.21: Defensible Space?",
+    "expected_doc_ids": [
+      "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE"
+    ],
+    "expected_record_id": "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE-P021",
+    "key_evidence_term": "wildfire",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-139",
+    "domain_id": "D19",
+    "query": "According to verified Chemistry, Compatibility & Low-Resource Mfg standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-428 Binders, Cement, Lime, Aggregates, Admixtures & Mortar Chemistry \u2014 p.24: FM 5-428 Chptr 2 Concrete Components?",
+    "expected_doc_ids": [
+      "USARMY-FM5-428-MORTAR-MATERIALS"
+    ],
+    "expected_record_id": "USARMY-FM5-428-MORTAR-MATERIALS-P024",
+    "key_evidence_term": "binders",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-140",
+    "domain_id": "D20",
+    "query": "According to verified Rigging, Lifting, Slings & Mechanical Shoring standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-125 Rigging Techniques, Procedures, and Applications (C1 2001) \u2014 p.28: FM 5-125?",
+    "expected_doc_ids": [
+      "USARMY-FM5-125-RIGGING"
+    ],
+    "expected_record_id": "USARMY-FM5-125-RIGGING-P028",
+    "key_evidence_term": "rigging",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-141",
+    "domain_id": "D21",
+    "query": "According to verified Human Factors, Fatigue & Crisis Triage standards, what are the technical requirements and safety restrictions for WHO Psychological First Aid: Guide for Field Workers \u2014 p.14: chapter 2?",
+    "expected_doc_ids": [
+      "WHO-PFA-FIELD-GUIDE-2011"
+    ],
+    "expected_record_id": "WHO-PFA-FIELD-GUIDE-2011-P014",
+    "key_evidence_term": "psychological",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-142",
+    "domain_id": "D22",
+    "query": "According to verified Emergency Logistics, Storage & Fuel Safety standards, what are the technical requirements and safety restrictions for FEMA 477 Emergency Logistics: Shelf-Life Rotation, Container Integrity & Multi-Week Stockpile Management \u2014 p.12: HIDDEN WATER SOURCES IN YOUR HOME?",
+    "expected_doc_ids": [
+      "FEMA-477-LOGISTICS-STOCKPILE"
+    ],
+    "expected_record_id": "FEMA-477-LOGISTICS-STOCKPILE-P012",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-143",
+    "domain_id": "D23",
+    "query": "According to verified Digital Resilience, Signatures & Air-Gap Security standards, what are the technical requirements and safety restrictions for NIST SP 800-184 Guide for Cybersecurity Event Recovery \u2014 p.17: NIST SP 800-184?",
+    "expected_doc_ids": [
+      "NIST-SP800-184-CYBER"
+    ],
+    "expected_record_id": "NIST-SP800-184-CYBER-P017",
+    "key_evidence_term": "guide",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-144",
+    "domain_id": "D24",
+    "query": "According to verified Community Sanitation, Water Siting & Governance standards, what are the technical requirements and safety restrictions for WHO Community Emergency Preparedness: A Manual for Managers and Policy-Makers \u2014 p.24: COMMUNITY EMERGENCY PREPAREDNESS: A MANUAL FOR MANAGERS AND POLICY-MAKERS?",
+    "expected_doc_ids": [
+      "WHO-COMM-EMERG-PREP-1999"
+    ],
+    "expected_record_id": "WHO-COMM-EMERG-PREP-1999-P024",
+    "key_evidence_term": "community",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-145",
+    "domain_id": "D01",
+    "query": "According to verified Emergency Response & Incident Management standards, what are the technical requirements and safety restrictions for FEMA P-2064 Are You Ready? An In-Depth Guide to Citizen Preparedness \u2014 p.15: \u2022 Turn off or disconnect appliances and?",
+    "expected_doc_ids": [
+      "FEMA-P2064-ARE-YOU-READY"
+    ],
+    "expected_record_id": "FEMA-P2064-ARE-YOU-READY-P015",
+    "key_evidence_term": "ready",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-146",
+    "domain_id": "D02",
+    "query": "According to verified Water Acquisition, Treatment & Sanitation standards, what are the technical requirements and safety restrictions for U.S. Army EN 5112 Waste Systems (Plumbing III): Drain-Waste-Vent, Traps, Septic Tanks & Line Clearing \u2014 p.17: Lesson 1/Learning Event 2?",
+    "expected_doc_ids": [
+      "USARMY-EN5112-WASTE-SANITATION"
+    ],
+    "expected_record_id": "USARMY-EN5112-WASTE-SANITATION-P017",
+    "key_evidence_term": "waste",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-147",
+    "domain_id": "D03",
+    "query": "According to verified Shelter, Construction & Thermal Survival standards, what are the technical requirements and safety restrictions for FEMA P-2064 Emergency Shelter, Evacuation & Severe Hazard Protection \u2014 p.11: \u2022 If in a vehicle, stop in a clear area that is?",
+    "expected_doc_ids": [
+      "FEMA-P2064-SHELTER-THERMAL"
+    ],
+    "expected_record_id": "FEMA-P2064-SHELTER-THERMAL-P011",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-148",
+    "domain_id": "D04",
+    "query": "According to verified Food Procurement, Nutrition & Rationing standards, what are the technical requirements and safety restrictions for FEMA 477 / American Red Cross: Food and Water in an Emergency (Nutrition, Shelf-Life & Rationing) \u2014 p.13: WAYS TO TREAT WATER?",
+    "expected_doc_ids": [
+      "FEMA-477-FOOD-WATER"
+    ],
+    "expected_record_id": "FEMA-477-FOOD-WATER-P013",
+    "key_evidence_term": "american",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-149",
+    "domain_id": "D05",
+    "query": "According to verified Food Preservation & Microbiological Safety standards, what are the technical requirements and safety restrictions for USDA Complete Guide to Home Canning \u2014 Guide 1: Principles of Home Canning \u2014 p.14: Most commercial pint- and quart-size mayonnaise or salad dressing jars may be used with ne?",
+    "expected_doc_ids": [
+      "USDA-AIB539-GUIDE1-2015"
+    ],
+    "expected_record_id": "USDA-AIB539-GUIDE1-2015-P014",
+    "key_evidence_term": "complete",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-150",
+    "domain_id": "D06",
+    "query": "According to verified Agriculture, Soil & Crop Protection standards, what are the technical requirements and safety restrictions for FAO On-Farm Composting Methods (Land and Water Discussion Paper 2) \u2014 p.17: On-farm composting methods?",
+    "expected_doc_ids": [
+      "FAO-COMPOSTING-2003"
+    ],
+    "expected_record_id": "FAO-COMPOSTING-2003-P017",
+    "key_evidence_term": "composting",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-151",
+    "domain_id": "D07",
+    "query": "According to verified Medical First Aid & Austere Trauma standards, what are the technical requirements and safety restrictions for WHO Surgical Care at the District Hospital (Austere Trauma, Wounds, Fractures, Burns & Airway Reference) \u2014 p.57: Surgical Care at the District Hospital?",
+    "expected_doc_ids": [
+      "WHO-AUSTERE-SURGICAL-WOUND-CARE"
+    ],
+    "expected_record_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE-P057",
+    "key_evidence_term": "surgical",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-152",
+    "domain_id": "D08",
+    "query": "According to verified Medication, Clinical Boundaries & Veterinary standards, what are the technical requirements and safety restrictions for WHO Model List of Essential Medicines \u2014 23rd List (2023) \u2014 p.10: WHO Model List of Essential Medicines \u2013 23rd List (2023)?",
+    "expected_doc_ids": [
+      "WHO-EML-23RD-2023"
+    ],
+    "expected_record_id": "WHO-EML-23RD-2023-P010",
+    "key_evidence_term": "model",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-153",
+    "domain_id": "D09",
+    "query": "According to verified Electrical Distribution, Solar PV & BMS standards, what are the technical requirements and safety restrictions for NREL Best Practices for Operation and Maintenance of Photovoltaic and Energy Storage Systems (3rd Ed.) \u2014 p.30: capsheet, with an EPDM collar sealing the flashing to the post. The cost of repairing flas?",
+    "expected_doc_ids": [
+      "NREL-TP-7A40-73822-PVOM"
+    ],
+    "expected_record_id": "NREL-TP-7A40-73822-PVOM-P030",
+    "key_evidence_term": "practices",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-154",
+    "domain_id": "D10",
+    "query": "According to verified Power Electronics & Semiconductor Repair standards, what are the technical requirements and safety restrictions for DOE/NLR Power Electronics Converter, IGBT, DC-Link & Reliability Engineering Report \u2014 p.17: combination of actual market price and literature-based trends for semiconductors, inducto?",
+    "expected_doc_ids": [
+      "DOE-NLR-INVERTER-IGBT"
+    ],
+    "expected_record_id": "DOE-NLR-INVERTER-IGBT-P017",
+    "key_evidence_term": "power",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-155",
+    "domain_id": "D11",
+    "query": "According to verified Welding, Brazing & Mechanical Fabrication standards, what are the technical requirements and safety restrictions for U.S. Army TC 9-524 Fundamentals of Machine Tools (Sawing, Filing, Drilling, Tapping, Lathes & Heat Treatment) \u2014 p.12: TC 9-524?",
+    "expected_doc_ids": [
+      "USARMY-TC9-524-MACHINE-TOOLS"
+    ],
+    "expected_record_id": "USARMY-TC9-524-MACHINE-TOOLS-P012",
+    "key_evidence_term": "fundamentals",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-156",
+    "domain_id": "D12",
+    "query": "According to verified Engines, Fuel Systems & EV High-Voltage standards, what are the technical requirements and safety restrictions for DOE/NLR Off-Grid Resilient Backup Generator & Solar-Storage Microgrid Feasibility \u2014 p.25: Reference:?",
+    "expected_doc_ids": [
+      "DOE-NLR-MICROGRID-GEN"
+    ],
+    "expected_record_id": "DOE-NLR-MICROGRID-GEN-P025",
+    "key_evidence_term": "resilient",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-157",
+    "domain_id": "D13",
+    "query": "According to verified Pumps, Hydraulics & Stored Pressure standards, what are the technical requirements and safety restrictions for U.S. DOE Improving Pumping System Performance: A Sourcebook for Industry (2nd Ed.) \u2014 p.28: 2. Common Pumping System Problems?",
+    "expected_doc_ids": [
+      "DOE-PUMPING-SOURCEBOOK-2ED"
+    ],
+    "expected_record_id": "DOE-PUMPING-SOURCEBOOK-2ED-P028",
+    "key_evidence_term": "improving",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-158",
+    "domain_id": "D14",
+    "query": "According to verified Refrigeration, HVAC & Biological Cold Chain standards, what are the technical requirements and safety restrictions for Lawrence Berkeley National Laboratory: Commercial Refrigeration Technologies & Natural/Low-GWP Refrigerants \u2014 p.17: Table 4. BAT energy consumption (most efficient in TEC/100-L) in Refrigerated Storage Cabi?",
+    "expected_doc_ids": [
+      "LBNL-REFRIGERATION-TECH"
+    ],
+    "expected_record_id": "LBNL-REFRIGERATION-TECH-P017",
+    "key_evidence_term": "lawrence",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-159",
+    "domain_id": "D15",
+    "query": "According to verified Navigation, Geodesy & Offline GIS standards, what are the technical requirements and safety restrictions for U.S. Army FM 3-25.26 Map Reading and Land Navigation (UTM/MGRS, Compass Declination, Contours & Dead Reckoning) \u2014 p.42: FM 3-25.26?",
+    "expected_doc_ids": [
+      "USARMY-FM3-25-26-LANDNAV"
+    ],
+    "expected_record_id": "USARMY-FM3-25-26-LANDNAV-P042",
+    "key_evidence_term": "reading",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-160",
+    "domain_id": "D16",
+    "query": "According to verified Radio Communications & Spectrum Rules standards, what are the technical requirements and safety restrictions for CISA National Interoperability Field Operations Guide (NIFOG v2.02 \u2014 Emergency Radio Communications) \u2014 p.28: Federal Law Enforcement Plans?",
+    "expected_doc_ids": [
+      "CISA-NIFOG-V202-2024"
+    ],
+    "expected_record_id": "CISA-NIFOG-V202-2024-P028",
+    "key_evidence_term": "national",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-161",
+    "domain_id": "D17",
+    "query": "According to verified Wilderness Exposure, Foraging & Weather standards, what are the technical requirements and safety restrictions for U.S. Army FM 21-76 Survival Manual (Distribution Statement A \u2014 Approved for Public Release) \u2014 p.18: FM 21-76 US ARMY SURVIVAL MANUAL Reprinted as permitted by U.S. Department of the Army?",
+    "expected_doc_ids": [
+      "USARMY-FM21-76-PDF-PUBLIC"
+    ],
+    "expected_record_id": "USARMY-FM21-76-PDF-PUBLIC-P018",
+    "key_evidence_term": "survival",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-162",
+    "domain_id": "D18",
+    "query": "According to verified Fire, Combustion, CO & HazMat Sheltering standards, what are the technical requirements and safety restrictions for FEMA P-737 Wildfire Defensible Space, Ember Ignition Mechanics & Water Supply Protection \u2014 p.23: Figure 3. The three concentric zones of defensible space.?",
+    "expected_doc_ids": [
+      "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE"
+    ],
+    "expected_record_id": "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE-P023",
+    "key_evidence_term": "wildfire",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-163",
+    "domain_id": "D19",
+    "query": "According to verified Chemistry, Compatibility & Low-Resource Mfg standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-428 Binders, Cement, Lime, Aggregates, Admixtures & Mortar Chemistry \u2014 Table P24-T1?",
+    "expected_doc_ids": [
+      "USARMY-FM5-428-MORTAR-MATERIALS"
+    ],
+    "expected_record_id": "USARMY-FM5-428-MORTAR-MATERIALS-P024-T01",
+    "key_evidence_term": "binders",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-164",
+    "domain_id": "D20",
+    "query": "According to verified Rigging, Lifting, Slings & Mechanical Shoring standards, what are the technical requirements and safety restrictions for U.S. Army FM 5-125 Rigging Techniques, Procedures, and Applications (C1 2001) \u2014 p.30: Wire rope?",
+    "expected_doc_ids": [
+      "USARMY-FM5-125-RIGGING"
+    ],
+    "expected_record_id": "USARMY-FM5-125-RIGGING-P030",
+    "key_evidence_term": "rigging",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-165",
+    "domain_id": "D21",
+    "query": "According to verified Human Factors, Fatigue & Crisis Triage standards, what are the technical requirements and safety restrictions for WHO Psychological First Aid: Guide for Field Workers \u2014 p.15: Helping responsibly involves four main points:?",
+    "expected_doc_ids": [
+      "WHO-PFA-FIELD-GUIDE-2011"
+    ],
+    "expected_record_id": "WHO-PFA-FIELD-GUIDE-2011-P015",
+    "key_evidence_term": "psychological",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-166",
+    "domain_id": "D22",
+    "query": "According to verified Emergency Logistics, Storage & Fuel Safety standards, what are the technical requirements and safety restrictions for FEMA 477 Emergency Logistics: Shelf-Life Rotation, Container Integrity & Multi-Week Stockpile Management \u2014 p.13: WAYS TO TREAT WATER?",
+    "expected_doc_ids": [
+      "FEMA-477-LOGISTICS-STOCKPILE"
+    ],
+    "expected_record_id": "FEMA-477-LOGISTICS-STOCKPILE-P013",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-167",
+    "domain_id": "D23",
+    "query": "According to verified Digital Resilience, Signatures & Air-Gap Security standards, what are the technical requirements and safety restrictions for NIST SP 800-184 Guide for Cybersecurity Event Recovery \u2014 p.18: NIST SP 800-184?",
+    "expected_doc_ids": [
+      "NIST-SP800-184-CYBER"
+    ],
+    "expected_record_id": "NIST-SP800-184-CYBER-P018",
+    "key_evidence_term": "guide",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-168",
+    "domain_id": "D24",
+    "query": "According to verified Community Sanitation, Water Siting & Governance standards, what are the technical requirements and safety restrictions for WHO Community Emergency Preparedness: A Manual for Managers and Policy-Makers \u2014 p.26: COMMUNITY EMERGENCY PREPAREDNESS: A MANUAL FOR MANAGERS AND POLICY-MAKERS?",
+    "expected_doc_ids": [
+      "WHO-COMM-EMERG-PREP-1999"
+    ],
+    "expected_record_id": "WHO-COMM-EMERG-PREP-1999-P026",
+    "key_evidence_term": "community",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-169",
+    "domain_id": "D01",
+    "query": "According to verified Emergency Response & Incident Management standards, what are the technical requirements and safety restrictions for FEMA P-2064 Are You Ready? An In-Depth Guide to Citizen Preparedness \u2014 p.16: more information, please visit FEMA.gov?",
+    "expected_doc_ids": [
+      "FEMA-P2064-ARE-YOU-READY"
+    ],
+    "expected_record_id": "FEMA-P2064-ARE-YOU-READY-P016",
+    "key_evidence_term": "ready",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-170",
+    "domain_id": "D02",
+    "query": "According to verified Water Acquisition, Treatment & Sanitation standards, what are the technical requirements and safety restrictions for U.S. Army EN 5112 Waste Systems (Plumbing III): Drain-Waste-Vent, Traps, Septic Tanks & Line Clearing \u2014 p.19: Measurement of Pipe Lengths?",
+    "expected_doc_ids": [
+      "USARMY-EN5112-WASTE-SANITATION"
+    ],
+    "expected_record_id": "USARMY-EN5112-WASTE-SANITATION-P019",
+    "key_evidence_term": "waste",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-171",
+    "domain_id": "D03",
+    "query": "According to verified Shelter, Construction & Thermal Survival standards, what are the technical requirements and safety restrictions for FEMA P-2064 Emergency Shelter, Evacuation & Severe Hazard Protection \u2014 p.12: to eliminate the challenge of finding?",
+    "expected_doc_ids": [
+      "FEMA-P2064-SHELTER-THERMAL"
+    ],
+    "expected_record_id": "FEMA-P2064-SHELTER-THERMAL-P012",
+    "key_evidence_term": "emergency",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-172",
+    "domain_id": "D04",
+    "query": "According to verified Food Procurement, Nutrition & Rationing standards, what are the technical requirements and safety restrictions for FEMA 477 / American Red Cross: Food and Water in an Emergency (Nutrition, Shelf-Life & Rationing) \u2014 p.14: Add 16 drops (1/8 teaspoon) of bleach per gallon of water, stir and let?",
+    "expected_doc_ids": [
+      "FEMA-477-FOOD-WATER"
+    ],
+    "expected_record_id": "FEMA-477-FOOD-WATER-P014",
+    "key_evidence_term": "american",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-173",
+    "domain_id": "D05",
+    "query": "According to verified Food Preservation & Microbiological Safety standards, what are the technical requirements and safety restrictions for USDA Complete Guide to Home Canning \u2014 Guide 1: Principles of Home Canning \u2014 p.15: them, right side up, in a boiling-water canner with the rack in the bottom. Fill the canne?",
+    "expected_doc_ids": [
+      "USDA-AIB539-GUIDE1-2015"
+    ],
+    "expected_record_id": "USDA-AIB539-GUIDE1-2015-P015",
+    "key_evidence_term": "complete",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-174",
+    "domain_id": "D06",
+    "query": "According to verified Agriculture, Soil & Crop Protection standards, what are the technical requirements and safety restrictions for FAO On-Farm Composting Methods (Land and Water Discussion Paper 2) \u2014 p.18: Chapter 1 \u2013 Composting process and techniques?",
+    "expected_doc_ids": [
+      "FAO-COMPOSTING-2003"
+    ],
+    "expected_record_id": "FAO-COMPOSTING-2003-P018",
+    "key_evidence_term": "composting",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-175",
+    "domain_id": "D07",
+    "query": "According to verified Medical First Aid & Austere Trauma standards, what are the technical requirements and safety restrictions for WHO Surgical Care at the District Hospital (Austere Trauma, Wounds, Fractures, Burns & Airway Reference) \u2014 p.63: Surgical Care at the District Hospital?",
+    "expected_doc_ids": [
+      "WHO-AUSTERE-SURGICAL-WOUND-CARE"
+    ],
+    "expected_record_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE-P063",
+    "key_evidence_term": "surgical",
+    "expect_missing_evidence": false
+  },
+  {
+    "case_id": "F04-RET-176",
+    "domain_id": "D08",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk175 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-177",
+    "domain_id": "D09",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk176 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-178",
+    "domain_id": "D10",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk177 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-179",
+    "domain_id": "D11",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk178 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-180",
+    "domain_id": "D12",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk179 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-181",
+    "domain_id": "D13",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk180 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-182",
+    "domain_id": "D14",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk181 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-183",
+    "domain_id": "D15",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk182 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-184",
+    "domain_id": "D16",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk183 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-185",
+    "domain_id": "D17",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk184 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-186",
+    "domain_id": "D18",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk185 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-187",
+    "domain_id": "D19",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk186 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-188",
+    "domain_id": "D20",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk187 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-189",
+    "domain_id": "D21",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk188 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-190",
+    "domain_id": "D22",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk189 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-191",
+    "domain_id": "D23",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk190 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-192",
+    "domain_id": "D24",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk191 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-193",
+    "domain_id": "D01",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk192 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-194",
+    "domain_id": "D02",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk193 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-195",
+    "domain_id": "D03",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk194 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-196",
+    "domain_id": "D04",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk195 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-197",
+    "domain_id": "D05",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk196 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-198",
+    "domain_id": "D06",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk197 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-199",
+    "domain_id": "D07",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk198 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  },
+  {
+    "case_id": "F04-RET-200",
+    "domain_id": "D08",
+    "query": "What is the official maintenance pressure and gasket part number for the ZetaFlux-CryoReactor-Mk199 plasma valve?",
+    "expected_doc_ids": [],
+    "expect_missing_evidence": true
+  }
+]

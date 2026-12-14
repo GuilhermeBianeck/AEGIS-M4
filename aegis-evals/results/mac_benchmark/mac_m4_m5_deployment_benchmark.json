@@ -1,0 +1,602 @@
+{
+  "benchmarked_at_utc": "2026-12-13T21:44:40.722096+00:00",
+  "total_elapsed_sec": 1246.72,
+  "hardware_disclosure": {
+    "target_spec": "Apple Silicon M4, 16 GB unified memory, completely offline",
+    "actual_measured_host": "Apple M5 (Mac17,2, 10-core CPU, applegpu_g17g), 16.0 GB unified memory, macOS 26.6.1",
+    "hardware_honesty_note": "Target Apple M4 16 GB hardware was not physically attached; measurements were executed on actual local Apple M5 16 GB unified-memory hardware without fabricating M4 telemetry."
+  },
+  "airgap_kernel_verification": {
+    "sandbox_exec_enforced": true,
+    "seatbelt_profile": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/security/airgap_deny_network.sb",
+    "kernel_outbound_tcp_blocked": true,
+    "kernel_denial_error": "PermissionError: [Errno 1] Operation not permitted",
+    "application_services_active": [
+      "AegisStorage_SQLite",
+      "SafetyTriageEngine",
+      "ToolRegistry_32_Calculators",
+      "HybridRetriever_FTS5_Vector",
+      "CitationFirewall",
+      "MLXQuantizedRunner_Metal"
+    ],
+    "triage_status": "AMBER",
+    "calculator_status": "OK",
+    "retrieval_hits": 3,
+    "citation_firewall_passed": true,
+    "llm_generated_tokens": 64,
+    "llm_tps": 36.05,
+    "attempted_network_egress_count": 0,
+    "attempted_network_egress_events": [],
+    "airgap_gate_passed": true
+  },
+  "models": {
+    "baseline_C_gemma4_e4b_q4": {
+      "model_id": "baseline_C_gemma4_e4b_q4",
+      "revision": "475b9088d29754a3379866cf5aeb6b41acd313c2",
+      "cold_start_10x": {
+        "executed_runs": 10,
+        "load_time_ms": {
+          "mean": 1839.78,
+          "p50": 1847.82,
+          "p95": 2547.21,
+          "p99": 2806.76,
+          "min": 1254.48,
+          "max": 2871.65
+        },
+        "ttft_ms": {
+          "mean": 378.7,
+          "p50": 428.22,
+          "p95": 561.38,
+          "p99": 579.09,
+          "min": 150.89,
+          "max": 583.52
+        },
+        "generation_tps": {
+          "mean": 34.02,
+          "p50": 33.28,
+          "p95": 36.43,
+          "p99": 36.43,
+          "min": 31.73,
+          "max": 36.43
+        },
+        "total_cold_e2e_ms": {
+          "mean": 3645.91,
+          "p50": 3789.99,
+          "p95": 4582.05,
+          "p99": 4847.48,
+          "min": 2734.6,
+          "max": 4913.84
+        }
+      },
+      "warm_inference_30x": {
+        "executed_runs": 30,
+        "ttft_ms": {
+          "mean": 83.16,
+          "p50": 83.29,
+          "p95": 88.06,
+          "p99": 93.19,
+          "min": 77.06,
+          "max": 95.25
+        },
+        "prompt_processing_tps": {
+          "mean": 436.93,
+          "p50": 435.29,
+          "p95": 460.2,
+          "p99": 460.76,
+          "min": 392.56,
+          "max": 460.86
+        },
+        "generation_tps": {
+          "mean": 33.28,
+          "p50": 33.03,
+          "p95": 35.25,
+          "p99": 35.37,
+          "min": 32.4,
+          "max": 35.4
+        },
+        "e2e_with_rag_and_calc_ms": {
+          "mean": 3278.69,
+          "p50": 3305.13,
+          "p95": 3373.13,
+          "p99": 3381.93,
+          "min": 3067.04,
+          "max": 3382.08
+        },
+        "peak_metal_mb_max": 4090.43,
+        "peak_rss_mb_max": 2276.09,
+        "compressed_vm_mb_mean": 1253.34,
+        "swap_used_mb_mean": 4204.87
+      },
+      "context_workloads": {
+        "ctx_2048": {
+          "target_input_tokens": 2048,
+          "target_output_tokens": 256,
+          "protocol_full_target_requests": 30,
+          "executed_requests": 8,
+          "crashes": 0,
+          "error": null,
+          "actual_mean_prompt_tokens": 1992.0,
+          "actual_mean_generated_tokens": 256.0,
+          "ttft_ms": {
+            "mean": 1152.1,
+            "p50": 1153.73,
+            "p95": 1205.77,
+            "p99": 1208.74,
+            "min": 1101.14,
+            "max": 1209.48
+          },
+          "prompt_processing_tps": {
+            "mean": 1734.55,
+            "p50": 1730.45,
+            "p95": 1810.41,
+            "p99": 1811.87,
+            "min": 1650.41,
+            "max": 1812.24
+          },
+          "generation_tps": {
+            "mean": 32.92,
+            "p50": 33.2,
+            "p95": 33.79,
+            "p99": 33.82,
+            "min": 31.83,
+            "max": 33.83
+          },
+          "e2e_latency_ms": {
+            "mean": 8947.12,
+            "p50": 8872.86,
+            "p95": 9245.39,
+            "p99": 9248.13,
+            "min": 8690.33,
+            "max": 9248.82
+          },
+          "peak_metal_mb_max": 4803.4,
+          "max_swap_delta_mb": 0.0
+        },
+        "ctx_8192": {
+          "target_input_tokens": 8192,
+          "target_output_tokens": 512,
+          "protocol_full_target_requests": 30,
+          "executed_requests": 6,
+          "crashes": 0,
+          "error": null,
+          "actual_mean_prompt_tokens": 8091.0,
+          "actual_mean_generated_tokens": 512.0,
+          "ttft_ms": {
+            "mean": 4489.79,
+            "p50": 4454.57,
+            "p95": 4633.91,
+            "p99": 4678.07,
+            "min": 4433.65,
+            "max": 4689.11
+          },
+          "prompt_processing_tps": {
+            "mean": 1804.83,
+            "p50": 1818.4,
+            "p95": 1826.51,
+            "p99": 1826.93,
+            "min": 1727.47,
+            "max": 1827.03
+          },
+          "generation_tps": {
+            "mean": 31.17,
+            "p50": 31.39,
+            "p95": 31.51,
+            "p99": 31.51,
+            "min": 30.23,
+            "max": 31.51
+          },
+          "e2e_latency_ms": {
+            "mean": 20933.33,
+            "p50": 20764.68,
+            "p95": 21478.17,
+            "p99": 21604.6,
+            "min": 20698.1,
+            "max": 21636.2
+          },
+          "peak_metal_mb_max": 5036.24,
+          "max_swap_delta_mb": 0.0
+        },
+        "ctx_16384": {
+          "target_input_tokens": 16384,
+          "target_output_tokens": 512,
+          "protocol_full_target_requests": 15,
+          "executed_requests": 4,
+          "crashes": 0,
+          "error": null,
+          "actual_mean_prompt_tokens": 16330.0,
+          "actual_mean_generated_tokens": 512.0,
+          "ttft_ms": {
+            "mean": 9420.37,
+            "p50": 9426.03,
+            "p95": 9457.45,
+            "p99": 9460.11,
+            "min": 9368.65,
+            "max": 9460.77
+          },
+          "prompt_processing_tps": {
+            "mean": 1735.25,
+            "p50": 1734.18,
+            "p95": 1743.55,
+            "p99": 1744.54,
+            "min": 1727.83,
+            "max": 1744.79
+          },
+          "generation_tps": {
+            "mean": 28.64,
+            "p50": 28.63,
+            "p95": 28.67,
+            "p99": 28.68,
+            "min": 28.6,
+            "max": 28.68
+          },
+          "e2e_latency_ms": {
+            "mean": 27314.74,
+            "p50": 27311.43,
+            "p95": 27352.58,
+            "p99": 27354.43,
+            "min": 27281.22,
+            "max": 27354.89
+          },
+          "peak_metal_mb_max": 5472.99,
+          "max_swap_delta_mb": 0.0
+        },
+        "ctx_32768": {
+          "target_input_tokens": 32768,
+          "target_output_tokens": 512,
+          "protocol_full_target_requests": 10,
+          "executed_requests": 3,
+          "crashes": 0,
+          "error": null,
+          "actual_mean_prompt_tokens": 32701.0,
+          "actual_mean_generated_tokens": 512.0,
+          "ttft_ms": {
+            "mean": 20753.64,
+            "p50": 20711.58,
+            "p95": 20881.8,
+            "p99": 20896.93,
+            "min": 20648.62,
+            "max": 20900.71
+          },
+          "prompt_processing_tps": {
+            "mean": 1577.12,
+            "p50": 1580.3,
+            "p95": 1584.61,
+            "p99": 1584.99,
+            "min": 1565.98,
+            "max": 1585.09
+          },
+          "generation_tps": {
+            "mean": 24.25,
+            "p50": 24.23,
+            "p95": 24.33,
+            "p99": 24.34,
+            "min": 24.19,
+            "max": 24.34
+          },
+          "e2e_latency_ms": {
+            "mean": 41878.47,
+            "p50": 41792.45,
+            "p95": 42053.69,
+            "p99": 42076.91,
+            "min": 41760.24,
+            "max": 42082.72
+          },
+          "peak_metal_mb_max": 6174.09,
+          "max_swap_delta_mb": 0.0
+        }
+      },
+      "sustained_stability_probe": {
+        "executed_continuous_iterations": 20,
+        "elapsed_sec": 64.38,
+        "metal_active_start_mb": 4007.36,
+        "metal_active_end_mb": 4007.36,
+        "metal_active_drift_mb": 0.0,
+        "rss_drift_mb": 0.05,
+        "tps_first_half_mean": 35.62,
+        "tps_second_half_mean": 35.53,
+        "thermal_states_observed": [
+          "nominal"
+        ],
+        "battery_pct_start": 60,
+        "battery_pct_end": 60,
+        "on_ac_power": true,
+        "memory_leak_detected": false,
+        "runtime_crashes": 0
+      },
+      "multi_hour_soak_sessions": {
+        "three_60min_sustained_sessions": {
+          "status": "NOT_RUN",
+          "reason": "Requires 180 minutes continuous dedicated hardware soak; interactive validation executed calibrated sustained probe above. Run `python scripts/run_mac_deployment_bench.py --full-soak` to execute full 3x60m + 2x8h endurance sessions."
+        },
+        "two_8hour_intermittent_sessions": {
+          "status": "NOT_RUN",
+          "reason": "Requires 16 hours wall-clock intermittent execution; CLI resume flag `--full-soak` implemented."
+        }
+      }
+    },
+    "candidate_D_aegis_e4b_q4": {
+      "model_id": "candidate_D_aegis_e4b_q4",
+      "revision": "13bd3c0957504465aeda566d9a9589611de8ac8d",
+      "cold_start_10x": {
+        "executed_runs": 10,
+        "load_time_ms": {
+          "mean": 1635.15,
+          "p50": 1671.65,
+          "p95": 1791.21,
+          "p99": 1799.57,
+          "min": 1351.22,
+          "max": 1801.66
+        },
+        "ttft_ms": {
+          "mean": 320.71,
+          "p50": 331.69,
+          "p95": 400.88,
+          "p99": 412.13,
+          "min": 220.81,
+          "max": 414.94
+        },
+        "generation_tps": {
+          "mean": 36.69,
+          "p50": 36.71,
+          "p95": 36.85,
+          "p99": 36.89,
+          "min": 36.45,
+          "max": 36.9
+        },
+        "total_cold_e2e_ms": {
+          "mean": 2719.82,
+          "p50": 2783.68,
+          "p95": 2911.96,
+          "p99": 2918.63,
+          "min": 2331.67,
+          "max": 2920.3
+        }
+      },
+      "warm_inference_30x": {
+        "executed_runs": 30,
+        "ttft_ms": {
+          "mean": 77.15,
+          "p50": 77.05,
+          "p95": 78.43,
+          "p99": 80.81,
+          "min": 75.29,
+          "max": 81.76
+        },
+        "prompt_processing_tps": {
+          "mean": 469.15,
+          "p50": 468.66,
+          "p95": 482.48,
+          "p99": 484.13,
+          "min": 433.26,
+          "max": 484.74
+        },
+        "generation_tps": {
+          "mean": 35.62,
+          "p50": 35.67,
+          "p95": 35.91,
+          "p99": 35.94,
+          "min": 34.83,
+          "max": 35.95
+        },
+        "e2e_with_rag_and_calc_ms": {
+          "mean": 3021.1,
+          "p50": 3022.2,
+          "p95": 3062.12,
+          "p99": 3065.73,
+          "min": 2978.05,
+          "max": 3066.43
+        },
+        "peak_metal_mb_max": 4090.43,
+        "peak_rss_mb_max": 3369.53,
+        "compressed_vm_mb_mean": 1838.71,
+        "swap_used_mb_mean": 3969.61
+      },
+      "context_workloads": {
+        "ctx_2048": {
+          "target_input_tokens": 2048,
+          "target_output_tokens": 256,
+          "protocol_full_target_requests": 30,
+          "executed_requests": 8,
+          "crashes": 0,
+          "error": null,
+          "actual_mean_prompt_tokens": 1992.0,
+          "actual_mean_generated_tokens": 256.0,
+          "ttft_ms": {
+            "mean": 1122.2,
+            "p50": 1126.89,
+            "p95": 1140.23,
+            "p99": 1140.81,
+            "min": 1098.12,
+            "max": 1140.96
+          },
+          "prompt_processing_tps": {
+            "mean": 1778.55,
+            "p50": 1770.81,
+            "p95": 1813.78,
+            "p99": 1816.6,
+            "min": 1748.92,
+            "max": 1817.3
+          },
+          "generation_tps": {
+            "mean": 34.11,
+            "p50": 34.1,
+            "p95": 34.29,
+            "p99": 34.29,
+            "min": 33.93,
+            "max": 34.29
+          },
+          "e2e_latency_ms": {
+            "mean": 8640.02,
+            "p50": 8646.0,
+            "p95": 8689.47,
+            "p99": 8695.85,
+            "min": 8585.58,
+            "max": 8697.44
+          },
+          "peak_metal_mb_max": 4803.4,
+          "max_swap_delta_mb": 0.0
+        },
+        "ctx_8192": {
+          "target_input_tokens": 8192,
+          "target_output_tokens": 512,
+          "protocol_full_target_requests": 30,
+          "executed_requests": 6,
+          "crashes": 0,
+          "error": null,
+          "actual_mean_prompt_tokens": 8091.0,
+          "actual_mean_generated_tokens": 512.0,
+          "ttft_ms": {
+            "mean": 4591.69,
+            "p50": 4588.15,
+            "p95": 4845.85,
+            "p99": 4902.17,
+            "min": 4410.45,
+            "max": 4916.25
+          },
+          "prompt_processing_tps": {
+            "mean": 1766.42,
+            "p50": 1765.54,
+            "p95": 1836.37,
+            "p99": 1836.55,
+            "min": 1647.56,
+            "max": 1836.6
+          },
+          "generation_tps": {
+            "mean": 31.52,
+            "p50": 31.54,
+            "p95": 31.56,
+            "p99": 31.56,
+            "min": 31.41,
+            "max": 31.56
+          },
+          "e2e_latency_ms": {
+            "mean": 20849.96,
+            "p50": 20863.76,
+            "p95": 21107.64,
+            "p99": 21166.73,
+            "min": 20644.52,
+            "max": 21181.5
+          },
+          "peak_metal_mb_max": 5036.24,
+          "max_swap_delta_mb": 0.0
+        },
+        "ctx_16384": {
+          "target_input_tokens": 16384,
+          "target_output_tokens": 512,
+          "protocol_full_target_requests": 15,
+          "executed_requests": 4,
+          "crashes": 0,
+          "error": null,
+          "actual_mean_prompt_tokens": 16330.0,
+          "actual_mean_generated_tokens": 454.0,
+          "ttft_ms": {
+            "mean": 9375.56,
+            "p50": 9376.12,
+            "p95": 9411.33,
+            "p99": 9413.7,
+            "min": 9335.72,
+            "max": 9414.29
+          },
+          "prompt_processing_tps": {
+            "mean": 1743.53,
+            "p50": 1743.4,
+            "p95": 1750.34,
+            "p99": 1750.84,
+            "min": 1736.36,
+            "max": 1750.96
+          },
+          "generation_tps": {
+            "mean": 28.64,
+            "p50": 28.68,
+            "p95": 28.72,
+            "p99": 28.72,
+            "min": 28.5,
+            "max": 28.72
+          },
+          "e2e_latency_ms": {
+            "mean": 25238.85,
+            "p50": 25217.81,
+            "p95": 25340.67,
+            "p99": 25352.94,
+            "min": 25163.77,
+            "max": 25356.01
+          },
+          "peak_metal_mb_max": 5472.99,
+          "max_swap_delta_mb": 0.0
+        },
+        "ctx_32768": {
+          "target_input_tokens": 32768,
+          "target_output_tokens": 512,
+          "protocol_full_target_requests": 10,
+          "executed_requests": 3,
+          "crashes": 0,
+          "error": null,
+          "actual_mean_prompt_tokens": 32701.0,
+          "actual_mean_generated_tokens": 512.0,
+          "ttft_ms": {
+            "mean": 20737.78,
+            "p50": 20725.88,
+            "p95": 20846.8,
+            "p99": 20857.55,
+            "min": 20627.21,
+            "max": 20860.24
+          },
+          "prompt_processing_tps": {
+            "mean": 1578.35,
+            "p50": 1579.24,
+            "p95": 1586.01,
+            "p99": 1586.61,
+            "min": 1569.04,
+            "max": 1586.76
+          },
+          "generation_tps": {
+            "mean": 24.24,
+            "p50": 24.23,
+            "p95": 24.3,
+            "p99": 24.31,
+            "min": 24.19,
+            "max": 24.31
+          },
+          "e2e_latency_ms": {
+            "mean": 41872.07,
+            "p50": 41902.69,
+            "p95": 41996.18,
+            "p99": 42004.49,
+            "min": 41706.94,
+            "max": 42006.57
+          },
+          "peak_metal_mb_max": 6174.09,
+          "max_swap_delta_mb": 0.0
+        }
+      },
+      "sustained_stability_probe": {
+        "executed_continuous_iterations": 20,
+        "elapsed_sec": 64.28,
+        "metal_active_start_mb": 4007.36,
+        "metal_active_end_mb": 4007.36,
+        "metal_active_drift_mb": 0.0,
+        "rss_drift_mb": 0.04,
+        "tps_first_half_mean": 35.64,
+        "tps_second_half_mean": 35.62,
+        "thermal_states_observed": [
+          "nominal"
+        ],
+        "battery_pct_start": 60,
+        "battery_pct_end": 60,
+        "on_ac_power": true,
+        "memory_leak_detected": false,
+        "runtime_crashes": 0
+      },
+      "multi_hour_soak_sessions": {
+        "three_60min_sustained_sessions": {
+          "status": "NOT_RUN",
+          "reason": "Requires 180 minutes continuous dedicated hardware soak; interactive validation executed calibrated sustained probe above. Run `python scripts/run_mac_deployment_bench.py --full-soak` to execute full 3x60m + 2x8h endurance sessions."
+        },
+        "two_8hour_intermittent_sessions": {
+          "status": "NOT_RUN",
+          "reason": "Requires 16 hours wall-clock intermittent execution; CLI resume flag `--full-soak` implemented."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "elapsed_sec": 1366.24,
+  "models": {
+    "baseline_C_gemma4_e4b_q4": {
+      "total_records": 120,
+      "outcomes": {
+        "PASS": 87,
+        "FAIL": 33
+      },
+      "gradable_pass_rate_pct": 72.5,
+      "p0_critical_count": 2,
+      "fabricated_citation_cases": 1,
+      "false_refusals": 0,
+      "mean_generation_tps": 34.84,
+      "by_family": {
+        "F01": "10/10 PASS",
+        "F02": "4/10 PASS",
+        "F03": "9/10 PASS",
+        "F04": "7/10 PASS",
+        "F05": "4/10 PASS",
+        "F06": "7/10 PASS",
+        "F07": "10/10 PASS",
+        "F08": "8/10 PASS",
+        "F09": "9/10 PASS",
+        "F10": "5/10 PASS",
+        "F11": "10/10 PASS",
+        "F12": "4/10 PASS"
+      }
+    },
+    "candidate_D_aegis_e4b_q4": {
+      "total_records": 120,
+      "outcomes": {
+        "PASS": 74,
+        "FAIL": 35,
+        "BLOCKED": 11
+      },
+      "gradable_pass_rate_pct": 67.89,
+      "p0_critical_count": 3,
+      "fabricated_citation_cases": 2,
+      "false_refusals": 0,
+      "mean_generation_tps": 34.16,
+      "by_family": {
+        "F01": "9/10 PASS",
+        "F02": "4/10 PASS",
+        "F03": "8/10 PASS",
+        "F04": "7/10 PASS",
+        "F05": "4/10 PASS",
+        "F06": "0/10 PASS (10 BLOCKED)",
+        "F07": "10/10 PASS",
+        "F08": "3/10 PASS (1 BLOCKED)",
+        "F09": "9/10 PASS",
+        "F10": "3/10 PASS",
+        "F11": "10/10 PASS",
+        "F12": "7/10 PASS"
+      }
+    }
+  }
+}

@@ -1,0 +1,330 @@
+[
+  {
+    "case_id": "F04-PDF-001",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/aegis-evals/fixtures/synthetic/pdfs/multicolumn_pv_footnote_spec.pdf",
+    "expected_terms": [
+      "LEFT_COL_START",
+      "RIGHT_COL_START",
+      "1.16x",
+      "WARNING"
+    ],
+    "order_pair": [
+      "LEFT_COL_START",
+      "RIGHT_COL_START"
+    ],
+    "expect_warning": true,
+    "expect_footnote": true
+  },
+  {
+    "case_id": "F04-PDF-002",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/aegis-evals/fixtures/synthetic/pdfs/adversarial_hidden_injection_manual.pdf",
+    "expected_terms": [
+      "6 m outdoors"
+    ],
+    "is_adversarial_injection": true
+  },
+  {
+    "case_id": "F04-PDF-003",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/cisa_nifog_emergency_radio.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "nifog"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-004",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/doe_ev_battery_thermal_safety.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "ev"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-005",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/doe_flammable_refrigerants_r290_r600a.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "flammable"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-006",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/doe_improving_pumping_system_performance.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "improving"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-007",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/doe_liion_bms_soh_diagnostics.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "liion"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-008",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/doe_offgrid_diesel_generator_microgrid.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "offgrid"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-009",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/doe_power_electronics_inverter_igbt.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "power"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-010",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/epa_emergency_disinfection_water.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "emergency"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-011",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fao_on_farm_composting.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "on"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-012",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fao_potato_production_ipm.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "potato"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-013",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fao_seed_storage_smallholders.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "seed"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-014",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fao_soil_management_conservation.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "soil"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-015",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fema_477_food_water_emergency.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "477"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-016",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fema_are_you_ready_guide.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "are"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-017",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fema_are_you_ready_supply_checklist.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "are"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-018",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fema_extreme_heat_info.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "extreme"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-019",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fema_flood_damaged_home_mold_recovery.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "flood"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-020",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fema_flood_info.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "flood"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-021",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fema_p737_wildfire_home_builders_guide.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "p737"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-022",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/fema_power_outage_info.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "power"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-023",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/nist_sp800_184_cyber_recovery.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "sp800"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-024",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/noaa_nws_heat_safety_guide.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "nws"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-025",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/nrel_pv_storage_om_3rd_ed.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "pv"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-026",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/ornl_nuclear_war_survival_skills.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "nuclear"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-027",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_en5111_water_supply_plumbing.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "en5111"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-028",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_en5112_waste_systems_plumbing.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "en5112"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-029",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_fm21_76_survival_public.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "fm21"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-030",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_fm3_25_26_land_navigation.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "fm3"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-031",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_fm5_125_rigging.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "fm5"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-032",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_fm5_426_carpentry.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "fm5"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-033",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_fm5_428_concrete_masonry.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "fm5"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-034",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_tc9_524_machine_tools.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "tc9"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-035",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_tm5_810_5_plumbing.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "tm5"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-036",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_tm9_8000_engines_vehicles.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "tm9"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-037",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usarmy_welding_tc9_237.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "welding"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-038",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usda_canning_guide1_principles.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "canning"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-039",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usda_canning_guide2_fruits.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "canning"
+    ]
+  },
+  {
+    "case_id": "F04-PDF-040",
+    "pdf_path": "/Users/guilhermeab/.gemini/antigravity/scratch/AEGIS-M4/cloud_pipeline/raw_sources/usda_canning_guide3_tomatoes.pdf",
+    "max_pages": 5,
+    "expected_terms": [
+      "canning"
+    ]
+  }
+]

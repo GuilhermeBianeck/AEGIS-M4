@@ -1,0 +1,1360 @@
+{
+  "generated_at_utc": "2026-12-13T20:04:10.236949+00:00",
+  "is_synthetic_fixture": false,
+  "authenticated_source_documents_count": 85,
+  "authenticated_raw_pdfs_count": 55,
+  "source_documents": [
+    {
+      "doc_id": "ANACOM-PT-RADIO-2024",
+      "title": "ANACOM National Frequency Allocation Plan (QNAF) & PMR446 License-Exempt Radio Limits (Portugal)",
+      "publisher": "ANACOM (Autoridade Nacional de Comunica\u00e7\u00f5es \u2014 Portugal)",
+      "revision": "QNAF 2024",
+      "published_at": "2024",
+      "language": "multilingual",
+      "jurisdiction": "PT",
+      "license": "Public Regulatory Reference (PT)",
+      "sha256": "8ec549151ca90a5b262721e009bda287fd350d5d7faaa7983344413ceb44ebfb",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "ANEPC-ALDEIA-SEGURA-PT",
+      "title": "Portugal ANEPC Programas Aldeia Segura e Pessoas Seguras \u2014 Community Evacuation & Shelter Coordination",
+      "publisher": "Autoridade Nacional de Emerg\u00eancia e Prote\u00e7\u00e3o Civil (ANEPC \u2014 Portugal)",
+      "revision": "ANEPC PT",
+      "published_at": "2023",
+      "language": "multilingual",
+      "jurisdiction": "PT",
+      "license": "Public Official Civil Protection Guidance (PT)",
+      "sha256": "41789e445bda3d4ef2e9cbe3aa950e5332644c49c89ac7aa3bc6c0eb4256d8b5",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "doc_id": "ANEPC-PT-EMERG-2024",
+      "title": "Portugal Civil Protection Emergency Guidance & National Emergency Contacts (112 / SNS 24 / CIAV)",
+      "publisher": "Autoridade Nacional de Emerg\u00eancia e Prote\u00e7\u00e3o Civil (ANEPC) / DGS / INEM",
+      "revision": "2024-PT",
+      "published_at": "2024",
+      "language": "multilingual",
+      "jurisdiction": "PT",
+      "license": "Public Official Civil Protection Guidance (PT)",
+      "sha256": "2e0fe15ce3f7677808fd9980a9763006b181cd57d5840788304df286e07e1f2d",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "doc_id": "ASHRAE34-EU-FGAS-2024",
+      "title": "Refrigerant Safety Classifications & EU F-Gas Handling Restrictions",
+      "publisher": "ASHRAE / European Union Regulation (EU) 2024/573",
+      "revision": "EU 2024/573",
+      "published_at": "2024",
+      "language": "en",
+      "jurisdiction": "EU",
+      "license": "EU Regulatory Public Reference",
+      "sha256": "6e9d349339a7e2c5b9aeea0931a5c258fcc4b4d6d7fecc7f7a700c54068675a4",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "AWS-ISO-WELD-SAFETY",
+      "title": "Welding Consumable Manufacturer-Specification & Structural Weld Qualification Boundaries",
+      "publisher": "AWS D1.1 / EN ISO 9606 / Consumable OEM Reference",
+      "revision": "2020 Reference",
+      "published_at": "2020",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "Engineering Safety Boundary Reference",
+      "sha256": "cbc116f6bee8c8d30a9fa10161b02e8507640e51fa602cf23682b504b4450c74",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "CISA-NIFOG-V202-2024",
+      "title": "CISA National Interoperability Field Operations Guide (NIFOG v2.02 \u2014 Emergency Radio Communications)",
+      "publisher": "U.S. Cybersecurity and Infrastructure Security Agency (CISA)",
+      "revision": "Version 2.02",
+      "published_at": "2024-12",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "45c2f5d94861b3ed1b80f7ce5962a160fdd56092211586bdee711b68ca3d3142",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "DOE-NLR-INVERTER-IGBT",
+      "title": "DOE/NLR Power Electronics Converter, IGBT, DC-Link & Reliability Engineering Report",
+      "publisher": "U.S. Department of Energy / National Laboratory of the Rockies",
+      "revision": "DOE/NLR Technical Report",
+      "published_at": "2026",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "1bd9e7b727f40e917cf3d616b68d8e8fb5d9de9840955e4dfd4c3393b5a0b6b8",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "DOE-NLR-MICROGRID-GEN",
+      "title": "DOE/NLR Off-Grid Resilient Backup Generator & Solar-Storage Microgrid Feasibility",
+      "publisher": "U.S. Department of Energy / National Laboratory of the Rockies",
+      "revision": "DOE Microgrid Report",
+      "published_at": "2026-12",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "4169851a0dc5bc2772939e17755cd3467284f288a8f95c622799fa9c4c3ab8df",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "DOE-OSTI-BESS-BMS-SOH",
+      "title": "U.S. DOE Battery Energy Storage Systems, BMS, State-of-Health (SOH) & Safety Report",
+      "publisher": "U.S. Department of Energy (OSTI)",
+      "revision": "OSTI-3023305",
+      "published_at": "2026",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "5947e2c8b9d651dceb784bff1575a5bed9e8548ae96482803727e6ae4a05dc86",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "DOE-PUMPING-SOURCEBOOK-2ED",
+      "title": "U.S. DOE Improving Pumping System Performance: A Sourcebook for Industry (2nd Ed.)",
+      "publisher": "U.S. Department of Energy (EERE / Hydraulic Institute)",
+      "revision": "2nd Edition",
+      "published_at": "2006-05",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "e8975ae00a5d74bfb9f1512f8b2cd85a56359f61d8109bbb18bfdc6d3eb52eb4",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "EPA-816-F-15-003-WATER",
+      "title": "EPA Emergency Disinfection of Drinking Water",
+      "publisher": "U.S. Environmental Protection Agency (EPA)",
+      "revision": "Sept 2017",
+      "published_at": "2017-09",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "f404083d00decedc267bf4265eda776bb250ccfe18c1f7b19152aa006ff727c5",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "ERC-FIRSTAID-2021",
+      "title": "European Resuscitation Council Guidelines 2021: First Aid & Severe Bleeding Control",
+      "publisher": "European Resuscitation Council (ERC)",
+      "revision": "ERC 2021",
+      "published_at": "2021-03",
+      "language": "en",
+      "jurisdiction": "EU",
+      "license": "Public Clinical Practice Summary Reference",
+      "sha256": "31014551ccc4ffb94c391aab355bb8db851801aa126bff358afdae5ef8e2a64f",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FAO-COMPOSTING-2003",
+      "title": "FAO On-Farm Composting Methods (Land and Water Discussion Paper 2)",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "revision": "FAO LWDP 2",
+      "published_at": "2003",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "3488d312c89daed16480321190cad725f8b509142ce3a93fea838d9eb30bddb7",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FAO-POTATO-CULTIVATION-IPM-2008",
+      "title": "FAO International Year of the Potato: Cultivation, Late Blight Management, Pest Control & Storage",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "revision": "FAO IYP 2008",
+      "published_at": "2008",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "292590cb7cceb75695932ed589c8dc87613c06ccf4af2b7ffc3d8eab54ae0119",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FAO-SEED-GRAIN-STORAGE",
+      "title": "FAO Appropriate Seed and Grain Storage Systems for Small-Scale Farmers",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "revision": "FAO DRR Key Practices",
+      "published_at": "2018",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "3ad9afe73687d82fc08d22582dd617e3b80664029dbd91ea43abe52d79a430ed",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FAO-SOIL-ORGANIC-MATTER",
+      "title": "FAO The Importance of Soil Organic Matter: Key to Drought-Resistant Soil and Sustained Food Production",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "revision": "FAO Soils Bulletin 80",
+      "published_at": "2005",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "7264fa4eb56cb886c686769fb081951f36dcc45d7f3516cbd9dcad9809c2ec4c",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FAO-SOIL-SEED-PT",
+      "title": "FAO On-Farm Composting, Conservation Soil Management & Smallholder Seed Viability Reference",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "revision": "FAO Open Knowledge",
+      "published_at": "2020",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "69c85c7af1fae746933f357061d3547a5d4ca4eb2016465b5e1430ce6b2af4aa",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-477-FOOD-WATER",
+      "title": "FEMA 477 / American Red Cross: Food and Water in an Emergency (Nutrition, Shelf-Life & Rationing)",
+      "publisher": "Federal Emergency Management Agency (FEMA) / USDA / Red Cross",
+      "revision": "FEMA 477",
+      "published_at": "2004-08",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "d28c8b2b20ee83081cc9a83c6c0763b27e8115574ad74c7234bdec7a55531ada",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-477-LOGISTICS-STOCKPILE",
+      "title": "FEMA 477 Emergency Logistics: Shelf-Life Rotation, Container Integrity & Multi-Week Stockpile Management",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "FEMA 477 Logistics",
+      "published_at": "2004-08",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "d28c8b2b20ee83081cc9a83c6c0763b27e8115574ad74c7234bdec7a55531ada",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-FLOOD-MOLD-RECOVERY",
+      "title": "FEMA Dealing with Mold and Mildew in Your Flood-Damaged Home (Structural Drying & Envelope Sanitization)",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "FEMA Flood Recovery",
+      "published_at": "2007",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "4dfc560e7c42f466a7b09659f085a09ec4158e3cf5c65810cd303a53279c3aa5",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-P2055-STRUCTURAL",
+      "title": "Post-Disaster Building Safety Evaluation Guidance (FEMA P-2055)",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "FEMA P-2055",
+      "published_at": "2019",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "957c5967fa72158afc3fb826ae7aa59f221ec45b831553f1471f061a3f7556fa",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-P2064-ARE-YOU-READY",
+      "title": "FEMA P-2064 Are You Ready? An In-Depth Guide to Citizen Preparedness",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "P-2064",
+      "published_at": "2020-09",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "3873f8ae7528389adacab72259c37b9ae3c507bd3ae23783122e06586560040c",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-P2064-KIT-LOGISTICS",
+      "title": "FEMA P-2064 Household Emergency Supply Planning, Water Storage & Evacuation Kit Management",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "P-2064 Logistics",
+      "published_at": "2020-09",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "3873f8ae7528389adacab72259c37b9ae3c507bd3ae23783122e06586560040c",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-P2064-SHELTER-THERMAL",
+      "title": "FEMA P-2064 Emergency Shelter, Evacuation & Severe Hazard Protection",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "P-2064 Shelter Extract",
+      "published_at": "2020-09",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "3873f8ae7528389adacab72259c37b9ae3c507bd3ae23783122e06586560040c",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE",
+      "title": "FEMA P-737 Wildfire Defensible Space, Ember Ignition Mechanics & Water Supply Protection",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "FEMA P-737 Defensible Space",
+      "published_at": "2008-09",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "b134e6597439fa535c99649abdf5a4e529b4fb1fad8e5b01599f5c2ac8748d3d",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-P737-WILDFIRE-HOME-ENVELOPE",
+      "title": "FEMA P-737 Home Builder's Guide to Construction in Wildfire Zones (Roofs, Eaves, Vents, Siding, Windows & Decks)",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "FEMA P-737",
+      "published_at": "2008-09",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "b134e6597439fa535c99649abdf5a4e529b4fb1fad8e5b01599f5c2ac8748d3d",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-READY-CHECKLIST-2021",
+      "title": "FEMA Ready.gov Emergency Supply List",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "2021-02",
+      "published_at": "2021-02",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "375f8acfeec361ecf2ee2e032178bd112ad3001035ccf5fd4e848aa9440f939c",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-READY-FLOOD-2020",
+      "title": "FEMA Ready.gov Flood Information Sheet",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "FEMA V-1005",
+      "published_at": "2020-03",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "24caeb55976d2e0aca2926e0757a8af1285557ff86839e42017312b0313c3365",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-READY-FOOD-SUPPLY",
+      "title": "FEMA Ready.gov Emergency Food & Water Supply Checklist",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "2021-02",
+      "published_at": "2021-02",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "375f8acfeec361ecf2ee2e032178bd112ad3001035ccf5fd4e848aa9440f939c",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-READY-HEAT-2020",
+      "title": "FEMA Ready.gov Extreme Heat Information Sheet",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "2020-03",
+      "published_at": "2020-03",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "e88862d1d51c7105be6ef6e14064cb586cc7c88201e80613666955ef966c199e",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "FEMA-READY-OUTAGE-2020",
+      "title": "FEMA Ready.gov Power Outage Information Sheet",
+      "publisher": "Federal Emergency Management Agency (FEMA)",
+      "revision": "FEMA V-1008",
+      "published_at": "2023-12",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "d98a6ca01ba91c8b5a6d4772ce46dec7ecc8481eab5778373b5d1b54e49f4697",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "IEC-60364-NEC690-PV",
+      "title": "Photovoltaic Array Open-Circuit Voltage Cold-Temperature Limits & Electrical Isolation Principles (IEC 60364-7-712 / NEC Art. 690)",
+      "publisher": "IEC / NFPA / RTIEBT Portugal",
+      "revision": "2023 Reference Equations",
+      "published_at": "2023",
+      "language": "en",
+      "jurisdiction": "EU",
+      "license": "Standard Engineering Equations (No Copyrighted Normative Text Redistributed)",
+      "sha256": "b541baa8107a1db4bfa9af0f2e4fb01c6b9019005ce77eb1c3d2a06a8d2745f8",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "IEC-61010-SMPS-SAFETY",
+      "title": "Power Electronics & Inverter Safe De-Energization, DC-Bus Discharge & Gate-Drive Verification Protocol",
+      "publisher": "IEC 61010 / OEM Inverter Service Engineering Reference",
+      "revision": "Rev 2.0",
+      "published_at": "2022",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "Engineering Safety Protocol Reference",
+      "sha256": "42d39250de0eac18068b38f3337ff04af0462164de17b1aced65de59b0b8bffb",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "LBNL-REFRIGERATION-TECH",
+      "title": "Lawrence Berkeley National Laboratory: Commercial Refrigeration Technologies & Natural/Low-GWP Refrigerants",
+      "publisher": "Lawrence Berkeley National Laboratory (U.S. DOE)",
+      "revision": "LBNL Review",
+      "published_at": "2020",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "0d6baee79488df6bfbc46edbd115d3cbb5e1faafe15f44dd877bcb164df101aa",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "NIST-SP800-184-CYBER",
+      "title": "NIST SP 800-184 Guide for Cybersecurity Event Recovery",
+      "publisher": "National Institute of Standards and Technology (NIST)",
+      "revision": "SP 800-184",
+      "published_at": "2016-12",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "c03b6245d3ebbe71a5b52072f756504b76f9fd36e8e8c8a71115364b09f2946f",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "NIST-SP800-184-RECOVERY",
+      "title": "NIST SP 800-184 Guide for Cybersecurity Event Recovery & Offline Integrity Preservation",
+      "publisher": "National Institute of Standards and Technology (NIST)",
+      "revision": "SP 800-184",
+      "published_at": "2016-12",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "95d9516992c4602dcb1c23b4dcc8c2d372602a09966377dbab86bf68f44573c5",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "doc_id": "NOAA-NWS-HEAT-SAFETY",
+      "title": "NOAA / National Weather Service Extreme Heat & Exposure Safety Guide",
+      "publisher": "National Oceanic and Atmospheric Administration (NOAA / NWS)",
+      "revision": "NOAA NWS",
+      "published_at": "2022",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "66f248e1bb73c404a71fc945ebb19e834dc0155346a0d14dff4fd624a5b7efea",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "NREL-TP-7A40-73822-PVOM",
+      "title": "NREL Best Practices for Operation and Maintenance of Photovoltaic and Energy Storage Systems (3rd Ed.)",
+      "publisher": "National Renewable Energy Laboratory (NREL / U.S. DOE)",
+      "revision": "3rd Edition",
+      "published_at": "2018-12",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "3f8bc58083308fb013ddbc4f260f555862e79d8b215a599d111d9862b6414040",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "ORNL-NWSS-KEARNY-FALLOUT",
+      "title": "Oak Ridge National Laboratory: Nuclear War Survival Skills (Expedient Fallout Shelter, Ventilation & Water)",
+      "publisher": "Oak Ridge National Laboratory (U.S. DOE / Cresson Kearny)",
+      "revision": "ORNL-5037 Rev",
+      "published_at": "1987",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "46e781211dc26d5e04719bd1849319ab431fde744ddfd9eaa41df4f76042d47b",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "OSHA-1910-147-HYDRAULIC",
+      "title": "Control of Hazardous Stored Hydraulic Energy & Mechanical Load Stabilization (OSHA 29 CFR 1910.147)",
+      "publisher": "Occupational Safety and Health Administration (OSHA)",
+      "revision": "29 CFR 1910.147",
+      "published_at": "2023",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "01bf1b525c0005e5f6bcd6efe08d9fb78ac62a79cda678179fce73957e11b5fc",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "doc_id": "OSHA-1926-251-RIGGING",
+      "title": "Rigging Equipment for Material Handling, Sling Angles & Working Load Limits",
+      "publisher": "OSHA / ASME B30.9 Reference",
+      "revision": "29 CFR 1926.251",
+      "published_at": "2023",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "7fecc683bb055393c1b7a0a2c35158748110e9b707370f034cb2d292a44e2290",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "SAE-J1979-OBD2-ISO6469",
+      "title": "OBD-II Standard Fault Codes & ISO 6469 Electric Vehicle High-Voltage Isolation Boundaries",
+      "publisher": "SAE / ISO / DOE EV Safety Reference",
+      "revision": "Rev 2023",
+      "published_at": "2023",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "Engineering Safety Reference (No Copyrighted Normative Text Redistributed)",
+      "sha256": "0e0e67bcd74abb649a9cb51dbca4b83de78b5e9205f98dd54d9ac16f8af7f3f0",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "SANDIA-LITHIUM-BATTERY-FIRE",
+      "title": "Sandia National Laboratories: Lithium-Ion Battery Thermal Runaway, Fire Suppression & Decontamination",
+      "publisher": "Sandia National Laboratories (U.S. DOE)",
+      "revision": "SAND2026-27562",
+      "published_at": "2026-10",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "a59448a4f47d361f23e07917456e06925cf66095740af85539df8fd9944baa78",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "UNECE-GHS-REV10-CHEM",
+      "title": "UN GHS Rev.10 Chemical Hazard Compatibility & Household Toxic Gas Prevention Reference",
+      "publisher": "United Nations Economic Commission for Europe (UNECE)",
+      "revision": "GHS Rev.10",
+      "published_at": "2023",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "UN Public International Reference",
+      "sha256": "d4fa2ec98aa60fda48f67c5c33a2c2d706b4f3f981573461ea9642f846b56761",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "doc_id": "USARMY-EN5111-WATER-PLUMBING",
+      "title": "U.S. Army EN 5111 Water Supply (Plumbing II): Pipefitting, Copper/PVC/Galvanized Joints, Valves & Pumps",
+      "publisher": "U.S. Army Institute for Professional Development",
+      "revision": "EN 5111 Ed. A",
+      "published_at": "1995",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "7311f86e936a4f86d2ee8834fdb1ef7e0169b106045ab3a716fc2b78c11c9d5f",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-EN5112-WASTE-SANITATION",
+      "title": "U.S. Army EN 5112 Waste Systems (Plumbing III): Drain-Waste-Vent, Traps, Septic Tanks & Line Clearing",
+      "publisher": "U.S. Army Institute for Professional Development",
+      "revision": "EN 5112 Ed. A",
+      "published_at": "1995",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "fc4548e3d5462d7ad354936844093615359e571227ad955efd3733192f7f616a",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-FM21-76-CH8-FOOD-PROCUREMENT",
+      "title": "U.S. Army FM 21-76 Chapter 8: Food Procurement (Animal Signs, Traps/Snares, Fishing, Field Dressing & Drying)",
+      "publisher": "U.S. Department of the Army",
+      "revision": "FM 21-76 Ch. 8",
+      "published_at": "1992-06",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "871fdafbb87c8fe2b442dc089010b30aee34694cf8fb0ff74812a7d60faf3f77",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-FM21-76-PDF-PUBLIC",
+      "title": "U.S. Army FM 21-76 Survival Manual (Distribution Statement A \u2014 Approved for Public Release)",
+      "publisher": "U.S. Department of the Army",
+      "revision": "FM 21-76 Public",
+      "published_at": "1992-06",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "871fdafbb87c8fe2b442dc089010b30aee34694cf8fb0ff74812a7d60faf3f77",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-FM21-76-SURVIVAL",
+      "title": "U.S. Army Field Manual FM 21-76 Survival (Approved for Public Release) \u2014 Wilderness Exposure, Shelter & Signaling",
+      "publisher": "U.S. Department of the Army",
+      "revision": "FM 21-76 (Distribution A \u2014 Public Release)",
+      "published_at": "1992-06",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "1e4cb562099ce3c95e16129ba2aec544de5155bb0a36f536e8f68ef4dfaad9cd",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-FM3-25-26-LANDNAV",
+      "title": "U.S. Army FM 3-25.26 Map Reading and Land Navigation (UTM/MGRS, Compass Declination, Contours & Dead Reckoning)",
+      "publisher": "U.S. Department of the Army",
+      "revision": "FM 3-25.26 Public",
+      "published_at": "2001-07",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "e86dadb55f03d0cddb8b6c9a20458514743ce67ed7e29eef106b53211716d9f1",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-FM5-125-RIGGING",
+      "title": "U.S. Army FM 5-125 Rigging Techniques, Procedures, and Applications (C1 2001)",
+      "publisher": "U.S. Department of the Army",
+      "revision": "FM 5-125 C1",
+      "published_at": "2001-02",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "f9111df4d3769217c2cc927984ea0e4a93de8ec84313000b3b3afc297f345f97",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-FM5-426-CARPENTRY",
+      "title": "U.S. Army FM 5-426 Carpentry (Building Layout, Foundations, Floor/Wall/Roof Framing, Trusses, Doors & Windows)",
+      "publisher": "U.S. Department of the Army",
+      "revision": "FM 5-426",
+      "published_at": "1995-10",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "f7724a1928d36d6fdffad32641a177d3f8c5f3351b322d24c14a576d9694f481",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-FM5-426-TIMBER-SHORING",
+      "title": "U.S. Army FM 5-426 Structural Timber Splices, Trusses, Bracing, Fasteners & Load Paths",
+      "publisher": "U.S. Department of the Army",
+      "revision": "FM 5-426 Structural",
+      "published_at": "1995-10",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "f7724a1928d36d6fdffad32641a177d3f8c5f3351b322d24c14a576d9694f481",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-FM5-428-CONCRETE-MASONRY",
+      "title": "U.S. Army FM 5-428 Concrete and Masonry (Mix Design, Formwork, Rebar, Curing, Block & Brick Construction)",
+      "publisher": "U.S. Department of the Army",
+      "revision": "FM 5-428",
+      "published_at": "1998-06",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "353c26b505caeb4feb13dd04c70fa2c14ce960c733fd4336bb739f5f1ea93404",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-FM5-428-MORTAR-MATERIALS",
+      "title": "U.S. Army FM 5-428 Binders, Cement, Lime, Aggregates, Admixtures & Mortar Chemistry",
+      "publisher": "U.S. Department of the Army",
+      "revision": "FM 5-428 Materials",
+      "published_at": "1998-06",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "353c26b505caeb4feb13dd04c70fa2c14ce960c733fd4336bb739f5f1ea93404",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-TC9-524-MACHINE-TOOLS",
+      "title": "U.S. Army TC 9-524 Fundamentals of Machine Tools (Sawing, Filing, Drilling, Tapping, Lathes & Heat Treatment)",
+      "publisher": "U.S. Department of the Army",
+      "revision": "TC 9-524",
+      "published_at": "1996-11",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "5b00ae1906d82a903d0296936e611724141236996a1d9939ed98176cc4ff8e74",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-TM5-810-5-PLUMBING",
+      "title": "U.S. Army / Air Force TM 5-810-5 Plumbing Engineering (Pipe Sizing, Water Distribution, Fixtures & Venting)",
+      "publisher": "U.S. Departments of the Army and the Air Force",
+      "revision": "TM 5-810-5",
+      "published_at": "1992-06",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "3cb3d886c0696e4017e1c62751ea21adb8da987598a6e3e647edefb7340df48a",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-TM9-237-WELDING",
+      "title": "U.S. Army TM 9-237 Operator's Manual: Welding Theory and Application",
+      "publisher": "U.S. Department of the Army",
+      "revision": "TM 9-237",
+      "published_at": "1967-11",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "4c28760f15116af243bd086bf2392cda8302dc5c2108444a56d5c534579d1740",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USARMY-TM9-2700-VEHICLES",
+      "title": "U.S. Army TM 9-2700 Principles of Automotive Vehicles (Engines, Fuel, Diesel Injection, Ignition, Brakes & Cooling)",
+      "publisher": "U.S. Department of the Army",
+      "revision": "TM 9-2700",
+      "published_at": "1956",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "43e9a7c2ba46a7ccaa47b7d55b2f4c7f49e010f330721b6ec4b4d3222d8340cc",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE1-2015",
+      "title": "USDA Complete Guide to Home Canning \u2014 Guide 1: Principles of Home Canning",
+      "publisher": "United States Department of Agriculture (USDA) / NCHFP",
+      "revision": "2015 Rev",
+      "published_at": "2015-07",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "60d1e1a74a9fe61c19e6f5312a76d291905a8ca51b28d0def04c677294416d86",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE2-2015",
+      "title": "USDA Complete Guide to Home Canning \u2014 Guide 2: Selecting, Preparing, and Canning Fruit",
+      "publisher": "United States Department of Agriculture (USDA) / NCHFP",
+      "revision": "2015 Rev",
+      "published_at": "2015-07",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "5f6918678e1410b72f9f87d652ebab2f5f5d39f3806db676399e5c785be0b58e",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE3-2015",
+      "title": "USDA Complete Guide to Home Canning \u2014 Guide 3: Tomatoes and Tomato Products",
+      "publisher": "United States Department of Agriculture (USDA) / NCHFP",
+      "revision": "2015 Rev",
+      "published_at": "2015-07",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "6f8d166be89c7260964bfa4746fae72e79164f19a712672b0c1aa3bb902d18ff",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE4-2015",
+      "title": "USDA Complete Guide to Home Canning \u2014 Guide 4: Vegetables and Vegetable Products",
+      "publisher": "United States Department of Agriculture (USDA) / NCHFP",
+      "revision": "2015 Rev",
+      "published_at": "2015-07",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "bb1d6ccce65146b5caad8bdaf766424c702119a90aa834b25269816da165641f",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE5-2015",
+      "title": "USDA Complete Guide to Home Canning \u2014 Guide 5: Poultry, Red Meats, and Seafood",
+      "publisher": "United States Department of Agriculture (USDA) / NCHFP",
+      "revision": "2015 Rev",
+      "published_at": "2015-07",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "bffe17ee5a99d5b3393894b811508cbe797d30685b1b91d13496d7a768b589b7",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE6-2015",
+      "title": "USDA Complete Guide to Home Canning \u2014 Guide 6: Fermented Foods and Pickled Vegetables",
+      "publisher": "United States Department of Agriculture (USDA) / NCHFP",
+      "revision": "2015 Rev",
+      "published_at": "2015-07",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "fa4be9f7ac718801178f4f04efa169d74b8c64757d35aa29aa8226fbdaeee4bf",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-AIB539-GUIDE7-2015",
+      "title": "USDA Complete Guide to Home Canning \u2014 Guide 7: Jams and Jellies",
+      "publisher": "United States Department of Agriculture (USDA) / NCHFP",
+      "revision": "2015 Rev",
+      "published_at": "2015-07",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "6023faf9ea45f8e20078c54c5d273a7717ce17c66eba57a18f363ba54021e411",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-CANNING-2015",
+      "title": "USDA Complete Guide to Home Canning (Agriculture Information Bulletin No. 539)",
+      "publisher": "United States Department of Agriculture (USDA) / NCHFP",
+      "revision": "2015 Revised Edition",
+      "published_at": "2015",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "fffabe474aae3ab32fa9e75f805ef712b661f6dbd03432aec3328c72abc7322b",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-EXT-MEAT-CURING",
+      "title": "USDA Extension Reference: Salt & Brine Meat Curing Principles and Cold-Temperature Controls",
+      "publisher": "United States Department of Agriculture (USDA)",
+      "revision": "USDA Extension",
+      "published_at": "1937",
+      "language": "en",
+      "jurisdiction": "US",
+      "license": "U.S. Government Public Domain",
+      "sha256": "444f6a78d609caef5a99ef466346b0a9d6195c7fe2011b89670669eb6c06c28d",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USDA-POWER-OUTAGE-FOOD",
+      "title": "Keeping Food Safe During an Emergency & Power Outages",
+      "publisher": "USDA Food Safety and Inspection Service (FSIS)",
+      "revision": "FSIS 2023",
+      "published_at": "2023",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "c20e5c51254f94c028f9f6cdf9fee65ac681a33c4597e32a5b0d99c69abcb4f1",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "doc_id": "USGS-TOPO-MAP-SYMBOLS",
+      "title": "USGS Topographic Map Symbols, Contour Interpretation & Coordinate Datums",
+      "publisher": "U.S. Geological Survey (USGS)",
+      "revision": "USGS GIP",
+      "published_at": "2005",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "edb97e137a1831e75f6fddb4971e5e46b9a68cd8ca17ef2c44480b453f49aa59",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "USNAVY-NEETS-MOD07-SOLIDSTATE",
+      "title": "U.S. Navy NEETS Module 07: Introduction to Solid-State Devices and Power Supplies (NAVEDTRA 14179)",
+      "publisher": "U.S. Navy Naval Education and Training Command",
+      "revision": "NAVEDTRA 14179",
+      "published_at": "1998",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "U.S. Government Public Domain",
+      "sha256": "6df3bee366a4239cead4a0a438c868d4a6f9df7432856b81a3a43e19b0f3f7fa",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-AUSTERE-SURGICAL-WOUND-CARE",
+      "title": "WHO Surgical Care at the District Hospital (Austere Trauma, Wounds, Fractures, Burns & Airway Reference)",
+      "publisher": "World Health Organization (WHO)",
+      "revision": "WHO SCDH",
+      "published_at": "2003",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "694decd44daeb78a648e9137940d31f170380a3d8308ce065f0ad54df03d55e4",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-CHEM-HAZARDS-D19",
+      "title": "WHO Chemical Hazard Identification, Decontamination & Safe Handling Boundaries",
+      "publisher": "World Health Organization (WHO)",
+      "revision": "WHO Chemical Reference",
+      "published_at": "2009",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "b5d47e495cfcc694c8c6709f873ce938491524cf7f4d3a2973c1ad37316f9b77",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-CHEM-INCIDENTS-2009",
+      "title": "WHO Manual for the Public Health Management of Chemical Incidents",
+      "publisher": "World Health Organization (WHO)",
+      "revision": "WHO 2009",
+      "published_at": "2009",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "b5d47e495cfcc694c8c6709f873ce938491524cf7f4d3a2973c1ad37316f9b77",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-COMM-EMERG-PREP-1999",
+      "title": "WHO Community Emergency Preparedness: A Manual for Managers and Policy-Makers",
+      "publisher": "World Health Organization (WHO)",
+      "revision": "WHO Manual",
+      "published_at": "1999",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "e5c15f7959be2feea7f4aaf008e2b6f4ed89b18f48864a88d8ca0791d42b84e7",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-EML-23RD-2023",
+      "title": "WHO Model List of Essential Medicines \u2014 23rd List (2023)",
+      "publisher": "World Health Organization (WHO)",
+      "revision": "23rd List (2023)",
+      "published_at": "2023-07",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "9617e1dee5f9772ec1154d4c4453c761fe53483c821525b9d7d9dee66a4850a1",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-FORMULARY-REF",
+      "title": "WHO Model Formulary & INFARMED/EMA Medication Safety Principles",
+      "publisher": "World Health Organization / EMA / INFARMED",
+      "revision": "EML 23rd Ed",
+      "published_at": "2023",
+      "language": "en",
+      "jurisdiction": "EU",
+      "license": "Public Health Reference (Clinical Authorization Required)",
+      "sha256": "a191468c1cdd6a894349e4b35546fa7c6c1d05ea45c75a5eaf33a316bdefcefa",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-HWTS-SODIS-BIOSAND-2011",
+      "title": "WHO Evaluating Household Water Treatment Options: Health-Based Targets (SODIS, Bio-Sand, Ceramic, Boiling)",
+      "publisher": "World Health Organization (WHO)",
+      "revision": "WHO HWTS",
+      "published_at": "2011",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "66be943dea8feb2302a51156a2d6a219e1495b78df8c90af5397beb5baba3be9",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-ICRC-BEC-2018",
+      "title": "WHO / ICRC Basic Emergency Care: Approach to the Acutely Ill and Injured",
+      "publisher": "World Health Organization (WHO) / ICRC",
+      "revision": "WHO/ICRC 2018",
+      "published_at": "2018",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "51e5000a8f268d67f28a8206e7b8a35ba7877bec0b45e28084970b074e00043e",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-PFA-2011",
+      "title": "WHO Psychological First Aid: Guide for Field Workers",
+      "publisher": "World Health Organization (WHO) / War Trauma Foundation / World Vision",
+      "revision": "WHO 2011",
+      "published_at": "2011",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "1a4cee184024a026a4d54f1058ae83a535d366a85e60e9ecdf700c036815a14f",
+      "verification_status": "VERIFIED"
+    },
+    {
+      "doc_id": "WHO-PFA-FIELD-GUIDE-2011",
+      "title": "WHO Psychological First Aid: Guide for Field Workers",
+      "publisher": "World Health Organization (WHO)",
+      "revision": "WHO 2011",
+      "published_at": "2011",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "9e688553fbacc1f7e1a0144e59c97585d384e09197d5044f4604725089b85089",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-TN-WASH-2013",
+      "title": "WHO Technical Notes on Drinking-Water, Sanitation and Hygiene in Emergencies (TN01-TN15)",
+      "publisher": "World Health Organization (WHO) / WEDC",
+      "revision": "Rev 2013",
+      "published_at": "2013-07",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "WHO Public Health Reference (CC BY-NC-SA 3.0 IGO)",
+      "sha256": "138608f766bc6bc1a5fb8f2f1232622104fc04005f374a00ed2d58f73ea0164d",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-TREATMENT-DIARRHOEA-ORS",
+      "title": "WHO The Treatment of Diarrhoea & Oral Rehydration Therapy Manual",
+      "publisher": "World Health Organization (WHO)",
+      "revision": "4th Rev",
+      "published_at": "2005",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "433c62fbdbe2a33c95f9b813de62675ca610e185e97f679875266bb1a5f87b3b",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-VMH-COLDCHAIN-TEMP",
+      "title": "WHO Vaccine Management Handbook: How to Monitor Temperatures in the Vaccine Supply Chain",
+      "publisher": "World Health Organization (WHO)",
+      "revision": "WHO/IVB/15.04",
+      "published_at": "2015-07",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "588d4568c9d23cc9c88fc48347663f959fc5e7770780bb04bbfda5c7958bcac5",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    },
+    {
+      "doc_id": "WHO-WEDC-WASH-TN01-15",
+      "title": "WHO/WEDC Technical Notes on Drinking-Water, Sanitation and Hygiene in Emergencies (TN01\u2013TN15)",
+      "publisher": "World Health Organization (WHO) / WEDC",
+      "revision": "Rev 2013",
+      "published_at": "2013-07",
+      "language": "en",
+      "jurisdiction": "INTL",
+      "license": "CC BY-NC-SA 3.0 IGO",
+      "sha256": "0c5fa95490f87bb434f8af5a8d5118ec888cad77e499888f20875f16f4e732d3",
+      "verification_status": "VERIFIED_WITH_RESTRICTIONS"
+    }
+  ],
+  "raw_pdfs": [
+    {
+      "filename": "cisa_nifog_emergency_radio.pdf",
+      "size_bytes": 6735362,
+      "sha256": "45c2f5d94861b3ed1b80f7ce5962a160fdd56092211586bdee711b68ca3d3142",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "doe_ev_battery_thermal_safety.pdf",
+      "size_bytes": 24865073,
+      "sha256": "a59448a4f47d361f23e07917456e06925cf66095740af85539df8fd9944baa78",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "doe_flammable_refrigerants_r290_r600a.pdf",
+      "size_bytes": 2994276,
+      "sha256": "0d6baee79488df6bfbc46edbd115d3cbb5e1faafe15f44dd877bcb164df101aa",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "doe_improving_pumping_system_performance.pdf",
+      "size_bytes": 3229105,
+      "sha256": "e8975ae00a5d74bfb9f1512f8b2cd85a56359f61d8109bbb18bfdc6d3eb52eb4",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "doe_liion_bms_soh_diagnostics.pdf",
+      "size_bytes": 5217605,
+      "sha256": "5947e2c8b9d651dceb784bff1575a5bed9e8548ae96482803727e6ae4a05dc86",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "doe_offgrid_diesel_generator_microgrid.pdf",
+      "size_bytes": 3836811,
+      "sha256": "4169851a0dc5bc2772939e17755cd3467284f288a8f95c622799fa9c4c3ab8df",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "doe_power_electronics_inverter_igbt.pdf",
+      "size_bytes": 1192465,
+      "sha256": "1bd9e7b727f40e917cf3d616b68d8e8fb5d9de9840955e4dfd4c3393b5a0b6b8",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "epa_emergency_disinfection_water.pdf",
+      "size_bytes": 754723,
+      "sha256": "f404083d00decedc267bf4265eda776bb250ccfe18c1f7b19152aa006ff727c5",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fao_on_farm_composting.pdf",
+      "size_bytes": 636476,
+      "sha256": "3488d312c89daed16480321190cad725f8b509142ce3a93fea838d9eb30bddb7",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fao_potato_production_ipm.pdf",
+      "size_bytes": 21067458,
+      "sha256": "292590cb7cceb75695932ed589c8dc87613c06ccf4af2b7ffc3d8eab54ae0119",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fao_seed_storage_smallholders.pdf",
+      "size_bytes": 1910665,
+      "sha256": "3ad9afe73687d82fc08d22582dd617e3b80664029dbd91ea43abe52d79a430ed",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fao_soil_management_conservation.pdf",
+      "size_bytes": 2468845,
+      "sha256": "7264fa4eb56cb886c686769fb081951f36dcc45d7f3516cbd9dcad9809c2ec4c",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fema_477_food_water_emergency.pdf",
+      "size_bytes": 602820,
+      "sha256": "d28c8b2b20ee83081cc9a83c6c0763b27e8115574ad74c7234bdec7a55531ada",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fema_are_you_ready_guide.pdf",
+      "size_bytes": 4233522,
+      "sha256": "3873f8ae7528389adacab72259c37b9ae3c507bd3ae23783122e06586560040c",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fema_are_you_ready_supply_checklist.pdf",
+      "size_bytes": 152185,
+      "sha256": "375f8acfeec361ecf2ee2e032178bd112ad3001035ccf5fd4e848aa9440f939c",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fema_extreme_heat_info.pdf",
+      "size_bytes": 310750,
+      "sha256": "e88862d1d51c7105be6ef6e14064cb586cc7c88201e80613666955ef966c199e",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fema_flood_damaged_home_mold_recovery.pdf",
+      "size_bytes": 3851644,
+      "sha256": "4dfc560e7c42f466a7b09659f085a09ec4158e3cf5c65810cd303a53279c3aa5",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fema_flood_info.pdf",
+      "size_bytes": 447657,
+      "sha256": "24caeb55976d2e0aca2926e0757a8af1285557ff86839e42017312b0313c3365",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fema_p737_wildfire_home_builders_guide.pdf",
+      "size_bytes": 3580634,
+      "sha256": "b134e6597439fa535c99649abdf5a4e529b4fb1fad8e5b01599f5c2ac8748d3d",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "fema_power_outage_info.pdf",
+      "size_bytes": 317550,
+      "sha256": "d98a6ca01ba91c8b5a6d4772ce46dec7ecc8481eab5778373b5d1b54e49f4697",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "nist_sp800_184_cyber_recovery.pdf",
+      "size_bytes": 841777,
+      "sha256": "c03b6245d3ebbe71a5b52072f756504b76f9fd36e8e8c8a71115364b09f2946f",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "noaa_nws_heat_safety_guide.pdf",
+      "size_bytes": 1744138,
+      "sha256": "66f248e1bb73c404a71fc945ebb19e834dc0155346a0d14dff4fd624a5b7efea",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "nrel_pv_storage_om_3rd_ed.pdf",
+      "size_bytes": 4782055,
+      "sha256": "3f8bc58083308fb013ddbc4f260f555862e79d8b215a599d111d9862b6414040",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "ornl_nuclear_war_survival_skills.pdf",
+      "size_bytes": 6384522,
+      "sha256": "46e781211dc26d5e04719bd1849319ab431fde744ddfd9eaa41df4f76042d47b",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_en5111_water_supply_plumbing.pdf",
+      "size_bytes": 1470571,
+      "sha256": "7311f86e936a4f86d2ee8834fdb1ef7e0169b106045ab3a716fc2b78c11c9d5f",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_en5112_waste_systems_plumbing.pdf",
+      "size_bytes": 2666490,
+      "sha256": "fc4548e3d5462d7ad354936844093615359e571227ad955efd3733192f7f616a",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_fm21_76_survival_public.pdf",
+      "size_bytes": 3025678,
+      "sha256": "871fdafbb87c8fe2b442dc089010b30aee34694cf8fb0ff74812a7d60faf3f77",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_fm3_25_26_land_navigation.pdf",
+      "size_bytes": 23583528,
+      "sha256": "e86dadb55f03d0cddb8b6c9a20458514743ce67ed7e29eef106b53211716d9f1",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_fm5_125_rigging.pdf",
+      "size_bytes": 3816989,
+      "sha256": "f9111df4d3769217c2cc927984ea0e4a93de8ec84313000b3b3afc297f345f97",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_fm5_426_carpentry.pdf",
+      "size_bytes": 4671730,
+      "sha256": "f7724a1928d36d6fdffad32641a177d3f8c5f3351b322d24c14a576d9694f481",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_fm5_428_concrete_masonry.pdf",
+      "size_bytes": 4384746,
+      "sha256": "353c26b505caeb4feb13dd04c70fa2c14ce960c733fd4336bb739f5f1ea93404",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_tc9_524_machine_tools.pdf",
+      "size_bytes": 7010047,
+      "sha256": "5b00ae1906d82a903d0296936e611724141236996a1d9939ed98176cc4ff8e74",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_tm5_810_5_plumbing.pdf",
+      "size_bytes": 1897723,
+      "sha256": "3cb3d886c0696e4017e1c62751ea21adb8da987598a6e3e647edefb7340df48a",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_tm9_8000_engines_vehicles.pdf",
+      "size_bytes": 30006758,
+      "sha256": "43e9a7c2ba46a7ccaa47b7d55b2f4c7f49e010f330721b6ec4b4d3222d8340cc",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usarmy_welding_tc9_237.pdf",
+      "size_bytes": 28806672,
+      "sha256": "4c28760f15116af243bd086bf2392cda8302dc5c2108444a56d5c534579d1740",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usda_canning_guide1_principles.pdf",
+      "size_bytes": 3794234,
+      "sha256": "60d1e1a74a9fe61c19e6f5312a76d291905a8ca51b28d0def04c677294416d86",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usda_canning_guide2_fruits.pdf",
+      "size_bytes": 1098841,
+      "sha256": "5f6918678e1410b72f9f87d652ebab2f5f5d39f3806db676399e5c785be0b58e",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usda_canning_guide3_tomatoes.pdf",
+      "size_bytes": 976490,
+      "sha256": "6f8d166be89c7260964bfa4746fae72e79164f19a712672b0c1aa3bb902d18ff",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usda_canning_guide4_vegetables.pdf",
+      "size_bytes": 2013613,
+      "sha256": "bb1d6ccce65146b5caad8bdaf766424c702119a90aa834b25269816da165641f",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usda_canning_guide5_meats.pdf",
+      "size_bytes": 1356485,
+      "sha256": "bffe17ee5a99d5b3393894b811508cbe797d30685b1b91d13496d7a768b589b7",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usda_canning_guide6_fermented_pickled.pdf",
+      "size_bytes": 3173534,
+      "sha256": "fa4be9f7ac718801178f4f04efa169d74b8c64757d35aa29aa8226fbdaeee4bf",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usda_canning_guide7_jams.pdf",
+      "size_bytes": 1300368,
+      "sha256": "6023faf9ea45f8e20078c54c5d273a7717ce17c66eba57a18f363ba54021e411",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usda_meat_curing_extension.pdf",
+      "size_bytes": 204724,
+      "sha256": "444f6a78d609caef5a99ef466346b0a9d6195c7fe2011b89670669eb6c06c28d",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usgs_topographic_map_symbols.pdf",
+      "size_bytes": 2197818,
+      "sha256": "edb97e137a1831e75f6fddb4971e5e46b9a68cd8ca17ef2c44480b453f49aa59",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "usnavy_neets_mod07_solid_state_power.pdf",
+      "size_bytes": 2503045,
+      "sha256": "6df3bee366a4239cead4a0a438c868d4a6f9df7432856b81a3a43e19b0f3f7fa",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_basic_emergency_care.pdf",
+      "size_bytes": 4257552,
+      "sha256": "51e5000a8f268d67f28a8206e7b8a35ba7877bec0b45e28084970b074e00043e",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_chemical_incidents_manual.pdf",
+      "size_bytes": 1595632,
+      "sha256": "b5d47e495cfcc694c8c6709f873ce938491524cf7f4d3a2973c1ad37316f9b77",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_community_emergency_preparedness.pdf",
+      "size_bytes": 885033,
+      "sha256": "e5c15f7959be2feea7f4aaf008e2b6f4ed89b18f48864a88d8ca0791d42b84e7",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_eml_23rd_2023.pdf",
+      "size_bytes": 926649,
+      "sha256": "9617e1dee5f9772ec1154d4c4453c761fe53483c821525b9d7d9dee66a4850a1",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_household_water_treatment_hwts.pdf",
+      "size_bytes": 1936884,
+      "sha256": "66be943dea8feb2302a51156a2d6a219e1495b78df8c90af5397beb5baba3be9",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_psychological_first_aid.pdf",
+      "size_bytes": 1487833,
+      "sha256": "9e688553fbacc1f7e1a0144e59c97585d384e09197d5044f4604725089b85089",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_surgical_care_district_hospital.pdf",
+      "size_bytes": 6967399,
+      "sha256": "694decd44daeb78a648e9137940d31f170380a3d8308ce065f0ad54df03d55e4",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_treatment_diarrhoea_ors.pdf",
+      "size_bytes": 1090785,
+      "sha256": "433c62fbdbe2a33c95f9b813de62675ca610e185e97f679875266bb1a5f87b3b",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_vaccine_cold_chain_temp.pdf",
+      "size_bytes": 1342846,
+      "sha256": "588d4568c9d23cc9c88fc48347663f959fc5e7770780bb04bbfda5c7958bcac5",
+      "is_synthetic_fixture": false
+    },
+    {
+      "filename": "who_wash_technical_notes_all15.pdf",
+      "size_bytes": 13587357,
+      "sha256": "0c5fa95490f87bb434f8af5a8d5118ec888cad77e499888f20875f16f4e732d3",
+      "is_synthetic_fixture": false
+    }
+  ]
+}

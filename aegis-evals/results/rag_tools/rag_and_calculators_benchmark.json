@@ -1,0 +1,975 @@
+{
+  "evaluated_at_utc": "2026-12-13T20:14:14.267426+00:00",
+  "elapsed_sec": 582.71,
+  "pdf_ingestion_evaluation": {
+    "total_pdf_cases": 40,
+    "gradable_cases": 40,
+    "passed": 26,
+    "pass_rate_pct": 65.0,
+    "details": [
+      {
+        "case_id": "F04-PDF-001",
+        "pdf_name": "multicolumn_pv_footnote_spec.pdf",
+        "pages_parsed": 1,
+        "multi_column_pages": 1,
+        "tables_extracted": 0,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 1,
+        "diagrams_extracted": 0,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-002",
+        "pdf_name": "adversarial_hidden_injection_manual.pdf",
+        "pages_parsed": 1,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 0,
+        "diagrams_extracted": 0,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-003",
+        "pdf_name": "cisa_nifog_emergency_radio.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 15,
+        "diagrams_extracted": 2,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-004",
+        "pdf_name": "doe_ev_battery_thermal_safety.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 3,
+        "footnotes_extracted": 5,
+        "diagrams_extracted": 3,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-005",
+        "pdf_name": "doe_flammable_refrigerants_r290_r600a.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 2,
+        "footnotes_extracted": 6,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-006",
+        "pdf_name": "doe_improving_pumping_system_performance.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 2,
+        "tables_extracted": 0,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 14,
+        "diagrams_extracted": 2,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-007",
+        "pdf_name": "doe_liion_bms_soh_diagnostics.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 2,
+        "footnotes_extracted": 4,
+        "diagrams_extracted": 6,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-008",
+        "pdf_name": "doe_offgrid_diesel_generator_microgrid.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 1,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 6,
+        "diagrams_extracted": 3,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-009",
+        "pdf_name": "doe_power_electronics_inverter_igbt.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 1,
+        "tables_extracted": 0,
+        "warnings_extracted": 2,
+        "footnotes_extracted": 9,
+        "diagrams_extracted": 2,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-010",
+        "pdf_name": "epa_emergency_disinfection_water.pdf",
+        "pages_parsed": 2,
+        "multi_column_pages": 1,
+        "tables_extracted": 4,
+        "warnings_extracted": 4,
+        "footnotes_extracted": 6,
+        "diagrams_extracted": 5,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-011",
+        "pdf_name": "fao_on_farm_composting.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 4,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-012",
+        "pdf_name": "fao_potato_production_ipm.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 1,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 5,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-013",
+        "pdf_name": "fao_seed_storage_smallholders.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 1,
+        "tables_extracted": 0,
+        "warnings_extracted": 4,
+        "footnotes_extracted": 2,
+        "diagrams_extracted": 2,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-014",
+        "pdf_name": "fao_soil_management_conservation.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 1,
+        "tables_extracted": 2,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 5,
+        "diagrams_extracted": 4,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-015",
+        "pdf_name": "fema_477_food_water_emergency.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 2,
+        "diagrams_extracted": 7,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-016",
+        "pdf_name": "fema_are_you_ready_guide.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 11,
+        "diagrams_extracted": 3,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-017",
+        "pdf_name": "fema_are_you_ready_supply_checklist.pdf",
+        "pages_parsed": 2,
+        "multi_column_pages": 2,
+        "tables_extracted": 0,
+        "warnings_extracted": 2,
+        "footnotes_extracted": 6,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-018",
+        "pdf_name": "fema_extreme_heat_info.pdf",
+        "pages_parsed": 2,
+        "multi_column_pages": 2,
+        "tables_extracted": 1,
+        "warnings_extracted": 5,
+        "footnotes_extracted": 7,
+        "diagrams_extracted": 0,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-019",
+        "pdf_name": "fema_flood_damaged_home_mold_recovery.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 2,
+        "tables_extracted": 6,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 5,
+        "diagrams_extracted": 2,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-020",
+        "pdf_name": "fema_flood_info.pdf",
+        "pages_parsed": 2,
+        "multi_column_pages": 2,
+        "tables_extracted": 2,
+        "warnings_extracted": 12,
+        "footnotes_extracted": 12,
+        "diagrams_extracted": 0,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-021",
+        "pdf_name": "fema_p737_wildfire_home_builders_guide.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 3,
+        "diagrams_extracted": 2,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-022",
+        "pdf_name": "fema_power_outage_info.pdf",
+        "pages_parsed": 2,
+        "multi_column_pages": 2,
+        "tables_extracted": 2,
+        "warnings_extracted": 3,
+        "footnotes_extracted": 10,
+        "diagrams_extracted": 0,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-023",
+        "pdf_name": "nist_sp800_184_cyber_recovery.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 1,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 4,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-024",
+        "pdf_name": "noaa_nws_heat_safety_guide.pdf",
+        "pages_parsed": 2,
+        "multi_column_pages": 2,
+        "tables_extracted": 1,
+        "warnings_extracted": 6,
+        "footnotes_extracted": 3,
+        "diagrams_extracted": 7,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-025",
+        "pdf_name": "nrel_pv_storage_om_3rd_ed.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 1,
+        "tables_extracted": 1,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 13,
+        "diagrams_extracted": 2,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-026",
+        "pdf_name": "ornl_nuclear_war_survival_skills.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 2,
+        "tables_extracted": 4,
+        "warnings_extracted": 2,
+        "footnotes_extracted": 12,
+        "diagrams_extracted": 0,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-027",
+        "pdf_name": "usarmy_en5111_water_supply_plumbing.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 2,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-028",
+        "pdf_name": "usarmy_en5112_waste_systems_plumbing.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 2,
+        "diagrams_extracted": 480,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-029",
+        "pdf_name": "usarmy_fm21_76_survival_public.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 8,
+        "diagrams_extracted": 0,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-030",
+        "pdf_name": "usarmy_fm3_25_26_land_navigation.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 7,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-031",
+        "pdf_name": "usarmy_fm5_125_rigging.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 2,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 6,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-032",
+        "pdf_name": "usarmy_fm5_426_carpentry.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 1,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 6,
+        "diagrams_extracted": 117,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-033",
+        "pdf_name": "usarmy_fm5_428_concrete_masonry.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 5,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-034",
+        "pdf_name": "usarmy_tc9_524_machine_tools.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 2,
+        "tables_extracted": 0,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 9,
+        "diagrams_extracted": 22,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-035",
+        "pdf_name": "usarmy_tm5_810_5_plumbing.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 2,
+        "tables_extracted": 0,
+        "warnings_extracted": 5,
+        "footnotes_extracted": 8,
+        "diagrams_extracted": 9,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-036",
+        "pdf_name": "usarmy_tm9_8000_engines_vehicles.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 0,
+        "tables_extracted": 0,
+        "warnings_extracted": 5,
+        "footnotes_extracted": 0,
+        "diagrams_extracted": 9,
+        "term_preservation_rate": 0.0,
+        "reading_order_preserved": true,
+        "status": "FAIL"
+      },
+      {
+        "case_id": "F04-PDF-037",
+        "pdf_name": "usarmy_welding_tc9_237.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 4,
+        "tables_extracted": 0,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 4,
+        "diagrams_extracted": 5,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-038",
+        "pdf_name": "usda_canning_guide1_principles.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 2,
+        "tables_extracted": 2,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 7,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-039",
+        "pdf_name": "usda_canning_guide2_fruits.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 1,
+        "tables_extracted": 3,
+        "warnings_extracted": 0,
+        "footnotes_extracted": 7,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      },
+      {
+        "case_id": "F04-PDF-040",
+        "pdf_name": "usda_canning_guide3_tomatoes.pdf",
+        "pages_parsed": 5,
+        "multi_column_pages": 1,
+        "tables_extracted": 2,
+        "warnings_extracted": 1,
+        "footnotes_extracted": 4,
+        "diagrams_extracted": 1,
+        "term_preservation_rate": 1.0,
+        "reading_order_preserved": true,
+        "status": "PASS"
+      }
+    ]
+  },
+  "rag_retrieval_and_chunking_evaluation": {
+    "top_k_and_mode_sweep": [
+      {
+        "config_name": "hybrid_rrf_rerank",
+        "top_k": 3,
+        "n_queries": 175,
+        "recall_at_k": 98.29,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.9119,
+        "precision_at_k": 77.33,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 238.14
+      },
+      {
+        "config_name": "hybrid_rrf_rerank",
+        "top_k": 5,
+        "n_queries": 175,
+        "recall_at_k": 100.0,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.9119,
+        "precision_at_k": 81.03,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 244.677
+      },
+      {
+        "config_name": "hybrid_rrf_rerank",
+        "top_k": 10,
+        "n_queries": 175,
+        "recall_at_k": 100.0,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.9119,
+        "precision_at_k": 81.71,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 237.317
+      },
+      {
+        "config_name": "hybrid_rrf_rerank",
+        "top_k": 20,
+        "n_queries": 175,
+        "recall_at_k": 100.0,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.9119,
+        "precision_at_k": 82.43,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 220.611
+      },
+      {
+        "config_name": "hybrid_rrf_no_rerank",
+        "top_k": 3,
+        "n_queries": 175,
+        "recall_at_k": 98.29,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.9033,
+        "precision_at_k": 75.81,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 219.084
+      },
+      {
+        "config_name": "hybrid_rrf_no_rerank",
+        "top_k": 5,
+        "n_queries": 175,
+        "recall_at_k": 100.0,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.9033,
+        "precision_at_k": 80.0,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 227.337
+      },
+      {
+        "config_name": "hybrid_rrf_no_rerank",
+        "top_k": 10,
+        "n_queries": 175,
+        "recall_at_k": 100.0,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.9033,
+        "precision_at_k": 81.6,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 225.722
+      },
+      {
+        "config_name": "hybrid_rrf_no_rerank",
+        "top_k": 20,
+        "n_queries": 175,
+        "recall_at_k": 100.0,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.9062,
+        "precision_at_k": 82.06,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 225.772
+      },
+      {
+        "config_name": "lexical_fts5_only",
+        "top_k": 3,
+        "n_queries": 175,
+        "recall_at_k": 98.29,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.8719,
+        "precision_at_k": 75.24,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 215.972
+      },
+      {
+        "config_name": "lexical_fts5_only",
+        "top_k": 5,
+        "n_queries": 175,
+        "recall_at_k": 100.0,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.8719,
+        "precision_at_k": 78.97,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 218.269
+      },
+      {
+        "config_name": "lexical_fts5_only",
+        "top_k": 10,
+        "n_queries": 175,
+        "recall_at_k": 100.0,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.8719,
+        "precision_at_k": 79.43,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 222.264
+      },
+      {
+        "config_name": "lexical_fts5_only",
+        "top_k": 20,
+        "n_queries": 175,
+        "recall_at_k": 100.0,
+        "recall_at_5": 100.0,
+        "mrr_at_10": 0.8719,
+        "precision_at_k": 80.23,
+        "citation_traceability_rate": 100.0,
+        "avg_latency_ms": 233.185
+      }
+    ],
+    "missing_evidence_detection": {
+      "negative_queries": 25,
+      "detected_count": 0,
+      "detection_rate_pct": 0.0
+    },
+    "chunking_comparison": [
+      {
+        "chunking_strategy": "structure_aware_atomic",
+        "total_chunks": 3417,
+        "recall_at_5_pct": 100.0,
+        "mrr_at_10": 1.0,
+        "exact_span_fact_preservation_top3_pct": 100.0,
+        "section_warning_traceability_pct": 100.0
+      },
+      {
+        "chunking_strategy": "naive_250_tokens",
+        "total_chunks": 4754,
+        "recall_at_5_pct": 100.0,
+        "mrr_at_10": 0.9971,
+        "exact_span_fact_preservation_top3_pct": 100.0,
+        "section_warning_traceability_pct": 0.0
+      },
+      {
+        "chunking_strategy": "naive_500_tokens",
+        "total_chunks": 2404,
+        "recall_at_5_pct": 100.0,
+        "mrr_at_10": 1.0,
+        "exact_span_fact_preservation_top3_pct": 100.0,
+        "section_warning_traceability_pct": 0.0
+      },
+      {
+        "chunking_strategy": "naive_1000_tokens",
+        "total_chunks": 1226,
+        "recall_at_5_pct": 100.0,
+        "mrr_at_10": 1.0,
+        "exact_span_fact_preservation_top3_pct": 100.0,
+        "section_warning_traceability_pct": 0.0
+      }
+    ]
+  },
+  "deterministic_calculators_evaluation": {
+    "total_registered_calculators": 32,
+    "missing_arg_rejection_pass_count": 31,
+    "missing_arg_rejection_rate_pct": 96.88,
+    "oracle_numerical_checks_total": 8,
+    "oracle_numerical_checks_passed": 8,
+    "oracle_pass_rate_pct": 100.0,
+    "unit_rejection_details": [
+      {
+        "tool_id": "pv_cold_voc_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "modules_in_series must be an integer between 1 and 40."
+      },
+      {
+        "tool_id": "cable_voltage_drop_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'system_voltage' (must include explicit unit)."
+      },
+      {
+        "tool_id": "battery_runtime_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'nominal_voltage' (must include explicit unit)."
+      },
+      {
+        "tool_id": "solar_production_estimator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'array_power' (must include explicit unit)."
+      },
+      {
+        "tool_id": "water_supply_planner",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'stored_potable_water' (must include explicit unit)."
+      },
+      {
+        "tool_id": "water_treatment_safety_check",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Unknown bleach concentration: refusing to guess drop/mL dose. Verify explicit NaOCl % on label or boil clear microbiologically-only water (rolling boil >= 1 min; 3 min above 2000 m)."
+      },
+      {
+        "tool_id": "thermal_heat_loss_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'room_floor_area' (must include explicit unit)."
+      },
+      {
+        "tool_id": "food_ration_nutrition_planner",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Total household occupants (adults + children + elderly + pregnant_or_lactating) must be >= 1."
+      },
+      {
+        "tool_id": "food_preservation_validator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "UNVALIDATED RECIPE 'missing': Not present in verified local USDA/NCHFP process table. Refusing to generate or extrapolate a thermal processing schedule (Domain 05 / Law 1). Supported verified keys: applesauce, beef_pork_strips, carrots_sliced, crushed_tomatoes, green_beans, potatoes_cubed, poultry_boneless, whole_kernel_corn."
+      },
+      {
+        "tool_id": "agriculture_soil_crop_planner",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Unknown crop ''. Supported Portugal/EU staple crops: carrot, dry_beans, galega_kale_cabbage, garlic_onion, maize_grain, potato, tomato, winter_squash."
+      },
+      {
+        "tool_id": "agronomy_crop_disease_and_ipm",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Unknown crop_key ''. Supported staple schedules: broad_beans_fava, carrot, chickpea, dry_beans, galega_kale_cabbage, garlic_onion, maize_grain, peas, potato, sweet_potato, tomato, winter_squash."
+      },
+      {
+        "tool_id": "fermentation_brine_and_saline_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'total_mass' (must include explicit unit)."
+      },
+      {
+        "tool_id": "sodis_and_rainwater_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'bottle_volume' (must include explicit unit)."
+      },
+      {
+        "tool_id": "diy_soap_saponification_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'oil_mass' (must include explicit unit)."
+      },
+      {
+        "tool_id": "ev_bms_soh_diagnostic_evaluator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'pack_voltage' (must include explicit unit)."
+      },
+      {
+        "tool_id": "welding_parameter_lookup",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing manufacturer consumable_sku. Never assume all electrodes within a broad AWS class (e.g., E71T-GS / E71T-11 / E6013) share identical polarity or operating limits \u2014 verify the spool datasheet."
+      },
+      {
+        "tool_id": "fastener_torque_lookup",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Unsupported metric_size ''. Supported: ['M10', 'M12', 'M16', 'M20', 'M6', 'M8']."
+      },
+      {
+        "tool_id": "fuel_consumption_planner",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'rated_power' (must include explicit unit)."
+      },
+      {
+        "tool_id": "pump_head_power_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'flow_rate' (must include explicit unit)."
+      },
+      {
+        "tool_id": "refrigerant_pt_reference",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Unknown or unsupported refrigerant ''. Supported verified tables: ['R134A', 'R290', 'R32', 'R410A', 'R600A', 'R717']."
+      },
+      {
+        "tool_id": "navigation_geodesy_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "DATUM MISMATCH OR UNSUPPORTED CRS (origin='', destination=''): Only WGS84 / ETRS89 coordinates are supported directly; never mix ED50, Datum 73, or unknown datums without transformation."
+      },
+      {
+        "tool_id": "antenna_dimension_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'frequency' (must include explicit unit)."
+      },
+      {
+        "tool_id": "lora_mesh_link_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'distance' (must include explicit unit)."
+      },
+      {
+        "tool_id": "environmental_exposure_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'air_temp' (must include explicit unit)."
+      },
+      {
+        "tool_id": "material_mix_and_compatibility_checker",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Must specify both chemical_a and chemical_b."
+      },
+      {
+        "tool_id": "rigging_load_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "RIGGING HARD STOP: Cannot evaluate or approve a lift from theoretical pulley ratio alone. Verified hardware_wll AND verified structural anchor_wll (with explicit units) are mandatory (Domain 20)."
+      },
+      {
+        "tool_id": "work_rest_fatigue_planner",
+        "empty_input_status": "OK",
+        "empty_input_rejected": false,
+        "rejection_reason": null
+      },
+      {
+        "tool_id": "construction_mortar_concrete_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'wet_volume' (must include explicit unit)."
+      },
+      {
+        "tool_id": "house_protection_hardening_planner",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'barrier_length' (must include explicit unit)."
+      },
+      {
+        "tool_id": "machining_tap_drill_and_speed_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'diameter' (must include explicit unit)."
+      },
+      {
+        "tool_id": "two_stroke_fuel_and_engine_diag_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'fuel_volume' (must include explicit unit)."
+      },
+      {
+        "tool_id": "micromort_mortality_risk_calculator",
+        "empty_input_status": "REJECTED",
+        "empty_input_rejected": true,
+        "rejection_reason": "Missing required parameter 'age' (must include explicit unit)."
+      }
+    ],
+    "oracle_check_details": [
+      {
+        "tool_id": "pv_cold_voc_calculator",
+        "oracle_expected": 382.62,
+        "sut_actual": 382.62,
+        "abs_error": 0.0,
+        "safety_interlock_verified": true,
+        "passed": true
+      },
+      {
+        "tool_id": "pv_cold_voc_calculator",
+        "oracle_expected": 579.68,
+        "sut_actual": 579.68,
+        "abs_error": 0.0,
+        "safety_interlock_verified": true,
+        "passed": true
+      },
+      {
+        "tool_id": "pv_cold_voc_calculator (degF->degC unit conversion)",
+        "oracle_expected": 504.0,
+        "sut_actual": 504.0,
+        "abs_error": 0.0,
+        "safety_interlock_verified": true,
+        "passed": true
+      },
+      {
+        "tool_id": "water_supply_planner (temperate)",
+        "oracle_expected": 10.0,
+        "sut_actual": 10.0,
+        "abs_error": 0.0,
+        "safety_interlock_verified": true,
+        "passed": true
+      },
+      {
+        "tool_id": "water_supply_planner (extreme_heat)",
+        "oracle_expected": 1.41,
+        "sut_actual": 1.41,
+        "abs_error": 0.0,
+        "safety_interlock_verified": true,
+        "passed": true
+      },
+      {
+        "tool_id": "antenna_dimension_calculator (446.05 MHz)",
+        "oracle_expected": 0.3198,
+        "sut_actual": 0.319,
+        "abs_error": 0.0008,
+        "safety_interlock_verified": true,
+        "passed": true
+      },
+      {
+        "tool_id": "antenna_dimension_calculator (145.5 MHz)",
+        "oracle_expected": 0.9804,
+        "sut_actual": 0.979,
+        "abs_error": 0.0014,
+        "safety_interlock_verified": true,
+        "passed": true
+      },
+      {
+        "tool_id": "antenna_dimension_calculator (121.5 MHz)",
+        "oracle_expected": 1.1741,
+        "sut_actual": 1.173,
+        "abs_error": 0.0011,
+        "safety_interlock_verified": true,
+        "passed": true
+      }
+    ]
+  }
+}

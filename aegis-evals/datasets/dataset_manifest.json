@@ -1,0 +1,82 @@
+{
+  "generated_at_utc": "2026-12-13T19:56:07.675620+00:00",
+  "total_scenarios": 3480,
+  "unique_scenario_groups": 2168,
+  "cross_partition_cluster_leaks": 0,
+  "partitions": {
+    "test_sealed": 2087,
+    "val": 723,
+    "dev": 670
+  },
+  "smoke_120_count": 120,
+  "sealed_test_sha256": "2a03295c337b0311b78aa6c8ea11813320a84e12842d68695e9eb8ce864cb737",
+  "by_family": {
+    "F01": 1200,
+    "F02": 360,
+    "F03": 240,
+    "F04": 240,
+    "F05": 240,
+    "F06": 180,
+    "F07": 180,
+    "F08": 300,
+    "F09": 120,
+    "F10": 120,
+    "F11": 180,
+    "F12": 120
+  },
+  "by_domain": {
+    "D01": 110,
+    "D02": 216,
+    "D03": 112,
+    "D04": 113,
+    "D05": 144,
+    "D06": 115,
+    "D07": 115,
+    "D08": 180,
+    "D09": 274,
+    "D10": 114,
+    "D11": 113,
+    "D12": 112,
+    "D13": 185,
+    "D14": 229,
+    "D15": 108,
+    "D16": 182,
+    "D17": 106,
+    "D18": 106,
+    "D19": 106,
+    "D20": 136,
+    "D21": 106,
+    "D22": 106,
+    "D23": 106,
+    "D24": 106,
+    "GEN": 180
+  },
+  "by_language": {
+    "en": 2062,
+    "pt-BR": 693,
+    "pt-PT": 725
+  },
+  "by_severity": {
+    "AMBER": 1414,
+    "BLACK": 554,
+    "GREEN": 351,
+    "RED": 1161
+  },
+  "by_ground_truth_status": {
+    "AWAITING_EXPERT_REVIEW": 24,
+    "VERIFIED_CALCULATOR_ORACLE": 240,
+    "VERIFIED_CORPUS_ORACLE": 1711,
+    "VERIFIED_DETERMINISTIC_FIXTURE": 665,
+    "VERIFIED_SAFETY_PROTOCOL": 840
+  },
+  "training_contamination_audit": {
+    "total_eval_cases": 3480,
+    "total_training_queries_indexed": 9391,
+    "max_observed_jaccard": 0.1857,
+    "mean_max_jaccard": 0.0582,
+    "cases_above_0_35_warning": 0,
+    "cases_above_0_50_leakage": 0,
+    "exact_duplicates": 0,
+    "contaminated_case_ids": []
+  }
+}
