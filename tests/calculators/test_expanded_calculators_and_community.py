@@ -24,7 +24,7 @@ pytestmark = pytest.mark.phase1
 def test_default_registry_exposes_all_26_deterministic_calculators() -> None:
     reg = build_default_tool_registry()
     ids = {m.tool_id for m in reg.list_metadata()}
-    assert len(ids) == 32
+    assert len(ids) == 35
     assert "micromort_mortality_risk_calculator" in ids
     assert "lora_mesh_link_calculator" in ids
     expected = {
@@ -60,6 +60,9 @@ def test_default_registry_exposes_all_26_deterministic_calculators() -> None:
         "machining_tap_drill_and_speed_calculator",
         "two_stroke_fuel_and_engine_diag_calculator",
         "micromort_mortality_risk_calculator",
+        "meat_salting_curing_and_drying_calculator",
+        "emergency_dc_pv_scavenging_calculator",
+        "medication_runway_and_formulation_safety_gate",
     }
     assert expected == ids
 
@@ -439,7 +442,7 @@ def test_agronomy_ipm_diy_survival_ev_bms_open_world_and_offline_manual_importer
             eng.register_tree(t)
         top_ids = {t.tree_id for t in eng.list_trees() if not t.is_reusable_subgraph}
         assert {"FT-EV-BMS-SOH-DIAG", "FT-LONE-SURVIVOR-SELF-RESCUE", "FT-CROP-BLIGHT-TRIAGE"}.issubset(top_ids)
-        assert len(top_ids) == 12
+        assert len(top_ids) == 14
 
         # Open-world planner for Renault Zoe, Potato fungus, and truly uncataloged scenario
         planner = OpenWorldDIYPlanner(storage)

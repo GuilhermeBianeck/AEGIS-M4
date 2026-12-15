@@ -9,6 +9,11 @@ from edge_runtime.calculators.agronomy_ipm import (
     CROP_LIFECYCLE_DB,
 )
 from edge_runtime.calculators.clinical_ref import ClinicalReferenceGate
+from edge_runtime.calculators.day7_resilience import (
+    EmergencyDCPVScavengingCalculator,
+    MeatSaltingCuringAndDryingCalculator,
+    MedicationRunwayAndFormulationSafetyGate,
+)
 from edge_runtime.calculators.diy_survival import (
     DIYSoapSaponificationCalculator,
     EVBMSSOHDiagnosticEvaluator,
@@ -92,6 +97,9 @@ def build_default_tool_registry() -> ToolRegistry:
     registry.register(MachiningTapDrillAndSpeedCalculator())
     registry.register(TwoStrokeFuelAndEngineDiagCalculator())
     registry.register(MicromortMortalityRiskCalculator())
+    registry.register(MeatSaltingCuringAndDryingCalculator())
+    registry.register(EmergencyDCPVScavengingCalculator())
+    registry.register(MedicationRunwayAndFormulationSafetyGate())
     return registry
 
 
@@ -107,6 +115,7 @@ __all__ = [
     "ConstructionMortarConcreteCalculator",
     "DIYSoapSaponificationCalculator",
     "EVBMSSOHDiagnosticEvaluator",
+    "EmergencyDCPVScavengingCalculator",
     "EnvironmentalExposureCalculator",
     "FastenerTorqueReference",
     "FermentationBrineAndSalineCalculator",
@@ -117,6 +126,8 @@ __all__ = [
     "ISO_METRIC_FASTENERS",
     "MachiningTapDrillAndSpeedCalculator",
     "MaterialMixAndCompatibilityChecker",
+    "MeatSaltingCuringAndDryingCalculator",
+    "MedicationRunwayAndFormulationSafetyGate",
     "MicromortMortalityRiskCalculator",
     "NavigationGeodesyCalculator",
     "PORTUGAL_EU_CROP_CALENDAR",

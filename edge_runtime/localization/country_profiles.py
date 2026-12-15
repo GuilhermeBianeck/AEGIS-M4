@@ -594,6 +594,113 @@ def get_country_profile(code: str | None) -> CountryProfile:
     return COUNTRY_PROFILES.get(norm, COUNTRY_PROFILES["INTL"])
 
 
+NATIONAL_EMERGENCY_BROADCASTS: dict[str, dict[str, Any]] = {
+    "PT": {
+        "primary_public_broadcaster": "RTP Antena 1 (Serviço Público de Proteção Civil / ANEPC)",
+        "am_mw_lw_frequencies": [
+            "666 kHz AM (Lisboa / Sul — Emissor Nacional Ondas Médias, alcance 300+ km)",
+            "720 kHz AM (Porto / Norte — Emissor Regional Ondas Médias)",
+            "729 kHz AM (Coimbra / Centro / Miramar — Ondas Médias)",
+        ],
+        "fm_emergency_network": ["95.7 MHz FM (Lisboa)", "96.7 MHz FM (Porto)", "94.9 MHz FM (Coimbra/Lousã)", "87.9 MHz FM (Serra da Lousã)"],
+        "night_skywave_backup": ["585 / 639 kHz AM (RNE Espanha)", "198 kHz LW (BBC Radio 4 Longwave — alcança Península Ibérica à noite)"],
+        "battery_conservation_protocol": "Ligue o rádio AM do carro apenas 5 minutos à hora certa (:00) e à meia-hora (:30) com faróis/ventilação desligados (<0.8 A); à noite a ionosfera reflete ondas médias AM a centenas de quilómetros quando repetidores FM locais já ficaram sem gasóleo.",
+    },
+    "BR": {
+        "primary_public_broadcaster": "Rádio Nacional (EBC) / Defesa Civil",
+        "am_mw_lw_frequencies": ["980 kHz AM (Rádio Nacional Brasília)", "1130 kHz AM (Rio)", "6180 kHz & 11780 kHz Ondas Curtas (SW Amazônia / Nacional)"],
+        "fm_emergency_network": ["96.1 MHz FM (Brasília)", "87.1 MHz FM (São Paulo / Rio EBC)"],
+        "night_skywave_backup": ["6180 kHz / 11780 kHz Shortwave (alcance continental noturno)"],
+        "battery_conservation_protocol": "Sintonize AM/Ondas Curtas 5 minutos no topo de cada hora (:00) para boletins da Defesa Civil poupando a bateria 12V.",
+    },
+    "US": {
+        "primary_public_broadcaster": "NOAA Weather Radio All Hazards (SAME) & FEMA Primary Entry Point (PEP) AM Stations",
+        "am_mw_lw_frequencies": [
+            "770 kHz AM (WABC New York)", "780 kHz AM (WBBM Chicago)", "640 kHz AM (KFI Los Angeles)",
+            "820 kHz AM (WBAP Dallas)", "750 kHz AM (WSB Atlanta)", "870 kHz AM (WWL New Orleans)",
+        ],
+        "fm_emergency_network": ["NOAA VHF Weather Band: 162.400, 162.425, 162.450, 162.475, 162.500, 162.525, 162.550 MHz"],
+        "night_skywave_backup": ["50 kW Clear-Channel FEMA PEP AM stations (500-1,200 km nighttime skywave range); WWV 5.0 / 10.0 / 15.0 MHz SW"],
+        "battery_conservation_protocol": "Monitor NOAA 162.400-162.550 MHz or nearest 50 kW PEP AM station for 5 minutes at the top of each hour (:00).",
+    },
+    "UK": {
+        "primary_public_broadcaster": "BBC National Emergency Broadcast System",
+        "am_mw_lw_frequencies": ["198 kHz LW (BBC Radio 4 Longwave — nationwide hardened transmitter)", "693 kHz & 909 kHz AM/MW (BBC Radio 5 Live)"],
+        "fm_emergency_network": ["92.5–94.6 MHz FM (BBC Radio 4)", "BBC Local Radio FM"],
+        "night_skywave_backup": ["198 kHz Longwave & 693/909 kHz Mediumwave"],
+        "battery_conservation_protocol": "Tune car or battery radio to 198 kHz LW or 909/693 kHz MW for 5 minutes on the hour (:00).",
+    },
+    "ES": {
+        "primary_public_broadcaster": "RNE Radio Nacional de España (Red de Emergencia Protección Civil)",
+        "am_mw_lw_frequencies": ["585 kHz AM (Madrid / Centro)", "639 kHz AM (A Coruña / Bilbao / Zaragoza)", "738 kHz AM (Barcelona)", "684 kHz AM (Sevilla)"],
+        "fm_emergency_network": ["RNE 1 FM (88–105 MHz regional)"],
+        "night_skywave_backup": ["585 / 639 / 684 / 738 kHz AM (peninsular coverage) & 666 kHz RTP Portugal"],
+        "battery_conservation_protocol": "Monitor RNE AM Medium-Wave 5 minutes at :00 every hour.",
+    },
+    "FR": {
+        "primary_public_broadcaster": "France Inter / Franceinfo (Réseau National d'Alerte Sécurité Civile)",
+        "am_mw_lw_frequencies": ["162 kHz LW (ALS162 National Time/Alert Carrier)", "Cross-border 198 kHz LW (BBC) & 585/639 kHz AM (RNE)"],
+        "fm_emergency_network": ["105.5 MHz FM (Franceinfo nationwide single-frequency network)", "87.8 MHz FM (France Inter)"],
+        "night_skywave_backup": ["105.5 MHz Franceinfo SFN + European AM/LW skywave"],
+        "battery_conservation_protocol": "Monitor 105.5 MHz FM Franceinfo for 5 minutes at top of each hour (:00).",
+    },
+    "DE": {
+        "primary_public_broadcaster": "BBK / Deutschlandfunk & ARD Landesrundfunkanstalten",
+        "am_mw_lw_frequencies": ["DAB+ Kanal 5C (178.352 MHz) Warnmeldung", "European skywave 198 kHz LW / 540 kHz MW"],
+        "fm_emergency_network": ["Deutschlandfunk UKW (97.7 / 102.8 MHz regional) & ARD Regionalwellen"],
+        "night_skywave_backup": ["European Medium-Wave 531–1602 kHz nighttime skywave"],
+        "battery_conservation_protocol": "Check UKW/DAB+ or car MW receiver 5 minutes at :00 every hour.",
+    },
+    "IT": {
+        "primary_public_broadcaster": "RAI Radio 1 (Protezione Civile Nazionale)",
+        "am_mw_lw_frequencies": ["900 kHz AM (Milano/Nord legacy MW)", "Cross-Mediterranean MW skywave 531–1602 kHz"],
+        "fm_emergency_network": ["89.7 MHz FM (Roma)", "90.6 MHz FM (Milano) — RAI Radio 1"],
+        "night_skywave_backup": ["Mediterranean & European AM skywave"],
+        "battery_conservation_protocol": "Tune RAI Radio 1 FM/AM for 5 minutes at the top of each hour (:00).",
+    },
+    "CA": {
+        "primary_public_broadcaster": "Alert Ready / CBC Radio One & Environment Canada Weatheradio",
+        "am_mw_lw_frequencies": ["740 kHz AM ( Toronto)", "690 kHz AM (Vancouver/Montreal)", "990 kHz AM (Winnipeg)", "540 kHz AM (Saskatchewan)"],
+        "fm_emergency_network": ["Weatheradio Canada VHF: 162.400–162.550 MHz", "CBC Radio One FM"],
+        "night_skywave_backup": ["50 kW CBC Clear-Channel AM stations & CHU 3.330 / 7.850 / 14.670 MHz SW"],
+        "battery_conservation_protocol": "Monitor Weatheradio 162.4–162.55 MHz or CBC AM 5 minutes at :00.",
+    },
+    "AU": {
+        "primary_public_broadcaster": "ABC Local Radio (Official National Emergency Broadcaster)",
+        "am_mw_lw_frequencies": ["702 kHz AM (Sydney)", "774 kHz AM (Melbourne)", "612 kHz AM (Brisbane)", "720 kHz AM (Perth)", "891 kHz AM (Adelaide)"],
+        "fm_emergency_network": ["ABC Regional FM Repeaters"],
+        "night_skywave_backup": ["50 kW ABC Metropolitan AM transmitters (outback skywave reach >1,000 km)"],
+        "battery_conservation_protocol": "Tune ABC Local AM for 5 minutes at :00 (continuous during active bushfire warnings).",
+    },
+    "JP": {
+        "primary_public_broadcaster": "NHK Radio 1 (J-Alert Civil Protection & Tsunami/Seismic Network)",
+        "am_mw_lw_frequencies": ["594 kHz AM (Tokyo / Kanto)", "666 kHz AM (Osaka / Kansai)", "729 kHz AM (Nagoya)", "567 kHz AM (Sapporo)", "612 kHz AM (Fukuoka)"],
+        "fm_emergency_network": ["NHK-FM (82.5 MHz Tokyo / 88.1 MHz Osaka) & Wide-FM (90–95 MHz)"],
+        "night_skywave_backup": ["594 kHz (300 kW) & 666 kHz (100 kW) NHK high-power AM"],
+        "battery_conservation_protocol": "Monitor NHK Radio 1 AM continuously immediately post-quake/tsunami, then 5 min at :00.",
+    },
+    "EU": {
+        "primary_public_broadcaster": "European National Public Service AM/LW/FM Civil Protection Broadcasters",
+        "am_mw_lw_frequencies": ["666/720/729 kHz AM (PT)", "585/639/738 kHz AM (ES)", "198 kHz LW & 693/909 kHz AM (UK)"],
+        "fm_emergency_network": ["87.5–108.0 MHz FM National Public Radio 1"],
+        "night_skywave_backup": ["531–1602 kHz Medium-Wave AM (9 kHz ITU Region 1 channel spacing) travels 400–1,200 km after sunset"],
+        "battery_conservation_protocol": "Scan 531–1602 kHz AM in car radio for 5 minutes on the hour (:00) after dark.",
+    },
+    "INTL": {
+        "primary_public_broadcaster": "National Public-Service Medium-Wave AM & Shortwave Emergency Bands",
+        "am_mw_lw_frequencies": ["530–1700 kHz AM Medium-Wave (9 kHz EU/Asia/Africa spacing; 10 kHz Americas spacing)"],
+        "fm_emergency_network": ["87.5–108.0 MHz FM Broadcast Band"],
+        "night_skywave_backup": ["Shortwave International Broadcast Bands: 49m (5.9–6.2 MHz night), 31m (9.4–9.9 MHz), 25m (11.6–12.1 MHz day)"],
+        "battery_conservation_protocol": "Listen 5 minutes at :00 UTC/local hour on car AM radio (disconnect headlights/HVAC blower).",
+    },
+}
+
+
+def get_emergency_broadcasts_for_country(code: str | None) -> dict[str, Any]:
+    prof = get_country_profile(code)
+    return NATIONAL_EMERGENCY_BROADCASTS.get(prof.code, NATIONAL_EMERGENCY_BROADCASTS["INTL"])
+
+
 def list_country_profiles_summary() -> list[dict[str, Any]]:
     order = ["PT", "BR", "US", "UK", "ES", "FR", "DE", "IT", "CA", "AU", "JP", "EU", "INTL"]
     out: list[dict[str, Any]] = []
@@ -615,6 +722,7 @@ def list_country_profiles_summary() -> list[dict[str, Any]]:
                 "emergency_primary": p.emergency_primary,
                 "contacts": list(p.contacts),
                 "agencies": p.agencies,
+                "national_emergency_broadcasts": NATIONAL_EMERGENCY_BROADCASTS.get(p.code, NATIONAL_EMERGENCY_BROADCASTS["INTL"]),
                 "map_view": p.map_view,
                 "sample_prompts_en": list(p.sample_prompts_en),
                 "sample_prompts_pt": list(p.sample_prompts_pt),

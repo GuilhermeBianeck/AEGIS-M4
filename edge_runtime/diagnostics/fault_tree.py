@@ -1247,6 +1247,115 @@ def build_seed_fault_trees() -> list[FaultTreeDefinition]:
         ],
     )
 
+    gridtie_pv_scavenge_tree = FaultTreeDefinition(
+        tree_id="FT-GRIDTIE-PV-EMERGENCY-TAP",
+        version="1.0.0",
+        domain_id="D09",
+        title="Emergency Single-Panel 34V PV -> 12V Car Battery Headlamp-Bulb Ballast Tree",
+        equipment_or_hazard="Dead Rooftop Grid-Tie PV String -> 12V Lead-Acid Emergency Scavenging (No MPPT)",
+        safety_classification=SafetyClassification.RED,
+        nodes=[
+            FaultTreeNode(
+                node_id="blanket_shade_single_panel_and_verify_zero_dc",
+                title="Step 1: Cover ONE Panel Completely Opaque & Verify < 5 V DC Before MC4 Unplugging",
+                instruction="NEVER backfeed a 12V inverter into a house wall socket! Cover ONE single rooftop PV module completely with a thick opaque tarp/blanket (or wait for night), open the PV array DC isolator, and verify < 5 V DC before disconnecting MC4 plugs.",
+                safety_classification=SafetyClassification.RED,
+                required_tools=["multimeter"],
+                required_ppe=["safety glasses", "insulated gloves"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="shaded_panel_voc_v",
+                        description="Measured voltage across shaded single PV module leads (< 5.0 V DC before breaking MC4).",
+                        unit="V",
+                        min_value=0.0,
+                        max_value=5.0,
+                        required_tool="multimeter",
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["BLACK STOP: Breaking sunlit PV series strings under load draws a sustained lethal DC plasma arc."],
+                citation_doc_id="IEC-60364-NEC690-PV",
+                citation_section="NEC 690.15 / IEC 60364-7-712",
+            ),
+            FaultTreeNode(
+                node_id="wire_15a_fuse_and_dual_12v_55w_series_ballast",
+                title="Step 2: Wire 15A Battery-Post Fuse + Two 12V 55W Headlamp Filaments in Series Outdoors",
+                instruction="Place 12V car battery outdoors in ventilated air, connect a 15A automotive blade fuse within 15 cm of Battery (+), wire TWO 12V 55W H4/H7 halogen filaments in SERIES on a brick as PTC current ballast, uncover the single panel, and monitor battery voltage every 20 min (DISCONNECT AT <= 14.2 V!).",
+                safety_classification=SafetyClassification.RED,
+                prerequisites=["blanket_shade_single_panel_and_verify_zero_dc"],
+                required_tools=["multimeter"],
+                required_ppe=["safety glasses"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="charging_battery_voltage_v",
+                        description="Monitored 12V lead-acid terminal voltage under ballast charging (must stay <= 14.2 V DC).",
+                        unit="V",
+                        min_value=11.5,
+                        max_value=14.2,
+                        required_tool="multimeter",
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["STOP & DISCONNECT IMMEDIATELY when battery reaches 14.2 V DC (or before sunset) to prevent acid boiling & hydrogen explosion."],
+                citation_doc_id="IEC-60364-NEC690-PV",
+                citation_section="Emergency Single-Module Current Limiting",
+            ),
+        ],
+    )
+
+    lithium_pack_salvage_tree = FaultTreeDefinition(
+        tree_id="FT-LITHIUM-PACK-SALVAGE",
+        version="1.0.0",
+        domain_id="D10",
+        title="18V Cordless Power-Tool Pack 18650 Cell Salvage & >=2.50V Copper-Dendrite Gate",
+        equipment_or_hazard="18650 Lithium-Ion Cell Extraction Without Spot-Welder",
+        safety_classification=SafetyClassification.RED,
+        nodes=[
+            FaultTreeNode(
+                node_id="nonconductive_case_open_and_cell_voltage_screen",
+                title="Step 1: Open Plastic Shell With Non-Conductive Wedge & Quarantine Any Cell < 2.50 V DC",
+                instruction="Unscrew pack housing outdoors on concrete/tile without metal prying across cell cans. Measure each individual 18650 cell with a DC multimeter: permanently reject and quarantine any cell < 2.50 V DC.",
+                safety_classification=SafetyClassification.RED,
+                required_tools=["multimeter"],
+                required_ppe=["safety glasses"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="salvaged_cell_voltage_v",
+                        description="Individual 18650 open-circuit cell voltage (must be 2.50 V to 4.20 V DC).",
+                        unit="V",
+                        min_value=2.50,
+                        max_value=4.20,
+                        required_tool="multimeter",
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["BLACK STOP: Recharging an over-discharged <2.50V Li-ion cell shorts internal dissolved copper dendrites into thermal-runaway fire!"],
+                citation_doc_id="SANDIA-LITHIUM-BATTERY-FIRE",
+                citation_section="Over-Discharge Copper Dissolution & Internal Short Hazard",
+            ),
+            FaultTreeNode(
+                node_id="zero_solder_spring_or_tab_tip_mount",
+                title="Step 2: Mount in Spring Holder or Tab-Tip Only (Zero Direct Cap Soldering)",
+                instruction="Leave >=10 mm of factory-welded nickel strip attached (or place cell into a spring holder) and charge <=0.5C via a 4.20V CC-CV TP4056/protected holder — NEVER apply a soldering iron directly to 18650 cell end-caps.",
+                safety_classification=SafetyClassification.AMBER,
+                prerequisites=["nonconductive_case_open_and_cell_voltage_screen"],
+                required_tools=["multimeter"],
+                required_ppe=["safety glasses"],
+                evidence_requirements=[
+                    EvidenceRequirement(
+                        key="zero_direct_cap_soldering_confirmed",
+                        description="Confirmed zero direct soldering-iron heat applied to 18650 cylinder positive/negative caps.",
+                        required_boolean=True,
+                        stop_if_out_of_range=True,
+                    )
+                ],
+                stop_conditions=["Never parallel cells differing by >0.05 V (50 mV)."],
+                citation_doc_id="SANDIA-LITHIUM-BATTERY-FIRE",
+                citation_section="Cell Vent & Separator Thermal Limits",
+            ),
+        ],
+    )
+
     return [
         pv_isolate_subgraph,
         igbt_replace_tree,
@@ -1261,4 +1370,6 @@ def build_seed_fault_trees() -> list[FaultTreeDefinition]:
         plumbing_burst_tree,
         weld_setup_tree,
         house_hardening_tree,
+        gridtie_pv_scavenge_tree,
+        lithium_pack_salvage_tree,
     ]

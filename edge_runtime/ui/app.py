@@ -33,6 +33,7 @@ from edge_runtime.comms.local_comms import (
     PMR446_CHANNELS,
     check_portugal_frequency_compliance,
 )
+from edge_runtime.comms.usb_radio_bridge import LocalRadioHardwareBridge
 from edge_runtime.diagnostics.fault_tree import FaultTreeEngine, build_seed_fault_trees
 from edge_runtime.emergency_fallback.engine import EmergencyFallbackEngine
 from edge_runtime.inference.memory_profiler import capture_memory_snapshot
@@ -40,12 +41,15 @@ from edge_runtime.inference.mlx_engine import MLXLocalEngine
 from edge_runtime.inference.model_registry import MLXModelRegistry, OperatingProfile, read_battery_status
 from edge_runtime.inference.orchestrator import AegisOrchestrator
 from edge_runtime.inventory.manager import InventoryManager
+from edge_runtime.inventory.ration_coupler import InventoryRationCoupler
 from edge_runtime.localization.country_profiles import (
     explain_source_for_country,
     get_country_profile,
+    get_emergency_broadcasts_for_country,
     list_country_profiles_summary,
 )
 from edge_runtime.maps.offline_maps import MBTilesReader, OfflineMapEngine, PMTilesReader
+from edge_runtime.maps.street_router import OfflineStreetAndTerrainRouter
 from edge_runtime.maps.topo_tiles import OfflineTopoTileEngine
 from edge_runtime.provisioning import PackProvisioningManager, get_regional_experience_dossier
 from edge_runtime.references import (
@@ -77,9 +81,12 @@ from edge_runtime.survival.community import (
     InfrastructureDamageLog,
 )
 from edge_runtime.survival.coverage import load_coverage_matrix
+from edge_runtime.survival.crisis_scheduler import CrisisStabilizationScheduler
 from edge_runtime.survival.field_journal import FieldJournalAndLearningEngine
+from edge_runtime.survival.foraging_key import ForagingDichotomousKeyEngine
 from edge_runtime.survival.open_world_diy import OpenWorldDIYPlanner
 from edge_runtime.survival.scenarios import ScenarioRegistry
+from edge_runtime.ui.phone_companion import build_phone_companion_html, generate_qr_svg
 from edge_runtime.updater import AegisAppUpdater
 from schemas.diagnostics.models import MeasurementRecord
 from schemas.geospatial.models import OfflineWaypoint
@@ -233,6 +240,68 @@ class UpdaterDismissPayload(BaseModel):
     target_fingerprint: str = Field(..., min_length=1, max_length=120)
 
 
+class Crisis72hPlanPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    active_crises: list[str] = Field(default_factory=list)
+    situation_text: str = Field(default="", max_length=2000)
+    potable_water_liters: float = Field(default=9.0, ge=0.0, le=100000.0)
+    household_people: int = Field(default=4, ge=1, le=100)
+    freezer_temp_c: float | None = Field(default=None, ge=-40.0, le=50.0)
+    ambient_temp_c: float = Field(default=9.0, ge=-40.0, le=55.0)
+    laptop_battery_pct: float = Field(default=44.0, ge=1.0, le=100.0)
+    household_salt_grams: float = Field(default=450.0, ge=0.0, le=100000.0)
+
+
+class RationSchedulePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    adults: int = Field(default=2, ge=0, le=50)
+    children: int = Field(default=1, ge=0, le=50)
+    elderly: int = Field(default=1, ge=0, le=50)
+    pregnant_or_lactating: int = Field(default=0, ge=0, le=20)
+    target_days: int = Field(default=14, ge=1, le=90)
+    ration_mode: str = Field(default="austere_stretch", max_length=32)
+    days_to_deduct: float = Field(default=1.0, ge=0.1, le=7.0)
+
+
+class ForagingEvalPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    specimen_category: str = Field(default="plant", max_length=64)
+    species_id: str | None = Field(default=None, max_length=64)
+    answers: dict[str, bool] = Field(default_factory=dict)
+
+
+class StreetRoutePayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    origin_lat: float = Field(..., ge=-85.0, le=85.0)
+    origin_lon: float = Field(..., ge=-180.0, le=180.0)
+    dest_lat: float = Field(..., ge=-85.0, le=85.0)
+    dest_lon: float = Field(..., ge=-180.0, le=180.0)
+    mode: str = Field(default="foot", max_length=16)
+    blocked_zones: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class WellWatershedPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    well_lat: float = Field(..., ge=-85.0, le=85.0)
+    well_lon: float = Field(..., ge=-180.0, le=180.0)
+    latrine_lat: float | None = Field(default=None, ge=-85.0, le=85.0)
+    latrine_lon: float | None = Field(default=None, ge=-180.0, le=180.0)
+
+
+class UsbSitrepPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    callsign_or_house: str = Field(default="HOUSE-01", max_length=32)
+    status_code: str = Field(default="OK", max_length=24)
+    message: str = Field(..., min_length=1, max_length=200)
+    usb_port: str | None = Field(default=None, max_length=80)
+
+
+class SensorEvalPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sensor_type: str = Field(..., max_length=32)
+    value: float = Field(..., ge=0.0, le=1000000.0)
+
+
 def create_app(
     *,
     db_path: str | Path | None = None,
@@ -283,12 +352,19 @@ def create_app(
         resolved_db if str(resolved_db) != ":memory:" else None
     )
     inventory_mgr = InventoryManager(storage)
+    ration_coupler = InventoryRationCoupler(inventory_mgr)
+    crisis_scheduler = CrisisStabilizationScheduler()
+    foraging_engine = ForagingDichotomousKeyEngine()
     map_engine = OfflineMapEngine(store_path=maps_store_path)
     effective_maps_dir = maps_dir_path or (ROOT / "dist" / "maps")
     mbtiles_reader = MBTilesReader(maps_dir=effective_maps_dir)
     pmtiles_reader = PMTilesReader(maps_dir=effective_maps_dir)
     pack_manager = PackProvisioningManager(root_dir=ROOT, maps_dir=effective_maps_dir)
     topo_tile_engine = OfflineTopoTileEngine(dem_db_path=effective_maps_dir / "aegis_dem_tiles.sqlite")
+    street_router = OfflineStreetAndTerrainRouter(pmtiles_reader, topo_tile_engine)
+    usb_radio_bridge = LocalRadioHardwareBridge(
+        spool_path=(Path(db_path).parent / "usb_radio_spool.json") if (db_path is not None and str(db_path) != ":memory:") else (ROOT / "dist" / "tmp" / "usb_radio_spool.json")
+    )
     world_vectors_gz = effective_maps_dir / "aegis_world_gis_10m.json.gz"
     zim_library = KiwixZimLibrary(zim_dir=ROOT / "dist" / "kiwix_zims")
     encyclopedia_engine = UnifiedEncyclopediaEngine(
@@ -1675,6 +1751,156 @@ def create_app(
             return app_updater.apply_offline_signed_pack(raw, filename=file.filename or "update.tar.gz")
         except (PackVerificationError, RuntimeError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    # --- 11. v9.0 Day-7 Collapse Resilience Subsystems (Multi-Crisis DAG, Ration Coupler, Botanical Key, Street A*, USB Bridge & Phone Companion) ---
+    @app.post("/api/survival/72h-plan")
+    def generate_72h_multi_crisis_plan(payload: Crisis72hPlanPayload) -> dict[str, Any]:
+        return crisis_scheduler.generate_72h_plan(
+            active_crises=payload.active_crises,
+            situation_text=payload.situation_text,
+            potable_water_liters=payload.potable_water_liters,
+            household_people=payload.household_people,
+            freezer_temp_c=payload.freezer_temp_c,
+            ambient_temp_c=payload.ambient_temp_c,
+            laptop_battery_pct=payload.laptop_battery_pct,
+            household_salt_grams=payload.household_salt_grams,
+            inventory_manager=inventory_mgr,
+        )
+
+    @app.post("/api/inventory/ration-schedule")
+    def generate_inventory_ration_schedule(payload: RationSchedulePayload) -> dict[str, Any]:
+        try:
+            return ration_coupler.generate_ration_schedule(
+                adults=payload.adults,
+                children=payload.children,
+                elderly=payload.elderly,
+                pregnant_or_lactating=payload.pregnant_or_lactating,
+                target_days=payload.target_days,
+                ration_mode=payload.ration_mode,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/inventory/consume-day")
+    def deduct_daily_inventory_ration(payload: RationSchedulePayload) -> dict[str, Any]:
+        try:
+            return ration_coupler.consume_daily_ration(
+                adults=payload.adults,
+                children=payload.children,
+                elderly=payload.elderly,
+                pregnant_or_lactating=payload.pregnant_or_lactating,
+                target_days=payload.target_days,
+                ration_mode=payload.ration_mode,
+                days_to_deduct=payload.days_to_deduct,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/api/foraging/keys")
+    def list_botanical_dichotomous_keys() -> dict[str, Any]:
+        return {"species_keys": foraging_engine.list_keys()}
+
+    @app.post("/api/foraging/evaluate")
+    def evaluate_botanical_specimen(payload: ForagingEvalPayload) -> dict[str, Any]:
+        return foraging_engine.evaluate_specimen(
+            specimen_category=payload.specimen_category,
+            species_id=payload.species_id,
+            answers=payload.answers,
+        )
+
+    @app.post("/api/maps/route-street")
+    def compute_offline_street_route(payload: StreetRoutePayload) -> dict[str, Any]:
+        try:
+            return street_router.route_turn_by_turn(
+                origin_lat=payload.origin_lat,
+                origin_lon=payload.origin_lon,
+                dest_lat=payload.dest_lat,
+                dest_lon=payload.dest_lon,
+                mode=payload.mode,
+                blocked_zones=payload.blocked_zones,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/maps/well-watershed")
+    def evaluate_well_watershed_and_setback(payload: WellWatershedPayload) -> dict[str, Any]:
+        return street_router.profile_well_watershed_and_setback(
+            well_lat=payload.well_lat,
+            well_lon=payload.well_lon,
+            latrine_lat=payload.latrine_lat,
+            latrine_lon=payload.latrine_lon,
+        )
+
+    @app.get("/api/comms/emergency-broadcasts")
+    def get_national_emergency_broadcasts(country: str = Query(default="PT")) -> dict[str, Any]:
+        return get_emergency_broadcasts_for_country(country)
+
+    @app.get("/api/comms/usb-status")
+    def get_local_usb_radio_and_sensor_status() -> dict[str, Any]:
+        return usb_radio_bridge.scan_local_usb_devices()
+
+    @app.post("/api/comms/usb-sitrep")
+    def transmit_or_spool_usb_lora_sitrep(payload: UsbSitrepPayload) -> dict[str, Any]:
+        try:
+            return usb_radio_bridge.send_or_spool_lora_sitrep(
+                callsign_or_house=payload.callsign_or_house,
+                status_code=payload.status_code,
+                message=payload.message,
+                usb_port=payload.usb_port,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/comms/sensor-evaluate")
+    def evaluate_physical_sensor_reading(payload: SensorEvalPayload) -> dict[str, Any]:
+        try:
+            return usb_radio_bridge.evaluate_environmental_sensor(
+                sensor_type=payload.sensor_type,
+                value=payload.value,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.get("/api/lan/pairing-qr.svg")
+    def get_offline_lan_pairing_qr_svg(request: Request) -> Response:
+        host_hdr = request.headers.get("host") or "127.0.0.1:8421"
+        url = f"http://{host_hdr}/"
+        if allow_lan and getattr(app.state, "lan_token", None):
+            url = f"http://{host_hdr}/?lan_token={app.state.lan_token}"
+        svg = generate_qr_svg(url)
+        return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/plans/phone-companion.html", response_class=HTMLResponse)
+    def download_zero_battery_phone_companion(country: str = Query(default="PT")) -> HTMLResponse:
+        profs = {p["code"]: p for p in list_country_profiles_summary()}
+        c_prof = profs.get(country.upper(), profs["PT"])
+        bcast = get_emergency_broadcasts_for_country(c_prof["code"])
+        plan72 = crisis_scheduler.generate_72h_plan(
+            situation_text="Day 7 diarrhea freezer 9C water 9L insulin cold solar",
+            inventory_manager=inventory_mgr,
+        )
+        ration = ration_coupler.generate_ration_schedule()
+        manuals = (
+            search_field_manuals("FM-FOOD-01")[:1]
+            + search_field_manuals("FM-HEAT-02")[:1]
+            + search_field_manuals("FM-HEAT-03")[:1]
+            + search_field_manuals("FM-PLUMB-03")[:1]
+            + search_field_manuals("FM-PLUMB-04")[:1]
+            + search_field_manuals("FM-SUBS-05")[:1]
+            + search_field_manuals("FM-ELEC-01")[:1]
+            + search_field_manuals("FM-AUST-02")[:1]
+        )
+        doc = build_phone_companion_html(
+            country_profile=c_prof,
+            broadcasts=bcast,
+            crisis_72h_plan=plan72,
+            ration_schedule=ration,
+            pinned_manuals=manuals,
+        )
+        return HTMLResponse(
+            content=doc,
+            headers={"Content-Disposition": f'attachment; filename="aegis_phone_companion_{c_prof["code"].lower()}.html"'},
+        )
 
     return app
 

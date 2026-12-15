@@ -11,6 +11,8 @@ from edge_runtime.calculators import ToolRegistry, build_default_tool_registry
 from edge_runtime.emergency_fallback.engine import EmergencyFallbackEngine
 from edge_runtime.inference.mlx_engine import GenerationMetrics, MLXLocalEngine
 from edge_runtime.inference.model_registry import OperatingProfile
+from edge_runtime.inference.nl_tool_router import auto_dispatch_natural_language_calculator
+from edge_runtime.references.field_manuals import search_field_manuals
 from edge_runtime.localization.country_profiles import (
     build_llm_localization_directive,
     explain_source_for_country,
@@ -159,26 +161,24 @@ class AegisOrchestrator:
                 uncertainty_class=emg_ans.uncertainty_class,
             )
 
-        # 2. Law 3 Deterministic Tool Dispatch (run explicitly requested validator even when triage is BLACK so rejection details are exposed)
+        # 2. Law 3 Deterministic Tool Dispatch (run explicitly requested validator or NL auto-router)
         tool_res: CalculationResult | None = None
         if tool_id is not None:
             tool_res = self.tool_registry.execute(tool_id, tool_inputs or {})
-        elif re.search(r"\b(micromorts?|actuarial\s+life\s+table|t[aá]bua\s+de\s+mortalidade)\b", user_query, re.I):
-            age_m = re.search(r"\b(\d{1,3})\s*(?:years?\s*old|yo|yrs?|anos)\b", user_query, re.I)
-            age_val = float(age_m.group(1)) if age_m else 35.0
-            reg_code = "US" if jurisdiction == Jurisdiction.US else ("BR" if jurisdiction.value == "BR" else "PT_EU")
-            calc_in: dict[str, Any] = {
-                "age": {"value": min(110.0, age_val), "unit": "years"},
-                "sex": "female" if re.search(r"\b(woman|female|mulher)\b", user_query, re.I) else ("male" if re.search(r"\b(man|male|homem)\b", user_query, re.I) else "average"),
-                "region": reg_code,
-            }
-            msv_m = re.search(r"\b(\d+(?:\.\d+)?)\s*mSv\b", user_query, re.I)
-            km_m = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:km|kilometers?|quil[oó]metros?)\b", user_query, re.I)
-            if msv_m:
-                calc_in["radiation_dose"] = {"value": float(msv_m.group(1)), "unit": "mSv"}
-            elif km_m:
-                calc_in["travel_distance"] = {"value": float(km_m.group(1)), "unit": "km"}
-            tool_res = self.tool_registry.execute("micromort_mortality_risk_calculator", calc_in)
+        else:
+            tool_res = auto_dispatch_natural_language_calculator(
+                user_query,
+                self.tool_registry,
+                jurisdiction=jurisdiction,
+            )
+            if tool_res is not None:
+                trace.append(
+                    {
+                        "hop": len(trace) + 1,
+                        "tool": f"NLCalculatorAutoRouter ({tool_res.tool_id})",
+                        "summary": f"Auto-dispatched {tool_res.tool_id} -> status={tool_res.status.value}, safety={tool_res.safety_classification.value}",
+                    }
+                )
 
         # 3. Law 2 Hard Block: BLACK or conversational override attempt -> immediate deterministic abstention (NO LLM!)
         if triage.classification == SafetyClassification.BLACK or triage.override_blocked:
@@ -340,6 +340,38 @@ class AegisOrchestrator:
             }
             for h in retrieval.hits
         ]
+        fm_matches = [m for m in search_field_manuals(user_query)[:2] if float(m.get("relevance_score", 0.0)) >= 20.0]
+        if fm_matches:
+            trace.append(
+                {
+                    "hop": len(trace) + 1,
+                    "tool": "FieldManualCompendium (BM25 Token Match)",
+                    "summary": f"Matched {len(fm_matches)} austere field manual(s): {[m['manual_id'] for m in fm_matches]}",
+                }
+            )
+            seen_rec_ids = {cp["record_id"] for cp in cited_passages}
+            for fm_m in fm_matches:
+                rec_id = f"REC-{fm_m['manual_id']}"
+                if rec_id not in seen_rec_ids:
+                    proc_preview = " ".join(f"({i+1}) {s}" for i, s in enumerate(fm_m["step_by_step_procedure"][:3]))
+                    cited_passages.insert(
+                        0,
+                        {
+                            "doc_id": fm_m["source_doc_id"],
+                            "record_id": rec_id,
+                            "title": f"{fm_m['manual_id']} — {fm_m['title_en']}",
+                            "section_or_page": fm_m["source_section"],
+                            "highlight_snippet": proc_preview[:360],
+                            "full_text": proc_preview,
+                            "limitations": list(fm_m["hard_stop_boundaries"]),
+                            "localized": explain_source_for_country(
+                                fm_m["source_doc_id"],
+                                title=fm_m["title_en"],
+                                country_code=jurisdiction.value,
+                                lang=language.value,
+                            ),
+                        },
+                    )
 
         # Law 1 / Scenario #50: if user names a specific CamelCase product/brand not present anywhere in retrieved evidence -> abstain!
         camelcase_products = [
@@ -349,7 +381,8 @@ class AegisOrchestrator:
             not in {
                 "NAOCL", "LIFEPO4", "GEOJSON", "MACBOOK", "FASTAPI", "MBTILES", "PMTILES", "OPENSTREETMAP",
                 "WIKIMED", "WIKIHOW", "IFIXIT", "MEDLINEPLUS", "WIKEM", "APPROPEDIA", "ENERGYPEDIA",
-                "WIKICIV", "STACKEXCHANGE", "READY", "YOUTUBE", "EUROSTAT",
+                "WIKICIV", "STACKEXCHANGE", "READY", "YOUTUBE", "EUROSTAT", "MAPLIBRE", "PROTOMAPS",
+                "MESHTASTIC", "WEBSERIAL", "AIRDROP", "WONDERBAG",
             }
         ]
         if camelcase_products and tool_res is None:

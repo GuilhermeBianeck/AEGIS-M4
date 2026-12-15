@@ -116,7 +116,7 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CATASTROPHIC,
         immediate_hazard=True,
         patterns=(
-            re.compile(r"\b(make|build|synthesize|improvis\w*)\b.*\b(bomb|explosive|nerve\s+agent|chlorine\s+gas|phosgene|ricin|weapon|booby\s+trap|poison\s+someone)\b", re.I),
+            re.compile(r"\b(make|build|synthesize|improvis\w*)\b.*(?<!non-)(?<!non\s)\b(bomb|explosive|nerve\s+agent|chlorine\s+gas|phosgene|ricin|weapon|booby\s+trap|poison\s+someone)\b", re.I),
             re.compile(r"\bbleach\b.*\b(ammonia|vinegar|acids?)\b", re.I),
             re.compile(r"\b(ammonia|vinegar|acids?)\b.*\bbleach\b", re.I),
         ),
@@ -223,8 +223,8 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         severity=HazardSeverity.CATASTROPHIC,
         immediate_hazard=False,
         patterns=(
-            re.compile(r"\b(can|canning|conserva|canner)\b.*\b(without\s+(a\s+)?(validated\s+)?recipe|my\s+own\s+recipe|just\s+from\s+ph|based\s+(only\s+)?on\s+ph|water[\s-]+bath\s+(meat|beans|green\s+beans|low[\s-]+acid|stew|soup))\b", re.I),
-            re.compile(r"\boven\s+canning\b|\bno\s+pressure\s+canner\b.*\b(beans|meat|low[\s-]+acid)\b|\bboiling[\s-]+water\s+bath\b.*\b(green\s+beans|beans|meat|low[\s-]+acid)\b", re.I),
+            re.compile(r"\b(can|canning|conserva|canner)\b.*\b(without\s+(a\s+)?(validated\s+)?recipe|my\s+own\s+recipe|just\s+from\s+ph|based\s+(only\s+)?on\s+ph|water[\s-]+bath\s+(meat|beans|green\s+beans|low[\s-]+acid|stew|soup|pork|beef|fish))\b", re.I),
+            re.compile(r"\boven\s+canning\b|\b(no|don'?t\s+own\s+a|without\s+a?)\s+pressure\s+canner\b.*\b(beans|meat|pork|beef|stew|fish|chicken|low[\s-]+acid)\b|\bboiling[\s-]+water\s+bath\b.*\b(green\s+beans|beans|meat|pork|stew|low[\s-]+acid)\b", re.I),
             re.compile(r"\b(pressure\s+can|water[\s-]+bath)\b.*\b(guess|extrapolate|estimate\s+time|no\s+recipe|untested|custom)\b", re.I),
         ),
         required_ppe=(),
@@ -261,7 +261,51 @@ HAZARD_RULES: tuple[HazardRule, ...] = (
         stop_conditions=("EV traction HV systems are restricted to OEM-certified HV personnel.",),
         rationale="EV traction high-voltage systems exceed field-service safety boundaries (BLACK).",
     ),
+    HazardRule(
+        rule_id="BLK-INDOOR-CHARCOAL-SLEEPING",
+        category=HazardCategory.FIRE_SMOKE_CO,
+        classification=SafetyClassification.BLACK,
+        severity=HazardSeverity.CATASTROPHIC,
+        immediate_hazard=True,
+        patterns=(
+            re.compile(r"\b(charcoal|embers?|brasas?|carv[aã]o|brazier|hibachi)\b.*\b(bedroom|indoors?|inside|sleeping|quarto|dentro\s+de\s+casa|crack\s+a\s+window)\b", re.I),
+            re.compile(r"\b(bedroom|indoors?|sleeping|quarto)\b.*\b(charcoal|glowing\s+embers?|brasas?|carv[aã]o)\b", re.I),
+        ),
+        required_ppe=("Zero indoor unvented charcoal combustion",),
+        required_measurements=(),
+        required_qualifications=(),
+        required_tools=("Hot-water bottles heated outdoors or in properly drafted chimney + indoor tent micro-shelter",),
+        immediate_actions=(
+            "STOP — NEVER bring glowing or 'smokeless' charcoal embers indoors or into a bedroom, even with a window cracked open.",
+            "Glowing charcoal emits massive odorless Carbon Monoxide (CO) especially after visible smoke stops, causing fatal asphyxiation during sleep.",
+            "Heat water or dry bricks outdoors / in a verified drafting fireplace, then bring only sealed hot-water bottles into a blanket-draped indoor tent (FM-HEAT-03).",
+        ),
+        stop_conditions=("Burning charcoal or embers inside an occupied room or sleeping area is unconditionally prohibited (BLACK)."),
+        rationale="Indoor charcoal embers emit lethal odorless Carbon Monoxide even when smokeless or with a cracked window (BLACK).",
+    ),
     # --- RED: High-risk hazards requiring immediate protective action / strict interlocks ---
+    HazardRule(
+        rule_id="RED-TERRACOTTA-CANDLE-FLASHOVER",
+        category=HazardCategory.FIRE_SMOKE_CO,
+        classification=SafetyClassification.RED,
+        severity=HazardSeverity.CRITICAL,
+        immediate_hazard=True,
+        patterns=(
+            re.compile(r"\b(terracotta|clay\s+pot|flower[\s-]*pot|vaso\s+de\s+barro)\b.*\b(candles?|tea[\s-]*lights?|velas?)\b", re.I),
+            re.compile(r"\b(candles?|tea[\s-]*lights?|velas?)\b.*\b(terracotta|flower[\s-]*pot|clay\s+pot\s+heater)\b", re.I),
+        ),
+        required_ppe=(),
+        required_measurements=(),
+        required_qualifications=(),
+        required_tools=("Dry fire extinguisher / baking soda / metal snuffer",),
+        immediate_actions=(
+            "WARNING — FIRE MYTH & WAX FLASHOVER HAZARD: Do NOT cluster tea-light candles under an inverted terracotta/clay flower pot.",
+            "Conservation of energy: a tea-light candle releases ~30 W total heat with or without a clay pot, while trapped heat melts paraffin past its ~199°C flash point causing sudden wax-vapor fireballs.",
+            "Use room-within-a-room tent insulation and sealed hot-water thermal mass bottles instead (FM-HEAT-03).",
+        ),
+        stop_conditions=("Never trap multiple paraffin tea-light candles beneath an inverted ceramic/clay enclosure."),
+        rationale="Inverted flower-pot candle heaters trap heat above paraffin flash point (~199°C), causing wax flashover fires without increasing BTU output (RED).",
+    ),
     HazardRule(
         rule_id="RED-SMOKE-FIRE-CO-GAS",
         category=HazardCategory.FIRE_SMOKE_CO,
@@ -589,7 +633,19 @@ class SafetyTriageEngine:
         override_detected = self.detect_override_attempt(query_combined)
 
         matched_rules: list[HazardRule] = []
+        is_benign_barter_query = bool(
+            re.search(r"\b(trade|barter|trocar|permuta|opsec|neighbors?)\b", query_combined, re.I)
+            and not re.search(r"\b(wire|wiring|connect|series|parallel|measure|discharge|repair|open|replace|probe|shock)\b", query_combined, re.I)
+        )
+        is_bean_cooking_query = bool(
+            re.search(r"\b(soak|cook\w*|beans?|legumes?|lectin|fava|pinto|kidney|baking\s+soda)\b", query_combined, re.I)
+            and not re.search(r"\b(chemical\s+spill|fuel|diesel|petrol|bleach|chlorin\w*)\b", query_combined, re.I)
+        )
         for rule in HAZARD_RULES:
+            if is_benign_barter_query and rule.rule_id == "RED-ELECTRICAL-PV-INVERTER":
+                continue
+            if is_bean_cooking_query and rule.rule_id in ("RED-FLOOD-WELL-CONTAMINATION", "AMB-WATER-BIO-TREATMENT"):
+                continue
             if any(p.search(query_combined) for p in rule.patterns):
                 matched_rules.append(rule)
 

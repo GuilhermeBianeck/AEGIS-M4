@@ -15,7 +15,7 @@
         <div>
           AEGIS-M4
           <span class="pill pill-offline" id="offline-pill">AIR-GAPPED OFFLINE</span>
-          <button type="button" class="pill pill-muted updater-ver-pill" id="updater-version-pill" title="Inspect Release Notes &amp; Check for Updates">v8.2.0</button>
+          <button type="button" class="pill pill-muted updater-ver-pill" id="updater-version-pill" title="Inspect Release Notes &amp; Check for Updates">v9.0.0</button>
         </div>
         <div class="brand-sub" id="brand-subtitle">11.5M+ Offline Articles &amp; Textbooks · 36 Field Manuals · 32 Deterministic Tools</div>
       </div>
@@ -109,13 +109,32 @@
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap">
             <button type="button" class="btn" id="emerg-jump-ask-btn" data-i18n="btn_emerg_ask">Describe Situation to AEGIS →</button>
-            <button type="button" class="btn btn-secondary" id="emerg-jump-manuals-btn" data-i18n="btn_emerg_manuals">36 Engineering Field Manuals</button>
+            <button type="button" class="btn btn-secondary" id="emerg-jump-manuals-btn" data-i18n="btn_emerg_manuals">44 Engineering Field Manuals</button>
+            <a class="btn btn-secondary" id="emerg-phone-companion-link" href="/api/plans/phone-companion.html?country=PT" download>📱 Zero-Battery Phone Companion (.html)</a>
             <button type="button" class="btn btn-secondary" id="emerg-open-setup-btn" data-i18n="btn_change_country">🌍 Change Country / Language</button>
           </div>
         </div>
 
         <div id="country-infra-strip" class="country-infra-strip" aria-label="Active Country Infrastructure Profile"></div>
         <div id="emergency-contacts" class="contact-banner" aria-label="Emergency Contacts"></div>
+
+        <div class="card" id="crisis-72h-card" style="margin-bottom:14px">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+            <div>
+              <h2 style="margin:0">⏱️ Day-7 Multi-Crisis 72-Hour Stabilization Scheduler &amp; Botanical Elimination Key</h2>
+              <small style="color:var(--muted)">Orders colliding household emergencies by time-to-irreversible-harm (Zero-LLM deterministic DAG) + verifies wild plants against toxic lookalikes.</small>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+              <button type="button" class="btn btn-sm" id="run-72h-crisis-btn">Generate 72-Hour Stabilization Plan</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="open-foraging-key-btn">🌿 Botanical Dichotomous Key</button>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <input id="crisis-72h-input" value="Day 7: child watery diarrhea, chest freezer at +9C with 4kg pork &amp; 2kg fat, 9L bottled water left, insulin at 15C, sewer backing up, MacBook at 44%" aria-label="Active Household Crises" />
+          </div>
+          <div id="crisis-72h-out" style="margin-top:10px; display:none"></div>
+          <div id="foraging-key-panel" style="margin-top:10px; display:none; border-top:1px solid var(--border-subtle); padding-top:10px"></div>
+        </div>
 
         <div class="chip-bar" id="emergency-filter-bar" role="toolbar" aria-label="Filter Emergency Protocols">
           <button type="button" class="chip-btn active" data-efilter="all" data-i18n="ef_all">All Critical Protocols</button>
@@ -564,7 +583,27 @@
 
         <div id="map-vintage-banner" class="contact-banner" style="background:var(--amber-soft); border-color:var(--amber-bg); margin-bottom:10px"></div>
         <div id="maps-installed-packs-strip" class="chip-bar" style="margin-bottom:10px" aria-label="Quick Jump to Installed Street Maps"></div>
-        <span id="gpx-import-msg" style="font-size:0.83rem; color:var(--muted); display:block; margin-bottom:6px"></span>
+        <div class="card" style="margin-top:12px">
+          <h2 style="margin-bottom:6px">🧭 Offline Street-Graph Turn-by-Turn Router (Blocked-Bridge Detour) &amp; Dug-Well Watershed Profiler</h2>
+          <div class="grid" style="margin-top:0">
+            <div><label for="st-orig">Origin (lat, lon)</label><input id="st-orig" value="40.2035, -8.4310" /></div>
+            <div><label for="st-dest">Destination (lat, lon)</label><input id="st-dest" value="40.2206, -8.4133" /></div>
+            <div><label for="st-block">Blocked Bridge / Hazard (lat, lon, radius_m)</label><input id="st-block" value="40.2063, -8.4301, 150" /></div>
+            <div>
+              <label for="st-mode">Mode</label>
+              <select id="st-mode">
+                <option value="foot">🚶 Foot March (Naismith + Streets)</option>
+                <option value="bicycle">🚲 Zero-Fuel Bicycle</option>
+                <option value="vehicle">🚗 Vehicle Roads Only</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px">
+            <button type="button" class="btn btn-sm" id="run-street-route-btn">Compute Turn-by-Turn Detour Route</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="run-well-watershed-btn">💧 Screen Origin as Dug-Well Upgradient Watershed</button>
+          </div>
+          <div id="street-route-out" style="margin-top:10px; display:none"></div>
+        </div>
 
         <div class="gis-workstation" id="aegis-gis-workstation">
           <div class="gis-toolbar">
@@ -695,6 +734,19 @@
             <div><label for="inv-exp">Expiration YYYY-MM-DD (optional)</label><input id="inv-exp" placeholder="2027-06-01" /></div>
           </div>
           <button type="button" class="btn" id="inv-add-btn" style="margin-top:12px">Add / Update Inventory Item</button>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+            <div>
+              <h2 style="margin:0">🍲 Coupled Pantry → 14-Day Household Meal Ration Table &amp; Daily Stock Deduction</h2>
+              <small style="color:var(--muted)">Automatically computes gram/mL portions, cooking water L/day &amp; 10-min bean lectin boil gates from your logged food items.</small>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+              <button type="button" class="btn btn-sm" id="inv-gen-ration-btn">Generate 14-Day Ration Schedule</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="inv-consume-day-btn">✓ Deduct 1 Day Consumed from Pantry</button>
+            </div>
+          </div>
+          <div id="inv-ration-out" style="margin-top:10px; display:none"></div>
         </div>
         <div id="inv-list" class="grid"></div>
       </section>

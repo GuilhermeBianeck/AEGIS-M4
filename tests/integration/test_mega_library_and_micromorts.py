@@ -111,7 +111,7 @@ def _create_fixture_encyclopedia_db(db_path: Path) -> None:
 def test_micromort_calculator_32_actuarial_radiation_transport_and_law3_rejection() -> None:
     reg = build_default_tool_registry()
     ids = {m.tool_id for m in reg.list_metadata()}
-    assert len(ids) == 32
+    assert len(ids) == 35
     assert "micromort_mortality_risk_calculator" in ids
 
     calc = MicromortMortalityRiskCalculator()

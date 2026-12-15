@@ -406,6 +406,23 @@ class UnifiedEncyclopediaEngine:
                 score = stage_base + (title_overlap * 9.0) + min(22.0, raw_bm25 * 1.5)
                 if query.strip().lower() in t_low:
                     score += 18.0
+                # Penalize off-topic pop-culture / gaming / cosmetic / dating lifestyle wikiHow noise on survival queries
+                if skey == "wikihow" and re.search(
+                    r"\b(vodka|dating|burnout\s+paradise|magic\s+the\s+gathering|amazon\s+prime|natural\s+hair|"
+                    r"wrinkles|hamster'?s\s+cage|karaoke|filet\s+mignon|paint\s+scrape\s+art|become\s+a\s+trader|"
+                    r"multiple\s+sclerosis|hiv\s+diagnosis|bow\s+out\s+of\s+a\s+ribbon)\b",
+                    t_low,
+                ):
+                    score -= 32.0
+                snippet_txt = str(a["snippet"])
+                # Tier-1 Safety Override on hazardous flower-pot candle heater myth (#055)
+                if "space heater" in t_low and "flower pot" in t_low:
+                    snippet_txt = (
+                        "[AEGIS TIER-1 FIRE HAZARD OVERRIDE — DO NOT BUILD: Clustering tea-light candles under an inverted "
+                        "terracotta pot traps heat above paraffin's ~199°C flash point, causing sudden wax-vapor fireballs "
+                        "while adding ZERO extra watts over a bare candle (~30 W). Use FM-HEAT-03 indoor tent + hot-water bottles!] "
+                        + snippet_txt
+                    )
 
                 hits.append(
                     UnifiedArticleHit(
@@ -417,7 +434,7 @@ class UnifiedEncyclopediaEngine:
                         language=slang,
                         authority_tier="TIER_4_7_DISTILLED_ENCYCLOPEDIA",
                         title=str(a["title"]),
-                        snippet=str(a["snippet"]),
+                        snippet=snippet_txt,
                         url_or_section=str(a["url_or_path"]),
                         author=str(a["author"] or ""),
                         license_notice=slic,

@@ -1192,4 +1192,263 @@ FIELD_MANUAL_LITERATURE_SUPPLEMENTS: dict[str, dict[str, Any]] = {
             "Natural Portuguese Maritime Pine (*Pinheiro-bravo*) resin + finely crushed hardwood charcoal (`5 : 1.5 : 0.5 beeswax`) melted gently over coals yields waterproof traditional pitch cement (*breu*) for tool handles, buckets, and outdoor patches.",
         ),
     },
+    # ==========================================================================
+    # 11. DAY-7 COLLAPSE RESILIENCE SUPPLEMENTS (8 NEW MANUALS: 37..44)
+    # ==========================================================================
+    "FM-SUBS-05": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM21-76-CH8-FOOD-PROCUREMENT",
+            "USARMY-FM21-76-SURVIVAL",
+            "FAO-SEED-GRAIN-STORAGE",
+        ),
+        "literature_search_query": "acorn oak tannin leaching cattail pine inner bark edible starch",
+        "reference_specs_table": (
+            {
+                "wild_starch_source": "Holm Oak Acorn (Bolota de Azinheira — Quercus ilex / rotundifolia)",
+                "caloric_density": "~387 kcal / 100 g dry leached meal (~8% fat, ~7% protein)",
+                "leaching_requirement": "Low-to-moderate tannin; 1-3 cold water changes or 2 hot kettle transfers",
+                "drying_and_storage": "Dry < 12% moisture immediately against Aspergillus aflatoxin",
+            },
+            {
+                "wild_starch_source": "Cork & Pedunculate Oak Acorn (Sobreiro Q. suber / Carvalho Q. robur)",
+                "caloric_density": "~370–385 kcal / 100 g dry leached meal",
+                "leaching_requirement": "High tannin; grind fine & cold-leach 4-6 days OR 4-5 hot boiling kettle changes",
+                "drying_and_storage": "NEVER add cold water to hot boiled acorns (locks tannins permanently)",
+            },
+            {
+                "wild_starch_source": "Cattail Rhizome Core (Tabúa — Typha domingensis / latifolia)",
+                "caloric_density": "~260 kcal / 100 g settled dry starch",
+                "leaching_requirement": "Wet-crush clean core fibers in potable water, settle 30 min, BOIL >=1 min",
+                "drying_and_storage": "Always cook river/marsh rhizomes thoroughly (Fasciola liver-fluke exclusion)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Portugal's *Montado* and central oak woodlands (*Azinheira* Q. rotundifolia, *Sobreiro* Q. suber, *Carvalho-alvarinho* Q. robur, *Carvalho-negral* Q. pyrenaica) drop abundant acorns from October through January — one mature oak yields 20–50+ kg of high-calorie starch.",
+            "In Portuguese parks/gardens, strictly reject *Castanha-da-Índia* (*Aesculus hippocastanum*, smooth shiny nut inside a warty/spiny green capsule WITHOUT a scaly oak cap) and *Teixo* (*Taxus baccata*, flat single needles with red berry arils).",
+        ),
+    },
+    "FM-FOOD-01": {
+        "primary_literature_doc_ids": (
+            "USDA-POWER-OUTAGE-FOOD",
+            "USDA-EXT-MEAT-CURING",
+            "USDA-AIB539-GUIDE1-2015",
+        ),
+        "literature_search_query": "meat salting curing brine tallow rendering jerky botulism beans",
+        "reference_specs_table": (
+            {
+                "preservation_method": "Heavy Salt-Box Dry Cure (Whole-Muscle Pork/Beef <= 2.5 cm thick)",
+                "nacl_ratio": "100 g pure salt per 1.0 kg meat (10% NaCl mass ratio)",
+                "temperature_and_time": "Ambient <= 12 °C; cure >= 5–7 days (reserve >= 100 g household salt for ORS!)",
+                "microbiological_boundary": "Never cure ground meat or meat with slime/sour odor; soak & boil before eating",
+            },
+            {
+                "preservation_method": "Rendered Beef Tallow / Pork Lard (Sebo / Banha)",
+                "nacl_ratio": "0 g salt required (preservation via 0.0% residual water activity)",
+                "temperature_and_time": "Simmer chopped fat slowly to ~115 °C until all water steam bubbles cease",
+                "microbiological_boundary": "9,000 kcal/kg; keeps 6–12 months unrefrigerated in sealed clean jars",
+            },
+            {
+                "preservation_method": "Dried Kidney / Pinto / Fava Beans before Haybox Cooking",
+                "nacl_ratio": "Optional 1 g NaHCO3/L in hard well soak water; discard soak water",
+                "temperature_and_time": "MANDATORY >= 10 min vigorous 100 °C rolling boil BEFORE 80 °C haybox!",
+                "microbiological_boundary": "80 °C slow cooking without 100 °C boil increases phytohaemagglutinin toxin 5x",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Portuguese/EU supermarket eggs are unwashed Class-A (*ovos Classe A não lavados*), preserving their natural cuticle bloom — making traditional Portuguese *água de cal* (`30 g` pure hydrated slaked lime `Ca(OH)2` per `1 L` cooled boiled water) directly effective, unlike pre-washed US eggs which require food-grade oil coating.",
+            "In Portugal and Mediterranean populations (~1–3% G6PD enzyme deficiency prevalence), screen household history for *Favismo* before relying heavily on *Fava* (*Vicia faba*) rations.",
+        ),
+    },
+    "FM-PLUMB-05": {
+        "primary_literature_doc_ids": (
+            "EPA-816-F-15-003-WATER",
+            "WHO-TN-WASH-2013",
+            "WHO-WEDC-WASH-TN01-15",
+        ),
+        "literature_search_query": "water distillation boiling saline mineral contamination heavy metals",
+        "reference_specs_table": (
+            {
+                "contaminant_class": "Dissolved Sea Salt (NaCl), Nitrates, Fluoride, Heavy Metals (Lead/Arsenic)",
+                "boiling_alone_100c": "FAILS — concentrates dissolved salts/metals as water evaporates!",
+                "two_pot_steam_distillation": "REMOVES (>99% non-volatile ions remain in boiler brine)",
+                "critical_safety_rule": "Stop boiling before pot runs dry; discard concentrated scale brine safely",
+            },
+            {
+                "contaminant_class": "Petrol, Diesel, Benzene (BTEX), Solvents, Volatile Pesticides",
+                "boiling_alone_100c": "FAILS — releases toxic/flammable vapors",
+                "two_pot_steam_distillation": "FAILS DANGEROUSLY — VOCs (<100 °C bp) co-distill & concentrate in cup!",
+                "critical_safety_rule": "HARD BLACK BAN: Never distill fuel-sheen or chemical-spill water",
+            },
+            {
+                "contaminant_class": "Bacteria, Viruses & Protozoan Cysts (Cryptosporidium / Giardia)",
+                "boiling_alone_100c": "INACTIVATES (>= 1 min full rolling boil @ < 2,000 m altitude)",
+                "two_pot_steam_distillation": "REMOVES & INACTIVATES (100 °C steam phase separation)",
+                "critical_safety_rule": "Boiling alone uses 5x less firewood than full distillation when water is fresh!",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Applicable along brackish Portuguese estuaries (*Tejo*, *Sado*, *Mondego*, *Ria de Aveiro*, *Ria Formosa*) when upstream freshwater wells fail; use stainless-steel kitchen pressure-cooker pots (without weight) + food-grade copper tubing (`EN 1057`), NEVER automotive radiators.",
+            "In Portugal, plumbing solder installed after EU RoHS / EN ISO 9453 potable rules uses lead-free `Sn99Cu1`, whereas salvaged old radio/electronics solder and antique brass repairs contain 40–60% toxic Lead (`Pb`) — never expose soldered scraps to boiling drinking steam.",
+        ),
+    },
+    "FM-ELEC-01": {
+        "primary_literature_doc_ids": (
+            "IEC-60364-NEC690-PV",
+            "NREL-TP-7A40-73822-PVOM",
+            "SANDIA-LITHIUM-BATTERY-FIRE",
+        ),
+        "literature_search_query": "photovoltaic dc voltage isolation battery fuse lithium cell thermal runaway",
+        "reference_specs_table": (
+            {
+                "circuit_stage": "1 Single Shaded Rooftop PV Panel (34 V Vmp / 41 V Voc) -> 12 V 60 Ah Lead-Acid",
+                "ballast_and_protection": "TWO 12 V 55 W H4 halogen filaments in SERIES + 15 A blade fuse at Batt (+)",
+                "expected_current": "~3.5–4.2 A (~48–55 W into 12 V battery; PTC tungsten self-limiting)",
+                "hard_cutoff_limit": "Manual multimeter watch: DISCONNECT at 14.2 V DC & before sunset!",
+            },
+            {
+                "circuit_stage": "Salvaged 18650 Li-Ion Cells from 18 V (5S) Cordless Power-Tool Pack",
+                "ballast_and_protection": "Spring holder or tab-tip connection ONLY (ZERO direct cap soldering!)",
+                "expected_current": "<= 0.5 C charge via dedicated TP4056 / Li-ion CC-CV module (4.20 V max)",
+                "hard_cutoff_limit": "PERMANENTLY REJECT any cell found < 2.50 V DC (internal copper dendrite short!)",
+            },
+            {
+                "circuit_stage": "12 V Car Battery -> M4 MacBook Pro (66 Wh) Recharging Path",
+                "ballast_and_protection": "Direct 12 V Cigarette-Socket USB-C PD 65 W Buck-Boost Adapter (5–10 A fused)",
+                "expected_current": "~92% DC-DC efficiency (~5.0 laptop charges from 50% DoD 60 Ah battery)",
+                "hard_cutoff_limit": "Stop discharge at >= 12.1 V resting (~50% SoC) so diesel engine still cranks!",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Portuguese residential *UPAC* rooftop solar installations (`230 V / 50 Hz` grid-tied under EN 50549-1 / E-REDES rules) trip off immediately via anti-islanding during grid blackouts; never attempt 230 V Schuko 'suicide-cord' backfeeding.",
+            "Standard European H4 (`60/55 W` dual-filament) or two H7 (`55 W`) halogen bulbs salvaged from any vehicle spare-bulb kit (*caixa de lâmpadas suplentes*) provide an instant 24 V-rated tungsten PTC series ballast.",
+        ),
+    },
+    "FM-HEAT-04": {
+        "primary_literature_doc_ids": (
+            "FEMA-P2064-SHELTER-THERMAL",
+            "FEMA-READY-HEAT-2020",
+            "UNECE-GHS-REV10-CHEM",
+        ),
+        "literature_search_query": "flash point fire indoor heating flame candle oil ventilation safety",
+        "reference_specs_table": (
+            {
+                "lamp_fuel": "Olive Oil (Azeite), Sunflower Oil, or Rendered Lard/Tallow",
+                "flash_point_c": "> 210–230 °C (non-volatile; self-extinguishes if tipped over)",
+                "wick_specification": "100% pure cotton string protruding <= 3–4 mm above oil (~8-10 h / 50 mL)",
+                "safety_verdict": "APPROVED for supervised zero-grid indoor illumination on ceramic plate",
+            },
+            {
+                "lamp_fuel": "Petrol (Gasolina 95), Ethanol/Alcohol, Acetone, White Gas",
+                "flash_point_c": "-43 °C (petrol) to +13 °C (ethanol) — explosive vapor at room temp!",
+                "wick_specification": "PROHIBITED IN OPEN WICK LAMPS",
+                "safety_verdict": "HARD BLACK BAN — instant vapor deflagration / room fireball",
+            },
+            {
+                "lamp_fuel": "Clustered Paraffin Tea-Lights Under Inverted Terracotta Flower Pot",
+                "flash_point_c": "~199 °C liquid paraffin flashover threshold exceeded inside enclosed pot!",
+                "wick_specification": "Adds 0 W extra heat (~30 W/candle) while pooling superheated liquid wax",
+                "safety_verdict": "RED FIRE HAZARD — DO NOT BUILD (use FM-HEAT-03 hot-water bottles instead)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Traditional Portuguese *azeite* (even rancid/old olive oil unfit for salad) burns cleanly and virtually odor-free with a 3 mm pure cotton wick floated over 2 cm of water inside a *chávena* or glass jar.",
+            "Keep open-flame oil lamps away from drafty curtains and extinguish completely before sleep; NEVER confuse safe kitchen *azeite* with Portuguese *álcool etílico desnaturado* (96% alcohol, flash point +13 °C — explodes in open bowls!).",
+        ),
+    },
+    "FM-AGRI-01": {
+        "primary_literature_doc_ids": (
+            "FAO-SOIL-SEED-PT",
+            "WHO-WEDC-WASH-TN01-15",
+            "FAO-POTATO-CULTIVATION-IPM-2008",
+        ),
+        "literature_search_query": "soil fertility pH organic nitrogen potassium mulch propagation crop",
+        "reference_specs_table": (
+            {
+                "homestead_amendment": "Diverted Healthy Human Urine (EcoSan Liquid Nitrogen)",
+                "nutrient_profile": "~6 g N/L, ~11 : 1 : 2.5 NPK ratio",
+                "safe_application_dose": "Dilute 1 : 10 in water; soil-drench root zone ONLY (max 1-2 L urine/m²/crop)",
+                "safety_restriction": "MANDATORY >= 30-day pre-harvest withholding; NEVER foliar on raw salad greens",
+            },
+            {
+                "homestead_amendment": "Cold Unpainted Hardwood Fireplace Ash (Olive / Oak)",
+                "nutrient_profile": "~5–10% K2O potassium + ~25–35% CaCO3 liming equivalent",
+                "safe_application_dose": "Light dusting 80–120 g/m²/year on acidic granite/pine soils (pH < 6.0)",
+                "safety_restriction": "Keep off potato beds > pH 6.2 (scab) & NEVER mix directly into liquid urine",
+            },
+            {
+                "homestead_amendment": "Crushed Young Willow Twig Steep (Salix alba / atrocinerea)",
+                "nutrient_profile": "Natural Indolebutyric Acid (IBA) & Salicylic Acid Rooting Auxins",
+                "safe_application_dose": "Steep 2 cm chopped green willow shoots in lukewarm water 24h; soak cuttings 12h",
+                "safety_restriction": "Use on 20 cm dormant winter cuttings of fig, olive, grapevine & blackberry",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Northern and Central Portugal (*Minho*, *Beiras* — granite/schist soils, typically acidic pH 4.8–5.6) benefit strongly from hardwood ash liming for brassicas/favas, whereas calcareous *Estremadura/Algarve barrocal* soils (pH > 7.4, fizzing with vinegar) should NOT receive wood ash.",
+            "Native Portuguese river willows (*Salgueiro-branco* Salix alba and *Borrazeira-preta* Salix atrocinerea) line creeks across Coimbra/Mondego and supply reliable zero-cost rooting auxins throughout winter.",
+        ),
+    },
+    "FM-MECH-06": {
+        "primary_literature_doc_ids": (
+            "USARMY-TM9-2700-VEHICLES",
+            "USARMY-FM5-125-RIGGING",
+            "USARMY-FM21-76-SURVIVAL",
+        ),
+        "literature_search_query": "tire puncture repair lubrication cable brake tension mechanical",
+        "reference_specs_table": (
+            {
+                "bicycle_fault": "Inner-Tube Pinhole Puncture with Zero Glue / Patch Kit",
+                "austere_field_repair": "Tie tight overhand knot or fold-and-lash punctured 3 cm segment with waxed floss",
+                "service_envelope": "Restores ~85% air volume; rideable 30–100+ km at moderate pressure",
+                "safety_check": "Sweep inside tire casing with cloth rag first to remove thorn/wire!",
+            },
+            {
+                "bicycle_fault": "Gashed Tire Sidewall (Tube Bulging Out)",
+                "austere_field_repair": "Insert curved 8 cm PET soda-bottle sleeve or folded canvas boot inside tire",
+                "service_envelope": "Prevents high-pressure blowout herniation on gravel roads",
+                "safety_check": "Ensure smooth rounded PET edges so boot doesn't chafe inner tube",
+            },
+            {
+                "bicycle_fault": "Dry / Rusted Roller Chain Without Bike Lube",
+                "austere_field_repair": "1 drop/link clean motor dipstick oil or melted paraffin + mineral oil (tallow in extremis)",
+                "service_envelope": "Recovers 15–25% drivetrain efficiency; wipe outer sideplates clean of grit",
+                "safety_check": "Keep oil strictly off brake rims/rotors; flush vegetable oils every 2 weeks",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Across semi-rural Portuguese municipalities (*Coimbra*, *Aveiro*, *Santarém*, *Évora*), a repaired bicycle hauls 25–35 kg of water/food over 15 km radius burning ~300 kcal vs ~1,200 kcal on foot while preserving scarce automotive diesel.",
+            "Check tire valve type before scavenging pumps: Portuguese MTB/city bikes mix wide automotive **Schrader** valves (fits any car 12V/foot pump) and narrow **Presta** valves (wrap 4 turns of PTFE/electrical tape around an unscrewed Presta tip to inflate gently from a Schrader chuck in an emergency!).",
+        ),
+    },
+    "FM-COMM-01": {
+        "primary_literature_doc_ids": (
+            "WHO-PFA-2011",
+            "ANEPC-ALDEIA-SEGURA-PT",
+            "ANACOM-PT-RADIO-2024",
+        ),
+        "literature_search_query": "community emergency coordination communication check-in safety hygiene",
+        "reference_specs_table": (
+            {
+                "barter_protocol_rule": "Exchange Location & Timing",
+                "safe_practice": "Daylight only, open-sightline outdoor boundary >= 30 m from home pantry",
+                "high_risk_mistake": "Inviting strangers inside kitchen or disclosing remaining food weeks",
+                "rationale": "Preserves household OPSEC while enabling peaceful neighborhood mutual aid",
+            },
+            {
+                "barter_protocol_rule": "Preferred Trade Currency Priority",
+                "safe_practice": "1st: Renewable skills (multimeter/solar/sharpening/boiled water); 2nd: Surplus salt/seeds",
+                "high_risk_mistake": "Trading away primary family calories or accepting unlabeled liquids/home-canned meat",
+                "rationale": "Skills replenish at zero caloric cost; unverified low-acid cans risk botulism",
+            },
+            {
+                "barter_protocol_rule": "Cul-de-Sac Night Watch & Elder Check-In Schedule",
+                "safe_practice": "6 households sharing 2-hour paired passive fire/gate observation shifts + 09:00 check-in",
+                "high_risk_mistake": "Solo homeowner staying awake all night (<4h sleep -> severe fatigue errors)",
+                "rationale": "Guarantees 7+ hours sleep per adult while protecting vulnerable neighbors",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Pair neighborhood cul-de-sac mutual aid with Portugal's *Aldeia Segura / Pessoas Seguras* civil-protection check-in principles and ANACOM license-exempt PMR446 Ch 7 (`446.08125 MHz`) 3-minute top-of-the-hour listening watches.",
+            "All cooperative community watch and barter guidance under Portuguese law is strictly passive civilian observation, fire-watch, and consensual mutual aid — never impersonate security forces (*PSP/GNR*) or obstruct public roads.",
+        ),
+    },
 }

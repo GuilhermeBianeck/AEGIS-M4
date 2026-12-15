@@ -87,7 +87,7 @@ def test_master_seed_corpus_and_all_36_manuals_pass_strict_literature_quality_au
     assert report["total_verified_records"] >= 2000
     assert report["noise_violations_count"] == 0
     assert report["control_glyph_violations_count"] == 0
-    assert report["field_manuals_count"] == 36
+    assert report["field_manuals_count"] == 44
     assert report["total_engineering_spec_table_rows"] >= 110
     assert report["min_verbatim_passages_per_manual"] >= 3
     assert report["db_size_mb"] < 45.0, "Master DB must stay cleanly below GitHub 50 MB threshold"

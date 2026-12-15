@@ -4,6 +4,16 @@
 
 ---
 
+## [9.0.0] — 2026-12-15
+### Day-7 Total-Collapse Resilience Architecture: 72h Multi-Crisis DAG, Ration Coupler, Calculators #33-#35, Botanical Key, 44 Field Manuals, Street-Graph A* Router, USB Bridge & Zero-Battery Phone Companion
+- Fixed SafetyTriageEngine intent-polarity & myth interlocks: eliminated false-positive BLACK/RED blocks on safe olive-oil wick lamps (#048) and mutual-aid barter OPSEC (#086), promoted indoor charcoal sleeping (#053) to BLACK, and added RED flashover override for terracotta flower-pot candle heaters (#055).
+- Upgraded conversational UX: BM25 tokenized `search_field_manuals()`, lifestyle wikiHow noise suppression, and `NLCalculatorAutoRouter` auto-dispatching deterministic calculators inline inside Ask AEGIS.
+- Added 3 new deterministic calculators (`35` total) & 2 new fault trees (`14` total): `#33 meat_salting_curing_and_drying_calculator` (protecting 100g ORS salt reserve + +9°C freezer triage), `#34 emergency_dc_pv_scavenging_calculator` (single 34V panel -> 12V battery via 55W headlamp-bulb series ballast, blocking 12V wall backfeeds), and `#35 medication_runway_and_formulation_safety_gate` (`XR/SR` pill-splitting BLACK lock, 28-day <30°C insulin window, and canine/feline drug toxicology).
+- Added `CrisisStabilizationScheduler` (`POST /api/survival/72h-plan`), `InventoryRationCoupler` (`POST /api/inventory/ration-schedule` & `/consume-day` atomic SQLite meal deduction), `ForagingDichotomousKeyEngine` (`POST /api/foraging/evaluate`), 8 new Field Manuals (`44` total), and National AM/LW/FM blackout broadcast directories across all 13 countries.
+- Added pure-Python MVT Protobuf Street-Graph A* Turn-by-Turn Router around blocked bridges + Dug-Well Upgradient Watershed Profiler (`POST /api/maps/route-street`, `/well-watershed`), zero-TCP `/dev/cu.usb*` Meshtastic/sensor bridge, ISO QR SVG pairing (`GET /api/lan/pairing-qr.svg`), and `<350 KB` zero-server Phone Companion HTML (`GET /api/plans/phone-companion.html`).
+
+---
+
 ## [8.3.0] — 2026-12-14
 ### Google MedGemma 2 E4B Clinical & Medical Vision Specialist Integration, Smart Domain Router & Independent 3,480-Case Evaluation Harness
 - Integrated Google MedGemma 2 E4B (`medgemma-2-e4b-mlx-4bit` / `nativ-community/medgemma-2-E4B-it-4bit`, 4-bit Apple Silicon MLX with intact `vision_tower` + `audio_tower`) for offline medical, trauma (`D07`), pharmacology (`D08`), and multimodal visual label/chart inspection (`~39.9 tok/s` text, `38.75 tok/s` `mlx-vlm`).

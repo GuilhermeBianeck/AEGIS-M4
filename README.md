@@ -7,7 +7,7 @@
 [![License: Apache-2.0](https://img.shields.io/badge/Code_License-Apache_2.0-0f5bd6?style=flat-square)](LICENSE)
 [![HF Dataset: Offline Library](https://img.shields.io/badge/%F0%9F%A4%97_Offline_Packs-AEGIS--M4--Offline--Library-ffb300?style=flat-square)](https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library)
 [![Offline Library: 11.5M+ Entries](https://img.shields.io/badge/Offline_Library-11.5M%2B_Entries_(%3C30ms)-1b6e35?style=flat-square)](#whats-in-the-115m-entry-offline-library)
-[![Calculators: 32 Deterministic](https://img.shields.io/badge/Calculators-32_Pint_%2B_Decimal-b26a00?style=flat-square)](#32-deterministic-engineering--survival-calculators)
+[![Calculators: 35 Deterministic](https://img.shields.io/badge/Calculators-35_Pint_%2B_Decimal-b26a00?style=flat-square)](#35-deterministic-engineering--survival-calculators)
 [![Local AI: AEGIS-E4B, AEGIS-12B & MedGemma 2](https://img.shields.io/badge/Local_MLX_Models-AEGIS--E4B_%C2%B7_AEGIS--12B_%C2%B7_MedGemma_2-6a1b9a?style=flat-square)](#custom-fine-tuned-local-ai-models--official-offline-data-mirrors)
 [![Air-Gap: Kernel Verified](https://img.shields.io/badge/Air--Gap-macOS_sandbox--exec_Verified-222222?style=flat-square)](SECURITY.md)
 [![Localization: 13 Countries](https://img.shields.io/badge/Localization-13_Countries_%C2%B7_EN_%7C_PT--PT_%7C_PT--BR-00796b?style=flat-square)](#country-agnostic-localization-bridge-solving-the-fema-problem)
@@ -39,7 +39,7 @@ Most "offline survival AI" projects wrap an off-the-shelf 3B–8B chat model aro
 
 1. **Pre-Inference Deterministic Safety Triage (`GREEN` / `AMBER` / `RED` / `BLACK`):** Runs *before* retrieval or AI generation. High-lethality hazards (Carbon Monoxide, mains backfeeding, unisolated `400 V+` EV/PV DC buses, chemical water contamination, botulism-risk canning) enforce non-bypassable hard stops.
 2. **11,537,529+ Offline Articles, Textbooks, Manuals & Repair Guides (`< 30 ms` Search):** Combines **3,417 Tier 1–3 Ed25519-signed engineering/clinical records** with **39 native Kiwix `.zim` Xapian archives** and **485,996 distilled plain-text SQLite FTS5 guides**—strictly subordinated so community articles can *never* override primary safety rules.
-3. **32 Unit-Checked Deterministic Calculators (`Pint` + `Decimal` + `Pydantic v2`):** Zero LLM mental math on PV cold $V_{oc}$, wire sizing, water chlorination, WHO ORS, USDA pressure canning, 3-tier crop disease IPM, Renault Zoe/EV BMS SOH, lime/concrete mortar, rigging WLL, LoRa link budgets, or **Micromort & Actuarial Mortality Risk**.
+3. **35 Unit-Checked Deterministic Calculators (`Pint` + `Decimal` + `Pydantic v2`):** Zero LLM mental math on PV cold $V_{oc}$, emergency `34V -> 12V` headlamp-bulb solar scavenging, wire sizing, water chlorination, WHO ORS, zero-power meat dry-salting, chronic medication `XR/SR` pill-splitting & insulin stability, USDA pressure canning, 3-tier crop disease IPM, Renault Zoe/EV BMS SOH, lime/concrete mortar, rigging WLL, LoRa link budgets, or **Micromort & Actuarial Mortality Risk**.
 4. **Custom Survival-Fine-Tuned & Clinical Specialist Local MLX Models (`AEGIS-E4B`, `AEGIS-12B` & `MedGemma 2 E4B`):** Combines Google Gemma 4 survival-tuned checkpoints (`SFT + DPO`, `35.1 tok/s` on `AEGIS-E4B`) with automatic domain-aware routing of `D07`/`D08` medical queries and offline medication-label/clinical-chart photo inspection (`mlx-vlm`) to **Google MedGemma 2 E4B** (`4-bit MLX`, `~34 tok/s`), strictly behind deterministic safety interlocks.
 5. **Country-Agnostic Localization Bridge + Street/Neighborhood & 3D SRTM Offline GIS + Custom Onboarding:** Adapts power grids (`230V/50Hz` vs `120V/60Hz`), radio spectrum rules (`PMR446/EU868` vs `FRS/US915`), emergency numbers, and institutional equivalents across **13 country profiles** (`EN`, `PT-PT`, `PT-BR`). Features a **skippable 3-step Custom Onboarding & Regional/General Packs Hub** (with recommended defaults pre-selected & downloaded by nature), **complete OpenStreetMap vector street, neighborhood (`bairro`), 3D building & survival POI maps** layered over **3D SRTM/ETOPO shaded relief**, and **150-DPI offline PDF import**.
 6. **Zero-LLM Emergency Fallback Mode (`< 8 ms` Boot, `18 MB` RAM) + Built-In Faithful Updater:** Operates even if the LLM weights are unloaded or laptop battery drops below `10%`, and includes a built-in **Repository, Program & Offline Signed-Pack Updater** (`Section 10` / Topbar `v8.2.0` pill) that prompts with faithful bilingual release notes (`RELEASE_NOTES.json` + exact Git commit deltas) whenever new updates arrive, with 1-click atomic rollback and air-gapped USB `.tar.gz` update support.
@@ -62,7 +62,7 @@ Provisioned locally via `make build-mega-library` ([scripts/build_mega_offline_l
 
 | # | Offline Knowledge Pillar | Indexed Entries | Search Latency | License Summary |
 |---|---|---:|---:|---|
-| **0** | **AEGIS Tier 1–3 Engineering, Clinical & Standards Core** (Ed25519-signed records, 36 field manuals, 12 fault trees) | `3,417` | `< 4 ms` | Public Domain / Apache-2.0 |
+| **0** | **AEGIS Tier 1–3 Engineering, Clinical & Standards Core** (Ed25519-signed records, 44 field manuals, 14 fault trees) | `3,417` | `< 4 ms` | Public Domain / Apache-2.0 |
 | **1** | **Wikipedia Multilingual Encyclopedia (`EN` + `PT`)** — English Top 1M+ (`wikipedia_en_top1m_mini`) + Unabridged Top EN + **100% Complete Portuguese Wikipedia** (`wikipedia_pt_all_mini` + `wikipedia_pt_top_nopic`) + Chemistry & Physics (`EN`+`PT`) | `10,076,237` | `3.7 – 29 ms` | CC BY-SA 4.0 |
 | **2** | **WikiMed Medical Encyclopedia (`EN` + `PT`)** — Unabridged `wikipedia_en_medicine_nopic` + `wikipedia_pt_medicine_nopic` | `404,321` | `~10 ms` | CC BY-SA 4.0 |
 | **3** | **MedlinePlus (U.S. National Library of Medicine / NIH)** — Health topics, symptoms, lab tests & genetics | `8,674` | `~4 ms` | Public Domain (NLM) |
@@ -88,9 +88,9 @@ Provisioned locally via `make build-mega-library` ([scripts/build_mega_offline_l
 flowchart TD
     Q["User Query / Photo / Diagnostic Input"] --> T["Law 2: Deterministic Safety Triage Engine<br/>(GREEN · AMBER · RED · BLACK — Non-Bypassable)"]
     T -->|"BLACK or Override Attempt"| STOP["Immediate Protective Action & Hard Stop<br/>(Zero LLM Generation)"]
-    T -->|"GREEN / AMBER / RED"| TOOLS["Law 3 & Law 5: Deterministic Layer<br/>32 Pint/Decimal Calculators + 12 Prerequisite-Locked Fault Trees"]
+    T -->|"GREEN / AMBER / RED"| TOOLS["Law 3 & Law 5: Deterministic Layer<br/>35 Pint/Decimal Calculators + 14 Prerequisite-Locked Fault Trees"]
     TOOLS --> RET["Sub-30ms Multi-Tier Air-Gapped Retrieval"]
-    RET --> T1["Tier 1–3 Ed25519 Signed Core<br/>(3,417 Records + 36 Field Manuals)"]
+    RET --> T1["Tier 1–3 Ed25519 Signed Core<br/>(3,417 Records + 44 Field Manuals)"]
     RET --> USR["Tier 1 Personal PDF/File Vault<br/>(150-DPI PDF Studio + Injection Guard)"]
     RET --> MEGA["Tier 4–7 Mega Offline Library<br/>(39 Kiwix ZIMs + 486k FTS5 Guides = 11.53M Entries)"]
     T1 & USR & MEGA --> LOC["13-Country Cultural Localization Bridge<br/>(Translates FEMA/USDA/NHS + Local Grid V/Hz & Radio Rules)"]

@@ -100,7 +100,48 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
         "seed_saving": "Plant in blocks >=4 rows for wind pollination; dry grain to <13% moisture to prevent aflatoxin/mycotoxins.",
         "seed_viability_years": 2,
     },
+    "jar_sprouts_lentil_mung": {
+        "pt_name": "Rebentos em Frasco (Lentilha / Feijão-Mungo — 5 Dias)",
+        "sow_months_csa_south": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        "sow_months_csb_north": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        "days_to_harvest": [4, 5],
+        "optimal_soil_ph": [6.0, 7.0],
+        "frost_tolerant": True,
+        "irrigation_mm_per_week": 5,
+        "seed_saving": "INDOOR STARVATION BRIDGE: Pre-soak seeds 15 min in 200 ppm bleach solution (5 mL of 4% bleach per 1 L water), rinse thoroughly in potable water, drain inverted at 45° twice daily. HARD LECTIN RULE: Lentil/mung/alfalfa/cabbage sprouts safe gently steamed; kidney/pinto/fava sprouts MUST boil 10 min at 100°C!",
+        "seed_viability_years": 4,
+    },
+    "radish_turnip_fast_greens": {
+        "pt_name": "Rabanete e Nabiças Rápidas (25–35 Dias)",
+        "sow_months_csa_south": ["Jan", "Feb", "Mar", "Apr", "Sep", "Oct", "Nov", "Dec"],
+        "sow_months_csb_north": ["Feb", "Mar", "Apr", "May", "Aug", "Sep", "Oct", "Nov"],
+        "days_to_harvest": [25, 35],
+        "optimal_soil_ph": [6.0, 7.0],
+        "frost_tolerant": True,
+        "irrigation_mm_per_week": 20,
+        "seed_saving": "Fastest outdoor soil calorie/Vitamin-C bridge (roots + 100% edible tops); under a salvaged glass cold-frame in December Coimbra, baby greens harvest in 21-28 days.",
+        "seed_viability_years": 4,
+    },
+    "fava_broad_bean": {
+        "pt_name": "Fava de Inverno (Azoto + Proteína)",
+        "sow_months_csa_south": ["Oct", "Nov", "Dec", "Jan"],
+        "sow_months_csb_north": ["Oct", "Nov", "Feb"],
+        "days_to_harvest": [90, 130],
+        "optimal_soil_ph": [6.0, 7.5],
+        "frost_tolerant": True,
+        "irrigation_mm_per_week": 15,
+        "seed_saving": "Top-tier Portuguese winter legume fixing atmospheric nitrogen for companion potatoes; WARNING: screen household for Mediterranean G6PD deficiency (Favism hemolytic crisis)!",
+        "seed_viability_years": 4,
+    },
 }
+
+STARVATION_BRIDGE_TIMELINE: list[dict[str, Any]] = [
+    {"days": "Day 4–5", "crop": "jar_sprouts_lentil_mung", "yield_note": "Fresh Vitamin-C & bioavailable protein indoors from dry pantry lentils (200 ppm bleach seed soak + potable 2x/day rinse; zero soil required)."},
+    {"days": "Day 10–14", "crop": "brassica_pea_microgreens", "yield_note": "2 cm shallow soil tray indoors by south window using cabbage/mustard/pea seeds."},
+    {"days": "Day 25–35", "crop": "radish_turnip_fast_greens", "yield_note": "Radish bulbs + nutrient-dense radish/turnip tops (nabiças) under salvaged-window brick cold frame (+6°C soil gain)."},
+    {"days": "Day 50–70", "crop": "galega_kale_cabbage", "yield_note": "Continuous outer-leaf harvesting from hardy Portuguese couve-galega without killing the plant."},
+    {"days": "Day 90–120", "crop": "potato / fava_broad_bean", "yield_note": "Dense starch & protein staple harvest from chitted pantry potato eyes intercropped with winter favas."},
+]
 
 # GHS Chemical Incompatibility Pairs (Domain 19 Hard Blocks)
 _INCOMPATIBLE_CHEMICAL_PAIRS: list[tuple[frozenset[str], str, str]] = [
@@ -204,6 +245,7 @@ class AgricultureSoilCropPlanner(BaseCalculator):
                 "soil_amendment_guidance": lime_note,
                 "seed_saving_guidance": crop["seed_saving"],
                 "seed_viability_years": crop["seed_viability_years"],
+                "starvation_bridge_timeline": STARVATION_BRIDGE_TIMELINE,
             },
             source_equations=self.metadata.source_equations,
             assumptions=self.metadata.assumptions,

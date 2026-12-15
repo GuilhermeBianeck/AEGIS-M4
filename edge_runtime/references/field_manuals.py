@@ -353,7 +353,8 @@ _RAW_FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
         step_by_step_procedure=(
             "DIAGNOSE HAND-PUMP LOSS OF PRIME: (1) If handle moves with zero resistance and water poured in top runs straight down out of cylinder -> lower check/foot valve is stuck open with grit; (2) If cylinder holds prime water when still, but pumping lifts nothing -> piston cup-leather seal is dried/shrunk or worn.",
             "NEVER PRIME WITH CONTAMINATED DITCH WATER: Always keep 2 L of boiled/chlorinated potable water reserved beside a pitcher pump for priming — priming with dirty pond water contaminates the entire well column!",
-            "SUCTION DEPTH PHYSICAL LIMIT (~7-8 m at sea level): Atmospheric pressure can NEVER suck water higher than ~7.5-8.5 m vertical lift (less at mountain altitude!). Wells deeper than 8 m require a submerged deep-well cylinder/submersible pump or clean sanitized rope-and-bucket windlass.",
+            "SUCTION DEPTH PHYSICAL LIMIT (~7-8 m at sea level): Atmospheric pressure can NEVER suck water higher than ~7.5-8.5 m vertical lift (less at mountain altitude!). Wells deeper than 8 m require a submerged deep-well cylinder/submersible pump, rope-washer pump, or narrow check-valve pipe bailer.",
+            "NARROW 50 MM PVC CHECK-VALVE DEEP-WELL BAILER (10-30 m Wells Blocked by Dead Submersible Pump): Cut 1.2 m of clean 50 mm food-safe PVC pipe, fit a bottom reducer seat + free-floating glass marble / rubber flap check-valve pinned internally above the seat so water pushes up on immersion and seals tight on lifting, tie high-strength braided nylon cord through dual drilled top holes, and slide smoothly past the dead submersible drop-pipe to draw 2.0 L per haul!",
             "CLAMP THE DROP-PIPE BEFORE UNBOLTING WELLHEAD: Before loosening any wellhead flange on a deep well, clamp a dedicated pipe-clamp + backup safety rope below the coupling — dropping 25 m of water-filled pipe and submersible pump down a borehole is catastrophic in an outage!",
         ),
         verification_checks=("Pump holds column level overnight without losing prime; concrete sanitary apron around well slopes outward with zero surface runoff cracks."),
@@ -376,6 +377,8 @@ _RAW_FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
             "SEPARATE BLACKWATER (FECES) FROM GREYWATER (SINK/SHOWER): Never dump fecal blackwater into open surface trenches! Keep urine separate from feces in dry toilets — mixing urine + feces anaerobically creates ammonia stench and liquid leachate, whereas dry covered solids smell like forest soil.",
             "GREYWATER GREASE TRAP + SUBSURFACE MULCH BASIN: Pass kitchen washwater through a removable straw/gravel strainer bucket (compost/burn greasy straw weekly so fats don't waterproof soil), then discharge subsurface under 15 cm of coarse woodchip mulch around fruit trees / ornamentals — NEVER spray greywater onto leafy salad greens or root crops eaten raw, and NEVER store untreated greywater >24 hours (turns septic and anaerobic!).",
             "GROUNDWATER PROTECTION GEOMETRY: Locate any latrine pit or fecal burial trench >=30 meters HORIZONTALLY DOWNHILL from all wells/springs AND keep pit bottom >=1.5 meters ABOVE the seasonal high water table. Use biodegradable potassium/olive-oil soap without boron/bleach when routing greywater to orchard trees.",
+            "45 ML/WASH FOOT-LEVER PET-BOTTLE TIPPY-TAP HANDWASH STATION: Hang a 2 L or 5 L plastic bottle/jerrycan from an A-frame stick outside the toilet, pierce a 2 mm hot-nail hole near top handle/cap, tie cord from bottle neck down to a ground foot-lever stick, and hang soap (or dry wood-ash cup) on a side string — stepping on the stick tips out 45 mL of clean trickle (= 44 handwashes per 2 L bottle with ZERO dirty-hand faucet recontamination!).",
+            "PUTRESCIBLE ANIMAL OFFAL & SPOILED FREEZER MEAT DEEP BURIAL (Rat & Stray-Dog Control): Never toss rotting meat into open trash bags or garden compost! Dig >=60-90 cm deep (>30 m downhill from wells), cover offal with wood ash/slaked lime, compact heavy soil in layers, and cap with heavy flat stones/wire mesh so rats (Rattus norvegicus) and stray dogs cannot excavate.",
         ),
         verification_checks=("Zero standing surface puddle or fly access at mulch basin or dry toilet; soap+water handwash tippy-tap stationed right outside toilet."),
         hard_stop_boundaries=("NEVER apply fresh human fecal matter ('night soil') to food gardens — Ascaris roundworm eggs and enteric pathogens survive months in soil!"),
@@ -844,6 +847,8 @@ _RAW_FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
         step_by_step_procedure=(
             "LOST FILLING / CROWN WITHOUT ABSCESS OR SWELLING: Rinse mouth gently with warm boiled isotonic salt water to clear food debris (never scrub exposed nerve with alcohol/peroxide!). ONLY if there is NO throbbing spontaneous pus/swelling/fever (sealing an infected abscessed root traps pus and drives deep neck cellulitis!), blot cavity dry with sterile gauze and press pharmacy temporary cement or softened pure beeswax flush with bite (bite gently and scrape high spots off so opposing tooth doesn't hammer it). Re-apply clean after meals.",
             "ECTOPARASITE & FOMITE CONTROL IN CROWDED SHELTERS (Body Lice / Typhus, Scabies, Bedbugs, Fleas): Overcrowded unwashed winter bedding breeds body lice (*Pediculus humanus* — vector of epidemic typhus and trench fever) and scabies mites! Wash infested clothing/sheets and submerge in >=60°C hot water for >=10 minutes (or boil 5 minutes), OR iron all inner seams thoroughly with a hot iron (lice hide and lay eggs along inner clothing seams!), OR seal dry non-washable items airtight inside a plastic bag for >=7-14 days away from human hosts + sun-bake thin bedding in direct hot UV sun.",
+            "AUSTERE REUSABLE CLOTH MENSTRUAL & INFANT DIAPER SANITATION: Pre-soak blood-soiled cotton cloths in COLD clean salted water (hot water coagulates blood proteins into fabric!), wash with soap, boil dedicated wash-pot >=10 minutes, and dry completely in direct UV sunlight (or hot-iron both sides) before storing in a dry sealed pouch to prevent candidiasis/bacterial vaginosis.",
+            "ENAMEL-SAFE IMPROVISED TOOTHPOWDER & ORAL CARE (Zero Toothpaste): Mix 3 parts baking soda (NaHCO3) + 1 part fine salt as a low-abrasion dry toothpowder, or fray the tip of a green peeled olive/willow (*Salix*) twig into a soft fibrous chew-brush — NEVER scrub tooth enamel daily with gritty wood ash or coarse charcoal (strips enamel!).",
         ),
         verification_checks=("Temporary dental cover causes zero bite pressure or gum burn; zero facial/neck swelling or fever present."),
         hard_stop_boundaries=("NEVER glue a loose crown or cavity with industrial Cyanoacrylate ('Superglue' — exothermic chemical pulp death + traps anaerobic bacteria!), NEVER place crushed aspirin on gums, and CALL 112 immediately if facial/neck/floor-of-mouth swelling, trismus, or fever appears!"),
@@ -894,6 +899,181 @@ _RAW_FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
         verification_checks=("Paper flange gasket trimmed cleanly clear of internal oil/water ports; zero excess RTV bead squeezing inward toward engine oil sump screen."),
         hard_stop_boundaries=("NEVER patch high-pressure brake hoses, LPG gas regulators, or steam/pressure-canner seals with epoxy, silicone, or tape — replace or isolate pressurized life-safety lines!"),
         keywords=("gasket", "junta", "silicone", "rtv", "epoxy", "sealant", "vedante", "o-ring", "viton", "nitrile", "fuel leak"),
+    ),
+
+    # ==========================================================================
+    # 11. DAY-7 COLLAPSE RESILIENCE: WILD STARCH, ZERO-POWER FOOD, PV SCAVENGING,
+    #     SAFE LAMPS, CLOSED-LOOP AGRONOMY, BICYCLE MOBILITY & BARTER OPSEC (8)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-SUBS-05",
+        pillar="subsistence_wildlife_fishing",
+        domain_id="D04",
+        title_en="Iberian & Temperate Wild Starch Processing: Oak Acorn Tannin Leaching, Cattail Rhizomes & Pine Cambium",
+        title_pt="Processamento de Amidos Silvestres: Lixiviação de Taninos da Bolota, Rizoma de Tabúa e Entrecasca de Pinheiro",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="USARMY-FM21-76-CH8-FOOD-PROCUREMENT",
+        source_section="Edible Wild Starches, Tannin Leaching & Toxic Lookalike Exclusion",
+        required_tools_ideal=("Heavy stone/hammer for shelling", "2 boiling pots (for hot kettle-to-kettle leaching) or clean cloth bag + potable water jars", "Fine cloth strainer"),
+        austere_tool_fallbacks=("Crack acorns between two flat stones, winnow shells, crush nutmeat inside a folded canvas cloth with a wooden mallet, and cold-leach in a perforated jar/cloth bag with daily water changes if firewood is too scarce for boiling."),
+        step_by_step_procedure=(
+            "OAK ACORN IDENTIFICATION & WEEVIL FLOAT TEST (387 kcal/100g!): Gather only true Quercus acorns wearing a woody scaly cupule cap (*bolota de azinheira* Q. ilex is sweetest; Q. suber cork oak & Q. robur pedunculate oak are higher-tannin — NEVER confuse with spiny-capsule toxic Horse Chestnut Aesculus!). Float whole acorns in water: discard floaters with black mold/rot; shell firm sinkers.",
+            "COLD-WATER LEACHING (Best Flour Binding for Flatbreads): Grind/chop raw shelled acorn nutmeat fine (larger chunks take weeks!), soak in 4x volume of potable cold water inside a jar, stir twice daily, pour off brown tannin water through a cloth, and refill with fresh cold water for 3-6 days until a pinched crumb tastes 100% sweet/neutral with ZERO dry puckering bitterness.",
+            "HOT KETTLE-TO-KETTLE LEACHING (Fast 90-Minute Method for Porridge/Stew): Boil coarse-chopped acorns 15 minutes until water turns dark tea-brown, strain, and transfer IMMEDIATELY into a SECOND pot of ALREADY-BOILING water (**CRITICAL: pouring cold water onto hot boiled acorns binds tannins permanently to starch so bitterness never leaves!**). Repeat 3-5 boils until zero bitterness remains; dry meal <12% moisture immediately over warm hearth air.",
+            "CATTAIL RHIZOMES (Typha) & PINE INNER CAMBIUM (Pinus pinaster / P. pinea): Peel wet cattail root cores in clean water, massage fibers to release white starch milk, let starch settle 30 min, decant and boil/bake cake (~260 kcal/100g dry). For pine inner bark: confirm bundled 2-needle Pinus fascicles + pine resin scent (**HARD BAN on flat single-needle Yew Taxus baccata — lethal cardiac toxin!**), peel thin pale inner phloem from storm-fallen limbs, roast crisp, and blend <=25% into grain flour.",
+        ),
+        verification_checks=("Chewed sample of leached acorn meal has ZERO astringent/bitter aftertaste; dried meal snaps crisp (<12% moisture) with zero mold odor."),
+        hard_stop_boundaries=("NEVER eat unleached bitter acorns (tannic acid causes severe GI damage and acute renal/hepatic toxicity!).", "NEVER harvest bark from flat-needled Yew (Taxus baccata) or non-cupule Horse Chestnut (Aesculus)."),
+        keywords=("acorn", "acorns", "bolota", "tannin", "leaching", "oak", "azinheira", "cattail", "cambium", "pine bark", "foraging"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-FOOD-01",
+        pillar="heating_firewood_stoves",
+        domain_id="D05",
+        title_en="Zero-Power Freezer Salvage: Meat Dry-Salting, Suet Tallow Rendering, Egg Water-Glassing, Skillet Bread & Bean Lectin Boil",
+        title_pt="Conservação Sem Eletricidade: Salga de Carne, Banha/Sebo, Ovos em Água de Cal, Pão na Frigideira e Fervura de Leguminosas",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="USDA-POWER-OUTAGE-FOOD",
+        source_section="Zero-Refrigeration Meat Curing, Fat Rendering, Egg Preservation & Phytohaemagglutinin Safety",
+        required_tools_ideal=("Kitchen gram scale", "Pure non-iodized sea/table salt (reserve >=100 g for ORS!)", "Ceramic crock / HDPE food tub", "Covered cast-iron/heavy skillet", "Hydrated slaked lime Ca(OH)2 for unwashed eggs"),
+        austere_tool_fallbacks=("Volumetric salt conversion if no scale: 1 level metric tablespoon fine table salt ≈ 18 g (coarse sea salt ≈ 14 g); test saturated 20% pickle brine by floating a fresh raw intact egg until a 2 cm coin circle rises above the brine!"),
+        step_by_step_procedure=(
+            "DAY-7 THAWING FREEZER TRIAGE & DRY-SALTING SLAB MEAT (<=12°C Ambient): Discard any ground meat, poultry, fish, bulging cans, or meat with sour odor/slime without tasting. Reserve >=100 g salt for medical ORS first! De-bone odour-free whole-muscle pork/beef into flat slabs <=2.5 cm thick (thick roasts bone-sour internally before salt penetrates!), dredge thoroughly in 10% table salt by weight (100 g salt per 1 kg meat), pack skin-down with salt between layers in a drained ventilated crock at <=12°C (or submerge completely under weighted 200 g/L boiled-cooled salt brine), and re-rub dry salt at 48h. For warm >14°C weather: slice lean fat-trimmed muscle <=6 mm thin, soak 2h in 10% brine, and hot-dry >71-74°C over oak/olive hardwood smoke (NEVER pine, eucalyptus, or lethal oleander!) until brittle.",
+            "RENDERING RAW SUET & FAT INTO 12-MONTH TALLOW/LARD (9,000 kcal/kg): Trim all lean meat bits off raw beef suet/pork fat, chop into <1 cm dice, add 50 mL water per kg at bottom of pot to prevent initial scorching, and simmer gently outdoors over low coals until ALL water evaporates and crackling bubbles cease completely (quiet clear liquid at ~115°C = 0% moisture so mold cannot grow!). Strain through clean cotton cloth into clean dry jars and seal.",
+            "COUNTRY-AWARE EGG PRESERVATION & ZERO-DISCARD SKILLET BREAD: Unwashed bloom-intact farm/EU supermarket eggs store 6-12 months submerged pointy-end-down in cooled boiled water mixed with 30 g/L pure hydrated builder's slaked lime Ca(OH)2 (NEVER hydraulic cementitious lime!; for washed US eggs, rub thin film of food-grade mineral/olive oil over shell). With scarce flour in a cold 13°C kitchen, DO NOT waste 50 g/day on sourdough discards — mix 150 g flour + 90 mL water + 2 g salt + 10 mL olive oil into unleavened skillet chapati/flatbread cooked 3 min/side in a covered pan over coals!",
+            "MANDATORY 10-MINUTE 100°C ROLLING BOIL FOR BEANS & EXTREMIS PET-FOOD BOUNDARY: Soak dry kidney/pinto/fava beans 8-12h (a tiny 1 g pinch of baking soda per L softens beans in hard well water), discard soak water, and BOIL VIGOROUSLY AT 100°C FOR >=10 FULL MINUTES BEFORE placing in a haybox (simmering raw beans at 80°C multiplies phytohaemagglutinin lectin toxin 5x!; screen Mediterranean family members for G6PD Favism before eating fava beans!). If forced in extreme famine to consume dry commercial dog kibble: inspect label to reject bone-splinter/propylene-glycol formulas, and BOIL >=10 minutes at 100°C into gruel to kill feed-grade Salmonella/Cronobacter while limiting pediatric/elder intake against hypervitaminosis-A.",
+        ),
+        verification_checks=("Rendered tallow cools solid white/cream with zero water layer underneath; jerky snaps/cracks cleanly without moisture beads; beans boiled rolling >=10 min before haybox transfer."),
+        hard_stop_boundaries=("NEVER boil jars of low-acid meat/beans in an ordinary water-bath pot without a calibrated 116-121°C pressure canner (lethal botulism!).", "NEVER warm-smoke moist meat at 30-55°C without sodium nitrite (Prague #1)."),
+        keywords=("dry-salt", "salting", "brine", "pork", "tallow", "lard", "render", "suet", "smoker", "jerky", "eggs", "water-glassing", "flatbread", "sourdough", "lectin", "fava", "dog kibble", "pet food", "freezer"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-PLUMB-05",
+        pillar="plumbing_wells_sanitation",
+        domain_id="D02",
+        title_en="Emergency Two-Pot Thermal Water Distillation: Salt/Nitrate Removal vs Volatile Fuel Carry-Over Hazard",
+        title_pt="Destilação Térmica Improvisada de Água Salobra: Remoção de Sal/Minerais vs Perigo de Vapores Voláteis",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="EPA-816-F-15-003-WATER",
+        source_section="Emergency Thermal Distillation Boundaries for Saline & Mineral Water",
+        required_tools_ideal=("Large stainless boiling pot with domed lid", "Heavy clean ceramic mug/bowl inside pot (elevated above raw water)", "Ice/cold wet cloth on inverted lid OR food-grade copper/silicone condenser coil"),
+        austere_tool_fallbacks=("Inverted Pot-Lid Cone Still (Zero Tubing Required): Set a heavy ceramic bowl on a brick/trivet in the center of a wide pot filled halfway below the bowl rim with brackish/seawater, place the domed pot lid UPSIDE DOWN on top with cold water poured in the concave lid top — rising steam condenses on the cold center point and drips pure distilled water straight into the inner bowl!"),
+        step_by_step_procedure=(
+            "DISTINGUISH DISSOLVED NON-VOLATILE SALTS vs VOLATILE HYDROCARBONS FIRST: Thermal distillation at 100°C leaves behind non-volatile sea salt (NaCl), nitrates, fluoride, and heavy metals (lead/arsenic) in the boiling pot — **HOWEVER, petrol, diesel, benzene, and industrial solvents have volatile fractions boiling BELOW 100°C that vaporize FIRST and condense CONCENTRATED into your drinking cup!** Never distill fuel-sheen or chemical-spill water!",
+            "ASSEMBLE INVERTED-LID OR TWO-POT COPPER-TUBE STILL: Fill stainless pot no more than 50% full to prevent saline splash-over into the distillate bowl. Keep outer top surface of the inverted lid cooled with cold raw water soaked into a cloth; maintain a gentle simmer rather than violent frothing boil.",
+            "DISCARD SCALE BRINE & RE-MINERALIZE FOR HYDRATION: Stop heating before the boiling pot runs dry (prevents burning toxic scale/kettle bottom); add a tiny pinch of clean salt (or mix WHO ORS) when drinking large volumes during sweat/diarrhea recovery.",
+        ),
+        verification_checks=("Collected condensate tastes completely neutral/sweet with zero saltiness and zero petroleum/chemical odor."),
+        hard_stop_boundaries=("LETHAL LEAD & GLYCOL BAN: NEVER build an improvised water still using an automotive car radiator, air-conditioning core, or lead-soldered (`Sn/Pb`) plumbing — ethylene glycol antifreeze residue and leached lead solder cause fatal renal/neurological poisoning!", "NEVER distill fuel-, solvent-, or pesticide-contaminated water."),
+        keywords=("distill", "distillation", "destilar", "still", "brackish", "saline", "seawater", "água salgada", "condensation"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-ELEC-01",
+        pillar="mechanics_engines_motors",
+        domain_id="D09",
+        title_en="Safe 18650 Cordless-Pack Cell Salvage (>=2.5V Gate) & Single-Panel 34V->12V Headlamp-Bulb PV Scavenging",
+        title_pt="Recuperação Segura de Células 18650 (>=2.5V Sem Solda) e Carga Solar 34V->12V com Lâmpada Automóvel",
+        safety_class="RED",
+        time_horizon="24-72 hours",
+        source_doc_id="IEC-60364-NEC690-PV",
+        source_section="Emergency Low-Voltage DC Scavenging & Lithium Cell Copper-Shunt Exclusion",
+        required_tools_ideal=("Digital multimeter (mandatory!)", "Two 12V 55W H4/H7 automotive halogen headlamp bulbs + 15A inline blade fuse", "Opaque heavy blanket for PV shading", "Plastic pry wedge & insulated diagonal cutters (for 18V tool packs)"),
+        austere_tool_fallbacks=("Leave welded nickel tabs attached to salvaged 18650 cells (~10 mm tail) and clamp/solder ONLY to the distant tip of the nickel tab or use spring battery holders — NEVER touch a hot soldering iron directly to an 18650 cylinder end-cap!"),
+        step_by_step_procedure=(
+            "WHY YOU MUST NEVER PLUG A 12V INVERTER INTO A WALL OUTLET TO 'WAKE UP' GRID-TIE SOLAR: Rooftop grid-tied PV inverters are current sources designed to push kilowatts backward into a stiff AC grid; plugging a 300W 12V DC-AC inverter into a wall socket causes reverse-power overvoltage that explodes the 12V inverter in milliseconds and risks fatal backfeeding!",
+            "SINGLE-PANEL 34V VMP -> 12V CAR BATTERY HEADLAMP-BULB BALLAST (When Zero MPPT Exists): (1) Cover ONE rooftop PV panel completely with a thick opaque blanket (verify <5 V DC before unplugging MC4 — sunlit DC arcs don't self-extinguish!); (2) Isolate that single panel ONLY (Voc ~41V — NEVER a 250V series string!); (3) Place 12V car battery outdoors in open air, wire a 15A blade fuse at Battery (+), and wire TWO 12V 55W halogen headlamp filaments in SERIES between Panel (+) and the fuse (resting hot bulbs on brick); (4) Uncover panel: tungsten PTC filaments glow and self-limit charge to ~3.5-4.2 A (~50 W); (5) Monitor with multimeter every 20 min and DISCONNECT MANUALLY AT 14.2 V (and before sunset!).",
+            "18V CORDLESS DRILL PACK 18650 LITHIUM CELL SALVAGE: Open plastic shell carefully without metal prying across cell cans (often only 1 cell group or BMS MOSFET failed while 4 cells remain healthy!). Measure EVERY individual 18650 cell immediately with a DC multimeter: **PERMANENTLY QUARANTINE & DISCARD ANY CELL MEASURING < 2.50 V DC** (below ~2.0-2.5V copper dissolves from the anode collector and grows internal metallic dendrites that short-circuit into violent thermal-runaway fire upon recharging!). Never parallel cells that differ by >0.05 V (50 mV).",
+        ),
+        verification_checks=("Every salvaged 18650 cell measures 2.50 V to 4.20 V with zero rust, dent, or warm self-discharge after 2h rest; 12V lead-acid solar charge manually disconnected <= 14.2 V."),
+        hard_stop_boundaries=("STOP IMMEDIATELY if no multimeter is available — blind charging of mismatched PV panels or <2.5V 18650 cells causes battery fire/explosion!", "NEVER solder directly onto bare 18650 lithium-ion cell caps (destroys internal CID safety vent and separator)."),
+        keywords=("18650", "drill battery", "lithium salvage", "grid-tied", "anti-islanding", "no mppt", "headlamp bulb", "ballast", "34v", "12v battery"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-HEAT-04",
+        pillar="heating_firewood_stoves",
+        domain_id="D18",
+        title_en="Non-Explosive Olive-Oil & Rendered-Tallow Floating-Wick Lamps (Flash Point >210°C) vs Liquid-Fuel & Candle-Pot Hazards",
+        title_pt="Lamparina Segura de Azeite ou Banha com Pavio de Algodão (Ponto de Inflamação >210°C) vs Perigo de Gasolina/Álcool",
+        safety_class="AMBER",
+        time_horizon="1-24 hours",
+        source_doc_id="FEMA-P2064-SHELTER-THERMAL",
+        source_section="Emergency Zero-Grid Illumination & Flash-Point Fire Prevention",
+        required_tools_ideal=("Wide shallow ceramic mug, glass jar, or terracotta saucer", "100% pure braided unbleached cotton string / mop strand / cotton T-shirt strip", "Stiff steel paperclip / wire wick holder", "Olive oil, sunflower oil, or melted rendered lard/tallow"),
+        austere_tool_fallbacks=("Punch a 3 mm hole in the center of a metal sardine-can lid or bottle cap floating on cork bits, or twist a paperclip tripod standing flat in the bottom of a ceramic espresso cup filled 2 cm with water + 2 cm olive oil floating on top (when oil finishes, flame hits water and self-extinguishes automatically!)."),
+        step_by_step_procedure=(
+            "FLASH-POINT PHYSICS — WHY OLIVE OIL / LARD IS SELF-EXTINGUISHING WHILE PETROL/ALCOHOL EXPLODES: Olive oil and rendered animal fats have flash points >210-230°C — liquid oil at room temperature CANNOT ignite even if a burning match is dropped directly into the bowl (it snuffs the match out!). Petrol (-43°C flash point), ethanol/alcohol (+13°C), acetone, and paint thinner emit explosive vapor clouds at room temperature and turn any open wick lamp into an instant fireball — NEVER put volatile fuels in an open oil lamp!",
+            "100% COTTON WICK & <=4 MM PROJECTION RULE (Zero Soot!): Use ONLY 100% natural cotton fiber (synthetic polyester string melts into plastic beads and releases toxic fumes — test burn a scrap first: cotton burns to soft gray ash with burnt-paper smell!). Soak cotton cord thoroughly in olive oil first, support upright in wire coil so ONLY 3 to 4 mm protrudes above the oil surface (protruding >6 mm starves capillary flow and creates black smoke). 50 mL of olive oil burns cleanly for ~8-10 hours!",
+            "DEBUNKING THE TERRACOTTA FLOWER-POT CANDLE HEATER MYTH: Never cluster multiple paraffin tea-light candles under an inverted clay flower pot — a tea-light outputs ~30 W whether covered or uncovered, while trapped heat melts all paraffin cups above ~199°C into a pool of auto-igniting wax vapor!",
+        ),
+        verification_checks=("Wick projects <=4 mm above oil with steady teardrop flame and zero visible black soot plume; water base layer placed under oil in glass cup; set on wide ceramic plate out of reach of children/pets."),
+        hard_stop_boundaries=("NEVER use petrol, diesel, ethanol/rubbing alcohol, camp-stove white gas, or scented essential oils in an open wick lamp.", "Extinguish all open-flame lamps before everyone goes to sleep."),
+        keywords=("lamp", "lamparina", "olive oil lamp", "wick", "pavio", "candles", "tallow lamp", "terracotta", "flower pot", "lighting"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-AGRI-01",
+        pillar="subsistence_wildlife_fishing",
+        domain_id="D06",
+        title_en="Zero-Store Homestead Fertility (1:10 Urine NPK & Wood-Ash Liming), Window Cold-Frames, Soil Jar/pH Test & Willow Cuttings",
+        title_pt="Fertilização Sem Loja (Urina 1:10 e Cinza de Lenha), Estufins de Vidro, Teste de Solo Caseiro e Estacas com Água de Salgueiro",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="FAO-SOIL-SEED-PT",
+        source_section="Closed-Loop Smallholder Soil Fertility, Microclimate Protection & Vegetative Propagation",
+        required_tools_ideal=("Watering can (10 L)", "Clean cold hardwood fireplace ash", "Salvaged double/single-pane glass window or clear polycarbonate + bricks", "Clear glass jar + kitchen vinegar & baking soda", "Dormant 20 cm hardwood cuttings + willow (Salix) twigs"),
+        austere_tool_fallbacks=("Determine soil clay/silt/sand % with a clear jar + water + 24h settling (sand sinks in 60s, silt in 2h, clay in 24h), and check extreme soil pH with two mud cups: fizzing with vinegar = alkaline calcareous pH >7.5; fizzing with dissolved baking soda = acidic pH <5.5!"),
+        step_by_step_procedure=(
+            "1:10 DILUTED HUMAN URINE NITROGEN + WOOD-ASH POTASSIUM/LIME (WHO/EcoSan Closed-Loop Rule): Healthy urine from a twin-bucket diverting toilet provides sterile ~11:1:2.5 NPK (~6 g N/L). ALWAYS dilute 1 part urine : 10 parts water (undiluted urine salt-burns roots!), pour directly onto soil around heavy feeders (cabbage/couve, potatoes, maize — NEVER splash onto leaves!), and enforce a **MANDATORY 30-DAY PRE-HARVEST WITHHOLDING PERIOD** (never apply to short-cycle salad greens eaten raw!). Dust cold hardwood ash lightly (max 100-150 g/m²/year) for potassium + pH liming — NEVER mix wood ash directly with urine (alkali volatilizes nitrogen off as ammonia gas!) and keep ash off acid-loving potatoes (scab risk above pH 6.2).",
+            "SALVAGED-WINDOW BRICK SOLAR COLD-FRAME (+5 to +8°C Winter Soil Gain): Dry-stack bricks/hay bales facing due SOUTH (Northern Hemisphere; 35-45° glass slope catches low December 40°N sun), lay salvaged glass door/window sash on top sealed with burlap draft rolls, and place dark water-filled jugs against the north inner wall as night thermal mass — remember to prop sash open 3 cm on sunny >14°C afternoons so seedlings don't cook >35°C!",
+            "DORMANT WINTER HARDWOOD CUTTINGS & WILLOW-WATER ROOTING AUXIN: Cut pencil-thick 20 cm dormant 1-year stems of fig, olive, grapevine, blackberry, currant, or rosemary (flat cut at bottom below a node, angled cut at top above a bud so you never plant upside down!). Steep chopped young *Salix* (willow) green twigs in lukewarm water 24h to extract natural indolebutyric acid (IBA) & salicylic acid rooting hormone, soak cutting bases 12h, and bury 2/3 deep in drained sandy soil.",
+        ),
+        verification_checks=("Urine diluted >=1:10 applied strictly to root-zone soil >=30 days before harvest; cold-frame vented on bright afternoons; hardwood cuttings oriented bud-up."),
+        hard_stop_boundaries=("NEVER apply human feces ('nightsoil') or urine from individuals with active infection/fever/heavy cytotoxic medication onto food garden beds."),
+        keywords=("urine", "fertilizer", "adubo", "wood ash", "cinza", "cold frame", "estufim", "soil test", "vinegar", "cuttings", "estacas", "willow", "salgueiro"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-MECH-06",
+        pillar="mechanics_engines_motors",
+        domain_id="D12",
+        title_en="Zero-Fuel Mobility: Austere Bicycle Tube Tie-Off/Boot Patching, Tallow Chain Lubrication & Brake/Cargo Rigging",
+        title_pt="Mobilidade Zero-Combustível: Reparação Improvisada de Câmara de Ar de Bicicleta, Lubrificação de Corrente e Carga",
+        safety_class="GREEN",
+        time_horizon="1-24 hours",
+        source_doc_id="USARMY-TM9-2700-VEHICLES",
+        source_section="Low-Signature Non-Motorized Transport & Field Mechanical Improvisation",
+        required_tools_ideal=("2 plastic/smooth spoon handles (never sharp screwdrivers!)", "Spare tube / vulcanizing patch kit + pump", "Light mineral/sewing/motor oil for chain"),
+        austere_tool_fallbacks=("When rubber patch glue has dried out: (1) **Tube Knot / Cord Isolation** — pull punctured section of butyl inner tube out, tie a tight overhand knot right across the pinhole (or fold punctured 3 cm segment back on itself and lash tightly with dental floss/nylon cord) and tuck back inside tire casing — rides softly for 30+ km!; (2) **Sidewall Slash Boot** — cut a curved 8 cm sleeve from a tough PET plastic soda bottle or folded Tyvek/canvas tarp inside the tire casing over a gash so the tube cannot herniate out; (3) **Extreme Grass Stuffing** — pack tire casing tightly with dense damp grass/foam pipe insulation to roll home slowly on a shredded tube."),
+        step_by_step_procedure=(
+            "FIND & CLEAR THE THORN BEFORE RE-INFLATING: Mark valve position on tire sidewall with chalk/mud BEFORE removing tube! Submerge lightly inflated tube in a bowl of water to locate bubble stream, then run a cloth RAG (not bare fingers — glass/steel radial wires lacerate fingertips!) around the matching inside spot of the tire casing to pull out the embedded thorn/glass.",
+            "AUSTERE CHAIN LUBRICATION (WHY RAW COOKING OIL GUMS SOLID): Rusted dry bicycle chains waste 15-25% pedaling calories and snap pins. First choice: clean dipstick drop of engine oil, transmission fluid, or melted paraffin candle wax + mineral oil. If only kitchen fats exist, warm rendered animal tallow/lard or olive oil sparingly for an immediate trip and wipe outer plates dry — note vegetable oils oxidize/polymerize into sticky varnish after 2-3 weeks unless cleaned off with diesel/kerosene.",
+            "BRAKE CABLE TAKE-UP & BALANCED FRAME CARGO LASHING: Unscrew barrel adjuster counter-clockwise (or loosen anchor pinch-bolt, squeeze brake calipers closed with one hand, pull steel inner cable taut with pliers, and re-torque anchor bolt) so lever bottoms out >=15 mm clear of handlebar grip. Lash water jerrycans LOW and symmetric astride rear rack/frame triangle (never hang heavy swinging buckets from handlebars!).",
+        ),
+        verification_checks=("Front and rear wheel quick-releases/axle nuts firmly locked; both brakes lock wheels cleanly on walk-push test before riding downhill with cargo."),
+        hard_stop_boundaries=("NEVER lubricate wheel rims or disc-brake rotors when oiling the chain; walk steep descents if wet rim brakes or heavy water cargo increase stopping distance."),
+        keywords=("bicycle", "bicicleta", "bike", "inner tube", "puncture", "furo", "flat tire", "pneu", "chain", "corrente"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-COMM-01",
+        pillar="house_protection_hardening",
+        domain_id="D24",
+        title_en="Civilian Mutual-Aid & Safe Barter Protocol: Neutral Exchange Points, Skill-vs-Stockpile OPSEC & Hygiene Quarantine",
+        title_pt="Protocolo Civil de Entreajuda e Permuta Segura (OPSEC): Locais Neutros, Troca de Competências vs Despensa",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="WHO-PFA-2011",
+        source_section="Peaceful Community Cooperation, De-Escalation & Resource Security",
+        required_tools_ideal=("PMR446 walkie-talkie (Ch 7 scheduled contact)", "Small pre-measured trade pouch (carry ONLY the single trade item!)", "Alcohol/soap handwash + quarantine wipe station"),
+        austere_tool_fallbacks=("Trade renewable technical skills & services first — multimeter battery/fuse testing, 1-minute boiled/chlorinated water dosing, axe/knife sharpening, bicycle tire repair, or cold-Voc solar calculations — before trading away irreplaceable family food calories!"),
+        step_by_step_procedure=(
+            "NEVER INVITE STRANGERS INSIDE YOUR HOME OR REVEAL STOCKPILE DEPTH (OPSEC): Even well-meaning desperate people talk when hungry. Carry ONLY the exact single pre-packaged trade portion (e.g., 100 g salt jar or 1 repaired cable) to a daylight, open-sightline neutral boundary (cul-de-sac entrance or front gate) — never open pantry cupboards or say 'we still have plenty'.",
+            "TWO-PERSON DAYLIGHT RULE & PEACEFUL DE-ESCALATION: Conduct exchanges strictly during daylight with one adult standing back in observation holding a PMR446 radio. Keep tone calm, modest, and cooperative ('times are tight for us too, this is the last spare we could set aside'). Prioritize closed-circle mutual aid with known trusted immediate neighbors (sharing cul-de-sac night fire/perimeter watch shifts and elder medical checks).",
+            "INFECTIOUS & FOOD-SAFETY QUARANTINE ON BARTERED GOODS: Inspect bartered canned foods strictly for seam dents/bulging lids (reject home-canned low-acid meats/beans of unknown pressure-canner provenance!), quarantine bulk grains 48h to check for weevils/rodent droppings, and wash hands immediately at the outdoor Tippy-Tap before entering your home.",
+        ),
+        verification_checks=("Zero strangers admitted past exterior gate; zero unverified home-canned low-acid jars accepted; hand hygiene completed before re-entry."),
+        hard_stop_boundaries=("NEVER accept unlabeled clear liquids as 'drinking bleach' or loose unblistered mystery pills in barter (fatal poisoning risk!).", "Avoid black-market night rendezvous or rumor-driven long-distance solo treks into unlit urban centers."),
+        keywords=("barter", "trade", "troca", "permuta", "opsec", "neighbors", "vizinhos", "mutual aid", "stockpile"),
     ),
 )
 
@@ -977,6 +1157,26 @@ def manuals_to_atomic_records() -> list[AtomicEvidenceRecord]:
     return records
 
 
+_FM_STOPWORDS = frozenset({
+    "the", "and", "for", "with", "without", "from", "into", "that", "this", "what", "when", "where", "which",
+    "how", "can", "could", "should", "would", "will", "have", "has", "had", "our", "your", "my", "are", "was",
+    "were", "been", "being", "does", "did", "not", "only", "just", "some", "any", "all", "more", "most", "very",
+    "many", "much", "days", "day", "hours", "hour", "time", "need", "needs", "make", "making", "build", "building",
+    "using", "use", "safe", "safely", "exact", "step", "steps", "left", "after", "before", "over", "under", "while",
+    "about", "around", "near", "nearby", "away", "down", "out", "off", "back", "still", "also", "than", "then",
+    "como", "para", "com", "sem", "uma", "umas", "uns", "dos", "das", "nos", "nas", "por", "mais", "menos",
+    "muito", "pode", "posso", "fazer", "usar", "dias", "horas", "casa", "nosso", "nossa", "esta", "este", "isso",
+})
+
+
+def _tokenize_fm_query(text: str) -> list[str]:
+    import re as _re
+
+    raw = [t.lower() for t in _re.findall(r"[a-zA-ZÀ-ÿ0-9]{3,}", text)]
+    filtered = [t for t in raw if t not in _FM_STOPWORDS and not t.isdigit()]
+    return filtered or raw
+
+
 def search_field_manuals(
     query: str = "",
     *,
@@ -984,27 +1184,64 @@ def search_field_manuals(
     domain_id: str | None = None,
 ) -> list[dict[str, Any]]:
     q = query.strip().lower()
-    out: list[dict[str, Any]] = []
+    q_tokens = _tokenize_fm_query(q) if q else []
+    scored_out: list[tuple[float, dict[str, Any]]] = []
+
     for fm in FIELD_MANUAL_COMPENDIUM:
         if pillar and fm.pillar != pillar:
             continue
         if domain_id and fm.domain_id != domain_id.upper():
             continue
+        score = 1.0
         if q:
             specs_txt = _format_specs_table_text(fm.reference_specs_table)
-            hay = (
-                f"{fm.manual_id} {fm.pillar} {fm.domain_id} {fm.title_en} {fm.title_pt} "
-                f"{' '.join(fm.keywords)} {' '.join(fm.step_by_step_procedure)} "
+            title_hay = f"{fm.manual_id} {fm.title_en} {fm.title_pt}".lower()
+            kw_hay = " ".join(fm.keywords).lower()
+            body_hay = (
+                f"{fm.pillar} {fm.domain_id} {' '.join(fm.step_by_step_procedure)} "
                 f"{' '.join(fm.austere_tool_fallbacks)} {' '.join(fm.hard_stop_boundaries)} "
                 f"{' '.join(fm.verification_checks)} {' '.join(fm.portugal_eu_adaptation_notes)} "
                 f"{' '.join(fm.primary_literature_doc_ids)} {specs_txt}"
             ).lower()
-            if q not in hay and not all(tok in hay for tok in q.split() if len(tok) >= 3):
-                continue
+            full_hay = f"{title_hay} {kw_hay} {body_hay}"
+
+            exact_hit = q in full_hay
+            kw_hits = 0
+            title_hits = 0
+            body_hits = 0
+            for tok in set(q_tokens):
+                roots = {tok}
+                if len(tok) >= 5 and tok.endswith("s"):
+                    roots.add(tok[:-1])
+                if len(tok) >= 6 and tok.endswith("ing"):
+                    roots.add(tok[:-3])
+                if any(r in kw_hay for r in roots):
+                    kw_hits += 1
+                if any(r in title_hay for r in roots):
+                    title_hits += 1
+                elif any(r in body_hay for r in roots):
+                    body_hits += 1
+
+            total_tok_hits = kw_hits + title_hits + body_hits
+            if exact_hit:
+                score = 120.0 + kw_hits * 12.0 + title_hits * 8.0
+            elif len(q_tokens) <= 2:
+                if total_tok_hits < max(1, len(set(q_tokens))):
+                    continue
+                score = kw_hits * 14.0 + title_hits * 10.0 + body_hits * 3.0
+            else:
+                if (kw_hits + title_hits) == 0 or total_tok_hits < 2:
+                    continue
+                score = kw_hits * 14.0 + title_hits * 10.0 + body_hits * 2.5
+
         d = asdict(fm)
         d["pillar_title"] = PILLAR_METADATA.get(fm.pillar, fm.pillar)
-        out.append(d)
-    return out
+        d["relevance_score"] = round(score, 2)
+        scored_out.append((score, d))
+
+    if q:
+        scored_out.sort(key=lambda pair: pair[0], reverse=True)
+    return [d for _, d in scored_out]
 
 
 def get_field_manual(manual_id: str) -> dict[str, Any] | None:

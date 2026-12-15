@@ -1,8 +1,31 @@
 {
   "schema_version": 1,
-  "current_version": "8.3.0",
+  "current_version": "9.0.0",
   "repository": "https://github.com/GuilhermeBianeck/AEGIS-M4",
   "releases": [
+    {
+      "version": "9.0.0",
+      "date": "2026-12-15",
+      "channel": "stable",
+      "title_en": "Day-7 Total-Collapse Resilience Architecture: 72h Multi-Crisis DAG, Ration Coupler, Calculators #33-#35, Botanical Key, 44 Field Manuals, Street-Graph A* Router, USB Bridge & Zero-Battery Phone Companion",
+      "title_pt": "Arquitetura de Resiliência Dia-7: Escalonador Multi-Crise 72h, Acoplador Despensa->Ração, Calculadoras #33-#35, Chave Botânica, 44 Manuais, Roteador A* de Ruas, Ponte USB e App HTML Zero-Bateria",
+      "highlights_en": [
+        "Fixed SafetyTriageEngine intent-polarity & myth interlocks: eliminated false-positive BLACK/RED blocks on safe olive-oil wick lamps (#048) and mutual-aid barter OPSEC (#086), promoted indoor charcoal sleeping (#053) to BLACK, and added RED flashover override for terracotta flower-pot candle heaters (#055).",
+        "Upgraded conversational UX: BM25 tokenized `search_field_manuals()`, lifestyle wikiHow noise suppression, and `NLCalculatorAutoRouter` auto-dispatching deterministic calculators inline inside Ask AEGIS.",
+        "Added 3 new deterministic calculators (`35` total) & 2 new fault trees (`14` total): `#33 meat_salting_curing_and_drying_calculator` (protecting 100g ORS salt reserve + +9°C freezer triage), `#34 emergency_dc_pv_scavenging_calculator` (single 34V panel -> 12V battery via 55W headlamp-bulb series ballast, blocking 12V wall backfeeds), and `#35 medication_runway_and_formulation_safety_gate` (`XR/SR` pill-splitting BLACK lock, 28-day <30°C insulin window, and canine/feline drug toxicology).",
+        "Added `CrisisStabilizationScheduler` (`POST /api/survival/72h-plan`), `InventoryRationCoupler` (`POST /api/inventory/ration-schedule` & `/consume-day` atomic SQLite meal deduction), `ForagingDichotomousKeyEngine` (`POST /api/foraging/evaluate`), 8 new Field Manuals (`44` total), and National AM/LW/FM blackout broadcast directories across all 13 countries.",
+        "Added pure-Python MVT Protobuf Street-Graph A* Turn-by-Turn Router around blocked bridges + Dug-Well Upgradient Watershed Profiler (`POST /api/maps/route-street`, `/well-watershed`), zero-TCP `/dev/cu.usb*` Meshtastic/sensor bridge, ISO QR SVG pairing (`GET /api/lan/pairing-qr.svg`), and `<350 KB` zero-server Phone Companion HTML (`GET /api/plans/phone-companion.html`)."
+      ],
+      "highlights_pt": [
+        "Refinamento de polaridade no `SafetyTriageEngine`: corrigidos falsos bloqueios em lamparinas seguras de azeite (#048) e OPSEC de permuta comunitária (#086), promovido braseiro de carvão em quarto (#053) para `BLACK` e adicionado alerta `RED` contra aquecedores de velas com vaso de barro (#055).",
+        "Ponte conversacional: pesquisa tokenizada BM25 nos Manuais de Campo, filtragem de ruído `wikiHow` e `NLCalculatorAutoRouter` executando calculadoras determinísticas automaticamente dentro do Ask AEGIS.",
+        "Novas calculadoras determinísticas #33, #34 e #35 (`35` no total) e 2 árvores de falha (`14` no total): salga/cura de carne sem frigorífico com reserva obrigatória de 100g de sal para SRO, carga solar de emergência `34V -> 12V` com lâmpada H4 em série sem MPPT, e bloqueio `BLACK` contra corte de comprimidos `XR/SR`, estabilidade de 28 dias da insulina e toxicologia veterinária.",
+        "Novos subsistemas `CrisisStabilizationScheduler` (plano integrado 72h), `InventoryRationCoupler` (tabela de rações ligada ao inventário com abate diário em 1 clique), `ForagingDichotomousKeyEngine` (chave dicotómica botânica), 8 novos Manuais de Campo (`44` no total) e frequências nacionais de rádio AM/LW/FM para os 13 países.",
+        "Roteador offline A* rua-a-rua sobre tiles vetoriais MVT contornando pontes bloqueadas + perfilador topográfico SRTM de poços/fossas, ponte local USB `/dev/cu.usb*` para LoRa Meshtastic/sensores, QR Code SVG offline e exportação `<350 KB` HTML Zero-Bateria para telemóvel."
+      ],
+      "breaking_changes": false,
+      "requires_restart": true
+    },
     {
       "version": "8.3.0",
       "date": "2026-12-14",

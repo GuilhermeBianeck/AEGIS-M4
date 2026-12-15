@@ -5364,6 +5364,142 @@
     $("cyber-out").innerHTML = `<h3>Offline LAN IPv4 Subnet Plan (${escHtml(cidr)})</h3><div class="grid-kpi">${kpis}</div>`;
   });
 
+  // --- v9.0 Day-7 Collapse Resilience UI Wiring (72h Scheduler, Botanical Key, Ration Coupler, Street A* Router) ---
+  if ($("run-72h-crisis-btn")) {
+    $("run-72h-crisis-btn").addEventListener("click", async () => {
+      const out = $("crisis-72h-out");
+      out.style.display = "block";
+      out.innerHTML = "<em>Computing deterministic 72-hour stabilization DAG...</em>";
+      const resp = await fetch("/api/survival/72h-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ situation_text: $("crisis-72h-input") ? $("crisis-72h-input").value : "" }),
+      });
+      const d = await resp.json();
+      const rows = (d.schedule || [])
+        .map(
+          (a) =>
+            `<div class="callout" style="margin:6px 0"><strong>[${escHtml(a.phase_window)} · #${escHtml(a.priority_rank)} · ${escHtml(a.safety_class)}] ${escHtml(a.title)}</strong><div style="margin-top:4px">${escHtml(a.exact_action)}</div><small style="color:var(--muted)">Tool/Manual: <code>${escHtml(a.linked_tool_or_manual)}</code> · Source: <code>${escHtml(a.source_doc_id)}</code></small></div>`
+        )
+        .join("");
+      out.innerHTML = `<div style="font-size:0.84rem; margin-bottom:6px"><strong>${escHtml(d.governing_principle)}</strong></div>${rows}`;
+    });
+  }
+
+  if ($("open-foraging-key-btn")) {
+    $("open-foraging-key-btn").addEventListener("click", async () => {
+      const panel = $("foraging-key-panel");
+      if (panel.style.display === "block") {
+        panel.style.display = "none";
+        return;
+      }
+      panel.style.display = "block";
+      const resp = await fetch("/api/foraging/keys");
+      const data = await resp.json();
+      const keys = data.species_keys || [];
+      const opts = keys
+        .map((k) => `<option value="${escHtml(k.species_id)}">${escHtml(k.common_name_en)} (${escHtml(k.scientific_name)} — ${escHtml(k.kcal_per_100g)} kcal/100g)</option>`)
+        .join("");
+      panel.innerHTML =
+        `<div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">` +
+        `<select id="fk-cat" style="width:auto"><option value="plant">🌿 Leafy Green / Oak Acorn / Pine Bark</option><option value="mushroom_or_fungus">🍄 Wild Mushroom / Fungus (Test Gate)</option><option value="unknown_umbel_carrot_family">⚠️ Umbel / Wild Carrot / Parsley Lookalike</option></select>` +
+        `<select id="fk-species" style="width:auto">${opts}</select>` +
+        `<button type="button" class="btn btn-sm" id="fk-eval-safe-btn">Verify Positive Traits</button></div>` +
+        `<div id="fk-eval-out" style="margin-top:8px"></div>`;
+      $("fk-eval-safe-btn").addEventListener("click", async () => {
+        const cat = $("fk-cat").value;
+        const spId = $("fk-species").value;
+        const spObj = keys.find((x) => x.species_id === spId);
+        const ans = {};
+        if (spObj) {
+          (spObj.checkpoints || []).forEach((cp) => {
+            ans[cp.check_id] = Boolean(cp.expected_safe_answer);
+          });
+        }
+        const er = await fetch("/api/foraging/evaluate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ specimen_category: cat, species_id: spId, answers: ans }),
+        });
+        const ed = await er.json();
+        $("fk-eval-out").innerHTML = ed.edibility_unlocked
+          ? `<div class="callout callout-action"><strong>[${escHtml(ed.safety_classification)}] ${escHtml(ed.common_name_en)} (${escHtml(ed.kcal_per_100g)} kcal/100g):</strong> ${escHtml(ed.safe_preparation_en)}</div>`
+          : `<div class="callout callout-danger"><strong>[${escHtml(ed.safety_classification)}] ${escHtml(ed.verdict)}:</strong> ${escHtml(ed.reason || ed.instruction || "")}</div>`;
+      });
+    });
+  }
+
+  async function renderInventoryRationPlan(consumeDay) {
+    const out = $("inv-ration-out");
+    if (!out) return;
+    out.style.display = "block";
+    const ep = consumeDay ? "/api/inventory/consume-day" : "/api/inventory/ration-schedule";
+    const resp = await fetch(ep, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ adults: 2, children: 1, elderly: 1, target_days: 14, ration_mode: "austere_stretch", days_to_deduct: 1.0 }),
+    });
+    const raw = await resp.json();
+    const plan = consumeDay ? raw.updated_plan_preview || raw : raw;
+    if (consumeDay && typeof loadInventory === "function") loadInventory();
+    const rows = (plan.daily_item_allocations || [])
+      .map(
+        (r) =>
+          `<tr><td><strong>${escHtml(r.name)}</strong> (${escHtml(r.current_stock)} ${escHtml(r.unit)})</td><td>${escHtml(r.daily_grams_or_ml)} g/mL</td><td>${escHtml(r.daily_kcal)} kcal</td><td>${r.requires_10min_100c_boil ? "<strong>>=10m 100°C BOIL</strong>" : "Standard"}</td></tr>`
+      )
+      .join("");
+    const warns = (plan.warnings || []).map((w) => `<li>${escHtml(w)}</li>`).join("");
+    out.innerHTML =
+      `<div style="font-size:0.86rem; margin-bottom:6px"><strong>Pantry Total:</strong> ${escHtml(plan.total_pantry_kcal)} kcal · <strong>Daily Target:</strong> ${escHtml(plan.daily_target_kcal)} kcal/day · <strong>Supported Runway:</strong> ${escHtml(plan.max_supported_days_at_mode)} days · <strong>Cooking Water:</strong> ${escHtml(plan.daily_cooking_water_required_L)} L/day</div>` +
+      (rows ? `<table style="width:100%; font-size:0.84rem"><thead><tr><th>Item</th><th>Daily Portion</th><th>Energy</th><th>Safety Gate</th></tr></thead><tbody>${rows}</tbody></table>` : "") +
+      (warns ? `<ul style="font-size:0.82rem; margin-top:6px">${warns}</ul>` : "");
+  }
+  if ($("inv-gen-ration-btn")) $("inv-gen-ration-btn").addEventListener("click", () => renderInventoryRationPlan(false));
+  if ($("inv-consume-day-btn")) $("inv-consume-day-btn").addEventListener("click", () => renderInventoryRationPlan(true));
+
+  if ($("run-street-route-btn")) {
+    $("run-street-route-btn").addEventListener("click", async () => {
+      const out = $("street-route-out");
+      out.style.display = "block";
+      const [oLat, oLon] = ($("st-orig").value || "40.2035,-8.4310").split(",").map((x) => parseFloat(x.trim()));
+      const [dLat, dLon] = ($("st-dest").value || "40.2206,-8.4133").split(",").map((x) => parseFloat(x.trim()));
+      const blkParts = ($("st-block").value || "").split(",").map((x) => parseFloat(x.trim()));
+      const bzs = blkParts.length >= 2 && !isNaN(blkParts[0]) && !isNaN(blkParts[1])
+        ? [{ lat: blkParts[0], lon: blkParts[1], radius_m: blkParts[2] || 150, label: "Blocked Bridge / Hazard" }]
+        : [];
+      const resp = await fetch("/api/maps/route-street", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ origin_lat: oLat, origin_lon: oLon, dest_lat: dLat, dest_lon: dLon, mode: $("st-mode").value, blocked_zones: bzs }),
+      });
+      const r = await resp.json();
+      if (!resp.ok) {
+        out.innerHTML = `<div class="callout callout-danger">${escHtml(r.detail || "Routing error")}</div>`;
+        return;
+      }
+      const steps = (r.turn_by_turn_steps || []).slice(0, 12).map((s) => `<li>${escHtml(s.instruction)}</li>`).join("");
+      out.innerHTML =
+        `<div class="callout callout-action"><strong>Source:</strong> <code>${escHtml(r.routing_source)}</code> · <strong>Distance:</strong> ${escHtml(r.total_distance_km)} km (+${escHtml(r.total_ascent_m)} m ascent) · <strong>Est. Time:</strong> ${escHtml(r.estimated_duration_minutes)} min · <strong>March Water:</strong> ${escHtml(r.recommended_march_water_L)} L · <strong>Avoided:</strong> ${escHtml((r.avoided_blocked_zones || []).join(", ") || "None")}</div>` +
+        `<ol style="font-size:0.84rem; margin-top:6px">${steps}</ol>`;
+    });
+  }
+
+  if ($("run-well-watershed-btn")) {
+    $("run-well-watershed-btn").addEventListener("click", async () => {
+      const out = $("street-route-out");
+      out.style.display = "block";
+      const [wLat, wLon] = ($("st-orig").value || "40.175,-8.391").split(",").map((x) => parseFloat(x.trim()));
+      const resp = await fetch("/api/maps/well-watershed", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ well_lat: wLat, well_lon: wLon }),
+      });
+      const w = await resp.json();
+      out.innerHTML =
+        `<div class="callout"><strong>Dug-Well SRTM Elevation:</strong> ${escHtml(w.well_coordinates.srtm_elevation_m)} m ASL · <strong>Upgradient Catchment (Walk &amp; Inspect Uphill!):</strong> ${escHtml((w.upgradient_catchment_directions || []).join(", ") || "Flat terrain")}<div style="margin-top:6px; font-size:0.83rem">${escHtml(w.law10_physical_sensor_boundary)}</div></div>`;
+    });
+  }
+
   // Boot initial Regional Profile, Emergency Dashboard, Mega Library stats & Updater
   initRegionalProfile();
   loadMegaLibraryStats();

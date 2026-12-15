@@ -219,9 +219,19 @@ class WaterTreatmentSafetyCalculator(BaseCalculator):
             )
 
         try:
-            vol_l = require_quantity(inputs.get("water_volume"), "water_volume", "liter", min_val=0.5, max_val=10000.0)
+            if inputs.get("well_diameter") is not None and inputs.get("well_water_depth") is not None:
+                diam_m = require_quantity(inputs.get("well_diameter"), "well_diameter", "m", min_val=0.2, max_val=10.0)
+                depth_m = require_quantity(inputs.get("well_water_depth"), "well_water_depth", "m", min_val=0.2, max_val=80.0)
+                r_m = diam_m / Decimal("2.0")
+                vol_l = (Decimal("3.14159265") * r_m * r_m * depth_m * Decimal("1000.0")).quantize(
+                    Decimal("0.1"), rounding=ROUND_HALF_UP
+                )
+            else:
+                vol_l = require_quantity(inputs.get("water_volume"), "water_volume", "liter", min_val=0.5, max_val=100000.0)
         except UnitValidationError as exc:
             return self.reject(str(exc))
+
+        is_well_shock = bool(inputs.get("dug_well_shock_rehab", False))
 
         conc_raw = inputs.get("bleach_concentration_pct")
         if not isinstance(conc_raw, (int, float, Decimal)) or isinstance(conc_raw, bool):
@@ -243,7 +253,11 @@ class WaterTreatmentSafetyCalculator(BaseCalculator):
                 classification=SafetyClassification.RED,
             )
 
-        nominal_dose_mg_l = Decimal("2.0") if turbidity == "clear" else Decimal("4.0")
+        nominal_dose_mg_l = (
+            Decimal("50.0")
+            if is_well_shock
+            else (Decimal("2.0") if turbidity == "clear" else Decimal("4.0"))
+        )
         # 1% NaOCl = 10,000 mg/L available chlorine -> mL needed = (L * mg/L) / (pct * 10000) * 1000 = (L * mg/L) / (pct * 10)
         ml_needed = (vol_l * nominal_dose_mg_l / (conc_pct * Decimal("10"))).quantize(
             Decimal("0.01"), rounding=ROUND_HALF_UP

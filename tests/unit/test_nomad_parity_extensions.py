@@ -86,7 +86,7 @@ def test_clinical_condition_spine_drug_comparator_and_offline_openfda(tmp_path: 
     nav = FormularyNavigator(storage.conn)
 
     assert len(CLINICAL_CONDITIONS_SPINE) == 16
-    assert len(BUILT_IN_MONOGRAPHS) == 18
+    assert len(BUILT_IN_MONOGRAPHS) == 20
 
     fever = nav.get_condition_detail("fever-and-acute-pain")
     assert fever is not None

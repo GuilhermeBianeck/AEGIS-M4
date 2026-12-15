@@ -156,7 +156,7 @@ def test_maps_gpx_photo_tentative_and_concurrent_local_users(tmp_path: Path) -> 
 
         # Expanded 24-Domain Calculators, Structured Reference Tables & Consent-Gated Community Recovery
         calcs_resp = client.get("/api/calculators")
-        assert calcs_resp.status_code == 200 and len(calcs_resp.json()) == 32
+        assert calcs_resp.status_code == 200 and len(calcs_resp.json()) == 35
         assert client.get("/api/reference/crops").status_code == 200
         assert "potato" in client.get("/api/reference/crops").json()["crops"]
         ipm_resp = client.get("/api/reference/crop-diseases")
@@ -210,7 +210,7 @@ def test_maps_gpx_photo_tentative_and_concurrent_local_users(tmp_path: Path) -> 
         assert bundle["members"][0]["display_name"] == "Dona Maria"
 
         health = client.get("/api/health").json()
-        assert health["deterministic_calculators_count"] == 32
+        assert health["deterministic_calculators_count"] == 35
         assert health["fault_trees_count"] >= 8
         assert len(health["modular_domain_packs"]) == 12
         assert all(p["valid"] for p in health["modular_domain_packs"])
