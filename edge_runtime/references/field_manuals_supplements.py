@@ -1646,4 +1646,526 @@ FIELD_MANUAL_LITERATURE_SUPPLEMENTS: dict[str, dict[str, Any]] = {
             "In the Americas (`US`, `CA`, `BR`) and `AU`, switch AEGIS's Country Profile so radio checks automatically adapt to `US_915` / `ANZ_915` LoRa and `FRS` / `GMRS` / `UHF CB` allocations.",
         ),
     },
+    "FM-AEGIS-07": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "CISA-NIFOG-V202-2024",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "system configuration recovery verification security access",
+        "reference_specs_table": (
+            {
+                "windows_error_symptom": "`Python was not found; run without arguments to install from Microsoft Store`",
+                "root_cause": "0-byte Microsoft Store `python.exe` App Execution Alias hijacking `%PATH%`",
+                "exact_powershell_fix": "Settings → Apps → Advanced app settings → App execution aliases → Toggle OFF `python.exe` & `python3.exe`; run `py -3.12 -m venv .venv`",
+            },
+            {
+                "windows_error_symptom": "`PSSecurityException` / `Microsoft Visual C++ 14.0 is required` / `MAX_PATH`",
+                "root_cause": "Restricted script policy, non-64-bit/bleeding-edge Python missing binary wheels, or >260-char path",
+                "exact_powershell_fix": "`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`; use 64-bit Python `3.12` + `--only-binary=:all:`; place repo at `C:\\AEGIS-M4` & set `LongPathsEnabled=1`",
+            },
+            {
+                "windows_error_symptom": "Phones time out on `192.168.x.x:8421` even with Firewall rule OR `WinError 32` DB lock",
+                "root_cause": "Offline Wi-Fi marked `Public` by Windows NCSI probe, or Defender locking `.db-wal`",
+                "exact_powershell_fix": "`Get-NetConnectionProfile | Set-NetConnectionProfile -NetworkCategory Private` + exclude `C:\\AEGIS-M4\\dist\\tmp` in Defender",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "On Portuguese/Brazilian Windows 10/11 installations where usernames often contain accented characters (`C:\\Users\\João\\Área de Trabalho\\...`), ALWAYS install AEGIS at an ASCII root path (`C:\\AEGIS-M4`) so C++ extensions (`libzim`, `PyMuPDF`) never fail on Win32 ANSI path APIs.",
+            "Keep the offline `python-3.12.8-amd64.exe` installer and `dist\\wheels_win64` archived on your `exFAT` USB stick so any Windows PC can be provisioned without Microsoft Store or internet.",
+        ),
+    },
+    "FM-AEGIS-08": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "CISA-NIFOG-V202-2024",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "operating system recovery configuration access verification",
+        "reference_specs_table": (
+            {
+                "linux_error_symptom": "`error: externally-managed-environment` (PEP 668) or `ensurepip is not available`",
+                "distro_scope": "Ubuntu 24.04 / Debian 12 / Mint 22 / Fedora 40+",
+                "exact_shell_fix": "`sudo apt install -y python3-venv python3-pip libgl1 libglib2.0-0` -> `python3 -m venv .venv && .venv/bin/pip install ...`",
+            },
+            {
+                "linux_error_symptom": "`OSError: [Errno 28] No space left on device` with 100+ GB free on `/`",
+                "distro_scope": "Fedora, Arch, Debian with RAM-backed `/tmp` (`tmpfs` capped at 50% RAM)",
+                "exact_shell_fix": "`mkdir -p ~/AEGIS-M4/dist/tmp && export TMPDIR=~/AEGIS-M4/dist/tmp` before unpacking wheels/ZIMs",
+            },
+            {
+                "linux_error_symptom": "`PermissionError: [Errno 13] '/dev/ttyACM0'` or `ModemManager` garbling LoRa/GPS",
+                "distro_scope": "All systemd Linux distributions with USB serial devices",
+                "exact_shell_fix": "`sudo usermod -aG dialout $USER` (re-login) + `sudo systemctl disable --now ModemManager`",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Refurbished European business ThinkPads/Latitudes (8–16 GB RAM) running Ubuntu 24.04 LTS or Debian 12 make ideal low-cost, zero-telemetry municipal or *Aldeia Segura* AEGIS LAN workstations.",
+            "Remember on Fedora/RHEL systems that `firewalld` blocks TCP `8421` by default even on home subnets until explicitly opened for `192.168.0.0/16`.",
+        ),
+    },
+    "FM-AEGIS-09": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+            "FEMA-P2064-ARE-YOU-READY",
+        ),
+        "literature_search_query": "system memory hardware verification integrity configuration",
+        "reference_specs_table": (
+            {
+                "macos_error_symptom": "`No matching distribution found for mlx` on an M1/M2/M3/M4 Mac",
+                "root_cause": "Terminal or `/usr/local/bin/python3` running under Intel Rosetta 2 (`x86_64`) emulation",
+                "exact_macos_fix": "`env /usr/bin/arch -arm64 /bin/zsh` -> verify `uname -m` == `arm64` -> rebuild `.venv` with `/opt/homebrew/bin/python3.12`",
+            },
+            {
+                "macos_error_symptom": "`cannot be opened because the developer cannot be verified` / LAN blocked on macOS 15+",
+                "root_cause": "`com.apple.quarantine` extended attributes from USB/AirDrop, or Sequoia *Local Network* toggle OFF",
+                "exact_macos_fix": "`xattr -cr ~/AEGIS-M4` + enable Terminal/Python in *System Settings → Privacy & Security → Local Network*",
+            },
+            {
+                "macos_error_symptom": "Unified Memory swap growth or Metal OOM on 8 GB / 16 GB MacBook",
+                "root_cause": "Running `AEGIS-12B` (`~7.4 GB`) concurrently with heavy background VMs/browsers",
+                "exact_macos_fix": "Use `ECONOMY` (`AEGIS-E4B`, `~3.1 GB`, `30+ tok/s`) for zero-swap multitasking, or `REFERENCE` (`<250 MB`) on 8 GB Macs",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "An Apple Silicon M4 MacBook Pro consumes only `~8–14 W` in AEGIS `ECONOMY` / `REFERENCE` mode, running `5–9x` longer per Wh on a 12V USB-C PD (`65W`) car/solar adapter than an older x86 gaming laptop.",
+            "Archive `Command_Line_Tools_for_Xcode.dmg` on your `exFAT` backup SSD so a macOS system update never strands `git` or Python headers offline.",
+        ),
+    },
+    "FM-AEGIS-10": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+            "CISA-NIFOG-V202-2024",
+        ),
+        "literature_search_query": "architecture verification testing operational fallback",
+        "reference_specs_table": (
+            {
+                "hardware_tier": "Apple Silicon M1–M4 (`16 GB+` Unified Memory)",
+                "recommended_engine": "Native 4-bit MLX (`AEGIS-E4B` `~3.1 GB`, `AEGIS-12B` `~7.4 GB`, `MedGemma-2-E4B` `~3.2 GB`)",
+                "offline_launch_config": "`HF_HUB_OFFLINE=1 ./run_aegis_offline.sh` (verify `~/.cache/huggingface/hub/models--*` cached)",
+            },
+            {
+                "hardware_tier": "Windows / Linux with NVIDIA RTX (`6–24 GB VRAM`) or AMD GPU (`ROCm`/`Vulkan`)",
+                "recommended_engine": "Offline `Ollama` (`127.0.0.1:11434`) or portable `llama-server` (`127.0.0.1:8080`) with `Q4_K_M` GGUF (`-ngl 99`)",
+                "offline_launch_config": "`AEGIS_LOCAL_LLM_URL=http://127.0.0.1:11434 AEGIS_LOCAL_LLM_MODEL=aegis-local ./run_aegis_offline.sh`",
+            },
+            {
+                "hardware_tier": "Pure-CPU Windows / Linux / Intel Mac (`4–8 GB RAM`) or Degraded Battery",
+                "recommended_engine": "Deterministic `REFERENCE` Mode (`--no-llm` / `-NoLlm`) OR compact `1.2B–2B Q4_K_M` GGUF (`-ngl 0`)",
+                "offline_launch_config": "`./run_aegis_offline.sh --no-llm` (`<250 MB RAM`, `<50 ms` exact lookups across all 35 calculators & 11.5M library)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Even when attaching an external local `Ollama` or `llama.cpp` GGUF checkpoint on Windows/Linux, AEGIS's Portuguese/EU localization adapter (`country_profiles.py`), `SafetyTriageEngine`, and `CitationFirewall` remain 100% active in front of and behind the model.",
+            "Test cold-loading your local AI model with Wi-Fi physically disabled at least once after installation so missing tokenizer JSON files are caught before an outage.",
+        ),
+    },
+    "FM-AEGIS-11": {
+        "primary_literature_doc_ids": (
+            "CISA-NIFOG-V202-2024",
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "network troubleshooting connectivity access communications",
+        "reference_specs_table": (
+            {
+                "browser_error": "`ERR_CONNECTION_REFUSED` (<1 second)",
+                "probable_layer_cause": "AEGIS started without `--lan` / `-Lan` (bound only to `127.0.0.1:8421`)",
+                "diagnostic_and_fix": "Check `lsof -nP -iTCP:8421` / `netstat -ano | findstr 8421` -> restart with `./run_aegis_offline.sh --lan`",
+            },
+            {
+                "browser_error": "`ERR_CONNECTION_TIMED_OUT` (15–30 seconds)",
+                "probable_layer_cause": "Phone 4G/5G cellular fallback, Host Firewall (`Public` profile / Sequoia privacy), Guest Wi-Fi AP Isolation, or VPN",
+                "diagnostic_and_fix": "Phone: **Airplane Mode ON + Wi-Fi ON** ('Keep Trying Wi-Fi'); Host: open TCP `8421` on Private LAN & turn OFF VPNs",
+            },
+            {
+                "browser_error": "`ERR_SSL_PROTOCOL_ERROR`, `401 Unauthorized`, or `403 Forbidden`",
+                "probable_layer_cause": "Browser typed `https://` on HTTP port `8421`, stale LAN token cookie, or non-admin LAN mutation guard",
+                "diagnostic_and_fix": "Use explicit `http://<HOST_IP>:8421`, re-scan Pairing QR (`/?lan_token=...`), and run edits on localhost (or `X-AEGIS-LAN-Role: admin`)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Notice on Portuguese/European ISP routers (*MEO*, *NOS*, *Vodafone*): the secondary `*_Guest` / `*_Convidados` Wi-Fi network has **AP Client Isolation** hardcoded ON — always connect both the AEGIS laptop and family phones to the primary home Wi-Fi SSID!",
+            "iOS *Assistência Wi-Fi* (*Settings → Mobile Service → Wi-Fi Assist*) frequently hijacks local `192.168.1.x` requests when fiber is cut; toggling Airplane Mode + Wi-Fi fixes it instantaneously.",
+        ),
+    },
+    "FM-AEGIS-12": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "FEMA-P2064-ARE-YOU-READY",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "power outage recovery automatic service continuity",
+        "reference_specs_table": (
+            {
+                "platform_daemon": "Linux `systemd` (`/etc/systemd/system/aegis-m4.service`)",
+                "boot_and_crash_policy": "`WantedBy=multi-user.target` + `Restart=always` (`RestartSec=3`)",
+                "lid_and_power_setting": "`HandleLidSwitch=ignore` in `/etc/systemd/logind.conf` + BIOS `AC Power Recovery = On`",
+            },
+            {
+                "platform_daemon": "macOS `launchd` (`~/Library/LaunchAgents/org.aegis.m4.plist`)",
+                "boot_and_crash_policy": "`RunAtLoad=true` + `KeepAlive=true` with fixed `AEGIS_LAN_TOKEN`",
+                "lid_and_power_setting": "`sudo pmset -c sleep 0 disablesleep 1 autorestart 1 displaysleep 2` (revert `disablesleep 0` before bagging!)",
+            },
+            {
+                "platform_daemon": "Windows 10/11 Task Scheduler (`Register-ScheduledTask -AtStartup`)",
+                "boot_and_crash_policy": "Runs `run_aegis_windows.ps1 -Lan -LanToken ...` under `SYSTEM` prior to interactive login",
+                "lid_and_power_setting": "`powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0`",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "An `8–12 W` Intel N100 Mini-PC or Mac Mini M4 running AEGIS 24/7 via `systemd`/`launchd` draws `<250 Wh/day`, easily powered around the clock by a single `12.8V 100Ah LiFePO4` (`1,280 Wh`) solar battery in an off-grid *quinta* or municipal shelter.",
+            "Always print and laminate a small card taped to the server showing its static IP (`http://192.168.1.10:8421`), LAN PIN, and laminated Pairing QR Code so any family member can connect even if the operator is away.",
+        ),
+    },
+    "FM-AEGIS-13": {
+        "primary_literature_doc_ids": (
+            "IEC-60364-NEC690-PV",
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "solar battery dc voltage current protection power",
+        "reference_specs_table": (
+            {
+                "sbc_subsystem": "DC Power Supply (`12.8V/25.6V LiFePO4 -> 5.15V DC @ 5A`)",
+                "engineering_requirement": "Synchronous buck converter set to `5.15V` unloaded, `5A` inline fuse, `<30 cm` `16–18 AWG` leads",
+                "diagnostic_verification": "`vcgencmd get_throttled` MUST output `throttled=0x0` under NVMe + CPU load",
+            },
+            {
+                "sbc_subsystem": "Storage Medium (M.2 NVMe HAT+ vs Industrial High-Endurance microSD)",
+                "engineering_requirement": "`BOOT_ORDER=0xf416` NVMe SSD strongly preferred; if microSD, mount `/tmp` & `/var/log` as `tmpfs`",
+                "diagnostic_verification": "`lsblk` confirms `/` mounted on `/dev/nvme0n1p2` with `noatime`",
+            },
+            {
+                "sbc_subsystem": "All-in-One `6.5 W` Solar Shelter Node (`wlan0` AP + AEGIS `--lan --no-llm`)",
+                "engineering_requirement": "`nmcli device wifi hotspot ssid AEGIS-ABRIGO password aegis-offline` (`10.42.0.1:8421`)",
+                "diagnostic_verification": "`~155 Wh/day` energy budget; `<350 MB` RSS serving 15+ smartphones simultaneously",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In sunny Iberian/Mediterranean climates (even winter `2.5–3.5 peak sun hours` in Portugal), a single `100 W` 12V solar panel + `50 Ah LiFePO4` battery powers a Raspberry Pi 5 AEGIS shelter server + USB Meshtastic LoRa gateway 24/7 indefinitely.",
+            "Never connect a `12V` battery directly to a Raspberry Pi `5V` USB-C port without verifying the buck converter output voltage (`5.15V DC`) first with a multimeter.",
+        ),
+    },
+    "FM-AEGIS-14": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "FEMA-P2064-ARE-YOU-READY",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "storage database integrity recovery file system backup",
+        "reference_specs_table": (
+            {
+                "data_category": "Writable Runtime & User State (`dist/tmp/*.db`, `.db-wal`, `.venv/`)",
+                "size_footprint": "`~150 MB – 1.2 GB`",
+                "mandatory_placement": "**Internal Host SSD ONLY** (NEVER on SMB/NFS NAS shares — prevents `database is locked`)",
+            },
+            {
+                "data_category": "Read-Only Bulk Encyclopedias & Maps (`dist/kiwix_zims/`, `dist/maps/`, `dist/encyclopedia/`)",
+                "size_footprint": "`6 GB – 65+ GB`",
+                "mandatory_placement": "External USB 3.2 NVMe SSD or NAS via `ln -s` (macOS/Linux) or `cmd /c mklink /J` (Windows, no Admin needed)",
+            },
+            {
+                "data_category": "Local AI Checkpoints (`HF_HOME` / `OLLAMA_MODELS` / `.gguf`)",
+                "size_footprint": "`3 GB – 18 GB`",
+                "mandatory_placement": "Internal SSD or USB-C `10 Gbps` NVMe SSD (`export HF_HOME=/Volumes/AEGIS_SSD/hf`)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "This split-storage topology lets older `128 GB` MacBook Airs or school/municipal laptops with only `5 GB` free internal disk serve the entire `29 GB+` `--full` AEGIS encyclopedia and maps off an external USB-C SSD.",
+            "Always plug external NVMe enclosures directly into the laptop chassis USB-C/USB 3.0 port rather than unpowered 4-port USB 2.0 hubs to avoid peak-current disconnects.",
+        ),
+    },
+    "FM-AEGIS-15": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "CISA-NIFOG-V202-2024",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "cryptographic certificate authentication security network",
+        "reference_specs_table": (
+            {
+                "browser_capability": "Emergency Guides, Ask AEGIS, 35 Calculators, 11.5M Library, Maps Pan/Zoom & File Upload",
+                "plain_http_lan_status": "**WORKS 100% ON PLAIN `http://<HOST_IP>:8421`** (Zero TLS setup required!)",
+                "https_lan_requirement": "Optional",
+            },
+            {
+                "browser_capability": "Live Smartphone `navigator.geolocation` GPS Dot, Browser `WebSerial` & Live Microphone",
+                "plain_http_lan_status": "Allowed on `http://127.0.0.1:8421`, **Blocked by iOS/Chrome on remote `http://192.168.x.x`**",
+                "https_lan_requirement": "Requires local `https://<HOST_IP>:8443` via offline `openssl` SAN cert (`<=825 days` + `IP:` SAN)",
+            },
+            {
+                "browser_capability": "iOS / Android Root CA Full Trust (`aegis_rootCA.crt`)",
+                "plain_http_lan_status": "N/A",
+                "https_lan_requirement": "iOS: Install Profile + *Settings → General → About → Certificate Trust Settings → ON* (keep `.key` secret on host!)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Public CA certificates (such as Let's Encrypt) expire every 90 days and fail completely during a prolonged internet outage, whereas an offline `3650-day` local `aegis_rootCA.crt` remains valid for 10 years without internet!",
+            "Even without setting up HTTPS, any user can read exact offline GPS coordinates from their phone's built-in Compass/GPS app and type them into AEGIS Maps over plain HTTP.",
+        ),
+    },
+    "FM-AEGIS-16": {
+        "primary_literature_doc_ids": (
+            "CISA-NIFOG-V202-2024",
+            "ANACOM-PT-RADIO-2024",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "antenna line of sight radio relay frequency link power",
+        "reference_specs_table": (
+            {
+                "bridge_medium": "Outdoor Shielded Cat5e / Cat6 STP Copper Ethernet",
+                "effective_range": "`<= 100 m` at `1 Gbps` (`<= 250 m` at `10 Mbps` CCTV-Extend mode)",
+                "power_and_protection": "`0 W` passive cable (or `3 W` mid-span switch) + mandatory grounded RJ45 lightning surge arrestors",
+            },
+            {
+                "bridge_medium": "5 GHz Directional Outdoor CPE Pair (WDS Transparent Bridge, `20 MHz` width)",
+                "effective_range": "`300 m – 5+ km` unobstructed optical + Fresnel line-of-sight (`RSSI > -68 dBm`)",
+                "power_and_protection": "`~4.5–6 W` per unit via `12V/24V` passive PoE injector directly off solar battery",
+            },
+            {
+                "bridge_medium": "Offline Static `WireGuard` Layer-3 Tunnel (`wg0` `10.99.0.1/24`)",
+                "effective_range": "Across any shared or untrusted multi-hop community Wi-Fi mesh",
+                "power_and_protection": "ChaCha20-Poly1305 end-to-end encryption with zero internet coordination servers",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In rural Portuguese *aldeias*, *quintas*, or dispersed farmsteads, a single pair of `24V/12V` passive-PoE 5 GHz outdoor CPE panels (~9 W total) connects a hillside main house and valley workshop/neighbor shelter up to 3–5 km away to one shared AEGIS server.",
+            "Comply with ANACOM / ETSI `EN 301 893` outdoor `5 GHz` (`5470–5725 MHz`) EIRP and DFS radar-avoidance settings on all outdoor directional bridges.",
+        ),
+    },
+    "FM-AEGIS-17": {
+        "primary_literature_doc_ids": (
+            "FEMA-P2064-ARE-YOU-READY",
+            "WHO-COMM-EMERG-PREP-1999",
+            "CISA-NIFOG-V202-2024",
+        ),
+        "literature_search_query": "evacuation route map hazard location terrain planning",
+        "reference_specs_table": (
+            {
+                "gis_layer": "Global Base Atlas (`dist/maps/aegis_world_gis_10m.json.gz`)",
+                "zoom_and_resolution": "`z0 – z8` worldwide (Natural Earth `1:10m` coastlines, borders, highways, rivers, peaks, cities)",
+                "troubleshooting_check": "Always renders everywhere on Earth even when zero regional `.pmtiles` packs are installed",
+            },
+            {
+                "gis_layer": "Regional Street, Building & POI Archives (`dist/maps/*.pmtiles`)",
+                "zoom_and_resolution": "`z0 – z14/15` OpenStreetMap streets, paths, hospitals, water points & 3D buildings",
+                "troubleshooting_check": "Check `/api/maps/catalog`; extract custom bbox via `pmtiles extract src.pmtiles dst.pmtiles --bbox=...`",
+            },
+            {
+                "gis_layer": "SRTM 3D DEM & Hillshade (`dist/maps/aegis_dem_tiles.sqlite`)",
+                "zoom_and_resolution": "Terrarium RGB elevation tiles + cursor meter altitude + well/route elevation profiling",
+                "troubleshooting_check": "Test `GET /api/maps/elevation?lat=38.72&lon=-9.13`; ensure browser WebGL hardware acceleration is ON",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Remember to include Atlantic/island bounding boxes (`Açores` `-31.5,36.8,-24.9,39.9` and `Madeira` `-17.3,32.3,-16.2,33.2`) if deploying AEGIS in the Portuguese autonomous regions (`fetch_offline_maps.py --country=PT` covers Mainland + Islands when present).",
+            "After upgrading AEGIS, press `Cmd+Shift+R` (`Ctrl+F5` on Windows/Linux) once in the browser so cached map style definitions refresh cleanly.",
+        ),
+    },
+    "FM-AEGIS-18": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+            "FEMA-P2064-ARE-YOU-READY",
+        ),
+        "literature_search_query": "document archive verification integrity quarantine extraction",
+        "reference_specs_table": (
+            {
+                "library_symptom": "`.zim` file fails to open in `libzim` or measures exactly `4,294,967,295 bytes` (`4.0 GB`)",
+                "root_cause": "Interrupted download or silent 4 GB truncation caused by copying onto a `FAT32` USB drive",
+                "exact_fix": "Verify `libzim.Archive(path).all_entry_count`; re-copy intact `.zim` via `exFAT`-formatted USB into `dist/kiwix_zims/`",
+            },
+            {
+                "library_symptom": "Uploaded OEM service manual PDF returns `0` searchable words in Ask AEGIS / Library",
+                "root_cause": "Vintage scanned raster PDF containing JPEG page images with no embedded OCR text layer",
+                "exact_fix": "Run offline OCR first: `ocrmypdf -l por+eng --deskew --skip-text raw_scan.pdf searchable_manual.pdf`",
+            },
+            {
+                "library_symptom": "PDF blocked by owner-encryption flag OR page flagged `QUARANTINED` after upload",
+                "root_cause": "PDF permission bit set, or `user_manual_importer.py` caught embedded prompt-injection phrasing",
+                "exact_fix": "Unlock unpassworded PDFs via `qpdf --decrypt in.pdf out.pdf`; visually inspect `QUARANTINED` pages (Law 9.2)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Install `tesseract-ocr-por` alongside `tesseract-ocr-eng` on your workstation before a crisis so scanned Portuguese civil-protection, *RTIEBT* electrical, agricultural, and tractor manuals OCR with 99%+ diacritic accuracy.",
+            "Any standard `.zim` downloaded from `download.kiwix.org` (such as `wikipedia_pt_all_maxi.zim`) works via simple drag-and-drop into `dist/kiwix_zims/`.",
+        ),
+    },
+    "FM-AEGIS-19": {
+        "primary_literature_doc_ids": (
+            "SAE-J1979-OBD2-ISO6469",
+            "CISA-NIFOG-V202-2024",
+            "ANACOM-PT-RADIO-2024",
+        ),
+        "literature_search_query": "diagnostic connector serial radio frequency vehicle fault",
+        "reference_specs_table": (
+            {
+                "usb_peripheral": "Meshtastic LoRa Transceiver (`Heltec V3`, `LILYGO T-Beam`, `RAK4631`)",
+                "uart_chip_and_baud": "`CP2102` / `CH9102` / `nRF52 CDC` @ `115200 baud` (`/dev/cu.usb*`, `/dev/ttyACM0`, `COM3+`)",
+                "aegis_integration": "`GET /api/comms/usb-status` & `POST /api/comms/usb-sitrep` (`EU_868` in PT/EU; `US_915` in US/BR)",
+            },
+            {
+                "usb_peripheral": "USB GPS / GNSS Receiver (`u-blox` VK-162 / GlobalSat BU-353N5)",
+                "uart_chip_and_baud": "`CDC-ACM` / `PL2303` @ `9600` or `38400 baud` (`NMEA 0183` `$GPGGA` / `$GNRMC`)",
+                "aegis_integration": "Zero-internet latitude, longitude & altitude fix in `45–90s` sky view -> enter/feed into Offline Maps",
+            },
+            {
+                "usb_peripheral": "Vehicle `ELM327` USB OBD-II Scanner & `RTL-SDR Blog V3/V4` Wideband Receiver",
+                "uart_chip_and_baud": "ELM327: `CH340`/`FT232` @ `38400`/`115200 baud` (`ATRV`/`03`) | RTL-SDR: `RTL2832U` (`0.5–1766 MHz` RX)",
+                "aegis_integration": "Read vehicle DTCs (`P0xxx`/`U0xxx`) for Domain 12 fault trees; receive VHF/AM/PMR446 emergency broadcasts",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Archive offline Windows/macOS installers for `Silicon Labs CP210x`, `WCH CH340/CH9102`, and `FTDI FT232` USB-UART chips on your `exFAT` rescue USB — without those 5 MB drivers, Windows cannot open `COM` ports for LoRa, GPS, or OBD-II cables offline!",
+            "Always label real 4-wire **DATA** USB-C/Micro-USB cables with colored tape in your field kit so you never waste time debugging a 2-wire charge-only cable.",
+        ),
+    },
+    "FM-AEGIS-20": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "CISA-NIFOG-V202-2024",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "deployment isolation recovery verification configuration network",
+        "reference_specs_table": (
+            {
+                "container_scenario": "Air-Gapped Linux / NAS Server (`Synology`, `TrueNAS`, `Proxmox`, `Ubuntu Server`)",
+                "packaging_and_run_cmd": "`docker save aegis-m4:latest -o aegis_oci.tar` -> `docker load -i aegis_oci.tar` -> `-v $(pwd)/dist:/app/dist`",
+                "gpu_and_network_note": "Use `--network host` on Linux if bridging to host `127.0.0.1:11434` Ollama while keeping Law 7 air-gap",
+            },
+            {
+                "container_scenario": "Windows 10/11 WSL2 Container Accessible to Physical Wi-Fi Phones",
+                "packaging_and_run_cmd": "`netsh interface portproxy add v4tov4 listenaddress=0.0.0.0 listenport=8421 connectaddress=<WSL_IP> connectport=8421`",
+                "gpu_and_network_note": "Required because WSL2 Hyper-V NAT (`172.2x.x.x`) isolates container ports from physical `192.168.1.x` Wi-Fi",
+            },
+            {
+                "container_scenario": "Apple Silicon M1–M4 MacBook Workstation",
+                "packaging_and_run_cmd": "**Use native `.venv` (`./run_aegis_offline.sh`) instead of Docker!**",
+                "gpu_and_network_note": "Docker Desktop's Linux VM cannot access Apple Metal `mlx` GPU and wastes `2–4 GB` Unified Memory",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Keeping a pre-built `aegis_m4_amd64.tar` OCI image on your `exFAT` rescue SSD guarantees instant deployment on any borrowed Linux server or municipal NAS without needing matching system Python or C libraries.",
+            "Always verify `-v /host/path/dist:/app/dist` bind-mount persistence before storing personal inventory or medical notes inside a container.",
+        ),
+    },
+    "FM-AEGIS-21": {
+        "primary_literature_doc_ids": (
+            "WHO-COMM-EMERG-PREP-1999",
+            "FEMA-P2064-ARE-YOU-READY",
+            "CISA-NIFOG-V202-2024",
+        ),
+        "literature_search_query": "battery power conservation emergency communication access",
+        "reference_specs_table": (
+            {
+                "client_device_class": "Modern iPhone / Android Smartphone (`Safari` / `Chrome`)",
+                "typical_power_draw": "`0.5 – 1.2 W` (`10–25x` lower than a laptop!)",
+                "optimal_aegis_workflow": "Add `http://<HOST_IP>:8421` to Home Screen + save `aegis_phone_companion.html` into *On My iPhone / Downloads*",
+            },
+            {
+                "client_device_class": "Legacy iPad (`iOS 12–15`) or Budget `2 GB RAM` Android Tablet",
+                "typical_power_draw": "`1.5 – 3.0 W`",
+                "optimal_aegis_workflow": "Keep Maps in `2D` (`0°` pitch), enable High-Contrast (`◐`) + Large Text (`A+`), use `REFERENCE`/`ECONOMY` profile",
+            },
+            {
+                "client_device_class": "E-Ink Reader (`Kindle` / `Kobo` `6\"–10\"` E-Paper Display)",
+                "typical_power_draw": "`0.0 W` static page hold (`2–4 weeks` per charge, readable in direct midday sun!)",
+                "optimal_aegis_workflow": "Export `/api/plans/printable` & key Pillar 1–11 Field Manuals as PDFs over USB, or browse LAN in High-Contrast (`◐`)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "On iPhones/iPads, verify offline files are saved under **Ficheiros → No Meu iPhone** (*On My iPhone*), NOT *iCloud Drive*, which silently offloads files when storage gets tight.",
+            "A cheap second-hand Kobo/Kindle loaded with exported AEGIS PDF manuals and national Portuguese/EU emergency tables provides an indestructible zero-glare field manual in outdoor repair or agricultural work.",
+        ),
+    },
+    "FM-AEGIS-22": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+            "CISA-NIFOG-V202-2024",
+        ),
+        "literature_search_query": "encryption confidentiality access control credential security",
+        "reference_specs_table": (
+            {
+                "protection_boundary": "Host Internal SSD & External Backup USB Media",
+                "cryptographic_control": "`FileVault` (macOS), `LUKS2` (Linux), `BitLocker` (Windows) + portable `VeraCrypt` container / `openssl -aes-256-cbc -pbkdf2`",
+                "threat_mitigated": "Physical theft or loss of laptop/pendrive exposing stockpile inventory, medical dependencies & cache GPS waypoints",
+            },
+            {
+                "protection_boundary": "Active Multi-User Shelter Wi-Fi / Ethernet LAN (`0.0.0.0:8421`)",
+                "cryptographic_control": "Token-authenticated `HttpOnly; SameSite=Strict` cookie + non-admin `403` mutation firewall + instant token rotation",
+                "threat_mitigated": "Unauthorized LAN client reading personal migration tarballs or deleting household pantry/vault records",
+            },
+            {
+                "protection_boundary": "Checkpoint / Shared Team Lending ('Clean Travel Profile')",
+                "cryptographic_control": "Boot with isolated database path (`AEGIS_DB_PATH=/tmp/public_aegis.db ./run_aegis_offline.sh`)",
+                "threat_mitigated": "Provides 100% public medical/engineering/map intelligence while mounting zero private household records",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In compliance with European privacy principles (GDPR / Domain 24 civilian consent), Section 9 *Aldeia Segura* neighborhood welfare rosters require explicit opt-in consent before logging any resident's medical power or evacuation dependency.",
+            "Store written recovery keys for FileVault/BitLocker/VeraCrypt inside a physical waterproof document pouch separate from the laptop bag.",
+        ),
+    },
+    "FM-AEGIS-23": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "FEMA-P2064-ARE-YOU-READY",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "corrupted recovery degraded fallback bare metal emergency",
+        "reference_specs_table": (
+            {
+                "catastrophic_failure": "Laptop at `<= 5–10%` battery with zero charging until morning",
+                "immediate_recovery_command": "`./run_aegis_offline.sh --emergency` (`18 MB RAM`, `<15 ms` boot, zero GPU spin-up) + export `phone-companion.html` -> power OFF",
+                "rto_and_guarantee": "`< 15 seconds` to secure life-safety references onto smartphone before shutting laptop down",
+            },
+            {
+                "catastrophic_failure": "`sqlite3.DatabaseError: database disk image is malformed` after hard power cut",
+                "immediate_recovery_command": "Delete `dist/tmp/aegis_runtime_working.db*` (auto-clones golden `seed_pack`); run `sqlite3 dist/tmp/aegis_user_state.db \".recover\"`",
+                "rto_and_guarantee": "`< 60 seconds`; signed `dist/seed_pack/aegis_seed_corpus.db` remains untouched and Ed25519-verifiable",
+            },
+            {
+                "catastrophic_failure": "Broken `.venv` after OS update OR dead web browser",
+                "immediate_recovery_command": "Rebuild offline from `dist/wheels_<os>` (`pip install --no-index --find-links=...`) OR invoke calculators/manuals via `python -c` / `grep`",
+                "rto_and_guarantee": "Law 8 guarantee: deterministic calculators & plain-text UTF-8 manuals work without browser or LLM",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Keep a cheap USB-C power meter (`€8`) in your laptop sleeve: seeing real-time watt draw drop from `28 W` (screen bright + 12B LLM) down to `4.5 W` (screen 10% + `--no-llm` Reference Mode) stretches a single MacBook charge across an entire week of scheduled check-ins.",
+            "Never modify files directly inside `dist/seed_pack/` or `dist/knowledge_packs/` so `make verify-integrity` always has an immutable cryptographic baseline.",
+        ),
+    },
+    "FM-AEGIS-24": {
+        "primary_literature_doc_ids": (
+            "FEMA-P2064-ARE-YOU-READY",
+            "WHO-COMM-EMERG-PREP-1999",
+            "NIST-SP800-184-CYBER",
+        ),
+        "literature_search_query": "preparedness drill checklist verification testing emergency plan",
+        "reference_specs_table": (
+            {
+                "drill_phase": "Phase 1 & 2: Cryptographic Integrity + Cold-Boot Air-Gap AI & Street Maps",
+                "physical_test_condition": "Wi-Fi physically OFF + WAN cable unplugged + full OS reboot",
+                "pass_criteria": "`13/13` Ed25519 packs `OK`; `AEGIS-E4B` & `MedGemma-2-E4B` answer offline; home street zooms to `z14+` with A* detour & SRTM elevation",
+            },
+            {
+                "drill_phase": "Phase 3: 12V Battery Router LAN + Airplane-Mode Phone Companion",
+                "physical_test_condition": "Router powered off `12V` battery (`WAN` empty); phone in **Airplane Mode + Wi-Fi ON**",
+                "pass_criteria": "Phone scans Pairing QR, queries `http://<HOST_IP>:8421`, downloads `aegis_phone_companion.html`, and runs it with Wi-Fi OFF",
+            },
+            {
+                "drill_phase": "Phase 4: Second-PC Migration Restore + Physical Paper Kit",
+                "physical_test_condition": "64–128 GB `exFAT` rescue SSD + printed `/api/plans/printable` waterproof binder",
+                "pass_criteria": "`aegis_personal_migration_bundle.tar.gz` + `dist/wheels_<os>` verified on 2nd computer with SHA-256 match",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Run this 30-minute Air-Gap Blackout Drill twice a year in Portugal/EU: once in **May** (before summer rural wildfire season) and once in **October** (before Atlantic winter storms and flooding).",
+            "Upload your municipality's official *Plano Municipal de Emergência de Proteção Civil* PDF and your exact household solar inverter/generator manuals into Section 4 before exporting your `exFAT` rescue bundle.",
+        ),
+    },
 }

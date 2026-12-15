@@ -4,6 +4,16 @@
 
 ---
 
+## [9.2.0] — 2026-12-15
+### 24 Deep Multi-Scenario Setup & Troubleshooting Runbooks (FM-AEGIS-01..24 -> 68 Field Manuals Total) + Live 12-Subsystem Setup & Network Doctor
+- Expanded Pillar 11 from 6 to **24 deeply elaborated Setup & Debugging Runbooks (`FM-AEGIS-01` .. `FM-AEGIS-24`)**, bringing the Field Manual Compendium to **`68` manuals** (`207` quantitative specification/troubleshooting matrix rows, averaging `4,591` chars/manual with `0` quality audit violations).
+- Covered concrete real-world setup & debugging scenarios end-to-end: Windows 10/11 PowerShell `ExecutionPolicy` / Microsoft Store Python alias hijack / `MAX_PATH` / Defender `WinError 32` / `Public` vs `Private` LAN (`FM-AEGIS-07`), Linux PEP 668 / RAM `/tmp` `tmpfs` overflow / `firewalld` & `ufw` / `ModemManager` serial hijack (`FM-AEGIS-08`), macOS Rosetta `x86_64` `mlx` trap / Gatekeeper `xattr -cr` / Sequoia Local Network privacy (`FM-AEGIS-09`), and Apple MLX + NVIDIA/AMD/CPU `Ollama` & `llama.cpp` offline GGUF setup (`FM-AEGIS-10`).
+- Added 8-Layer LAN Connectivity Troubleshooting (`ERR_CONNECTION_REFUSED`, `ERR_CONNECTION_TIMED_OUT`, iOS/Android cellular-data fallback hijack, Guest Wi-Fi AP Isolation, `401`/`403` — `FM-AEGIS-11`), 24/7 Headless Blackout Auto-Boot (`systemd`, `launchd`, Windows Scheduled Task & lid-sleep suppression — `FM-AEGIS-12`), 7W Solar Raspberry Pi 5 NVMe node (`FM-AEGIS-13`), External NVMe/USB SSD symlinks/junctions & SQLite `database is locked` fixes (`FM-AEGIS-14`), Local Offline `openssl` HTTPS SAN certs for mobile GPS/WebSerial (`FM-AEGIS-15`), and 300m–5km Outdoor 5 GHz Wi-Fi CPE & offline `WireGuard` bridges (`FM-AEGIS-16`).
+- Added dedicated runbooks for Offline GIS PMTiles/SRTM/WebGL & custom `pmtiles extract` (`FM-AEGIS-17`), Kiwix ZIM `FAT32` truncation checks & offline `ocrmypdf` scanned-manual OCR (`FM-AEGIS-18`), USB Serial LoRa/GPS NMEA/`ELM327` OBD-II/`RTL-SDR` hardware & `CP2102`/`CH340` UART drivers (`FM-AEGIS-19`), Air-Gapped Docker `.tar` & Windows WSL2 `netsh portproxy` (`FM-AEGIS-20`), Kindle/Kobo E-Ink & Legacy Tablets (`FM-AEGIS-21`), `FileVault`/`LUKS2`/`BitLocker`/`VeraCrypt` OPSEC & Clean Travel Profile (`FM-AEGIS-22`), `<10%` Battery & `.recover` SQLite Bare-Metal Salvage (`FM-AEGIS-23`), and the 30-Minute Air-Gap Blackout Drill (`FM-AEGIS-24`).
+- Added Live 12-Subsystem Setup & Network Diagnostic Doctor (`GET /api/system/diagnostic-doctor` + Tab **`🩺 6. Setup & Debug Doctor (24 Manuals)`** in `🖧 LAN & Setup`) auditing CPU/Rosetta ABI, RAM, disk/symlinks, SQLite B-tree, 13 Ed25519 packs, local AI cache, LAN IPv4s, TLS, GIS maps, ZIMs, and USB ports with 1-click inline runbook reading.
+
+---
+
 ## [9.1.0] — 2026-12-15
 ### Multi-OS Platform Setup (Windows · Linux · macOS), Browser QR LAN Pairing, 1-Click SHA-256 Migration Bundle, Zero-Internet LAN Topologies & Pillar 11 Self-Documentation (50 Field Manuals)
 - Added Pillar 11 (`aegis_platform_setup_lan_migration`: `FM-AEGIS-01` .. `FM-AEGIS-06`, raising Field Manuals to `50` across `11` pillars) and fused Field Manual BM25 hits directly into `AegisOrchestrator` + `UnifiedEncyclopediaEngine` so `Ask AEGIS` and `Mega Library` accurately answer setup, migration, multi-device LAN, and zero-internet networking queries in Portuguese and English without unrelated fallback noise.

@@ -271,7 +271,7 @@ def build_phone_companion_html(
         for m in pinned_manuals[:12]
     )
 
-    meta_json = html.escape(json.dumps({"country": country_profile.get("code"), "version": "9.1.0"}))
+    meta_json = html.escape(json.dumps({"country": country_profile.get("code"), "version": "9.2.0"}))
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>

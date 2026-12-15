@@ -33,9 +33,9 @@
     "D23": 43,
     "D24": 66
   },
-  "field_manuals_count": 50,
-  "total_engineering_spec_table_rows": 153,
-  "avg_manual_dossier_chars": 4323.2,
+  "field_manuals_count": 68,
+  "total_engineering_spec_table_rows": 207,
+  "avg_manual_dossier_chars": 4591.2,
   "min_manual_dossier_chars": 3486,
   "min_verbatim_passages_per_manual": 6,
   "per_manual": [
@@ -486,6 +486,168 @@
       "spec_table_rows": 3,
       "pt_eu_notes": 2,
       "dossier_chars": 4515,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-07",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 6093,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-08",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5163,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-09",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5323,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-10",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5793,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-11",
+      "domain_id": "D16",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5361,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-12",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5484,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-13",
+      "domain_id": "D09",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4927,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-14",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 4775,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-15",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5155,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-16",
+      "domain_id": "D16",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5078,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-17",
+      "domain_id": "D15",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5738,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-18",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5305,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-19",
+      "domain_id": "D16",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5702,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-20",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5075,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-21",
+      "domain_id": "D16",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5032,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-22",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5171,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-23",
+      "domain_id": "D23",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5604,
+      "verbatim_passages_attached": 6,
+      "distinct_primary_books_attached": 3
+    },
+    {
+      "manual_id": "FM-AEGIS-24",
+      "domain_id": "D01",
+      "spec_table_rows": 3,
+      "pt_eu_notes": 2,
+      "dossier_chars": 5265,
       "verbatim_passages_attached": 6,
       "distinct_primary_books_attached": 3
     }

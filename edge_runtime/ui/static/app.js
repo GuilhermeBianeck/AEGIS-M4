@@ -5215,6 +5215,164 @@
           `<h3 style="margin:10px 0 6px 0">📻 ${isPt ? "Frequências Nacionais de Rádio AM / LW / FM em Apagão" : "National Blackout Emergency AM / LW / FM Broadcast Frequencies"} (${escHtml(bc.country || state.country)})</h3>` +
           (stRows ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Station</th><th>Band &amp; Frequency</th><th>Coverage &amp; Role</th></tr></thead><tbody>${stRows}</tbody></table></div>` : "");
       }
+
+      // Tab 6: Live Setup & Network Diagnostic Doctor + 24 Runbooks Explorer
+      await loadDiagnosticDoctor();
+    } catch (_err) {}
+  }
+
+  function fmtRunbookInline(raw) {
+    return escHtml(String(raw || ""))
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\n/g, "<br/>");
+  }
+
+  async function openInlineDoctorRunbook(manualId) {
+    const reader = $("doctor-inline-manual-reader");
+    if (!reader) return;
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    reader.style.display = "block";
+    reader.innerHTML = `<div class="callout callout-info" style="margin:0">${isPt ? "A carregar manual técnico completo" : "Loading complete technical runbook"} <strong>${escHtml(manualId)}</strong>...</div>`;
+    try {
+      const resp = await fetch(`/api/manuals/${encodeURIComponent(manualId)}`);
+      if (!resp.ok) {
+        reader.innerHTML = `<div class="callout callout-danger" style="margin:0">Could not load ${escHtml(manualId)}</div>`;
+        return;
+      }
+      const m = await resp.json();
+      const specRows = m.reference_specs_table || [];
+      let specTableHtml = "";
+      if (specRows.length) {
+        const cols = Object.keys(specRows[0]);
+        specTableHtml =
+          `<h4 style="margin:12px 0 6px 0">📊 ${isPt ? "Tabela Técnica de Diagnóstico / Especificações" : "Diagnostic & Engineering Specification Matrix"}</h4>` +
+          `<div class="table-wrap"><table class="data-table"><thead><tr>` +
+          cols.map((c) => `<th>${escHtml(c.replace(/_/g, " ").toUpperCase())}</th>`).join("") +
+          `</tr></thead><tbody>` +
+          specRows.map((r) => `<tr>${cols.map((c) => `<td>${fmtRunbookInline(r[c] || "")}</td>`).join("")}</tr>`).join("") +
+          `</tbody></table></div>`;
+      }
+      const stepsHtml = (m.step_by_step_procedure || [])
+        .map((s, idx) => `<li style="margin-bottom:8px; line-height:1.55"><strong>${idx + 1}.</strong> ${fmtRunbookInline(s)}</li>`)
+        .join("");
+      const stopsHtml = (m.hard_stop_boundaries || [])
+        .map((s) => `<li style="margin-bottom:4px">${fmtRunbookInline(s)}</li>`)
+        .join("");
+      const checksHtml = (m.verification_checks || [])
+        .map((s) => `<li style="margin-bottom:4px">${fmtRunbookInline(s)}</li>`)
+        .join("");
+      const ptNotesHtml = (m.portugal_eu_adaptation_notes || [])
+        .map((s) => `<li style="margin-bottom:4px">${fmtRunbookInline(s)}</li>`)
+        .join("");
+
+      reader.innerHTML =
+        `<div class="node-step" style="margin:0; border:2px solid var(--accent); background:var(--surface)">` +
+        `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap">` +
+        `<div>` +
+        `<span class="pill pill-${escHtml(m.safety_class)}">${escHtml(m.manual_id)} · ${escHtml(m.safety_class)}</span> ` +
+        `<span class="pill pill-muted">${escHtml(m.domain_id)} · ${escHtml(m.time_horizon)}</span> ` +
+        `<span class="pill pill-muted">${escHtml(m.source_doc_id)}</span>` +
+        `<h3 style="margin:6px 0 2px 0">${escHtml(isPt ? m.title_pt : m.title_en)}</h3>` +
+        `<div style="font-size:0.82rem; color:var(--muted)">${escHtml(isPt ? m.title_en : m.title_pt)}</div>` +
+        `</div>` +
+        `<button type="button" class="btn btn-secondary btn-sm" id="doctor-close-reader-btn">✕ ${isPt ? "Fechar Manual" : "Close Manual"}</button>` +
+        `</div>` +
+        `<div class="callout callout-info" style="margin-top:10px; font-size:0.84rem">` +
+        `<strong>🧰 ${isPt ? "Recursos Ideais:" : "Ideal Tools & Prerequisites:"}</strong> ${fmtRunbookInline((m.required_tools_ideal || []).join(" · "))}<br/>` +
+        `<strong>🛟 ${isPt ? "Alternativa Sem Recursos / Baixa RAM (Lei 9):" : "Austere / Missing-Resource Fallback (Law 9):"}</strong> ${fmtRunbookInline((m.austere_tool_fallbacks || []).join(" "))}` +
+        `</div>` +
+        `<h4 style="margin:12px 0 6px 0">🔧 ${isPt ? "Procedimento Completo Passo a Passo & Comandos de Debug" : "Complete Step-by-Step Setup & Debugging Procedure"}</h4>` +
+        `<ol style="list-style:none; padding-left:0; margin:0; font-size:0.86rem">${stepsHtml}</ol>` +
+        specTableHtml +
+        (ptNotesHtml ? `<h4 style="margin:12px 0 4px 0">🌍 ${isPt ? "Notas Práticas Regionais (PT / EU / Multi-Região)" : "Regional & Field Adaptation Notes"}</h4><ul style="margin:0; padding-left:18px; font-size:0.84rem">${ptNotesHtml}</ul>` : "") +
+        (checksHtml ? `<div class="callout callout-action" style="margin-top:10px; font-size:0.84rem"><strong>✓ ${isPt ? "Verificação de Sucesso:" : "Verification Checks:"}</strong><ul style="margin:4px 0 0 0; padding-left:18px">${checksHtml}</ul></div>` : "") +
+        (stopsHtml ? `<div class="callout callout-danger" style="margin-top:10px; font-size:0.84rem"><strong>⛔ ${isPt ? "Limites de Segurança Não-Ultrapassáveis:" : "Non-Bypassable Safety & Security Boundaries:"}</strong><ul style="margin:4px 0 0 0; padding-left:18px">${stopsHtml}</ul></div>` : "") +
+        `</div>`;
+
+      if ($("doctor-close-reader-btn")) {
+        $("doctor-close-reader-btn").addEventListener("click", () => {
+          reader.style.display = "none";
+        });
+      }
+      reader.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } catch (_e) {}
+  }
+
+  async function loadDiagnosticDoctor() {
+    const checksBox = $("doctor-live-checks-box");
+    const dirBox = $("doctor-runbooks-directory-box");
+    if (!checksBox || !dirBox) return;
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    try {
+      const resp = await fetch("/api/system/diagnostic-doctor");
+      if (!resp.ok) return;
+      const doc = await resp.json();
+      const s = doc.summary || {};
+
+      const checkCards = (doc.checks || [])
+        .map((c) => {
+          const pillCls = c.status === "PASS" ? "pill-GREEN" : c.status === "WARN" ? "pill-AMBER" : "pill-muted";
+          const icon = c.status === "PASS" ? "🟢" : c.status === "WARN" ? "🟠" : "🔵";
+          return (
+            `<div class="node-step" style="margin:0; display:flex; flex-direction:column; justify-content:space-between; gap:6px">` +
+            `<div>` +
+            `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px">` +
+            `<strong style="font-size:0.85rem">${icon} ${escHtml(isPt ? c.title_pt : c.title_en)}</strong>` +
+            `<span class="pill ${pillCls}" style="font-size:0.70rem">${escHtml(c.status)}</span>` +
+            `</div>` +
+            `<div style="font-size:0.80rem; color:var(--muted); margin-top:4px; line-height:1.4">${escHtml(isPt ? c.detail_pt : c.detail_en)}</div>` +
+            `</div>` +
+            `<div style="margin-top:4px"><button type="button" class="btn btn-secondary btn-sm doctor-open-fm-btn" data-fmid="${escHtml(c.manual_id)}" style="font-size:0.75rem; padding:3px 9px">📘 ${isPt ? "Abrir Guia" : "Open Runbook"} ${escHtml(c.manual_id)}</button></div>` +
+            `</div>`
+          );
+        })
+        .join("");
+
+      checksBox.innerHTML =
+        `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px">` +
+        `<div><strong>🩺 ${isPt ? "Auto-Diagnóstico Local deste Computador (12 Subsistemas Offline)" : "Live Local Host & Network Self-Diagnostics (12 Subsystems)"}:</strong> ` +
+        `<span class="pill pill-GREEN">${escHtml(s.pass_count)} PASS</span> ` +
+        (s.warn_count ? `<span class="pill pill-AMBER">${escHtml(s.warn_count)} WARN</span> ` : "") +
+        `<span class="pill pill-muted">${escHtml(s.info_count)} INFO</span> · ` +
+        `<span class="pill pill-muted">${escHtml(s.total_aegis_runbooks)} ${isPt ? "Manuais de Setup & Debug" : "Setup & Debug Runbooks"}</span></div>` +
+        `<button type="button" class="btn btn-secondary btn-sm" id="doctor-rerun-btn">↻ ${isPt ? "Repetir Diagnóstico" : "Re-Run Doctor"}</button>` +
+        `</div>` +
+        `<div class="grid" style="margin-top:0; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr))">${checkCards}</div>`;
+
+      if ($("doctor-rerun-btn")) {
+        $("doctor-rerun-btn").addEventListener("click", () => loadDiagnosticDoctor());
+      }
+
+      dirBox.innerHTML =
+        `<h3 style="margin:14px 0 8px 0">📚 ${isPt ? "Biblioteca Completa de 24 Manuais de Setup, Redes, Multi-OS, Contentores & Debug (Clique para Abrir)" : "Complete 24-Manual Setup, Multi-OS, Networking, Containers & Debugging Library (Click Any Runbook)"}</h3>` +
+        (doc.runbook_clusters || [])
+          .map((cl) => {
+            const rows = (cl.manuals || [])
+              .map(
+                (m) =>
+                  `<div class="node-step" style="margin:0; display:flex; justify-content:space-between; align-items:center; gap:10px">` +
+                  `<div style="min-width:0">` +
+                  `<div><span class="pill pill-${escHtml(m.safety_class)}" style="font-size:0.70rem">${escHtml(m.manual_id)}</span> ` +
+                  `<strong style="font-size:0.85rem">${escHtml(isPt ? m.title_pt : m.title_en)}</strong></div>` +
+                  `<div style="font-size:0.76rem; color:var(--muted); margin-top:2px">${escHtml(m.steps_count)} ${isPt ? "passos detalhados" : "detailed steps"} · ${escHtml(m.spec_rows_count)} ${isPt ? "linhas na matriz de debug" : "debug matrix rows"} · ${escHtml(m.domain_id)}</div>` +
+                  `</div>` +
+                  `<button type="button" class="btn btn-sm doctor-open-fm-btn" data-fmid="${escHtml(m.manual_id)}" style="white-space:nowrap">${isPt ? "Ler Manual" : "Read Guide"}</button>` +
+                  `</div>`
+              )
+              .join("");
+            return (
+              `<div style="margin-bottom:14px">` +
+              `<h4 style="margin:0 0 6px 0; color:var(--accent)">${escHtml(isPt ? cl.title_pt : cl.title_en)}</h4>` +
+              `<div class="grid" style="margin-top:0; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr))">${rows}</div>` +
+              `</div>`
+            );
+          })
+          .join("");
+
+      document.querySelectorAll(".doctor-open-fm-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openInlineDoctorRunbook(btn.dataset.fmid));
+      });
     } catch (_err) {}
   }
 

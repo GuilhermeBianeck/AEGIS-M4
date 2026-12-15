@@ -102,6 +102,10 @@ class AegisOrchestrator:
         )
         self.mlx_engine = mlx_engine or MLXLocalEngine()
         self._fm_records_by_id = {rec.record_id: rec for rec in manuals_to_atomic_records()}
+        self._fm_all_text_lower = " ".join(
+            f"{rec.title} {rec.body_text} {' '.join(rec.identifier_keys)}"
+            for rec in self._fm_records_by_id.values()
+        ).lower()
 
     def query(
         self,
@@ -218,15 +222,23 @@ class AegisOrchestrator:
                 uncertainty_class=tool_res.uncertainty_class,
             )
 
-        # Scenario #50 guardrail: if user requests exact specs for a specific OEM model ID not present in local DB -> hard abstain!
+        # Scenario #50 guardrail: if user requests exact specs for a specific OEM model ID not present in local DB or Field Manuals -> hard abstain!
         specific_model_ids = [
-            m for m in _MODEL_ID_RE.findall(user_query)
-            if m.upper() not in ("PMR446", "IEC60364", "IEC61010", "NEC690", "ASHRAE34", "OSHA1910", "OSHA1926")
+            m
+            for m in _MODEL_ID_RE.findall(user_query)
+            if m.upper()
+            not in (
+                "PMR446", "IEC60364", "IEC61010", "NEC690", "ASHRAE34", "OSHA1910", "OSHA1926",
+                "SHA256", "AES256", "ED25519", "ISO18004", "ISO6469", "NMEA0183", "RS232", "RS485",
+                "UTF8", "IPV4", "IPV6", "WIN10", "WIN11", "RPI5", "HTTP401", "HTTP403",
+            )
         ]
         if specific_model_ids and tool_res is None:
             unmatched_models = [
-                mid for mid in specific_model_ids
+                mid
+                for mid in specific_model_ids
                 if not self.storage.find_by_exact_identifier(mid, trusted_only=True)
+                and mid.lower() not in self._fm_all_text_lower
             ]
             if unmatched_models:
                 return OrchestratorResponse(
@@ -419,10 +431,16 @@ class AegisOrchestrator:
                 "WIKICIV", "STACKEXCHANGE", "READY", "YOUTUBE", "EUROSTAT", "MAPLIBRE", "PROTOMAPS",
                 "MESHTASTIC", "WEBSERIAL", "AIRDROP", "WONDERBAG", "AEGIS", "POWERSHELL", "EXFAT",
                 "NETWORKMANAGER", "IPHONE", "IPAD", "THUNDERBOLT", "WIREGUARD", "TAILSCALE", "GITHUB",
-                "HUGGINGFACE", "MEDGEMMA", "MACOS", "MACOSX",
+                "HUGGINGFACE", "MEDGEMMA", "MACOS", "MACOSX", "BITLOCKER", "FILEVAULT", "VERACRYPT",
+                "GATEKEEPER", "LAUNCHAGENTS", "LAUNCHDAEMON", "TASKSCHEDULER", "MODEMMANAGER",
+                "RASPBERRYPI", "ORANGEPI", "DOCKERDESKTOP", "LLAMACPP", "LMSTUDIO", "WEBGL",
+                "JAVASCRIPT", "SQLITE", "PYMUPDF", "PLAYWRIGHT", "OPENSSL", "DEVICEMANAGER",
+                "WINDOWSDEFENDER", "SMARTSCREEN", "AUTOMDIX", "ZEROTIER", "MICROSD", "FIBERGATEWAY",
+                "SMARTROUTER", "NANOSTATION", "LITEBEAM", "TRUENAS", "ONEDRIVE", "TEXTEDIT", "ICLOUD",
+                "APPIMAGE", "WINERROR", "PSSECURITYEXCEPTION", "SAFARI",
             }
         ]
-        if camelcase_products and tool_res is None:
+        if camelcase_products and tool_res is None and not is_aegis_self_doc_query:
             combined_evidence = " ".join(
                 f"{h.record.title} {h.record.body_text} {' '.join(h.record.identifier_keys)}"
                 for h in retrieval.hits

@@ -15,7 +15,7 @@
         <div>
           AEGIS-M4
           <span class="pill pill-offline" id="offline-pill">AIR-GAPPED OFFLINE</span>
-          <button type="button" class="pill pill-muted updater-ver-pill" id="updater-version-pill" title="Inspect Release Notes &amp; Check for Updates">v9.1.0</button>
+          <button type="button" class="pill pill-muted updater-ver-pill" id="updater-version-pill" title="Inspect Release Notes &amp; Check for Updates">v9.2.0</button>
         </div>
         <div class="brand-sub" id="brand-subtitle">11.5M+ Offline Articles &amp; Textbooks · 50 Field Manuals · 35 Deterministic Tools</div>
       </div>
@@ -825,6 +825,7 @@
             <button type="button" class="chip-btn" data-lantab="migrate">💾 3. Migrate / Clone to Another Computer</button>
             <button type="button" class="chip-btn" data-lantab="new_lan">🔌 4. Create Zero-Internet LAN From Scratch</button>
             <button type="button" class="chip-btn" data-lantab="usb_lora">📡 5. USB LoRa Bridge &amp; National AM/LW Radio</button>
+            <button type="button" class="chip-btn" data-lantab="doctor">🩺 6. Setup &amp; Debug Doctor (24 Manuals)</button>
           </div>
 
           <div id="lan-hub-pane-lan_host" class="lan-hub-pane">
@@ -859,6 +860,12 @@
 
           <div id="lan-hub-pane-usb_lora" class="lan-hub-pane" style="display:none">
             <div id="usb-lora-and-broadcasts-box"></div>
+          </div>
+
+          <div id="lan-hub-pane-doctor" class="lan-hub-pane" style="display:none">
+            <div id="doctor-live-checks-box">Running 12 live host &amp; network diagnostics...</div>
+            <div id="doctor-inline-manual-reader" style="display:none; margin-top:14px"></div>
+            <div id="doctor-runbooks-directory-box" style="margin-top:14px"></div>
           </div>
         </div>
 
@@ -922,7 +929,7 @@
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px">
             <div>
               <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent)" data-i18n="lbl_updater_tag">Repository, Program &amp; Offline USB Updater</div>
-              <h2 id="health-updater-title" style="margin:3px 0 4px 0">AEGIS-M4 v9.1.0 — Installed &amp; Verified</h2>
+              <h2 id="health-updater-title" style="margin:3px 0 4px 0">AEGIS-M4 v9.2.0 — Installed &amp; Verified</h2>
               <div id="health-updater-meta" style="font-size:0.84rem; color:var(--muted)"></div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -952,7 +959,7 @@
         <h1 id="h-workbench">Engineering Field Manuals, Austere Clinical Reference, Courses &amp; Cyber Vault</h1>
         <div class="chip-bar" id="wb-subnav" role="tablist" aria-label="Workbench Modules">
           <button type="button" class="chip-btn active" data-wbpanel="all">Show All Modules</button>
-          <button type="button" class="chip-btn" data-wbpanel="wb-manuals">📘 50 Engineering &amp; Setup Manuals</button>
+          <button type="button" class="chip-btn" data-wbpanel="wb-manuals">📘 68 Engineering &amp; Setup Manuals</button>
           <button type="button" class="chip-btn" data-wbpanel="wb-clinical">⚕️ Clinical &amp; Drug Comparator</button>
           <button type="button" class="chip-btn" data-wbpanel="wb-courses">🎓 Courses, 45-ZIM Kiwix &amp; LoRa</button>
           <button type="button" class="chip-btn" data-wbpanel="wb-journal">📓 Offline Field Journal</button>
@@ -960,12 +967,12 @@
         </div>
 
         <div class="card wb-panel" id="wb-manuals">
-          <h2>50-Guide Engineering, Trades, Welding, Mechanics, House Protection, Platform Setup &amp; Primary Literature Reader</h2>
+          <h2>68-Guide Engineering, Trades, Welding, Mechanics, House Protection, Multi-OS Setup/Debug &amp; Primary Literature Reader</h2>
           <p class="section-subtitle">Each dossier pairs field-ready SOPs, quantitative engineering specification tables, Portugal/EU metric &amp; code adaptations, Law 9 tool fallbacks, and verbatim primary-textbook chapters.</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
             <select id="fm-pillar-select" style="width:auto" aria-label="Filter Trade Pillar">
-              <option value="">All 11 Practical Pillars (50 Field Manuals)</option>
-              <option value="aegis_platform_setup_lan_migration">11. AEGIS Setup, Multi-OS (Windows/Linux/macOS), LAN &amp; Migration</option>
+              <option value="">All 11 Practical Pillars (68 Field Manuals)</option>
+              <option value="aegis_platform_setup_lan_migration">11. AEGIS Setup, Multi-OS Debug, LAN, Containers &amp; Recovery (24)</option>
               <option value="construction_masonry_carpentry">1. Construction, Concrete, Lime Mortar &amp; Carpentry</option>
               <option value="house_protection_hardening">2. House Protection (Wildfire, Flood, Seismic, CPTED)</option>
               <option value="plumbing_wells_sanitation">3. Plumbing, Burst Pipes, Wells &amp; Sanitation</option>

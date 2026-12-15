@@ -39,6 +39,7 @@ from edge_runtime.comms.deployment_and_lan import (
     export_personal_migration_bundle,
     import_personal_migration_bundle,
     render_offline_lan_login_html,
+    run_live_diagnostic_doctor,
 )
 from edge_runtime.comms.usb_radio_bridge import LocalRadioHardwareBridge
 from edge_runtime.diagnostics.fault_tree import FaultTreeEngine, build_seed_fault_trees
@@ -1967,6 +1968,20 @@ def create_app(
             port=port_num,
             lan_token=getattr(app.state, "lan_token", None),
             is_localhost_caller=is_local_req,
+        )
+
+    @app.get("/api/system/diagnostic-doctor")
+    def get_system_live_diagnostic_doctor(request: Request) -> dict[str, Any]:
+        host_hdr = request.headers.get("host") or ""
+        port_num = int(host_hdr.split(":")[1]) if (":" in host_hdr and host_hdr.split(":")[1].isdigit()) else int(os.environ.get("AEGIS_PORT", "8421"))
+        return run_live_diagnostic_doctor(
+            root_dir=ROOT,
+            allow_lan=allow_lan,
+            port=port_num,
+            disable_llm=disable_llm,
+            user_state_conn=user_state_conn,
+            maps_dir=effective_maps_dir,
+            usb_radio_bridge=usb_radio_bridge,
         )
 
     @app.get("/api/system/migration-bundle.tar.gz")

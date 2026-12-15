@@ -1,8 +1,31 @@
 {
   "schema_version": 1,
-  "current_version": "9.1.0",
+  "current_version": "9.2.0",
   "repository": "https://github.com/GuilhermeBianeck/AEGIS-M4",
   "releases": [
+    {
+      "version": "9.2.0",
+      "date": "2026-12-15",
+      "channel": "stable",
+      "title_en": "24 Deep Multi-Scenario Setup & Troubleshooting Runbooks (FM-AEGIS-01..24 -> 68 Field Manuals Total) + Live 12-Subsystem Setup & Network Doctor",
+      "title_pt": "Biblioteca Completa de 24 Manuais Aprofundados de Setup & Debug Multi-Cenário (FM-AEGIS-01..24 -> 68 Manuais no Total) + Auto-Diagnóstico Ao Vivo (Setup & Network Doctor)",
+      "highlights_en": [
+        "Expanded Pillar 11 from 6 to **24 deeply elaborated Setup & Debugging Runbooks (`FM-AEGIS-01` .. `FM-AEGIS-24`)**, bringing the Field Manual Compendium to **`68` manuals** (`207` quantitative specification/troubleshooting matrix rows, averaging `4,591` chars/manual with `0` quality audit violations).",
+        "Covered concrete real-world setup & debugging scenarios end-to-end: Windows 10/11 PowerShell `ExecutionPolicy` / Microsoft Store Python alias hijack / `MAX_PATH` / Defender `WinError 32` / `Public` vs `Private` LAN (`FM-AEGIS-07`), Linux PEP 668 / RAM `/tmp` `tmpfs` overflow / `firewalld` & `ufw` / `ModemManager` serial hijack (`FM-AEGIS-08`), macOS Rosetta `x86_64` `mlx` trap / Gatekeeper `xattr -cr` / Sequoia Local Network privacy (`FM-AEGIS-09`), and Apple MLX + NVIDIA/AMD/CPU `Ollama` & `llama.cpp` offline GGUF setup (`FM-AEGIS-10`).",
+        "Added 8-Layer LAN Connectivity Troubleshooting (`ERR_CONNECTION_REFUSED`, `ERR_CONNECTION_TIMED_OUT`, iOS/Android cellular-data fallback hijack, Guest Wi-Fi AP Isolation, `401`/`403` — `FM-AEGIS-11`), 24/7 Headless Blackout Auto-Boot (`systemd`, `launchd`, Windows Scheduled Task & lid-sleep suppression — `FM-AEGIS-12`), 7W Solar Raspberry Pi 5 NVMe node (`FM-AEGIS-13`), External NVMe/USB SSD symlinks/junctions & SQLite `database is locked` fixes (`FM-AEGIS-14`), Local Offline `openssl` HTTPS SAN certs for mobile GPS/WebSerial (`FM-AEGIS-15`), and 300m–5km Outdoor 5 GHz Wi-Fi CPE & offline `WireGuard` bridges (`FM-AEGIS-16`).",
+        "Added dedicated runbooks for Offline GIS PMTiles/SRTM/WebGL & custom `pmtiles extract` (`FM-AEGIS-17`), Kiwix ZIM `FAT32` truncation checks & offline `ocrmypdf` scanned-manual OCR (`FM-AEGIS-18`), USB Serial LoRa/GPS NMEA/`ELM327` OBD-II/`RTL-SDR` hardware & `CP2102`/`CH340` UART drivers (`FM-AEGIS-19`), Air-Gapped Docker `.tar` & Windows WSL2 `netsh portproxy` (`FM-AEGIS-20`), Kindle/Kobo E-Ink & Legacy Tablets (`FM-AEGIS-21`), `FileVault`/`LUKS2`/`BitLocker`/`VeraCrypt` OPSEC & Clean Travel Profile (`FM-AEGIS-22`), `<10%` Battery & `.recover` SQLite Bare-Metal Salvage (`FM-AEGIS-23`), and the 30-Minute Air-Gap Blackout Drill (`FM-AEGIS-24`).",
+        "Added Live 12-Subsystem Setup & Network Diagnostic Doctor (`GET /api/system/diagnostic-doctor` + Tab **`🩺 6. Setup & Debug Doctor (24 Manuals)`** in `🖧 LAN & Setup`) auditing CPU/Rosetta ABI, RAM, disk/symlinks, SQLite B-tree, 13 Ed25519 packs, local AI cache, LAN IPv4s, TLS, GIS maps, ZIMs, and USB ports with 1-click inline runbook reading."
+      ],
+      "highlights_pt": [
+        "Expandido o Pilar 11 de 6 para **24 Manuais Aprofundados de Setup, Redes e Debug (`FM-AEGIS-01` a `FM-AEGIS-24`)**, elevando o compêndio para **`68` Manuais de Campo** (`207` linhas em matrizes técnicas de diagnóstico, média de `4.591` caracteres por manual e `0` violações de auditoria).",
+        "Cobertura passo a passo de falhas reais por sistema operativo e IA: Windows 10/11 (`ExecutionPolicy`, atalho falso Python da Microsoft Store, `MAX_PATH`, `WinError 32` do Defender e rede `Public` vs `Private` — `FM-AEGIS-07`), Linux (`PEP 668`, estouro de `/tmp` em RAM `tmpfs`, `ufw`/`firewalld` e bloqueio serial `ModemManager` — `FM-AEGIS-08`), macOS (armadilha Rosetta `x86_64` no `mlx`, quarentena `xattr -cr` e privacidade de Rede Local no Sequoia — `FM-AEGIS-09`) e IA Local em qualquer hardware (`MLX`, `Ollama` e `llama-server` GGUF offline para NVIDIA/AMD/CPU — `FM-AEGIS-10`).",
+        "Novos guias completos de infraestrutura e rede: Debug LAN em 8 Camadas (`ERR_CONNECTION_REFUSED`, `TIMED_OUT`, sequestro por 4G/5G no iOS/Android, Isolamento de Wi-Fi Convidados, `401`/`403` — `FM-AEGIS-11`), Servidor 24/7 com auto-boot pós-apagão (`systemd`, `launchd`, Task Scheduler e tampa fechada — `FM-AEGIS-12`), Nó Solar 7W em Raspberry Pi 5 com SSD NVMe (`FM-AEGIS-13`), Uso de SSD Externo USB-C/NAS com symlinks/`mklink /J` e correção de `database is locked` (`FM-AEGIS-14`), HTTPS/TLS local offline via `openssl` para GPS e WebSerial no telemóvel (`FM-AEGIS-15`) e Pontes Wi-Fi Exteriores 300m–5km CPE 5 GHz + `WireGuard` offline (`FM-AEGIS-16`).",
+        "Novos runbooks de dados, periféricos, contentores e recuperação extrema: Mapas PMTiles/SRTM/WebGL e extração de regiões (`FM-AEGIS-17`), ZIMs truncados em FAT32 e OCR offline `ocrmypdf` para PDFs escaneados (`FM-AEGIS-18`), Periféricos USB (LoRa, GPS NMEA, Scanner Automóvel `ELM327` OBD-II, `RTL-SDR` e drivers `CP2102`/`CH340` — `FM-AEGIS-19`), Contentores Docker `.tar` sem Python e correção `portproxy` no Windows WSL2 (`FM-AEGIS-20`), Leitores E-Ink Kindle/Kobo e Tablets Antigos (`FM-AEGIS-21`), Encriptação `FileVault`/`LUKS2`/`BitLocker`/`VeraCrypt` e Perfil Limpo de Viagem (`FM-AEGIS-22`), Recuperação Bare-Metal com `<10%` de bateria e `.recover` SQLite (`FM-AEGIS-23`) e Simulado Real de Apagão em 15 Pontos (`FM-AEGIS-24`).",
+        "Novo **`🩺 Setup & Network Doctor`** ao vivo (`GET /api/system/diagnostic-doctor` + Aba 6 em `🖧 LAN & Setup`) que executa 12 verificações locais automáticas (arquitetura/Rosetta, RAM, disco/symlinks, SQLite, 13 pacotes Ed25519, cache IA, IPs LAN, TLS, mapas, ZIMs e portas USB) com leitor integrado em 1 clique para todos os 24 runbooks."
+      ],
+      "breaking_changes": false,
+      "requires_restart": true
+    },
     {
       "version": "9.1.0",
       "date": "2026-12-15",

@@ -208,3 +208,109 @@ def test_personal_migration_bundle_export_import_roundtrip_and_tamper_rejection(
     )
     assert bad_resp.status_code == 400
     assert "SHA-256" in bad_resp.json()["detail"]
+
+
+def test_24_deep_setup_and_debugging_manuals_plus_live_diagnostic_doctor(tmp_path: Path) -> None:
+    app = create_app(db_path=tmp_path / "doctor_debug.db", disable_llm=True)
+    client = TestClient(app)
+
+    # 1. Live Setup & Network Doctor returns 12 host checks + all 24 FM-AEGIS-01..24 runbooks across 4 clusters
+    doc_resp = client.get("/api/system/diagnostic-doctor")
+    assert doc_resp.status_code == 200
+    doc = doc_resp.json()
+    assert doc["summary"]["total_checks"] == 12
+    assert doc["summary"]["total_aegis_runbooks"] == 24
+    assert len(doc["runbook_clusters"]) == 4
+    clustered_ids = [m["manual_id"] for cl in doc["runbook_clusters"] for m in cl["manuals"]]
+    assert len(clustered_ids) == 24
+    assert set(clustered_ids) == {f"FM-AEGIS-{i:02d}" for i in range(1, 25)}
+
+    # 2. Ask AEGIS resolves concrete OS, LAN, container, hardware, AI & recovery debugging queries to exact runbooks
+    debug_cases = [
+        (
+            "Erro PSSecurityException ExecutionPolicy e Python da Microsoft Store no Windows 11 com WinError 32",
+            "pt-BR",
+            "REC-FM-AEGIS-07",
+            ("App execution aliases", "LongPathsEnabled", "Set-NetConnectionProfile"),
+        ),
+        (
+            "Erro externally-managed-environment PEP 668 e Permission denied /dev/ttyACM0 ModemManager no Ubuntu Linux",
+            "pt-PT",
+            "REC-FM-AEGIS-08",
+            ("python3-venv", "TMPDIR", "dialout", "ModemManager"),
+        ),
+        (
+            "No matching distribution found for mlx no MacBook Apple Silicon por causa do Rosetta x86_64 e Gatekeeper xattr",
+            "pt-PT",
+            "REC-FM-AEGIS-09",
+            ("arm64", "xattr -cr", "Local Network"),
+        ),
+        (
+            "Como rodar IA local no Windows ou Linux com placa NVIDIA ou CPU usando Ollama e llama-server GGUF offline?",
+            "pt-BR",
+            "REC-FM-AEGIS-10",
+            ("Modelfile", "llama-server", "127.0.0.1:11434"),
+        ),
+        (
+            "O meu telemóvel dá ERR_CONNECTION_TIMED_OUT ou ERR_CONNECTION_REFUSED ao abrir a porta 8421 na LAN",
+            "pt-PT",
+            "REC-FM-AEGIS-11",
+            ("0.0.0.0:8421", "Airplane Mode", "403"),
+        ),
+        (
+            "Como fazer o AEGIS iniciar sozinho 24/7 após queda de energia com systemd, launchd ou Task Scheduler?",
+            "pt-BR",
+            "REC-FM-AEGIS-12",
+            ("systemd", "launchd", "Register-ScheduledTask"),
+        ),
+        (
+            "Como instalar o AEGIS num Raspberry Pi 5 solar 12V com SSD NVMe sem corromper cartão microSD?",
+            "pt-PT",
+            "REC-FM-AEGIS-13",
+            ("5.15V", "vcgencmd get_throttled", "BOOT_ORDER"),
+        ),
+        (
+            "Tenho pouco espaço no disco interno, como usar SSD externo USB-C e corrigir sqlite3 database is locked?",
+            "pt-BR",
+            "REC-FM-AEGIS-14",
+            ("mklink /J", "ln -s", "HF_HOME"),
+        ),
+        (
+            "Como ativar HTTPS certificado TLS local offline com openssl para usar GPS do telemóvel e WebSerial na LAN?",
+            "pt-PT",
+            "REC-FM-AEGIS-15",
+            ("aegis_rootCA.crt", "825", "8443"),
+        ),
+        (
+            "Como rodar o AEGIS em Docker container offline .tar e corrigir rede LAN no Windows WSL2 portproxy?",
+            "pt-BR",
+            "REC-FM-AEGIS-20",
+            ("docker save", "docker load", "portproxy"),
+        ),
+        (
+            "Como debugar cabo USB driver CP2102 CH340, GPS USB NMEA, scanner OBD-II ELM327 e rádio RTL-SDR no AEGIS?",
+            "pt-PT",
+            "REC-FM-AEGIS-19",
+            ("CP210", "NMEA", "ELM327", "RTL-SDR"),
+        ),
+        (
+            "Bateria do portátil a 5% e erro sqlite3 database disk image is malformed após apagão, como recuperar?",
+            "pt-PT",
+            "REC-FM-AEGIS-23",
+            ("--emergency", ".recover", "aegis_seed_corpus.db"),
+        ),
+    ]
+
+    for query, lang, expected_rec, required_terms in debug_cases:
+        resp = client.post(
+            "/api/ask",
+            json={"query": query, "profile": "REFERENCE", "language": lang, "jurisdiction": "PT"},
+        )
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["abstained"] is False, f"Unexpected abstention for {query!r}: {body['answer_text']}"
+        rec_ids = [p["record_id"] for p in body["cited_passages"]]
+        assert expected_rec in rec_ids[:2], f"Expected {expected_rec} in top 2 for {query!r}, got {rec_ids}"
+        ans_low = body["answer_text"].lower()
+        for term in required_terms:
+            assert term.lower() in ans_low, f"Missing {term!r} in answer for {query!r}"

@@ -534,3 +534,395 @@ def import_personal_migration_bundle(
         "bundle_created_at": manifest.get("created_at"),
         "restored": restored_counts,
     }
+
+
+_RUNBOOK_CLUSTERS_SPEC: tuple[tuple[str, str, str, tuple[str, ...]], ...] = (
+    (
+        "os_containers_storage",
+        "1. Multi-OS Provisioning, Containers & External Disks (Windows · Linux · macOS · Docker · SSD)",
+        "1. Instalação e Debug Multi-OS, Contentores e Discos Externos (Windows · Linux · macOS · Docker · SSD)",
+        ("FM-AEGIS-01", "FM-AEGIS-02", "FM-AEGIS-07", "FM-AEGIS-08", "FM-AEGIS-09", "FM-AEGIS-14", "FM-AEGIS-20"),
+    ),
+    (
+        "lan_https_bridges_clients",
+        "2. Multi-Device LAN, Zero-Internet Networks, Local HTTPS, Long-Range Bridges & Mobile/E-Ink",
+        "2. Rede LAN Multi-Dispositivo, Redes Sem Internet, HTTPS Local, Pontes 5 km e Telemóveis/E-Ink",
+        ("FM-AEGIS-03", "FM-AEGIS-04", "FM-AEGIS-11", "FM-AEGIS-15", "FM-AEGIS-16", "FM-AEGIS-21"),
+    ),
+    (
+        "ai_maps_zims_pdfs",
+        "3. Local AI Engines (MLX / Ollama / llama.cpp), GIS Street Maps, 11.5M ZIM Library & PDF OCR",
+        "3. Debug de IA Local (MLX / Ollama / llama.cpp), Mapas SIG PMTiles/SRTM, ZIMs e OCR de PDFs",
+        ("FM-AEGIS-10", "FM-AEGIS-17", "FM-AEGIS-18"),
+    ),
+    (
+        "appliances_pi5_usb_security_recovery",
+        "4. 24/7 Headless Servers, Solar Raspberry Pi 5, USB LoRa/GPS/OBD-II, OPSEC & Bare-Metal Recovery",
+        "4. Servidores 24/7, Raspberry Pi 5 Solar, Periféricos USB (LoRa/GPS/OBD), Segurança e Recuperação",
+        ("FM-AEGIS-05", "FM-AEGIS-06", "FM-AEGIS-12", "FM-AEGIS-13", "FM-AEGIS-19", "FM-AEGIS-22", "FM-AEGIS-23", "FM-AEGIS-24"),
+    ),
+)
+
+
+def run_live_diagnostic_doctor(
+    *,
+    root_dir: Path,
+    allow_lan: bool,
+    port: int,
+    disable_llm: bool,
+    user_state_conn: Any,
+    maps_dir: Path | None = None,
+    usb_radio_bridge: Any = None,
+) -> dict[str, Any]:
+    """Run 12 zero-network live self-diagnostics on the host computer and link every check to FM-AEGIS-01..24."""
+    import shutil
+    import struct
+    import psutil
+    from edge_runtime.references.field_manuals import FIELD_MANUAL_COMPENDIUM
+
+    eff_maps_dir = maps_dir or (root_dir / "dist" / "maps")
+    checks: list[dict[str, Any]] = []
+
+    sys_name = platform.system()
+    mach = platform.machine().lower()
+    py_bits = struct.calcsize("P") * 8
+    py_ver = platform.python_version()
+
+    # 1. OS, CPU ABI & Rosetta 2 Trap Detection
+    rosetta_translated = False
+    if sys_name == "Darwin":
+        try:
+            res = subprocess.run(
+                ["sysctl", "-n", "sysctl.proc_translated"],
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+                check=False,
+            )
+            rosetta_translated = res.stdout.strip() == "1"
+        except Exception:
+            rosetta_translated = False
+
+    os_manual = "FM-AEGIS-09" if sys_name == "Darwin" else ("FM-AEGIS-07" if sys_name == "Windows" else "FM-AEGIS-08")
+    if rosetta_translated or py_bits != 64:
+        checks.append(
+            {
+                "check_id": "os_cpu_abi",
+                "status": "WARN",
+                "manual_id": os_manual,
+                "title_en": "OS, CPU Architecture & Python ABI",
+                "title_pt": "Sistema Operativo, Arquitetura CPU e Python ABI",
+                "detail_en": f"{sys_name} ({mach}, {py_bits}-bit Python {py_ver}) — WARNING: Rosetta x86_64 translation or 32-bit Python detected! Rebuild native arm64/64-bit .venv.",
+                "detail_pt": f"{sys_name} ({mach}, Python {py_ver} {py_bits}-bit) — ATENÇÃO: Emulação Rosetta x86_64 ou Python 32-bit detetada! Recrie .venv nativo 64-bit/arm64.",
+            }
+        )
+    else:
+        checks.append(
+            {
+                "check_id": "os_cpu_abi",
+                "status": "PASS",
+                "manual_id": os_manual,
+                "title_en": "OS, CPU Architecture & Python ABI",
+                "title_pt": "Sistema Operativo, Arquitetura CPU e Python ABI",
+                "detail_en": f"Native {sys_name} {mach} running 64-bit Python {py_ver} (zero Rosetta/32-bit bottleneck).",
+                "detail_pt": f"{sys_name} {mach} nativo com Python {py_ver} 64-bit (sem gargalo Rosetta ou 32-bit).",
+            }
+        )
+
+    # 2. RAM & Unified Memory Headroom
+    vm = psutil.virtual_memory()
+    total_gb = round(vm.total / (1024**3), 1)
+    avail_gb = round(vm.available / (1024**3), 1)
+    rec_profile = "FULL (12B) or ECONOMY (E4B)" if total_gb >= 15.0 else ("ECONOMY (E4B / 4B GGUF)" if total_gb >= 7.5 else "REFERENCE (--no-llm)")
+    checks.append(
+        {
+            "check_id": "memory_budget",
+            "status": "PASS" if avail_gb >= 2.0 else "WARN",
+            "manual_id": "FM-AEGIS-09" if sys_name == "Darwin" else "FM-AEGIS-10",
+            "title_en": "RAM & Memory Headroom",
+            "title_pt": "Memória RAM e Margem Operacional",
+            "detail_en": f"{avail_gb} GB free of {total_gb} GB total RAM — Recommended profile: {rec_profile}.",
+            "detail_pt": f"{avail_gb} GB livres de {total_gb} GB RAM total — Perfil recomendado: {rec_profile}.",
+        }
+    )
+
+    # 3. Disk Free Space & Split-Storage Symlinks
+    du = shutil.disk_usage(root_dir)
+    free_gb = round(du.free / (1024**3), 1)
+    zims_dir = root_dir / "dist" / "kiwix_zims"
+    symlinks = [name for name in ("kiwix_zims", "maps", "encyclopedia") if (root_dir / "dist" / name).is_symlink()]
+    sym_note_en = f" (External symlinked dirs: {', '.join(symlinks)})" if symlinks else ""
+    sym_note_pt = f" (Pastas em disco externo symlink: {', '.join(symlinks)})" if symlinks else ""
+    checks.append(
+        {
+            "check_id": "storage_space",
+            "status": "PASS" if free_gb >= 3.0 else "WARN",
+            "manual_id": "FM-AEGIS-14",
+            "title_en": "SSD Free Space & Split-Disk Topology",
+            "title_pt": "Espaço Livre em Disco e Topologia SSD Externo",
+            "detail_en": f"{free_gb} GB free on host volume{sym_note_en}. Writable DBs reside safely on local disk.",
+            "detail_pt": f"{free_gb} GB livres no disco principal{sym_note_pt}. Bases SQLite graváveis seguras em disco local.",
+        }
+    )
+
+    # 4. SQLite Quick Integrity Check
+    sqlite_ok = False
+    try:
+        qc = user_state_conn.execute("PRAGMA quick_check(1)").fetchone()
+        sqlite_ok = bool(qc and str(qc[0]).lower() == "ok")
+    except Exception:
+        sqlite_ok = False
+    seed_exists = (root_dir / "dist" / "seed_pack" / "aegis_seed_corpus.db").exists()
+    checks.append(
+        {
+            "check_id": "sqlite_health",
+            "status": "PASS" if (sqlite_ok and seed_exists) else "WARN",
+            "manual_id": "FM-AEGIS-23",
+            "title_en": "SQLite B-Tree & Golden Seed DB Health",
+            "title_pt": "Integridade das Bases de Dados SQLite",
+            "detail_en": "User-state SQLite `PRAGMA quick_check` = OK and golden `aegis_seed_corpus.db` present."
+            if (sqlite_ok and seed_exists)
+            else "Database warning detected — follow FM-AEGIS-23 `.recover` / golden seed clone procedure.",
+            "detail_pt": "`PRAGMA quick_check` da base de utilizador = OK e `aegis_seed_corpus.db` íntegro presente."
+            if (sqlite_ok and seed_exists)
+            else "Alerta de base de dados — siga o procedimento `.recover` do manual FM-AEGIS-23.",
+        }
+    )
+
+    # 5. Ed25519 Signed Knowledge Packs
+    pack_manifests = list((root_dir / "dist" / "knowledge_packs").glob("*/manifest.json"))
+    if (root_dir / "dist" / "seed_pack" / "manifest.json").exists():
+        pack_manifests.append(root_dir / "dist" / "seed_pack" / "manifest.json")
+    pub_exists = (root_dir / "security" / "aegis_pack_verify_pub.pem").exists() or (root_dir / "security" / "trusted_pack_pubkey.pem").exists()
+    checks.append(
+        {
+            "check_id": "ed25519_packs",
+            "status": "PASS" if (len(pack_manifests) >= 13 and pub_exists) else "WARN",
+            "manual_id": "FM-AEGIS-05",
+            "title_en": "Ed25519 Cryptographic Knowledge Packs",
+            "title_pt": "Pacotes Criptográficos Assinados (Ed25519)",
+            "detail_en": f"{len(pack_manifests)}/13 signed knowledge pack manifests and public verification key present.",
+            "detail_pt": f"{len(pack_manifests)}/13 pacotes assinados Ed25519 e chave pública de verificação presentes.",
+        }
+    )
+
+    # 6. Local AI Engine Readiness (Apple MLX vs Loopback Ollama/llama.cpp vs Zero-LLM)
+    local_llm_url = os.environ.get("AEGIS_LOCAL_LLM_URL", "").strip()
+    hf_home = Path(os.environ.get("HF_HOME") or (Path.home() / ".cache" / "huggingface")) / "hub"
+    cached_mlx = [p.name for p in hf_home.glob("models--*")] if hf_home.exists() else []
+    aegis_mlx_cached = [m for m in cached_mlx if ("aegis" in m.lower() or "gemma" in m.lower() or "lfm" in m.lower())]
+    if disable_llm:
+        ai_status, ai_en, ai_pt = (
+            "INFO",
+            "Running in Deterministic Zero-LLM Reference Mode (`--no-llm` active — ultra-low RAM/battery).",
+            "Em execução no Modo Referência Determinístico Zero-LLM (`--no-llm` ativo — consumo mínimo de RAM/bateria).",
+        )
+    elif local_llm_url:
+        ai_status, ai_en, ai_pt = (
+            "PASS",
+            f"Loopback GGUF bridge configured (`AEGIS_LOCAL_LLM_URL={local_llm_url}`).",
+            f"Ponte local GGUF configurada (`AEGIS_LOCAL_LLM_URL={local_llm_url}`).",
+        )
+    elif sys_name == "Darwin" and mach in ("arm64", "aarch64") and aegis_mlx_cached:
+        ai_status, ai_en, ai_pt = (
+            "PASS",
+            f"Apple Silicon Metal MLX ready with {len(aegis_mlx_cached)} offline cached checkpoint(s) in HuggingFace hub.",
+            f"Apple Silicon Metal MLX pronto com {len(aegis_mlx_cached)} modelo(s) em cache offline local.",
+        )
+    else:
+        ai_status, ai_en, ai_pt = (
+            "INFO",
+            "No cached MLX model or `AEGIS_LOCAL_LLM_URL` detected — Reference Mode works 100%; see FM-AEGIS-10 for local Ollama/llama.cpp/MLX setup.",
+            "Sem modelo MLX em cache ou `AEGIS_LOCAL_LLM_URL` — Modo Referência 100% ativo; veja FM-AEGIS-10 para ativar Ollama/llama.cpp/MLX.",
+        )
+    checks.append(
+        {
+            "check_id": "local_ai_stack",
+            "status": ai_status,
+            "manual_id": "FM-AEGIS-10",
+            "title_en": "Local Offline AI Inference Stack",
+            "title_pt": "Motor de Inteligência Artificial Local Offline",
+            "detail_en": ai_en,
+            "detail_pt": ai_pt,
+        }
+    )
+
+    # 7. Multi-Device LAN Binding & Detected Subnet IPv4s
+    lan_ips = detect_local_lan_ipv4s()
+    checks.append(
+        {
+            "check_id": "lan_bind_and_ip",
+            "status": "PASS" if (allow_lan and lan_ips) else "INFO",
+            "manual_id": "FM-AEGIS-11" if not lan_ips else "FM-AEGIS-03",
+            "title_en": "Multi-Device LAN Mode & Local Subnet IPv4",
+            "title_pt": "Modo Rede Local (LAN) e IPs Detetados",
+            "detail_en": (
+                f"LAN Server ACTIVE on 0.0.0.0:{port} | Host LAN IP(s): {', '.join(lan_ips)}"
+                if allow_lan and lan_ips
+                else f"Bound to {'0.0.0.0' if allow_lan else '127.0.0.1 (localhost-only)'}:{port} | Detected LAN IP(s): {', '.join(lan_ips) or 'none (assign 192.168.77.1 static IP or join Wi-Fi — FM-AEGIS-04)'}"
+            ),
+            "detail_pt": (
+                f"Servidor LAN ATIVO em 0.0.0.0:{port} | IP(s) na rede: {', '.join(lan_ips)}"
+                if allow_lan and lan_ips
+                else f"Ligado a {'0.0.0.0' if allow_lan else '127.0.0.1 (isolado neste PC — use --lan p/ abrir à rede)'}:{port} | IP(s) LAN: {', '.join(lan_ips) or 'nenhum (defina IP 192.168.77.1 ou ligue router 12V — FM-AEGIS-04)'}"
+            ),
+        }
+    )
+
+    # 8. Optional Local HTTPS / TLS Certificates for LAN Mobile GPS & WebSerial
+    tls_ready = (root_dir / "dist" / "tls" / "aegis_lan.crt").exists() and (root_dir / "dist" / "tls" / "aegis_rootCA.crt").exists()
+    checks.append(
+        {
+            "check_id": "https_tls_lan",
+            "status": "PASS" if tls_ready else "INFO",
+            "manual_id": "FM-AEGIS-15",
+            "title_en": "Local Offline HTTPS / TLS Certificate (Mobile GPS & WebSerial)",
+            "title_pt": "Certificado HTTPS / TLS Local Offline (GPS e WebSerial na LAN)",
+            "detail_en": "Local SAN certificate & `aegis_rootCA.crt` present in `dist/tls/`."
+            if tls_ready
+            else "Plain HTTP active (100% of guides/maps/calculators work). Generate local SAN cert in `dist/tls/` (FM-AEGIS-15) only if remote phones need live browser GPS/WebSerial.",
+            "detail_pt": "Certificado SAN local e `aegis_rootCA.crt` presentes em `dist/tls/`."
+            if tls_ready
+            else "HTTP padrão ativo (100% dos guias, mapas e calculadoras funcionam). Crie certificado local `dist/tls/` (FM-AEGIS-15) apenas se quiser GPS ao vivo/WebSerial em telemóveis remotos.",
+        }
+    )
+
+    # 9. Offline GIS Maps Stack (Global 1:10m + Regional PMTiles + SRTM DEM)
+    pmtiles_files = sorted(eff_maps_dir.glob("*.pmtiles")) if eff_maps_dir.exists() else []
+    world_ok = (eff_maps_dir / "aegis_world_gis_10m.json.gz").exists()
+    dem_ok = (eff_maps_dir / "aegis_dem_tiles.sqlite").exists()
+    checks.append(
+        {
+            "check_id": "offline_gis_maps",
+            "status": "PASS" if (world_ok and dem_ok and len(pmtiles_files) >= 1) else "WARN",
+            "manual_id": "FM-AEGIS-17",
+            "title_en": "Offline GIS Street Maps & 3D SRTM Elevation",
+            "title_pt": "Mapas de Ruas Offline PMTiles e Relevo 3D SRTM",
+            "detail_en": f"{len(pmtiles_files)} regional `.pmtiles` street pack(s), Global 1:10m atlas={'OK' if world_ok else 'MISSING'}, SRTM DEM={'OK' if dem_ok else 'MISSING'}.",
+            "detail_pt": f"{len(pmtiles_files)} pacote(s) de ruas `.pmtiles`, Atlas Global 1:10m={'OK' if world_ok else 'EM FALTA'}, Relevo SRTM={'OK' if dem_ok else 'EM FALTA'}.",
+        }
+    )
+
+    # 10. Mega Encyclopedia (486k SQLite Shard + Kiwix ZIMs + FAT32 Truncation Detector + PyMuPDF)
+    zim_files = sorted(zims_dir.glob("*.zim")) if zims_dir.exists() else []
+    fat32_truncated = [zf.name for zf in zim_files if 4_294_960_000 <= zf.stat().st_size <= 4_294_967_295]
+    mega_db_ok = (root_dir / "dist" / "encyclopedia" / "aegis_mega_encyclopedia.db").exists()
+    has_libzim = False
+    has_fitz = False
+    try:
+        import libzim as _lz  # noqa: F401
+        has_libzim = True
+    except Exception:
+        pass
+    try:
+        import pymupdf as _fz  # noqa: F401
+        has_fitz = True
+    except Exception:
+        pass
+    checks.append(
+        {
+            "check_id": "mega_library_zims",
+            "status": "WARN" if (fat32_truncated or not has_fitz) else ("PASS" if (mega_db_ok or zim_files) else "INFO"),
+            "manual_id": "FM-AEGIS-18",
+            "title_en": "11.5M+ Mega Encyclopedia, Kiwix ZIMs & PDF Engine",
+            "title_pt": "Mega Biblioteca 11,5M+ Artigos, Kiwix ZIMs e Motor PDF",
+            "detail_en": (
+                f"WARNING: FAT32 4 GB truncation suspected on {fat32_truncated}!"
+                if fat32_truncated
+                else f"486k FTS5 Shard={'OK' if mega_db_ok else 'absent'} | {len(zim_files)} Kiwix `.zim` archive(s) | libzim={'OK' if has_libzim else 'missing'} | PyMuPDF={'OK' if has_fitz else 'missing'}."
+            ),
+            "detail_pt": (
+                f"ALERTA: Ficheiro ZIM truncado em 4 GB (FAT32) detetado: {fat32_truncated}!"
+                if fat32_truncated
+                else f"Enciclopédia FTS5 486k={'OK' if mega_db_ok else 'ausente'} | {len(zim_files)} arquivo(s) `.zim` Kiwix | libzim={'OK' if has_libzim else 'ausente'} | PyMuPDF={'OK' if has_fitz else 'ausente'}."
+            ),
+        }
+    )
+
+    # 11. USB Serial Peripherals (LoRa Meshtastic, USB GPS NMEA, OBD-II)
+    usb_ports: list[str] = []
+    if usb_radio_bridge is not None:
+        try:
+            scan = usb_radio_bridge.scan_local_usb_devices()
+            usb_ports = [str(p.get("device")) for p in (scan.get("detected_ports") or [])]
+        except Exception:
+            usb_ports = []
+    checks.append(
+        {
+            "check_id": "usb_serial_hardware",
+            "status": "PASS" if usb_ports else "INFO",
+            "manual_id": "FM-AEGIS-19",
+            "title_en": "USB Serial Hardware (LoRa Meshtastic / GPS / OBD-II)",
+            "title_pt": "Periféricos USB Serial (LoRa Meshtastic / GPS / OBD-II)",
+            "detail_en": f"Detected serial port(s): {', '.join(usb_ports)}"
+            if usb_ports
+            else "No USB serial peripheral currently plugged in (spool mode ready; see FM-AEGIS-19 for data-cable & UART driver checks).",
+            "detail_pt": f"Porta(s) USB serial detetada(s): {', '.join(usb_ports)}"
+            if usb_ports
+            else "Nenhum periférico USB serial ligado no momento (spool ativo; veja FM-AEGIS-19 p/ cabos de dados e drivers CP2102/CH340).",
+        }
+    )
+
+    # 12. Air-Gapped Wheelhouse & Pre-Crisis Readiness Drill
+    wheel_dirs = [p.name for p in (root_dir / "dist").glob("wheels*") if p.is_dir()] if (root_dir / "dist").exists() else []
+    checks.append(
+        {
+            "check_id": "airgap_wheelhouse_drill",
+            "status": "PASS" if wheel_dirs else "INFO",
+            "manual_id": "FM-AEGIS-24",
+            "title_en": "Offline USB Wheelhouse & Blackout Drill Readiness",
+            "title_pt": "Pacote Offline de Wheels USB e Simulado Pré-Crise",
+            "detail_en": f"Pre-cached offline Python wheelhouse(s) found: {', '.join(wheel_dirs)}."
+            if wheel_dirs
+            else "Tip: pre-cache `dist/wheels_win64` & `dist/wheels_linux` on an `exFAT` USB drive and run the 30-min Blackout Drill (FM-AEGIS-24).",
+            "detail_pt": f"Pacote(s) offline de wheels Python presentes: {', '.join(wheel_dirs)}."
+            if wheel_dirs
+            else "Dica: pré-baixe `dist/wheels_win64` e `dist/wheels_linux` num USB `exFAT` e execute o Simulado de Apagão de 30 min (FM-AEGIS-24).",
+        }
+    )
+
+    fm_by_id = {fm.manual_id: fm for fm in FIELD_MANUAL_COMPENDIUM if fm.manual_id.startswith("FM-AEGIS-")}
+    clusters_out: list[dict[str, Any]] = []
+    for cid, title_en, title_pt, manual_ids in _RUNBOOK_CLUSTERS_SPEC:
+        items: list[dict[str, Any]] = []
+        for mid in manual_ids:
+            fm = fm_by_id.get(mid)
+            if fm is None:
+                continue
+            items.append(
+                {
+                    "manual_id": fm.manual_id,
+                    "domain_id": fm.domain_id,
+                    "safety_class": fm.safety_class,
+                    "time_horizon": fm.time_horizon,
+                    "title_en": fm.title_en,
+                    "title_pt": fm.title_pt,
+                    "steps_count": len(fm.step_by_step_procedure),
+                    "spec_rows_count": len(fm.reference_specs_table),
+                }
+            )
+        clusters_out.append(
+            {
+                "cluster_id": cid,
+                "title_en": title_en,
+                "title_pt": title_pt,
+                "manuals": items,
+            }
+        )
+
+    pass_cnt = sum(1 for c in checks if c["status"] == "PASS")
+    warn_cnt = sum(1 for c in checks if c["status"] == "WARN")
+    return {
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "host_os": sys_name,
+        "cpu_arch": mach,
+        "summary": {
+            "total_checks": len(checks),
+            "pass_count": pass_cnt,
+            "warn_count": warn_cnt,
+            "info_count": len(checks) - pass_cnt - warn_cnt,
+            "total_aegis_runbooks": len(fm_by_id),
+        },
+        "checks": checks,
+        "runbook_clusters": clusters_out,
+    }
