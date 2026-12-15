@@ -1451,4 +1451,199 @@ FIELD_MANUAL_LITERATURE_SUPPLEMENTS: dict[str, dict[str, Any]] = {
             "All cooperative community watch and barter guidance under Portuguese law is strictly passive civilian observation, fire-watch, and consensual mutual aid — never impersonate security forces (*PSP/GNR*) or obstruct public roads.",
         ),
     },
+    # ==========================================================================
+    # 11. AEGIS-M4 PLATFORM SETUP, MULTI-OS, LAN & COMPUTER MIGRATION (6)
+    # ==========================================================================
+    "FM-AEGIS-01": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+            "FEMA-P2064-ARE-YOU-READY",
+        ),
+        "literature_search_query": "recovery system configuration backup verification offline integrity hardware",
+        "reference_specs_table": (
+            {
+                "operating_system": "macOS (Apple Silicon M1/M2/M3/M4 — Primary Native Target)",
+                "install_and_launch_cmd": "`./install_full_aegis.sh --compact` (or `--full`) -> `./run_aegis_offline.sh`",
+                "local_ai_backend": "Native 4-bit Metal MLX (`AEGIS-E4B` @ ~35 tok/s, `AEGIS-12B` @ ~14 tok/s, `MedGemma 2 E4B`)",
+                "disk_and_ram_budget": "16 GB Unified RAM recommended (<=12.5 GB cap); 6.6 GB (`--compact`) to 29 GB (`--full`)",
+            },
+            {
+                "operating_system": "Linux (Ubuntu / Debian / Fedora / Mint / Raspberry Pi 5)",
+                "install_and_launch_cmd": "`sudo apt install python3-venv python3-pip git` -> `./install_full_aegis.sh --compact` -> `./run_aegis_offline.sh`",
+                "local_ai_backend": "Zero-LLM Deterministic Reference Mode OR Local GGUF (`AEGIS_LOCAL_LLM_URL=http://127.0.0.1:11434` via Ollama / `llama.cpp`)",
+                "disk_and_ram_budget": ">=4 GB RAM for Reference/Maps/11.5M Library; >=8-16 GB RAM/VRAM for local 4B/12B GGUF",
+            },
+            {
+                "operating_system": "Windows 10 / Windows 11 (x64 & ARM64 — Native PowerShell)",
+                "install_and_launch_cmd": "`powershell -ExecutionPolicy Bypass -File .\\install_aegis_windows.ps1 -Profile compact` -> `.\\run_aegis_windows.ps1`",
+                "local_ai_backend": "Zero-LLM Deterministic Reference Mode OR Local GGUF (`-LocalLlmUrl http://127.0.0.1:11434` via Ollama / `llama-server.exe`)",
+                "disk_and_ram_budget": "Python 3.11–3.13 ('Add to PATH'); 650 MB (`core`), 6.6 GB (`compact`), or 29 GB (`full`)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Pass `--country=PT` (or `-Country PT` on Windows, `--country=BR` for Brazil, `--country=US` for USA) during setup so complete OpenStreetMap street & neighborhood `.pmtiles` maps and 230V/50Hz ANEPC/ANACOM regional profiles are pre-installed out of the box.",
+            "Pre-build an `exFAT` USB rescue drive containing `AEGIS-M4` + `dist/wheels_win64` + `dist/wheels_linux` + `dist/wheels_macos_arm64` so any spare family or municipal PC can be turned into a full AEGIS workstation during a national blackout.",
+        ),
+    },
+    "FM-AEGIS-02": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+            "FEMA-P2064-ARE-YOU-READY",
+        ),
+        "literature_search_query": "backup restore integrity verification media storage recovery",
+        "reference_specs_table": (
+            {
+                "migration_layer": "1-Click Personal State & Vault Bundle (`aegis_personal_migration_*.tar.gz`)",
+                "included_paths": "Inventory, Regional Profile, Map Waypoints (GPX), AES-256 Household Notes, Field Journal & Uploaded PDFs",
+                "transfer_method": "UI Tab `Migrate / Clone` (`GET /api/system/migration-bundle.tar.gz` -> `POST /api/system/migration-import`)",
+                "integrity_check": "Automatic per-file SHA-256 manifest verification + path-traversal quarantine",
+            },
+            {
+                "migration_layer": "Full Offline Knowledge, Maps & ZIM Clone (`dist/` Directory)",
+                "included_paths": "`dist/seed_pack/`, `dist/knowledge_packs/`, `dist/maps/`, `dist/encyclopedia/`, `dist/kiwix_zims/`",
+                "transfer_method": "64–128 GB `exFAT` USB 3.2 SSD/Pendrive (`cp -R`, `rsync -av`, or Windows `robocopy /E`)",
+                "integrity_check": "Run `python scripts/verify_pack_integrity.py` on target PC (13/13 Ed25519 + SHA-256 checks)",
+            },
+            {
+                "migration_layer": "Python Virtual Environment (`.venv`) Across Operating Systems",
+                "included_paths": "OS/CPU-specific compiled binaries (`pydantic_core`, `pymupdf`, `cryptography`, `libzim`)",
+                "transfer_method": "DO NOT copy `.venv` across macOS <-> Windows <-> Linux; recreate via `python -m venv .venv` + offline `dist/wheels_<os>`",
+                "integrity_check": "`./run_aegis_offline.sh --check` confirms FastAPI, SQLite & Emergency Mode boot cleanly",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Format emergency USB drives as `exFAT` (never `FAT32`, which fails at 4.0 GB on `wikipedia_pt_all` / `wikipedia_en_top1m.zim` and `AEGIS-12B` weights, and never `APFS`, which Windows/Linux cannot mount natively).",
+            "Keep a redundant cold-storage `exFAT` SSD copy inside a grounded metal tin/Faraday pouch alongside household emergency documents.",
+        ),
+    },
+    "FM-AEGIS-03": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "CISA-NIFOG-V202-2024",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "network authentication access control security communication local",
+        "reference_specs_table": (
+            {
+                "host_os": "macOS / Linux Host -> Any Phone, Tablet, or PC Client",
+                "start_lan_command": "`./run_aegis_offline.sh --lan` (optional fixed PIN: `AEGIS_LAN_TOKEN=meu-pin ./run_aegis_offline.sh --lan`)",
+                "firewall_command": "macOS: allow Python prompt | Linux UFW: `sudo ufw allow from 192.168.0.0/16 to any port 8421 proto tcp`",
+                "client_browser_login": "Scan Pairing QR Code in Section 9 OR open `http://<HOST_IP>:8421` & enter LAN Token",
+            },
+            {
+                "host_os": "Windows 10 / 11 Host -> Any Phone, Tablet, or PC Client",
+                "start_lan_command": "`powershell -ExecutionPolicy Bypass -File .\\run_aegis_windows.ps1 -Lan`",
+                "firewall_command": "`New-NetFirewallRule -DisplayName 'AEGIS-M4 LAN' -Direction Inbound -Protocol TCP -LocalPort 8421 -Profile Private -Action Allow`",
+                "client_browser_login": "Find IP via `ipconfig` (e.g. `192.168.1.50`), open `http://192.168.1.50:8421` on client browser",
+            },
+            {
+                "host_os": "LAN Client Privilege Matrix (Security Boundary)",
+                "start_lan_command": "Cookie `aegis_lan_session` (`HttpOnly; SameSite=Strict`) or Header `X-AEGIS-LAN-Token`",
+                "firewall_command": "Read/Query ALLOWED (Emergency, Ask AEGIS, 35 Calculators, 11.5M Library, Offline Maps)",
+                "client_browser_login": "Mutations BLOCKED (`403`) on Inventory, Vault, Uploads & Updater unless `X-AEGIS-LAN-Role: admin`",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In multi-family buildings or *Aldeia Segura* shelter points in Portugal/EU, one 16 GB MacBook running `./run_aegis_offline.sh --lan` can serve offline maps, medical references, and calculators simultaneously to 15+ smartphones over a single 10W Wi-Fi router.",
+            "Remember on Android and iOS smartphones to tap *'Manter ligação Wi-Fi sem internet' / 'Keep Trying Wi-Fi'* when connecting to an air-gapped router so the phone does not fall back to dead mobile data.",
+        ),
+    },
+    "FM-AEGIS-04": {
+        "primary_literature_doc_ids": (
+            "CISA-NIFOG-V202-2024",
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "network field communications radio interoperability frequency power channel",
+        "reference_specs_table": (
+            {
+                "offline_lan_topology": "1. Unplugged Home Wi-Fi Router on 12V Battery (`5.5x2.1mm` DC)",
+                "host_ip_and_subnet": "Router DHCP (`192.168.1.x/24` or `192.168.0.x/24`), WAN unplugged",
+                "setup_command": "Verify `12V DC` center-positive label -> wire via 3A fuse to 12V battery -> `./run_aegis_offline.sh --lan`",
+                "device_capacity": "3–30+ phones, tablets & laptops simultaneously (~8–12 W draw)",
+            },
+            {
+                "offline_lan_topology": "2. Direct Ethernet Cable PC-to-PC or Unmanaged Switch (Zero Router)",
+                "host_ip_and_subnet": "Host `192.168.77.1/24` | Client `192.168.77.2/24` (Mask `255.255.255.0`, Gateway BLANK)",
+                "setup_command": "macOS: `sudo ipconfig set en0 MANUAL 192.168.77.1 255.255.255.0` | Linux: `sudo ip addr add 192.168.77.1/24 dev eth0` | Win: `New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.77.2 -PrefixLength 24`",
+                "device_capacity": "2 PCs direct (Auto-MDIX Cat5e/Cat6) or 5–16 PCs via 5V/12V switch (zero RF signature)",
+            },
+            {
+                "offline_lan_topology": "3. Standalone Laptop Wi-Fi Hotspot (Zero Router & Zero ISP)",
+                "host_ip_and_subnet": "Linux `10.42.0.1` | macOS `192.168.2.1` | Windows `192.168.137.1`",
+                "setup_command": "Linux: `nmcli device wifi hotspot ssid AEGIS-LAN password aegis-offline` | Win: add `KM-TEST Loopback` (`hdwwiz.exe`) + Mobile Hotspot | macOS: Internet Sharing -> Wi-Fi",
+                "device_capacity": "2–10 phones & laptops directly to host laptop Wi-Fi",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Standard Portuguese ISP routers (*MEO FiberGateway*, *NOS*, *Vodafone Smart Router*) almost universally use `12V DC` (`1.5A–2.5A`) barrel jacks: keeping a pre-made `12V` battery clip-to-`5.5x2.1mm` fused cable in your emergency kit restores instant home Wi-Fi LAN for AEGIS during an *E-Redes* grid blackout.",
+            "Always leave the **Gateway / Router** field empty on manual static-IP interfaces (`192.168.77.x`) so macOS, Windows, and Linux never misroute packets.",
+        ),
+    },
+    "FM-AEGIS-05": {
+        "primary_literature_doc_ids": (
+            "NIST-SP800-184-CYBER",
+            "WHO-COMM-EMERG-PREP-1999",
+            "FEMA-P2064-ARE-YOU-READY",
+        ),
+        "literature_search_query": "recovery integrity verification cryptographic restore incident",
+        "reference_specs_table": (
+            {
+                "maintenance_workflow": "Air-Gapped Code Transfer via `git bundle`",
+                "command_or_endpoint": "`git bundle create aegis_update.bundle main` -> `git pull /usb/aegis_update.bundle main`",
+                "verification_gate": "`python scripts/verify_pack_integrity.py` + `scripts/sync_release_notes.py --verify`",
+                "safety_guarantee": "Transfers full commit history over USB with zero internet exposure",
+            },
+            {
+                "maintenance_workflow": "Signed Offline Knowledge Pack Installation",
+                "command_or_endpoint": "Section 10 -> `📦 Install Signed Offline Pack (.tar.gz)` (`POST /api/updater/install-pack`)",
+                "verification_gate": "Ed25519 signature (`trusted_pack_pubkey.pem`) + SHA-256 + anti-rollback epoch check",
+                "safety_guarantee": "Quarantines tampered, unsigned, or downgraded packs automatically",
+            },
+            {
+                "maintenance_workflow": "Power-Loss Database & Zero-LLM Emergency Recovery",
+                "command_or_endpoint": "`./run_aegis_offline.sh --emergency` (<9 ms boot, 18 MB RSS) + `sqlite3 .recover`",
+                "verification_gate": "`./verify_airgap_integrity.sh` (5/5 Darwin sandbox-exec checks)",
+                "safety_guarantee": "Critical life-safety protocols survive even if Python UI or MLX models fail",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Before wildfire or winter storm seasons in Portugal/EU, run **Section 10 -> Check for Updates** while internet is still operational, export a fresh `aegis_personal_migration_*.tar.gz`, and print `/api/plans/printable`.",
+            "Treat found or borrowed USB drives in emergency shelters as untrusted media: never execute binaries from them and only import verified PDFs or Ed25519-signed AEGIS packs.",
+        ),
+    },
+    "FM-AEGIS-06": {
+        "primary_literature_doc_ids": (
+            "CISA-NIFOG-V202-2024",
+            "ANACOM-PT-RADIO-2024",
+            "WHO-COMM-EMERG-PREP-1999",
+        ),
+        "literature_search_query": "radio communications interoperability relay channel antenna emergency",
+        "reference_specs_table": (
+            {
+                "comms_tier": "Tier 1: Zero-Battery Smartphone Companion (`<350 KB` HTML)",
+                "range_and_power": "Personal pocket reference | 0 W laptop draw (runs in phone browser Airplane Mode)",
+                "interface": "`GET /api/plans/phone-companion.html` via LAN QR, USB cable, or AirDrop",
+                "primary_use": "ORS/chlorine/ration math, 72h checklist, AM/LW frequencies & pinned manuals",
+            },
+            {
+                "comms_tier": "Tier 2: AEGIS Offline Wi-Fi / Ethernet LAN Server",
+                "range_and_power": "0–100 m building/camp | ~12–22 W total (MacBook Economy Mode + 12V router)",
+                "interface": "`./run_aegis_offline.sh --lan` -> `http://<HOST_IP>:8421` (QR / Token)",
+                "primary_use": "Full 11.53M encyclopedia, street A* detour maps, 35 calculators & local AI",
+            },
+            {
+                "comms_tier": "Tier 3 & 4: USB LoRa Meshtastic + PMR446 / National AM-LW Radio",
+                "range_and_power": "1–15+ km LoRa mesh (<0.5 W) + 2–8 km PMR446 voice + 500 km AM/LW receive",
+                "interface": "USB Serial (`/dev/cu.usb*`, `/dev/ttyACM0`, `COM3+`) + PMR446 Ch 7 (`446.08125 MHz`)",
+                "primary_use": "Zero-internet neighborhood SITREPs & scheduled 3-min top-of-hour voice nets",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In Portugal and EU jurisdictions (ANACOM QNAF), configure LoRa Meshtastic nodes strictly to `EU_868` (`869.525 MHz`, <=500 mW ERP, 10% duty cycle) and handheld walkie-talkies to license-exempt `PMR446` (`446.0–446.2 MHz`, <=0.5 W ERP, integral antenna).",
+            "In the Americas (`US`, `CA`, `BR`) and `AU`, switch AEGIS's Country Profile so radio checks automatically adapt to `US_915` / `ANZ_915` LoRa and `FRS` / `GMRS` / `UHF CB` allocations.",
+        ),
+    },
 }

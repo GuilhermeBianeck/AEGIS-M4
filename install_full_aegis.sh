@@ -89,16 +89,25 @@ if [[ ! -x ".venv/bin/python" ]]; then
 fi
 
 echo "[1/6] Ensuring Python dependencies & huggingface_hub are installed ..."
-if ! .venv/bin/python -c "import fastapi, pymupdf, libzim, huggingface_hub" >/dev/null 2>&1; then
+OS_KERNEL="$(uname -s 2>/dev/null || echo Unknown)"
+CPU_ARCH="$(uname -m 2>/dev/null || echo Unknown)"
+if [[ "$OS_KERNEL" == "Darwin" && "$CPU_ARCH" == "arm64" ]]; then
+  PIP_EXTRAS=".[dev,ingestion,runtime,ui,e2e]"
+else
+  echo "  [CROSS-PLATFORM] Detected ${OS_KERNEL}/${CPU_ARCH} — installing cross-platform profile (skipping Apple-only MLX wheels; use Reference Mode or local 127.0.0.1 Ollama/llama.cpp via AEGIS_LOCAL_LLM_URL)."
+  PIP_EXTRAS=".[dev,ingestion,ui,e2e]"
+  SKIP_MODELS=1
+fi
+if ! .venv/bin/python -c "import fastapi, pymupdf, huggingface_hub" >/dev/null 2>&1; then
   if [[ -x ".venv/bin/pip" ]]; then
     .venv/bin/pip install -q --upgrade pip
-    .venv/bin/pip install -q -e ".[dev,ingestion,runtime,ui,e2e]" "huggingface_hub>=0.26.0"
+    .venv/bin/pip install -q -e "$PIP_EXTRAS" "huggingface_hub>=0.26.0"
   elif command -v uv >/dev/null 2>&1; then
-    uv pip install -q --python .venv/bin/python -e ".[dev,ingestion,runtime,ui,e2e]" "huggingface_hub>=0.26.0"
+    uv pip install -q --python .venv/bin/python -e "$PIP_EXTRAS" "huggingface_hub>=0.26.0"
   else
     .venv/bin/python -m ensurepip --upgrade
     .venv/bin/python -m pip install -q --upgrade pip
-    .venv/bin/python -m pip install -q -e ".[dev,ingestion,runtime,ui,e2e]" "huggingface_hub>=0.26.0"
+    .venv/bin/python -m pip install -q -e "$PIP_EXTRAS" "huggingface_hub>=0.26.0"
   fi
 fi
 

@@ -15,9 +15,9 @@
         <div>
           AEGIS-M4
           <span class="pill pill-offline" id="offline-pill">AIR-GAPPED OFFLINE</span>
-          <button type="button" class="pill pill-muted updater-ver-pill" id="updater-version-pill" title="Inspect Release Notes &amp; Check for Updates">v9.0.1</button>
+          <button type="button" class="pill pill-muted updater-ver-pill" id="updater-version-pill" title="Inspect Release Notes &amp; Check for Updates">v9.1.0</button>
         </div>
-        <div class="brand-sub" id="brand-subtitle">11.5M+ Offline Articles &amp; Textbooks · 44 Field Manuals · 35 Deterministic Tools</div>
+        <div class="brand-sub" id="brand-subtitle">11.5M+ Offline Articles &amp; Textbooks · 50 Field Manuals · 35 Deterministic Tools</div>
       </div>
     </div>
 
@@ -38,6 +38,7 @@
         <span id="region-pill-text">🇵🇹 Portugal · EN · 230V/50Hz</span>
       </button>
       <button type="button" class="btn btn-secondary btn-sm" id="topbar-packs-btn" data-i18n="btn_topbar_packs">🗺️ Maps &amp; Packs</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="topbar-lan-setup-btn" data-i18n="btn_topbar_lan" title="LAN Hosting, Multi-OS Setup (Windows/Linux/macOS), Zero-Internet LAN &amp; Migration">🖧 LAN &amp; Setup</button>
       <span id="global-pack-dl-pill" class="pill pill-offline" style="display:none; cursor:pointer" title="View active map &amp; content downloads">⬇ Downloading...</span>
       <button type="button" class="btn btn-sm" id="topbar-add-files-btn" data-i18n="btn_add_pdf">📄 + Add PDF / Files</button>
       <select id="lang-select" aria-label="Language" style="width:auto">
@@ -84,7 +85,7 @@
         <span data-i18n="nav_8">8. Part Substitution</span><span class="kbd-hint">⌥8</span>
       </button>
       <button class="nav-btn" data-section="plans" id="nav-plans">
-        <span data-i18n="nav_9">9. Radio &amp; Community</span><span class="kbd-hint">⌥9</span>
+        <span data-i18n="nav_9">9. LAN, Radio &amp; Setup</span><span class="kbd-hint">⌥9</span>
       </button>
 
       <div class="nav-group-label" data-i18n="grp_manuals">Manuals, Clinical &amp; System</div>
@@ -804,9 +805,63 @@
         </div>
       </section>
 
-      <!-- 9. PLANS, COMMS & COMMUNITY RECOVERY -->
+      <!-- 9. MULTI-DEVICE LAN, CROSS-PLATFORM SETUP, MIGRATION, RADIO & COMMUNITY -->
       <section id="sec-plans" class="section" aria-labelledby="h-plans">
-        <h1 id="h-plans">Emergency Radio (Portugal ANACOM PMR446 / LoRa) &amp; Community Recovery</h1>
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px">
+          <div>
+            <h1 id="h-plans" data-i18n="h_plans">Offline LAN Hosting, Multi-OS Setup (Windows · Linux · macOS), Migration &amp; Radio Comms</h1>
+            <p class="section-subtitle" style="margin-bottom:0" data-i18n="sub_plans">Connect smartphones &amp; computers on your network, build a zero-internet LAN from scratch, clone/migrate AEGIS to any OS, or bridge USB LoRa &amp; PMR446 radio.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <a class="btn btn-sm" id="plans-export-migration-btn" href="/api/system/migration-bundle.tar.gz" download="aegis_personal_migration_bundle.tar.gz">⬇ Export Personal Migration Bundle (.tar.gz)</a>
+            <a class="btn btn-secondary btn-sm" id="plans-phone-html-btn" href="/api/plans/phone-companion.html?country=PT" download>📱 Zero-Battery Phone App (.html)</a>
+          </div>
+        </div>
+
+        <div class="card" id="aegis-lan-setup-hub" style="margin-bottom:16px">
+          <div class="chip-bar" id="lan-hub-tabs" role="tablist" style="margin-bottom:12px">
+            <button type="button" class="chip-btn active" data-lantab="lan_host">📱 1. Connect Devices to This AEGIS (LAN &amp; QR)</button>
+            <button type="button" class="chip-btn" data-lantab="new_pc">💻 2. New AEGIS Setup (Windows · Linux · macOS)</button>
+            <button type="button" class="chip-btn" data-lantab="migrate">💾 3. Migrate / Clone to Another Computer</button>
+            <button type="button" class="chip-btn" data-lantab="new_lan">🔌 4. Create Zero-Internet LAN From Scratch</button>
+            <button type="button" class="chip-btn" data-lantab="usb_lora">📡 5. USB LoRa Bridge &amp; National AM/LW Radio</button>
+          </div>
+
+          <div id="lan-hub-pane-lan_host" class="lan-hub-pane">
+            <div id="lan-host-live-box">Loading live local network telemetry...</div>
+          </div>
+
+          <div id="lan-hub-pane-new_pc" class="lan-hub-pane" style="display:none">
+            <div class="chip-bar" id="setup-os-tabs" style="margin-bottom:10px">
+              <button type="button" class="chip-btn active" data-setupos="macos">🍎 macOS (Apple Silicon M1–M4 &amp; Intel)</button>
+              <button type="button" class="chip-btn" data-setupos="windows">🪟 Windows 10 / 11 (PowerShell)</button>
+              <button type="button" class="chip-btn" data-setupos="linux">🐧 Linux (Ubuntu / Debian / Fedora / RPi5)</button>
+            </div>
+            <div id="setup-os-detail-box"></div>
+          </div>
+
+          <div id="lan-hub-pane-migrate" class="lan-hub-pane" style="display:none">
+            <div class="callout callout-action" style="margin-top:0">
+              <strong>1-Click Personal Vault, Inventory, Waypoints &amp; Uploaded PDFs Migration (Cross-OS SHA-256 Verified):</strong>
+              <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:8px">
+                <a class="btn btn-sm" href="/api/system/migration-bundle.tar.gz" download="aegis_personal_migration_bundle.tar.gz">⬇ 1. Export My Personal Migration Bundle (.tar.gz)</a>
+                <label for="migration-import-input" class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer">⬆ 2. Import &amp; Restore Migration Bundle on Target PC</label>
+                <input type="file" id="migration-import-input" accept=".gz,.tgz,.tar.gz" style="display:none" />
+              </div>
+              <div id="migration-import-status" style="margin-top:8px; display:none"></div>
+            </div>
+            <div id="migration-clone-steps-box" style="margin-top:12px"></div>
+          </div>
+
+          <div id="lan-hub-pane-new_lan" class="lan-hub-pane" style="display:none">
+            <div id="zero-internet-lan-topologies-box"></div>
+          </div>
+
+          <div id="lan-hub-pane-usb_lora" class="lan-hub-pane" style="display:none">
+            <div id="usb-lora-and-broadcasts-box"></div>
+          </div>
+        </div>
+
         <div class="card">
           <h2>ANACOM Portugal PMR446 License-Exempt Channels (Max 0.5 W ERP, Fixed Antenna)</h2>
           <div id="pmr446-table"></div>
@@ -855,6 +910,7 @@
             <p class="section-subtitle" data-i18n="sub_health">Program &amp; repository updater with faithful release notes, 1-click rollback, air-gapped USB packs, and hardware telemetry.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button type="button" class="btn btn-secondary" id="health-open-lan-setup-btn">🖧 Multi-OS Setup, LAN &amp; Migration</button>
             <button type="button" class="btn" id="health-check-updates-btn" data-i18n="btn_check_updates">↻ Check for Updates</button>
             <button type="button" class="btn btn-secondary" id="health-open-relnotes-btn" data-i18n="btn_view_relnotes">📋 Release Notes</button>
             <button type="button" class="btn btn-secondary" id="refresh-health-btn">↻ Refresh Telemetry</button>
@@ -866,7 +922,7 @@
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px">
             <div>
               <div style="font-size:0.75rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent)" data-i18n="lbl_updater_tag">Repository, Program &amp; Offline USB Updater</div>
-              <h2 id="health-updater-title" style="margin:3px 0 4px 0">AEGIS-M4 v8.2.0 — Installed &amp; Verified</h2>
+              <h2 id="health-updater-title" style="margin:3px 0 4px 0">AEGIS-M4 v9.1.0 — Installed &amp; Verified</h2>
               <div id="health-updater-meta" style="font-size:0.84rem; color:var(--muted)"></div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
@@ -896,7 +952,7 @@
         <h1 id="h-workbench">Engineering Field Manuals, Austere Clinical Reference, Courses &amp; Cyber Vault</h1>
         <div class="chip-bar" id="wb-subnav" role="tablist" aria-label="Workbench Modules">
           <button type="button" class="chip-btn active" data-wbpanel="all">Show All Modules</button>
-          <button type="button" class="chip-btn" data-wbpanel="wb-manuals">📘 36 Engineering Field Manuals</button>
+          <button type="button" class="chip-btn" data-wbpanel="wb-manuals">📘 50 Engineering &amp; Setup Manuals</button>
           <button type="button" class="chip-btn" data-wbpanel="wb-clinical">⚕️ Clinical &amp; Drug Comparator</button>
           <button type="button" class="chip-btn" data-wbpanel="wb-courses">🎓 Courses, 45-ZIM Kiwix &amp; LoRa</button>
           <button type="button" class="chip-btn" data-wbpanel="wb-journal">📓 Offline Field Journal</button>
@@ -904,11 +960,12 @@
         </div>
 
         <div class="card wb-panel" id="wb-manuals">
-          <h2>36-Guide Engineering, Trades, Welding, Mechanics, House Protection &amp; Primary Literature Reader</h2>
-          <p class="section-subtitle">Each dossier pairs field-ready SOPs, quantitative engineering specification tables, Portugal/EU metric &amp; code adaptations, Law 9 tool fallbacks, and 6 verbatim primary-textbook chapters.</p>
+          <h2>50-Guide Engineering, Trades, Welding, Mechanics, House Protection, Platform Setup &amp; Primary Literature Reader</h2>
+          <p class="section-subtitle">Each dossier pairs field-ready SOPs, quantitative engineering specification tables, Portugal/EU metric &amp; code adaptations, Law 9 tool fallbacks, and verbatim primary-textbook chapters.</p>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center">
             <select id="fm-pillar-select" style="width:auto" aria-label="Filter Trade Pillar">
-              <option value="">All 10 Practical Pillars (36 Field Manuals)</option>
+              <option value="">All 11 Practical Pillars (50 Field Manuals)</option>
+              <option value="aegis_platform_setup_lan_migration">11. AEGIS Setup, Multi-OS (Windows/Linux/macOS), LAN &amp; Migration</option>
               <option value="construction_masonry_carpentry">1. Construction, Concrete, Lime Mortar &amp; Carpentry</option>
               <option value="house_protection_hardening">2. House Protection (Wildfire, Flood, Seismic, CPTED)</option>
               <option value="plumbing_wells_sanitation">3. Plumbing, Burst Pipes, Wells &amp; Sanitation</option>

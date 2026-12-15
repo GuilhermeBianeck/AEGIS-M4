@@ -550,8 +550,36 @@ class UnifiedEncyclopediaEngine:
                 "results": [h.to_dict() for h in results[:limit]],
             }
 
-        # 1. Search Tier 1–3 Verified Corpus & User Uploaded PDFs (fast FTS5 + exact ID mode so search stays < 25ms!)
+        # 1. Search Tier 1–3 Verified Corpus, 50 Field Manuals & User Uploaded PDFs (< 25ms!)
         if cat in ("all", "primary", "user") or domain_id:
+            if cat in ("all", "primary"):
+                from edge_runtime.references.field_manuals import manuals_to_atomic_records, search_field_manuals
+
+                fm_map = {r.record_id: r for r in manuals_to_atomic_records()}
+                for idx_fm, fm_m in enumerate(search_field_manuals(q, domain_id=domain_id)[:4]):
+                    if float(fm_m.get("relevance_score", 0.0)) < 22.0:
+                        continue
+                    fm_rec = fm_map.get(f"REC-{fm_m['manual_id']}")
+                    if fm_rec is None:
+                        continue
+                    results.append(
+                        UnifiedArticleHit(
+                            ref_type="primary",
+                            source_id=fm_rec.doc_id,
+                            article_key=fm_rec.record_id,
+                            source_label=f"AEGIS Field Manual ({fm_rec.domain_id})",
+                            category="primary",
+                            language="multi",
+                            authority_tier="TIER_1_3_VERIFIED_CORPUS",
+                            title=fm_rec.title,
+                            snippet=fm_rec.body_text[:440],
+                            url_or_section=fm_rec.section_or_page,
+                            author=fm_rec.doc_id,
+                            license_notice="Verified AEGIS-M4 Field Engineering SOP",
+                            score=148.0 - idx_fm * 2.0,
+                            localized=explain_source_for_country(fm_rec.doc_id, fm_rec.title, country, ui_lang),
+                        )
+                    )
             t1_limit = limit if cat in ("primary", "user") else min(8, max(4, limit // 3))
             ret = self.retriever.search(
                 q,
@@ -649,6 +677,10 @@ class UnifiedEncyclopediaEngine:
         rtype = ref_type.strip().lower()
         if rtype in ("primary", "user"):
             rec = self.storage.get_record(article_key)
+            if rec is None and article_key.startswith("REC-FM-"):
+                from edge_runtime.references.field_manuals import manuals_to_atomic_records
+
+                rec = {r.record_id: r for r in manuals_to_atomic_records()}.get(article_key)
             if rec is None:
                 return None
             cit = self.storage.build_citation(rec)

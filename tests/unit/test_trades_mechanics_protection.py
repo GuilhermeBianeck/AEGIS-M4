@@ -27,8 +27,8 @@ SEED_DB = ROOT / "dist" / "seed_pack" / "aegis_seed_corpus.db"
 
 
 def test_36_field_manuals_cover_all_10_pillars_with_law9_fallbacks_and_stops() -> None:
-    assert len(FIELD_MANUAL_COMPENDIUM) == 44
-    assert len(PILLAR_METADATA) == 10
+    assert len(FIELD_MANUAL_COMPENDIUM) == 50
+    assert len(PILLAR_METADATA) == 11
     seen_pillars = {m.pillar for m in FIELD_MANUAL_COMPENDIUM}
     assert seen_pillars == set(PILLAR_METADATA.keys())
 

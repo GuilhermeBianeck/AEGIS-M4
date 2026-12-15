@@ -76,17 +76,20 @@
       nav_6: "6. Offline GIS Maps",
       nav_7: "7. Survival Inventory",
       nav_8: "8. Part Substitution",
-      nav_9: "9. Radio & Community",
+      nav_9: "9. LAN, Radio & Setup",
       nav_10: "10. System Health",
       nav_11: "11. Field Manuals & Clinical",
       nav_12: "12. Regional & Map Packs",
       btn_topbar_packs: "🗺️ Maps & Packs",
+      btn_topbar_lan: "🖧 LAN & Setup",
+      h_plans: "Offline LAN Hosting, Multi-OS Setup (Windows · Linux · macOS), Migration & Radio Comms",
+      sub_plans: "Connect smartphones & computers on your network, build a zero-internet LAN from scratch, clone/migrate AEGIS to any OS, or bridge USB LoRa & PMR446 radio.",
       btn_download_full_maps: "⬇ Download Complete Country / US / City Maps",
       btn_add_pdf: "📄 + Add PDF / Files",
       h_emergency: "Emergency Dashboard (Zero-LLM Fallback Ready)",
       sub_emergency: "Instant deterministic life-safety protocols adapted to your selected country — operates with zero AI models and zero internet.",
       btn_emerg_ask: "Describe Situation to AEGIS →",
-      btn_emerg_manuals: "44 Engineering Field Manuals",
+      btn_emerg_manuals: "50 Engineering & Setup Manuals",
       btn_change_country: "🌍 Country & Language Setup",
       ef_all: "All Critical Protocols",
       ef_bleed: "Medical / Bleeding",
@@ -113,7 +116,7 @@
       lbl_verbatim_excerpt: "Verbatim Cited Source Excerpt",
       h_lib: "Mega Offline Encyclopedia, Technical Library & PDF Studio",
       sub_lib: "Sub-second offline search across millions of Wikipedia (EN+PT), WikiMed, WikEM, MedlinePlus, NHS, CDC, Military/ORNL/ERG, Micromorts, wikiHow, iFixit (EN+PT), Appropedia, 15 Stack Exchanges & Tier 1–3 Textbooks — plus your own PDFs.",
-      btn_open_manuals: "Open 44 Engineering Field Manuals →",
+      btn_open_manuals: "Open 50 Engineering & Setup Manuals →",
       h_source_cert: "Verified Source Provenance & Local Country Equivalence",
       h_pdf_studio: "📄 Add Your Own PDFs, Service Manuals & Files (100% Offline Indexing)",
       sub_pdf_studio: "Drop multiple PDFs, DOCX, EPUB, Markdown, TXT, CSV, JSON, GPX, or MBTiles/PMTiles — auto-indexed into FTS5 + 384-d vectors for Ask AEGIS.",
@@ -154,7 +157,7 @@
       wiz_s2_banner_title: "✓ Default Regional Map Pre-Selected Automatically:",
       wiz_s2_banner_body: "Your primary region's complete street & neighborhood map is pre-selected by default. Check any extra regions (e.g., United States, US states, Brazil, Europe) to download them too.",
       wiz_s3_banner_title: "✓ Recommended General Tools & Manuals Pre-Selected by Nature:",
-      wiz_s3_banner_body: "Core calculators, 44 field manuals, 3D SRTM terrain, 486k encyclopedia, medical/off-grid guides & AEGIS-E4B are pre-checked by default.",
+      wiz_s3_banner_body: "Core calculators, 50 field manuals, 3D SRTM terrain, 486k encyclopedia, medical/off-grid guides & AEGIS-E4B are pre-checked by default.",
       wiz_step1: "Select Your Primary Country / Operational Region",
       wiz_step2: "Main Interface & AI Response Language",
       wiz_step3: "Default Local AI Engine (Offline Apple Silicon MLX)",
@@ -184,17 +187,20 @@
       nav_6: "6. Mapas SIG Offline",
       nav_7: "7. Inventário",
       nav_8: "8. Substituição Peças",
-      nav_9: "9. Rádio & Comunidade",
+      nav_9: "9. LAN, Rádio & Setup",
       nav_10: "10. Saúde do Sistema",
       nav_11: "11. Manuais & Clínica",
       nav_12: "12. Mapas & Pacotes Offline",
       btn_topbar_packs: "🗺️ Mapas & Pacotes",
+      btn_topbar_lan: "🖧 LAN & Setup",
+      h_plans: "Rede Local (LAN), Setup Multi-SO (Windows · Linux · macOS), Migração e Rádio Offline",
+      sub_plans: "Conecte telemóveis e computadores na rede, crie uma LAN do zero sem internet, migre/clone o AEGIS para outro PC ou integre rádio PMR446 e LoRa USB.",
       btn_download_full_maps: "⬇ Baixar Mapas Completos (EUA, Portugal, Brasil, Cidades)",
       btn_add_pdf: "📄 + Adicionar PDF / Ficheiros",
       h_emergency: "Painel de Emergência (Pronto Sem IA / Zero-LLM)",
       sub_emergency: "Protocolos determinísticos imediatos adaptados ao seu país — funciona sem LLM, sem internet e com bateria mínima.",
       btn_emerg_ask: "Descrever Situação ao AEGIS →",
-      btn_emerg_manuals: "44 Manuais Práticos de Engenharia",
+      btn_emerg_manuals: "50 Manuais Práticos & Setup",
       btn_change_country: "🌍 Configurar País & Idioma",
       ef_all: "Todos os Protocolos",
       ef_bleed: "Médico / Hemorragia",
@@ -221,7 +227,7 @@
       lbl_verbatim_excerpt: "Excerto Verbatim da Fonte Citada",
       h_lib: "Mega Enciclopédia Offline, Biblioteca Técnica & Estúdio PDF",
       sub_lib: "Pesquisa em fração de segundo sobre milhões de artigos: Wikipédia (PT+EN), WikiMed, WikEM, MedlinePlus, NHS, CDC, Manuais Militares/ORNL/ERG, Micromorts, wikiHow, iFixit (PT+EN), Appropedia, 15 Stack Exchanges e Manuais Tier 1–3 — mais os seus PDFs.",
-      btn_open_manuals: "Abrir 44 Manuais de Engenharia →",
+      btn_open_manuals: "Abrir 50 Manuais de Engenharia & Setup →",
       h_source_cert: "Certificado de Proveniência & Equivalência Institucional no Seu País",
       h_pdf_studio: "📄 Adicionar os Seus PDFs, Manuais e Ficheiros (Indexação 100% Offline)",
       sub_pdf_studio: "Arraste vários ficheiros PDF, DOCX, EPUB, Markdown, TXT, CSV, JSON, GPX ou MBTiles/PMTiles — indexados imediatamente para o Perguntar ao AEGIS.",
@@ -318,6 +324,7 @@
     if (name === "maps") loadOfflineMap(true);
     if (name === "inventory") loadInventory();
     if (name === "plans") {
+      loadDeploymentAndLanHub();
       loadPMR446();
       loadCommunity();
     }
@@ -818,6 +825,8 @@
   }
 
   if ($("topbar-packs-btn")) $("topbar-packs-btn").addEventListener("click", () => showSection("packs"));
+  if ($("topbar-lan-setup-btn")) $("topbar-lan-setup-btn").addEventListener("click", () => showSection("plans"));
+  if ($("health-open-lan-setup-btn")) $("health-open-lan-setup-btn").addEventListener("click", () => showSection("plans"));
   if ($("global-pack-dl-pill")) $("global-pack-dl-pill").addEventListener("click", () => showSection("packs"));
   if ($("maps-open-packs-btn")) $("maps-open-packs-btn").addEventListener("click", () => showSection("packs"));
 
@@ -1248,6 +1257,25 @@
     }
 
     const hits = [];
+    const lanShortcuts = [
+      { kw: "lan rede dispositivo celular telemovel phone qr token 8421 host", label: "📱 Connect Phone / Other Computer to This AEGIS over LAN", tab: "lan_host" },
+      { kw: "setup instalar novo outro computador windows linux macos macosx powershell ubuntu", label: "💻 Setup New AEGIS on Another Computer (Windows / Linux / macOS)", tab: "new_pc" },
+      { kw: "migrar migracao migrate clonar clone usb exfat backup copiar exportar", label: "💾 Migrate / Clone AEGIS & Personal Vault to Another Computer", tab: "migrate" },
+      { kw: "nova lan sem internet hotspot ethernet cabo router 12v static ip", label: "🔌 Create a Zero-Internet LAN From Scratch (Windows / Linux / macOS)", tab: "new_lan" },
+    ];
+    lanShortcuts.forEach((sc) => {
+      if (sc.kw.includes(q) || sc.label.toLowerCase().includes(q)) {
+        hits.push({
+          badge: "LAN & SETUP",
+          badgeCls: "pill-offline",
+          label: sc.label,
+          action: () => {
+            showSection("plans");
+            activateLanHubTab(sc.tab);
+          },
+        });
+      }
+    });
     (state.emergencyGuides || []).forEach((g) => {
       if ((g.title + " " + g.immediate_action.join(" ")).toLowerCase().includes(q)) {
         hits.push({
@@ -1939,8 +1967,8 @@
       const totalFmt = Number(st.total_searchable_articles || 0).toLocaleString();
       if ($("brand-subtitle")) {
         $("brand-subtitle").textContent = isPt
-          ? `${totalFmt}+ Artigos & Manuais Offline · 44 Manuais de Engenharia · 35 Calculadoras`
-          : `${totalFmt}+ Offline Articles & Guides · 44 Field Manuals · 35 Deterministic Tools`;
+          ? `${totalFmt}+ Artigos & Manuais Offline · 50 Manuais de Engenharia & Setup · 35 Calculadoras`
+          : `${totalFmt}+ Offline Articles & Guides · 50 Field Manuals · 35 Deterministic Tools`;
       }
       if ($("mega-total-count")) {
         $("mega-total-count").textContent = isPt
@@ -5035,7 +5063,188 @@
   });
 
   // =========================================================================
-  // 9. PMR446 Radio, Frequency Legality Checker & Community Recovery
+  // 9A. Multi-Device LAN Hosting, Cross-Platform Setup (Win/Linux/macOS) & Migration Hub
+  // =========================================================================
+  let _deploymentGuideCache = null;
+  let _activeSetupOs = "macos";
+
+  function activateLanHubTab(tabId) {
+    document.querySelectorAll("#lan-hub-tabs .chip-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.lantab === tabId);
+    });
+    document.querySelectorAll(".lan-hub-pane").forEach((p) => {
+      p.style.display = p.id === `lan-hub-pane-${tabId}` ? "block" : "none";
+    });
+  }
+
+  if ($("lan-hub-tabs")) {
+    $("lan-hub-tabs").querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => activateLanHubTab(btn.dataset.lantab));
+    });
+  }
+
+  function renderSetupOsDetail(guide) {
+    const box = $("setup-os-detail-box");
+    if (!box || !guide || !guide.new_computer_setup_by_os) return;
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    const spec = guide.new_computer_setup_by_os[_activeSetupOs] || guide.new_computer_setup_by_os.macos;
+    box.innerHTML =
+      `<h3 style="margin:0 0 8px 0">${escHtml(spec.label)}</h3>` +
+      `<div class="grid" style="margin-top:0; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr))">` +
+      `<div class="node-step" style="margin:0">` +
+      `<strong>🌐 ${isPt ? "Opção A — Setup 1-Comando (Com Internet / Pré-Crise)" : "Option A — 1-Command Turnkey Setup (While Online)"}</strong>` +
+      `<pre class="output" style="margin-top:8px; font-size:0.80rem; white-space:pre-wrap">${escHtml(spec.online_setup)}</pre>` +
+      `</div>` +
+      `<div class="node-step" style="margin:0">` +
+      `<strong>🔌 ${isPt ? "Opção B — Setup 100% Air-Gapped via USB exFAT (Zero Internet)" : "Option B — 100% Air-Gapped Setup via exFAT USB (Zero Internet)"}</strong>` +
+      `<pre class="output" style="margin-top:8px; font-size:0.80rem; white-space:pre-wrap">${escHtml(spec.airgapped_usb_setup)}</pre>` +
+      `</div>` +
+      `</div>`;
+  }
+
+  if ($("setup-os-tabs")) {
+    $("setup-os-tabs").querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        _activeSetupOs = btn.dataset.setupos || "macos";
+        $("setup-os-tabs").querySelectorAll(".chip-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        if (_deploymentGuideCache) renderSetupOsDetail(_deploymentGuideCache);
+      });
+    });
+  }
+
+  async function loadDeploymentAndLanHub() {
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    if ($("plans-phone-html-btn")) {
+      $("plans-phone-html-btn").href = `/api/plans/phone-companion.html?country=${encodeURIComponent(state.country || "PT")}`;
+    }
+    try {
+      const resp = await fetch("/api/system/deployment-guide");
+      if (!resp.ok) return;
+      const g = await resp.json();
+      _deploymentGuideCache = g;
+
+      // Tab 1: LAN Host & Pairing QR
+      const lanBox = $("lan-host-live-box");
+      if (lanBox) {
+        const scheme = `${window.location.protocol}//`;
+        const ipsHtml = (g.detected_lan_ips || []).length
+          ? g.detected_lan_ips.map((ip) => `<code>${scheme}${escHtml(ip)}:${escHtml(g.port)}</code>`).join(" · ")
+          : `<code>${scheme}192.168.77.1:${escHtml(g.port)}</code> (${isPt ? "atribua IP estático ou ligue ao Wi-Fi" : "assign static IP or join local Wi-Fi"})`;
+        const statusBanner = g.allow_lan_active
+          ? `<div class="callout callout-action" style="margin-top:0"><strong>🟢 ${isPt ? "MODO SERVIDOR LAN ATIVO" : "LAN HOST MODE ACTIVE"} (0.0.0.0:${escHtml(g.port)})</strong> — ${isPt ? "Outros telemóveis e computadores na mesma rede já podem conectar!" : "Phones, tablets, and other computers on the same network can connect right now!"}` +
+            (g.lan_token ? `<div style="margin-top:6px">${isPt ? "Token de Acesso LAN:" : "LAN Access Token:"} <code>${escHtml(g.lan_token)}</code></div>` : "") +
+            `</div>`
+          : `<div class="callout callout-warn" style="margin-top:0"><strong>🔒 ${isPt ? "MODO ISOLADO LOCALHOST ATIVO (127.0.0.1)" : "LOCALHOST-ONLY MODE ACTIVE (127.0.0.1)"}</strong> — ${isPt ? "Por segurança (Lei 8.7), o AEGIS inicia bloqueado apenas para este computador. Para permitir que outros telemóveis/PCs na rede acedam, inicie com <code>--lan</code> / <code>-Lan</code> abaixo:" : "By default (Law 8.7), AEGIS binds strictly to 127.0.0.1. To let phones or other computers on your network connect, restart with <code>--lan</code> / <code>-Lan</code> below:"}</div>`;
+
+        lanBox.innerHTML =
+          statusBanner +
+          `<div style="display:grid; grid-template-columns:170px 1fr; gap:16px; align-items:start; margin-top:10px">` +
+          `<div style="text-align:center; background:var(--surface-alt); padding:10px; border-radius:12px; border:1px solid var(--border)">` +
+          `<img src="/api/lan/pairing-qr.svg?ts=${Date.now()}" alt="Offline LAN Pairing QR" style="width:146px; height:146px; display:block; margin:0 auto; background:#fff; border-radius:8px; padding:4px" />` +
+          `<small style="display:block; margin-top:6px; color:var(--muted); font-size:0.74rem">${isPt ? "QR de Emparelhamento Offline" : "Offline LAN Pairing QR"}</small>` +
+          `</div>` +
+          `<div>` +
+          `<div style="margin-bottom:8px"><strong>${isPt ? "IPs Locais Detetados neste Computador:" : "Detected Local LAN IPv4s on This Host:"}</strong> ${ipsHtml}</div>` +
+          `<div style="font-size:0.84rem; margin-bottom:4px"><strong>1. ${isPt ? "Iniciar o AEGIS em Modo Rede Local (LAN):" : "Start AEGIS in Multi-Device LAN Mode:"}</strong></div>` +
+          `<pre class="output" style="margin:0 0 8px 0; font-size:0.79rem; white-space:pre-wrap">macOS / Linux:  ${escHtml(g.lan_start_commands.macos)}\nWindows (PS):   ${escHtml(g.lan_start_commands.windows_powershell)}</pre>` +
+          `<div style="font-size:0.84rem; margin-bottom:4px"><strong>2. ${isPt ? "Libertar Porta 8421 na Firewall do Host (se necessário):" : "Allow TCP Port 8421 in Host Firewall (if client times out):"}</strong></div>` +
+          `<pre class="output" style="margin:0; font-size:0.78rem; white-space:pre-wrap">Windows (Admin PS): ${escHtml(g.firewall_allow_commands.windows_powershell_admin)}\nLinux (UFW):        ${escHtml(g.firewall_allow_commands.linux_ufw)}\nmacOS:              ${escHtml(g.firewall_allow_commands.macos)}</pre>` +
+          `</div></div>`;
+      }
+
+      // Tab 2: New Computer Multi-OS Setup
+      renderSetupOsDetail(g);
+
+      // Tab 3: Full Clone & Migration Steps
+      if ($("migration-clone-steps-box")) {
+        $("migration-clone-steps-box").innerHTML =
+          `<div class="grid" style="margin-top:0; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr))">` +
+          `<div class="node-step" style="margin:0">` +
+          `<strong>💾 ${isPt ? "Clone Completo p/ Pendrive ou SSD Externo (exFAT — Windows + Linux + macOS)" : "Full Air-Gapped Clone via exFAT USB/SSD (Windows + Linux + macOS)"}</strong>` +
+          `<ol style="font-size:0.84rem; padding-left:18px; margin:8px 0 0 0; line-height:1.5">` +
+          `<li>${isPt ? "Formate o pendrive/SSD (64–128 GB) em <strong>exFAT</strong> (nunca FAT32 — limite de 4 GB quebra os ficheiros .zim e modelos IA; nunca APFS se for migrar p/ Windows/Linux)." : "Format a 64–128 GB USB/SSD drive as <strong>exFAT</strong> (never FAT32 due to 4 GB file limit; never APFS when moving to Windows/Linux)."}</li>` +
+          `<li>${isPt ? "Copie a pasta <code>AEGIS-M4/</code> incluindo <code>dist/seed_pack</code>, <code>dist/knowledge_packs</code>, <code>dist/maps</code>, <code>dist/encyclopedia</code> e <code>dist/kiwix_zims</code>." : "Copy the <code>AEGIS-M4/</code> directory including <code>dist/seed_pack</code>, <code>dist/knowledge_packs</code>, <code>dist/maps</code>, <code>dist/encyclopedia</code>, and <code>dist/kiwix_zims</code>."}</li>` +
+          `<li>${isPt ? "<strong>Não reutilize a pasta <code>.venv</code> entre sistemas operativos diferentes</strong> — crie um novo <code>.venv</code> no PC de destino (online ou usando <code>dist/wheels_&lt;os&gt;</code> offline)." : "<strong>Do not reuse <code>.venv</code> across different OSes</strong> — create a fresh <code>.venv</code> on the target computer (online or from offline <code>dist/wheels_&lt;os&gt;</code>)."}</li>` +
+          `<li>${isPt ? "No novo computador, corra <code>python scripts/verify_pack_integrity.py</code> (verifica as 13 assinaturas Ed25519) e importe o seu <code>aegis_personal_migration_bundle.tar.gz</code> acima!" : "On the new PC, run <code>python scripts/verify_pack_integrity.py</code> (verifies all 13 Ed25519 signatures) and import your <code>aegis_personal_migration_bundle.tar.gz</code> above!"}</li>` +
+          `</ol></div>` +
+          `<div class="node-step" style="margin:0">` +
+          `<strong>🔄 ${isPt ? "Atualizar Código entre Computadores Sem Internet (git bundle)" : "Air-Gapped Code Sync Between Computers (git bundle)"}</strong>` +
+          `<pre class="output" style="margin-top:8px; font-size:0.79rem; white-space:pre-wrap"># 1. ${isPt ? "No PC atualizado -> gravar no USB:" : "On updated PC -> export single file to USB:"}\ngit bundle create /Volumes/AEGISUSB/aegis_update.bundle main\n\n# 2. ${isPt ? "No PC offline -> puxar do USB:" : "On air-gapped PC -> pull directly from USB:"}\ngit pull /Volumes/AEGISUSB/aegis_update.bundle main\npython scripts/verify_pack_integrity.py</pre>` +
+          `</div></div>`;
+      }
+
+      // Tab 4: Zero-Internet LAN Topologies
+      if ($("zero-internet-lan-topologies-box")) {
+        $("zero-internet-lan-topologies-box").innerHTML =
+          `<div class="grid" style="margin-top:0; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr))">` +
+          (g.zero_internet_lan_topologies || [])
+            .map((tp) => {
+              const cmds = Object.entries(tp.commands || {})
+                .map(([k, v]) => `${k}: ${v}`)
+                .join("\n");
+              return (
+                `<div class="node-step" style="margin:0">` +
+                `<strong>${escHtml(isPt ? tp.title_pt : tp.title_en)}</strong>` +
+                `<p style="font-size:0.83rem; color:var(--muted); margin:6px 0">${escHtml(isPt ? tp.summary_pt : tp.summary_en)}</p>` +
+                `<pre class="output" style="margin:0; font-size:0.78rem; white-space:pre-wrap">${escHtml(cmds)}</pre>` +
+                `</div>`
+              );
+            })
+            .join("") +
+          `</div>`;
+      }
+
+      // Tab 5: USB Serial LoRa Bridge & National AM/LW Emergency Broadcasts
+      if ($("usb-lora-and-broadcasts-box")) {
+        const [usbResp, bcResp] = await Promise.all([
+          fetch("/api/comms/usb-status"),
+          fetch(`/api/comms/emergency-broadcasts?country=${encodeURIComponent(state.country || "PT")}`),
+        ]);
+        const usb = usbResp.ok ? await usbResp.json() : { detected_ports: [] };
+        const bc = bcResp.ok ? await bcResp.json() : { stations: [] };
+        const portsTxt = (usb.detected_ports || []).length
+          ? usb.detected_ports.map((p) => `<code>${escHtml(p.device)}</code> (${escHtml(p.likely_role)})`).join(", ")
+          : isPt
+          ? "Nenhum transceptor LoRa USB detetado em /dev/cu.usb* ou /dev/ttyACM* (mensagens serão guardadas em spool local)."
+          : "No USB serial LoRa transceiver currently plugged in (SITREPs will spool locally until connected).";
+        const stRows = (bc.stations || [])
+          .map((s) => `<tr><td><strong>${escHtml(s.station)}</strong></td><td><code>${escHtml(s.band_and_freq)}</code></td><td>${escHtml(s.coverage)}</td></tr>`)
+          .join("");
+        $("usb-lora-and-broadcasts-box").innerHTML =
+          `<div class="callout callout-info" style="margin-top:0"><strong>🔌 USB Serial LoRa / Sensor Bridge (Zero-TCP):</strong> ${portsTxt}</div>` +
+          `<h3 style="margin:10px 0 6px 0">📻 ${isPt ? "Frequências Nacionais de Rádio AM / LW / FM em Apagão" : "National Blackout Emergency AM / LW / FM Broadcast Frequencies"} (${escHtml(bc.country || state.country)})</h3>` +
+          (stRows ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Station</th><th>Band &amp; Frequency</th><th>Coverage &amp; Role</th></tr></thead><tbody>${stRows}</tbody></table></div>` : "");
+      }
+    } catch (_err) {}
+  }
+
+  if ($("migration-import-input")) {
+    $("migration-import-input").addEventListener("change", async (ev) => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const box = $("migration-import-status");
+      box.style.display = "block";
+      box.innerHTML = `<span class="pill pill-muted">Verifying SHA-256 manifest &amp; restoring personal data...</span>`;
+      const fd = new FormData();
+      fd.append("file", f);
+      const resp = await fetch("/api/system/migration-import", { method: "POST", body: fd });
+      const d = await resp.json();
+      if (!resp.ok) {
+        box.innerHTML = `<div class="callout callout-danger" style="margin:0"><strong>Migration Import Blocked:</strong> ${escHtml(d.detail || "Invalid archive")}</div>`;
+        return;
+      }
+      const r = d.restored || {};
+      box.innerHTML =
+        `<div class="callout callout-action" style="margin:0"><strong>✓ SHA-256 Verified Migration Restored (Source OS: ${escHtml(d.source_os || "AEGIS")}):</strong> ` +
+        `Inventory: <strong>${escHtml(r.inventory_items)}</strong> · Waypoints: <strong>${escHtml(r.waypoints)}</strong> · ` +
+        `Vault Notes: <strong>${escHtml(r.memory_notes)}</strong> · Journal: <strong>${escHtml(r.journal_entries)}</strong> · ` +
+        `Uploaded PDFs/Files: <strong>${escHtml(r.uploaded_files)}</strong></div>`;
+      initRegionalProfile();
+    });
+  }
+
+  // =========================================================================
+  // 9B. PMR446 Radio, Frequency Legality Checker & Community Recovery
   // =========================================================================
   async function loadPMR446() {
     const resp = await fetch("/api/comms/pmr446");

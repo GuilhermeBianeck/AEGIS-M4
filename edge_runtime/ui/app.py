@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -32,6 +32,13 @@ from edge_runtime.comms.local_comms import (
     MESHTASTIC_REGION_PROFILES,
     PMR446_CHANNELS,
     check_portugal_frequency_compliance,
+)
+from edge_runtime.comms.deployment_and_lan import (
+    build_deployment_and_lan_guide,
+    detect_local_lan_ipv4s,
+    export_personal_migration_bundle,
+    import_personal_migration_bundle,
+    render_offline_lan_login_html,
 )
 from edge_runtime.comms.usb_radio_bridge import LocalRadioHardwareBridge
 from edge_runtime.diagnostics.fault_tree import FaultTreeEngine, build_seed_fault_trees
@@ -115,7 +122,7 @@ class AskPayload(BaseModel):
     available_tools: list[str] = Field(default_factory=list)
     domain_hint: str | None = None
     model_id: str | None = None
-    max_tokens: int = Field(default=640, ge=64, le=2048)
+    max_tokens: int = Field(default=1024, ge=64, le=2048)
     austere_mode: bool = True
 
 
@@ -310,6 +317,7 @@ def create_app(
     disable_llm: bool = False,
     maps_store_path: Path | None = None,
     maps_dir_path: Path | None = None,
+    uploads_dir: Path | None = None,
     community_store_path: Path | None = None,
     updater_repo_dir: Path | None = None,
     updater_github_api_url: str | None = "DEFAULT",
@@ -376,8 +384,12 @@ def create_app(
     household_memory = EncryptedHouseholdMemory(storage)
     community_coord = CommunityCoordinator(store_path=community_store_path)
     diy_planner = OpenWorldDIYPlanner(storage)
-    uploads_dir = (Path(db_path).parent / "user_uploads") if (db_path is not None and str(db_path) != ":memory:") else None
-    manual_importer = OfflineOEMManualImporter(storage, uploads_dir=uploads_dir)
+    effective_uploads_dir = (
+        Path(uploads_dir)
+        if uploads_dir is not None
+        else ((Path(db_path).parent / "user_uploads") if (db_path is not None and str(db_path) != ":memory:") else None)
+    )
+    manual_importer = OfflineOEMManualImporter(storage, uploads_dir=effective_uploads_dir)
     sub_verifier = SubstitutionVerifier()
 
     # Keep user-mutable Formulary OpenFDA imports & Field Journal isolated from signed DEFAULT_SEED_DB
@@ -440,6 +452,7 @@ def create_app(
         forwarded_client = request.headers.get("X-AEGIS-Simulated-Client")
         effective_host = forwarded_client or client_host
         is_local = effective_host in LOCALHOST_CLIENTS
+        set_lan_cookie: str | None = None
 
         if not is_local:
             if not allow_lan:
@@ -451,12 +464,40 @@ def create_app(
             auth_hdr = request.headers.get("Authorization") or ""
             if auth_hdr.startswith("Bearer "):
                 token_hdr = auth_hdr[7:].strip()
-            if not effective_lan_token or not hmac.compare_digest(token_hdr, effective_lan_token):
+            cookie_tok = request.cookies.get("aegis_lan_session") or ""
+            query_tok = request.query_params.get("lan_token") or ""
+            candidate_tok = token_hdr or cookie_tok or query_tok
+
+            if not effective_lan_token or not candidate_tok or not hmac.compare_digest(candidate_tok, effective_lan_token):
+                accept_hdr = (request.headers.get("accept") or "").lower()
+                if request.url.path == "/" and "text/html" in accept_hdr:
+                    err_txt = "O token fornecido não corresponde ao X-AEGIS-LAN-Token ativo no host." if query_tok else ""
+                    return HTMLResponse(
+                        content=render_offline_lan_login_html(
+                            host_header=request.headers.get("host") or "AEGIS-LAN",
+                            error_msg=err_txt,
+                        ),
+                        status_code=401,
+                    )
                 return JSONResponse(
                     status_code=401,
                     content={"detail": "Authentication required for LAN clients (provide valid X-AEGIS-LAN-Token)."},
                 )
-            # Restrict sensitive write/inventory/community/memory/manual-import/journal/openfda endpoints on LAN unless admin
+
+            if query_tok and hmac.compare_digest(query_tok, effective_lan_token):
+                set_lan_cookie = effective_lan_token
+                if request.url.path == "/" and request.method == "GET":
+                    redir = RedirectResponse(url="/", status_code=303)
+                    redir.set_cookie(
+                        key="aegis_lan_session",
+                        value=effective_lan_token,
+                        httponly=True,
+                        samesite="strict",
+                        path="/",
+                    )
+                    return redir
+
+            # Restrict sensitive write/inventory/community/memory/manual-import/journal/openfda/migration endpoints on LAN unless admin
             is_sensitive = (
                 request.url.path.startswith("/api/inventory")
                 or request.url.path.startswith("/api/community")
@@ -471,7 +512,8 @@ def create_app(
                 or request.url.path.startswith("/api/maps/upload-pack")
                 or request.url.path.startswith("/api/packs")
                 or request.url.path.startswith("/api/updater")
-            ) and request.method != "GET"
+                or request.url.path.startswith("/api/system/migration")
+            ) and (request.method != "GET" or request.url.path == "/api/system/migration-bundle.tar.gz")
             if is_sensitive and request.headers.get("X-AEGIS-LAN-Role") != "admin":
                 return JSONResponse(
                     status_code=403,
@@ -493,6 +535,14 @@ def create_app(
         else:
             async with request_lock:
                 response = await call_next(request)
+        if set_lan_cookie:
+            response.set_cookie(
+                key="aegis_lan_session",
+                value=set_lan_cookie,
+                httponly=True,
+                samesite="strict",
+                path="/",
+            )
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
             "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; "
@@ -1891,11 +1941,69 @@ def create_app(
     @app.get("/api/lan/pairing-qr.svg")
     def get_offline_lan_pairing_qr_svg(request: Request) -> Response:
         host_hdr = request.headers.get("host") or "127.0.0.1:8421"
+        if host_hdr.startswith(("127.0.0.1", "localhost")):
+            port_part = host_hdr.split(":")[1] if ":" in host_hdr else str(os.environ.get("AEGIS_PORT", "8421"))
+            lan_ips = detect_local_lan_ipv4s()
+            if lan_ips:
+                host_hdr = f"{lan_ips[0]}:{port_part}"
         url = f"http://{host_hdr}/"
-        if allow_lan and getattr(app.state, "lan_token", None):
+        client_host = request.client.host if request.client else "127.0.0.1"
+        eff_host = request.headers.get("X-AEGIS-Simulated-Client") or client_host
+        is_local_req = eff_host in LOCALHOST_CLIENTS
+        if allow_lan and is_local_req and getattr(app.state, "lan_token", None):
             url = f"http://{host_hdr}/?lan_token={app.state.lan_token}"
         svg = generate_qr_svg(url)
         return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/system/deployment-guide")
+    def get_system_deployment_and_lan_guide(request: Request) -> dict[str, Any]:
+        client_host = request.client.host if request.client else "127.0.0.1"
+        eff_host = request.headers.get("X-AEGIS-Simulated-Client") or client_host
+        is_local_req = eff_host in LOCALHOST_CLIENTS
+        host_hdr = request.headers.get("host") or ""
+        port_num = int(host_hdr.split(":")[1]) if (":" in host_hdr and host_hdr.split(":")[1].isdigit()) else int(os.environ.get("AEGIS_PORT", "8421"))
+        return build_deployment_and_lan_guide(
+            allow_lan=allow_lan,
+            port=port_num,
+            lan_token=getattr(app.state, "lan_token", None),
+            is_localhost_caller=is_local_req,
+        )
+
+    @app.get("/api/system/migration-bundle.tar.gz")
+    def download_personal_migration_bundle() -> Response:
+        raw_tar = export_personal_migration_bundle(
+            root_dir=ROOT,
+            user_state_conn=user_state_conn,
+            inventory_mgr=inventory_mgr,
+            map_engine=map_engine,
+            household_memory=household_memory,
+            uploads_dir=manual_importer.uploads_dir,
+        )
+        return Response(
+            content=raw_tar,
+            media_type="application/gzip",
+            headers={
+                "Content-Disposition": 'attachment; filename="aegis_personal_migration_bundle.tar.gz"',
+                "Cache-Control": "no-store",
+            },
+        )
+
+    @app.post("/api/system/migration-import")
+    async def upload_and_restore_personal_migration_bundle(file: UploadFile = File(...)) -> dict[str, Any]:
+        raw_bytes = await file.read()
+        try:
+            return import_personal_migration_bundle(
+                raw_bytes,
+                root_dir=ROOT,
+                user_state_conn=user_state_conn,
+                inventory_mgr=inventory_mgr,
+                map_engine=map_engine,
+                household_memory=household_memory,
+                manual_importer=manual_importer,
+                uploads_dir=manual_importer.uploads_dir,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/plans/phone-companion.html", response_class=HTMLResponse)
     def download_zero_battery_phone_companion(country: str = Query(default="PT")) -> HTMLResponse:
@@ -1916,6 +2024,8 @@ def create_app(
             + search_field_manuals("FM-SUBS-05")[:1]
             + search_field_manuals("FM-ELEC-01")[:1]
             + search_field_manuals("FM-AUST-02")[:1]
+            + search_field_manuals("FM-AEGIS-03")[:1]
+            + search_field_manuals("FM-AEGIS-04")[:1]
         )
         doc = build_phone_companion_html(
             country_profile=c_prof,

@@ -265,7 +265,7 @@ def test_v90_subsystems_72h_plan_ration_coupler_foraging_street_router_usb_and_p
 
         # 4. 44 Field Manuals + Tokenized Conversational Search + National AM/LW Broadcasts (#082)
         m_res = client.get("/api/manuals?q=Dry-stack+a+16-brick+rocket+stove+outdoors+with+twigs", headers=hdrs).json()
-        assert m_res["total_compendium_manuals"] == 44
+        assert m_res["total_compendium_manuals"] == 50
         assert any(m["manual_id"] == "FM-HEAT-02" for m in m_res["manuals"][:3])
 
         bcast_pt = client.get("/api/comms/emergency-broadcasts?country=PT", headers=hdrs).json()

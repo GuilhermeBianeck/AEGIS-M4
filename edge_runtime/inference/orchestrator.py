@@ -12,14 +12,14 @@ from edge_runtime.emergency_fallback.engine import EmergencyFallbackEngine
 from edge_runtime.inference.mlx_engine import GenerationMetrics, MLXLocalEngine
 from edge_runtime.inference.model_registry import OperatingProfile
 from edge_runtime.inference.nl_tool_router import auto_dispatch_natural_language_calculator
-from edge_runtime.references.field_manuals import search_field_manuals
+from edge_runtime.references.field_manuals import manuals_to_atomic_records, search_field_manuals
 from edge_runtime.localization.country_profiles import (
     build_llm_localization_directive,
     explain_source_for_country,
     humanize_prose_acronyms,
 )
 from edge_runtime.retrieval.context_builder import ContextAssembler
-from edge_runtime.retrieval.hybrid import HybridRetriever
+from edge_runtime.retrieval.hybrid import HybridRetriever, RetrievedHit
 from edge_runtime.safety.citation_firewall import CitationFirewall
 from edge_runtime.safety.triage import SafetyTriageEngine
 from edge_runtime.storage.db import AegisStorage
@@ -101,6 +101,7 @@ class AegisOrchestrator:
             storage.db_path if storage.db_path != ":memory:" else None
         )
         self.mlx_engine = mlx_engine or MLXLocalEngine()
+        self._fm_records_by_id = {rec.record_id: rec for rec in manuals_to_atomic_records()}
 
     def query(
         self,
@@ -115,7 +116,7 @@ class AegisOrchestrator:
         tool_inputs: dict[str, Any] | None = None,
         domain_hint: str | None = None,
         model_id: str | None = None,
-        max_tokens: int = 640,
+        max_tokens: int = 1024,
         household_memory_context: str = "",
         zim_library: Any = None,
         encyclopedia_engine: Any = None,
@@ -243,7 +244,7 @@ class AegisOrchestrator:
                     uncertainty_class=UncertaintyClass.UNVERIFIED_HYPOTHESIS,
                 )
 
-        # 4. Air-Gapped Hybrid Retrieval + Tier 4-7 Kiwix ZIM Fallback + Citation Firewall (Law 1)
+        # 4. Air-Gapped Hybrid Retrieval + Field Manual BM25 Fusion + Tier 4-7 Kiwix ZIM Fallback + Citation Firewall (Law 1)
         retrieval = self.retriever.search(
             user_query,
             domain_id=domain_hint,
@@ -260,9 +261,75 @@ class AegisOrchestrator:
             }
         )
 
+        # Fuse high-confidence Field Manuals (including Pillar 11 AEGIS Setup/LAN/Migration SOPs) directly into retrieval.hits
+        # so both Zero-LLM Reference Mode and MLX Grounded Synthesis receive the complete verified SOPs instead of low-overlap vector noise.
+        fm_matches = [
+            m
+            for m in search_field_manuals(user_query, domain_id=domain_hint)[:3]
+            if float(m.get("relevance_score", 0.0)) >= 20.0
+        ]
+        if fm_matches:
+            trace.append(
+                {
+                    "hop": len(trace) + 1,
+                    "tool": "FieldManualCompendium (BM25 Token Match)",
+                    "summary": f"Matched {len(fm_matches)} austere field manual(s): {[m['manual_id'] for m in fm_matches]}",
+                }
+            )
+            fm_hits: list[RetrievedHit] = []
+            existing_rids = {h.record.record_id for h in retrieval.hits}
+            for idx_fm, fm_m in enumerate(fm_matches):
+                rec_id = f"REC-{fm_m['manual_id']}"
+                if rec_id in existing_rids:
+                    continue
+                fm_rec = self._fm_records_by_id.get(rec_id)
+                if fm_rec is None:
+                    continue
+                try:
+                    fm_cit = self.storage.build_citation(fm_rec)
+                except ValueError:
+                    continue
+                fm_hits.append(
+                    RetrievedHit(
+                        record=fm_rec,
+                        citation=fm_cit,
+                        rrf_score=round(0.25 - idx_fm * 0.02, 6),
+                        exact_match=True,
+                    )
+                )
+            if fm_hits:
+                is_aegis_manual = fm_hits[0].record.record_id.startswith("REC-FM-AEGIS-")
+                has_lexical_sqlite_hit = any(
+                    h.exact_match or h.fts_rank is not None for h in retrieval.hits
+                )
+                top_fm_score = float(fm_matches[0].get("relevance_score", 0.0))
+                if is_aegis_manual:
+                    kept_aegis_hits = [
+                        h
+                        for h in retrieval.hits
+                        if h.record.record_id.startswith("REC-FM-AEGIS-")
+                        or "aegis" in f"{h.record.title} {h.record.body_text}".lower()
+                    ]
+                    retrieval.hits = (fm_hits + kept_aegis_hits)[:5]
+                elif top_fm_score >= 26.0 and not has_lexical_sqlite_hit:
+                    q_words = {w.lower() for w in re.findall(r"[A-Za-zÀ-ÿ0-9]{4,}", user_query)}
+                    kept_hits = [
+                        h
+                        for h in retrieval.hits
+                        if h.exact_match
+                        or h.fts_rank is not None
+                        or bool(q_words & {w.lower() for w in re.findall(r"[A-Za-zÀ-ÿ0-9]{4,}", f"{h.record.title} {h.record.body_text}")})
+                    ]
+                    retrieval.hits = (fm_hits + kept_hits)[:6]
+                else:
+                    retrieval.hits = (retrieval.hits[:3] + fm_hits)[:6]
+
         # Tier 4-7 Unified Mega Offline Encyclopedia (Kiwix ZIMs + Distilled SQLite FTS5 Shard, strictly subordinate to Tier 1-2)
         zim_hits_out: list[dict[str, Any]] = []
-        if encyclopedia_engine is not None:
+        is_aegis_self_doc_query = any(
+            h.record.record_id.startswith("REC-FM-AEGIS-") for h in retrieval.hits[:2]
+        )
+        if encyclopedia_engine is not None and not is_aegis_self_doc_query:
             mega_res = encyclopedia_engine.search(
                 user_query,
                 category="all",
@@ -340,38 +407,6 @@ class AegisOrchestrator:
             }
             for h in retrieval.hits
         ]
-        fm_matches = [m for m in search_field_manuals(user_query)[:2] if float(m.get("relevance_score", 0.0)) >= 20.0]
-        if fm_matches:
-            trace.append(
-                {
-                    "hop": len(trace) + 1,
-                    "tool": "FieldManualCompendium (BM25 Token Match)",
-                    "summary": f"Matched {len(fm_matches)} austere field manual(s): {[m['manual_id'] for m in fm_matches]}",
-                }
-            )
-            seen_rec_ids = {cp["record_id"] for cp in cited_passages}
-            for fm_m in fm_matches:
-                rec_id = f"REC-{fm_m['manual_id']}"
-                if rec_id not in seen_rec_ids:
-                    proc_preview = " ".join(f"({i+1}) {s}" for i, s in enumerate(fm_m["step_by_step_procedure"][:3]))
-                    cited_passages.insert(
-                        0,
-                        {
-                            "doc_id": fm_m["source_doc_id"],
-                            "record_id": rec_id,
-                            "title": f"{fm_m['manual_id']} — {fm_m['title_en']}",
-                            "section_or_page": fm_m["source_section"],
-                            "highlight_snippet": proc_preview[:360],
-                            "full_text": proc_preview,
-                            "limitations": list(fm_m["hard_stop_boundaries"]),
-                            "localized": explain_source_for_country(
-                                fm_m["source_doc_id"],
-                                title=fm_m["title_en"],
-                                country_code=jurisdiction.value,
-                                lang=language.value,
-                            ),
-                        },
-                    )
 
         # Law 1 / Scenario #50: if user names a specific CamelCase product/brand not present anywhere in retrieved evidence -> abstain!
         camelcase_products = [
@@ -382,7 +417,9 @@ class AegisOrchestrator:
                 "NAOCL", "LIFEPO4", "GEOJSON", "MACBOOK", "FASTAPI", "MBTILES", "PMTILES", "OPENSTREETMAP",
                 "WIKIMED", "WIKIHOW", "IFIXIT", "MEDLINEPLUS", "WIKEM", "APPROPEDIA", "ENERGYPEDIA",
                 "WIKICIV", "STACKEXCHANGE", "READY", "YOUTUBE", "EUROSTAT", "MAPLIBRE", "PROTOMAPS",
-                "MESHTASTIC", "WEBSERIAL", "AIRDROP", "WONDERBAG",
+                "MESHTASTIC", "WEBSERIAL", "AIRDROP", "WONDERBAG", "AEGIS", "POWERSHELL", "EXFAT",
+                "NETWORKMANAGER", "IPHONE", "IPAD", "THUNDERBOLT", "WIREGUARD", "TAILSCALE", "GITHUB",
+                "HUGGINGFACE", "MEDGEMMA", "MACOS", "MACOSX",
             }
         ]
         if camelcase_products and tool_res is None:
@@ -645,7 +682,8 @@ class AegisOrchestrator:
                 lines.append(f"- WARNING: {w}")
         lines.append("\nVERIFIED EVIDENCE")
         for h in hits[:3]:
-            lines.append(f"- [{h.citation.doc_id} | {h.citation.section_or_page}] {h.record.body_text[:600]}")
+            max_body = 4200 if getattr(h.record, "record_id", "").startswith("REC-FM-") else 800
+            lines.append(f"- [{h.citation.doc_id} | {h.citation.section_or_page}] {h.record.body_text[:max_body]}")
         lines.append("\nSOURCE")
         for c in citations[:5]:
             lines.append(f"- {c.doc_id} | {c.title} ({c.edition_or_revision}, {c.published_at}) [{c.section_or_page}]")

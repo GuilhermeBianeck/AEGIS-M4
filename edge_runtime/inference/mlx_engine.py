@@ -121,6 +121,75 @@ class MLXLocalEngine:
         self._loaded_adapter = adapter_str
         return round((time.perf_counter() - t0) * 1000.0, 2)
 
+    def _generate_via_loopback_gguf_server(
+        self,
+        *,
+        base_url: str,
+        system_prompt: str,
+        user_prompt: str,
+        max_tokens: int,
+        temperature: float,
+    ) -> GenerationMetrics:
+        """Cross-platform Windows/Linux local GGUF inference via loopback-only (127.0.0.1 / ::1) Ollama or llama.cpp."""
+        import json as _json
+        import urllib.parse as _urlparse
+        import urllib.request as _urlreq
+
+        parsed = _urlparse.urlparse(base_url.strip())
+        if parsed.scheme != "http" or parsed.hostname not in ("127.0.0.1", "localhost", "::1"):
+            raise PermissionError(
+                f"Law 7 Air-Gap Violation: AEGIS_LOCAL_LLM_URL must strictly point to 127.0.0.1 / ::1, got '{base_url}'."
+            )
+        model_name = os.environ.get("AEGIS_LOCAL_LLM_MODEL", "gemma3:4b")
+        endpoint = base_url.rstrip("/")
+        if not endpoint.endswith("/v1/chat/completions"):
+            endpoint = f"{endpoint}/v1/chat/completions"
+
+        mem_before = capture_memory_snapshot()
+        t_start = time.perf_counter()
+        payload = _json.dumps(
+            {
+                "model": model_name,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_prompt},
+                ],
+                "max_tokens": max_tokens,
+                "temperature": temperature,
+                "stream": False,
+            }
+        ).encode("utf-8")
+        req = _urlreq.Request(endpoint, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+        with _urlreq.urlopen(req, timeout=90.0) as resp:  # noqa: S310 — validated 127.0.0.1 loopback only above
+            data = _json.loads(resp.read().decode("utf-8"))
+        total_ms = (time.perf_counter() - t_start) * 1000.0
+        mem_after = capture_memory_snapshot()
+        raw_txt = (
+            ((data.get("choices") or [{}])[0].get("message") or {}).get("content")
+            or data.get("content")
+            or ""
+        )
+        cleaned = _strip_thinking_blocks(str(raw_txt))
+        usage = data.get("usage") or {}
+        p_toks = int(usage.get("prompt_tokens") or max(1, len(user_prompt) // 4))
+        g_toks = int(usage.get("completion_tokens") or max(1, len(cleaned) // 4))
+        tps = g_toks / max(0.001, total_ms / 1000.0)
+        return GenerationMetrics(
+            model_id=f"local-gguf:{model_name}",
+            text=cleaned,
+            prompt_tokens=p_toks,
+            generated_tokens=g_toks,
+            load_time_ms=0.0,
+            ttft_ms=round(min(total_ms, 250.0), 2),
+            total_time_ms=round(total_ms, 2),
+            tokens_per_sec=round(tps, 2),
+            cold_start=False,
+            memory_before=mem_before,
+            memory_after=mem_after,
+            swap_delta_mb=round(mem_after.swap_used_mb - mem_before.swap_used_mb, 2),
+            adapter_used=None,
+        )
+
     def generate(
         self,
         *,
@@ -134,7 +203,22 @@ class MLXLocalEngine:
         use_default_adapter: bool = True,
     ) -> GenerationMetrics:
         """Run deterministic/low-temp grounded generation with real TTFT, tok/s & memory telemetry."""
+        loopback_url = os.environ.get("AEGIS_LOCAL_LLM_URL", "").strip()
+        try:
+            import mlx_lm as _mlx_probe  # noqa: F401
+            has_mlx = True
+        except Exception:
+            has_mlx = False
+
         spec = self.registry.get_by_id(model_id) if model_id else self.registry.select_for_profile(profile)
+        if (not has_mlx or spec is None or not spec.is_locally_cached) and loopback_url:
+            return self._generate_via_loopback_gguf_server(
+                base_url=loopback_url,
+                system_prompt=system_prompt,
+                user_prompt=user_prompt,
+                max_tokens=max_tokens,
+                temperature=temperature,
+            )
         if spec is None or not spec.is_locally_cached:
             raise RuntimeError(f"No locally cached MLX model available for profile {profile.value}.")
 

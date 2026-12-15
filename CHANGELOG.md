@@ -4,6 +4,16 @@
 
 ---
 
+## [9.1.0] — 2026-12-15
+### Multi-OS Platform Setup (Windows · Linux · macOS), Browser QR LAN Pairing, 1-Click SHA-256 Migration Bundle, Zero-Internet LAN Topologies & Pillar 11 Self-Documentation (50 Field Manuals)
+- Added Pillar 11 (`aegis_platform_setup_lan_migration`: `FM-AEGIS-01` .. `FM-AEGIS-06`, raising Field Manuals to `50` across `11` pillars) and fused Field Manual BM25 hits directly into `AegisOrchestrator` + `UnifiedEncyclopediaEngine` so `Ask AEGIS` and `Mega Library` accurately answer setup, migration, multi-device LAN, and zero-internet networking queries in Portuguese and English without unrelated fallback noise.
+- Added 1-click Topbar `🖧 LAN & Setup` hub (`#aegis-lan-setup-hub` in Section 9 + `/` Omnibar shortcuts) with 5 interactive tabs: (1) Live LAN Host Telemetry & Scannable Pairing QR, (2) Multi-OS New Computer Setup (`macOS`, `Windows 10/11`, `Linux` — Online & 100% Air-Gapped `exFAT` USB Wheelhouse), (3) 1-Click Migration Export/Import & Full Clone, (4) 4 Zero-Internet LAN Topologies (`12V Router`, `Direct Ethernet 192.168.77.1/24`, `Standalone Laptop Hotspot`, `Phone Hotspot / Zero-Battery HTML`), and (5) USB Serial LoRa Bridge & National AM/LW Broadcasts.
+- Upgraded LAN authentication (`offline_csp_and_lan_guard`) for real smartphone/tablet/desktop browsers: scanning the Pairing QR (`/?lan_token=...`) or submitting the offline HTML LAN Pairing screen sets an `HttpOnly; SameSite=Strict` `aegis_lan_session` cookie (while enforcing read-only `403` protection against non-admin mutations), and `/api/lan/pairing-qr.svg` now encodes the host's detected LAN IPv4 instead of `127.0.0.1`.
+- Added cross-platform installers & loopback GGUF bridge: native Windows 10/11 PowerShell installer/launcher (`install_aegis_windows.ps1`, `run_aegis_windows.ps1`), automatic Linux/x86_64 platform detection in `install_full_aegis.sh` (skipping Apple-only `mlx` wheels on Linux/Intel), and strictly loopback-only (`127.0.0.1`/`::1`) `AEGIS_LOCAL_LLM_URL` Ollama/`llama.cpp` inference bridge in `MLXLocalEngine`.
+- Added 1-click Personal Migration Bundle Exporter (`GET /api/system/migration-bundle.tar.gz`) and SHA-256-verified Importer (`POST /api/system/migration-import`) transferring Regional Profile, Survival Inventory, Offline Map Waypoints (GPX), AES-256 Household Memory Notes, Field Journal, and Uploaded Personal PDFs/Manuals (with automatic FTS5 + 384-d vector re-indexing on the target computer).
+
+---
+
 ## [9.0.1] — 2026-12-15
 ### Offline GIS Map Workstation Fix & Multi-Tier Vector Stack: MapLibre v8 Style Validation, Multi-Region PMTiles Coverage Sorting, Global 1:10m Fallback & Interactive Street Detour / Well-Watershed Overlays
 - Fixed critical MapLibre GL JS v8 style validation abort on `osm-city-labels` (`text-size` top-level `interpolate` zoom expression) that prevented street, building, relief, and glyph tiles from rendering.

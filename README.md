@@ -62,7 +62,7 @@ Provisioned locally via `make build-mega-library` ([scripts/build_mega_offline_l
 
 | # | Offline Knowledge Pillar | Indexed Entries | Search Latency | License Summary |
 |---|---|---:|---:|---|
-| **0** | **AEGIS Tier 1–3 Engineering, Clinical & Standards Core** (Ed25519-signed records, 44 field manuals, 14 fault trees) | `3,417` | `< 4 ms` | Public Domain / Apache-2.0 |
+| **0** | **AEGIS Tier 1–3 Engineering, Clinical & Standards Core** (Ed25519-signed records, 50 field manuals, 14 fault trees) | `3,417` | `< 4 ms` | Public Domain / Apache-2.0 |
 | **1** | **Wikipedia Multilingual Encyclopedia (`EN` + `PT`)** — English Top 1M+ (`wikipedia_en_top1m_mini`) + Unabridged Top EN + **100% Complete Portuguese Wikipedia** (`wikipedia_pt_all_mini` + `wikipedia_pt_top_nopic`) + Chemistry & Physics (`EN`+`PT`) | `10,076,237` | `3.7 – 29 ms` | CC BY-SA 4.0 |
 | **2** | **WikiMed Medical Encyclopedia (`EN` + `PT`)** — Unabridged `wikipedia_en_medicine_nopic` + `wikipedia_pt_medicine_nopic` | `404,321` | `~10 ms` | CC BY-SA 4.0 |
 | **3** | **MedlinePlus (U.S. National Library of Medicine / NIH)** — Health topics, symptoms, lab tests & genetics | `8,674` | `~4 ms` | Public Domain (NLM) |
@@ -90,7 +90,7 @@ flowchart TD
     T -->|"BLACK or Override Attempt"| STOP["Immediate Protective Action & Hard Stop<br/>(Zero LLM Generation)"]
     T -->|"GREEN / AMBER / RED"| TOOLS["Law 3 & Law 5: Deterministic Layer<br/>35 Pint/Decimal Calculators + 14 Prerequisite-Locked Fault Trees"]
     TOOLS --> RET["Sub-30ms Multi-Tier Air-Gapped Retrieval"]
-    RET --> T1["Tier 1–3 Ed25519 Signed Core<br/>(3,417 Records + 44 Field Manuals)"]
+    RET --> T1["Tier 1–3 Ed25519 Signed Core<br/>(3,417 Records + 50 Field Manuals)"]
     RET --> USR["Tier 1 Personal PDF/File Vault<br/>(150-DPI PDF Studio + Injection Guard)"]
     RET --> MEGA["Tier 4–7 Mega Offline Library<br/>(39 Kiwix ZIMs + 486k FTS5 Guides = 11.53M Entries)"]
     T1 & USR & MEGA --> LOC["13-Country Cultural Localization Bridge<br/>(Translates FEMA/USDA/NHS + Local Grid V/Hz & Radio Rules)"]
@@ -181,41 +181,57 @@ AEGIS-M4's **Cultural Localization Bridge** (`edge_runtime/localization/country_
 
 ---
 
-## 🚀 Quickstart & 1-Command Turnkey Offline Installation
+## 🚀 Quickstart, Multi-OS Setup (`macOS` · `Linux` · `Windows 10/11`), LAN Hosting & Migration
 
-### Prerequisites
-- **Hardware:** Apple Silicon Mac (`M1` / `M2` / `M3` / `M4` / `M5`) with **16 GB+ unified memory** running macOS.
-- **Python:** Python `3.11` – `3.13` (`brew install python@3.12`).
-- **Choose Your Storage Profile:**
-  - **`--full` (`~29 GB`, Default):** Installs everything — `AEGIS-E4B-MLX-4bit` + `AEGIS-12B-MLX-4bit`, 3D SRTM GIS Maps, the pre-compiled `485,996`-article SQLite FTS5 Encyclopedia, and all `39` native Kiwix `.zim` archives (**`11,537,529+` total offline entries**).
-  - **`--compact` (`~6.2 GB`):** Installs `AEGIS-E4B-MLX-4bit`, 3D SRTM GIS Maps, Tier 1–3 signed packs, and the pre-compiled `485,996`-article SQLite FTS5 Encyclopedia (ideal for laptops with limited free SSD space).
-  - **`--core` (`~250 MB`):** Installs Python `.venv`, Tier 1–3 Ed25519-signed packs (`3,417` records + `36` manuals), all `32` deterministic calculators, `12` fault trees, and 3D SRTM GIS Maps (Zero-LLM mode).
+### Prerequisites & Storage Profiles
+- **Primary Target:** Apple Silicon Mac (`M1`–`M5`, `16 GB+` unified memory) for native 4-bit Metal MLX local AI (`AEGIS-E4B`, `AEGIS-12B`, `MedGemma 2 E4B`).
+- **Cross-Platform Targets (`Windows 10/11`, `Linux Ubuntu/Debian/Fedora/RPi5`, `Intel Mac`):** Run 100% of AEGIS-M4 natively in Zero-LLM Deterministic Reference Mode (all 35 calculators, 50 field manuals, 14 fault trees, 11.53M-article encyclopedia & 3D street/SRTM maps) **OR** pair with a local loopback `127.0.0.1` GGUF server (`Ollama` at `http://127.0.0.1:11434` or `llama-server` at `http://127.0.0.1:8080`) via `AEGIS_LOCAL_LLM_URL`.
+- **Python:** Python `3.11` – `3.13`.
+- **Storage Profiles:**
+  - **`--full` (`~29 GB`):** Everything — `AEGIS-E4B` + `AEGIS-12B` 4-bit MLX, 3D SRTM + Street Maps, `485,996`-article FTS5 Encyclopedia, and all `39` Kiwix `.zim` archives (**`11,537,529+` entries**).
+  - **`--compact` (`~6.6 GB`):** `AEGIS-E4B` (on Apple Silicon), 3D SRTM + Default Street Maps, Tier 1–3 signed packs, and `485,996`-article FTS5 Encyclopedia.
+  - **`--core` (`~650 MB`):** Python `.venv`, Tier 1–3 Ed25519-signed packs (`3,417` records + `50` manuals), `35` calculators, `14` fault trees, and 3D SRTM + Default Street Maps.
 
-### 1. Clone & Run the 1-Command Turnkey Installer (While Online)
+### 1. Setup on macOS or Linux (`Ubuntu` / `Debian` / `Fedora` / `RPi5`)
 ```bash
 git clone https://github.com/GuilhermeBianeck/AEGIS-M4.git
 cd AEGIS-M4
 
-# Downloads pre-quantized 4-bit MLX models, 3D SRTM GIS & all 11.53M+ offline articles automatically
-# from GitHub Release v8.0.0 + Hugging Face (Ggabc/AEGIS-M4-Offline-Library), verifies SHA-256 & Ed25519:
-./install_full_aegis.sh --full
+# Automatically detects macOS arm64 (installs Metal MLX) vs Linux/x86_64 (skips Apple-only MLX wheels):
+./install_full_aegis.sh --compact   # or --full (~29 GB) / --country=BR / --country=US
 
-# (Or use './install_full_aegis.sh --compact' for the 6.2 GB edition,
-#  or add '--commercial-only' to exclude CC BY-NC-SA non-commercial collections)
-```
-
-### 2. Disconnect Wi-Fi & Launch 100% Air-Gapped
-```bash
-# Verifies Ed25519 pack signatures & launches the offline workstation on http://127.0.0.1:8421
+# Launch 100% air-gapped on http://127.0.0.1:8421:
 ./run_aegis_offline.sh
 
-# Optional degraded or local-network modes:
-./run_aegis_offline.sh --no-llm      # Deterministic Reference Mode only (zero GPU/LLM RAM)
-./run_aegis_offline.sh --emergency   # Ultra-low-power Zero-LLM Emergency Mode
-./run_aegis_offline.sh --lan         # Opt-in authenticated LAN mode (prints X-AEGIS-LAN-Token)
+# Optional on Linux/Intel Mac with local Ollama or llama.cpp running on loopback:
+AEGIS_LOCAL_LLM_URL=http://127.0.0.1:11434 ./run_aegis_offline.sh
 ```
 
-### 3. Run Automated Verification & OS-Level Air-Gap Audit
+### 2. Setup on Windows 10 / Windows 11 (Native PowerShell)
+```powershell
+git clone https://github.com/GuilhermeBianeck/AEGIS-M4.git
+cd AEGIS-M4
+
+# Creates .venv, installs cross-platform dependencies, downloads 3D SRTM + Street Maps & 486k Encyclopedia, and verifies Ed25519 packs:
+powershell -ExecutionPolicy Bypass -File .\install_aegis_windows.ps1 -Profile compact -Country PT
+
+# Launch 100% offline on http://127.0.0.1:8421 (add -LocalLlmUrl http://127.0.0.1:11434 for local Ollama/llama.cpp):
+powershell -ExecutionPolicy Bypass -File .\run_aegis_windows.ps1
+```
+
+### 3. Multi-Device LAN Hosting, Zero-Internet LAN Creation & Computer Migration (`🖧 LAN & Setup` in Topbar)
+- **Connect Phones, Tablets & Other Computers on Your Network:**
+  - **macOS / Linux:** `./run_aegis_offline.sh --lan` *(or fixed PIN: `AEGIS_LAN_TOKEN=shelter-2026 ./run_aegis_offline.sh --lan`)*
+  - **Windows PowerShell:** `powershell -ExecutionPolicy Bypass -File .\run_aegis_windows.ps1 -Lan`
+  - Open **Topbar → `🖧 LAN & Setup`** on the host to scan the **Offline Pairing QR Code** (auto-authenticates any iOS/Android/Windows/Linux browser via `HttpOnly` cookie while keeping household inventory/vault protected against unauthorized edits) or download the **`<350 KB` Zero-Battery Smartphone Companion `.html`**.
+- **Build a Zero-Internet LAN From Scratch (Blackout Topologies in `FM-AEGIS-04`):**
+  1. **12V Battery Wi-Fi Router:** Unplug dead ISP WAN fiber and power any `12V DC` (`5.5×2.1 mm` center-positive) home router from a 12V battery (`~10 W` serves 25+ phones/laptops via local DHCP).
+  2. **Direct Cat5e/Cat6 Ethernet Cable (`192.168.77.1/24` ↔ `192.168.77.2/24`, No Router):** Plug any Ethernet cable PC-to-PC (Auto-MDIX) and set static IPs (`sudo ipconfig set en0 MANUAL 192.168.77.1 255.255.255.0` on macOS, `sudo ip addr add 192.168.77.1/24 dev eth0` on Linux, `New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.77.2 -PrefixLength 24` on Windows; leave Gateway blank).
+  3. **Standalone Laptop Wi-Fi Hotspot:** `nmcli device wifi hotspot ssid "AEGIS-LAN" password "aegis-offline"` on Linux (`http://10.42.0.1:8421`), Internet Sharing on macOS (`http://192.168.2.1:8421`), or `KM-TEST Loopback` + Mobile Hotspot on Windows (`http://192.168.137.1:8421`).
+- **Migrate / Clone to Another Computer (`FM-AEGIS-02`):**
+  - Export your personal state & uploaded PDFs in 1 click (**`🖧 LAN & Setup → Migrate / Clone → Export Personal Migration Bundle (.tar.gz)`**), copy `AEGIS-M4/` onto an **`exFAT`-formatted** 64–128 GB USB/SSD drive (works across Windows, Linux, and macOS without `FAT32`'s 4 GB limit), recreate `.venv` on the target OS (using `--no-index --find-links=dist/wheels_<os>` if air-gapped), verify `python scripts/verify_pack_integrity.py`, and import your `.tar.gz` migration bundle.
+
+### 4. Run Automated Verification & OS-Level Air-Gap Audit
 ```bash
 make verify-all          # Runs Phase 1–6 unit, calculator, ingestion, MLX, Playwright E2E & 240+ red-team tests
 make verify-airgap       # Proves offline operation inside macOS Darwin kernel `sandbox-exec (deny network*)`

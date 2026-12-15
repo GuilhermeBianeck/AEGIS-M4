@@ -1,8 +1,31 @@
 {
   "schema_version": 1,
-  "current_version": "9.0.1",
+  "current_version": "9.1.0",
   "repository": "https://github.com/GuilhermeBianeck/AEGIS-M4",
   "releases": [
+    {
+      "version": "9.1.0",
+      "date": "2026-12-15",
+      "channel": "stable",
+      "title_en": "Multi-OS Platform Setup (Windows · Linux · macOS), Browser QR LAN Pairing, 1-Click SHA-256 Migration Bundle, Zero-Internet LAN Topologies & Pillar 11 Self-Documentation (50 Field Manuals)",
+      "title_pt": "Setup Multi-OS (Windows · Linux · macOS), Emparelhamento LAN via Browser/QR, Migração 1-Clique com SHA-256, Topologias LAN Sem Internet e Auto-Documentação Oficial no Ask AEGIS (50 Manuais)",
+      "highlights_en": [
+        "Added Pillar 11 (`aegis_platform_setup_lan_migration`: `FM-AEGIS-01` .. `FM-AEGIS-06`, raising Field Manuals to `50` across `11` pillars) and fused Field Manual BM25 hits directly into `AegisOrchestrator` + `UnifiedEncyclopediaEngine` so `Ask AEGIS` and `Mega Library` accurately answer setup, migration, multi-device LAN, and zero-internet networking queries in Portuguese and English without unrelated fallback noise.",
+        "Added 1-click Topbar `🖧 LAN & Setup` hub (`#aegis-lan-setup-hub` in Section 9 + `/` Omnibar shortcuts) with 5 interactive tabs: (1) Live LAN Host Telemetry & Scannable Pairing QR, (2) Multi-OS New Computer Setup (`macOS`, `Windows 10/11`, `Linux` — Online & 100% Air-Gapped `exFAT` USB Wheelhouse), (3) 1-Click Migration Export/Import & Full Clone, (4) 4 Zero-Internet LAN Topologies (`12V Router`, `Direct Ethernet 192.168.77.1/24`, `Standalone Laptop Hotspot`, `Phone Hotspot / Zero-Battery HTML`), and (5) USB Serial LoRa Bridge & National AM/LW Broadcasts.",
+        "Upgraded LAN authentication (`offline_csp_and_lan_guard`) for real smartphone/tablet/desktop browsers: scanning the Pairing QR (`/?lan_token=...`) or submitting the offline HTML LAN Pairing screen sets an `HttpOnly; SameSite=Strict` `aegis_lan_session` cookie (while enforcing read-only `403` protection against non-admin mutations), and `/api/lan/pairing-qr.svg` now encodes the host's detected LAN IPv4 instead of `127.0.0.1`.",
+        "Added cross-platform installers & loopback GGUF bridge: native Windows 10/11 PowerShell installer/launcher (`install_aegis_windows.ps1`, `run_aegis_windows.ps1`), automatic Linux/x86_64 platform detection in `install_full_aegis.sh` (skipping Apple-only `mlx` wheels on Linux/Intel), and strictly loopback-only (`127.0.0.1`/`::1`) `AEGIS_LOCAL_LLM_URL` Ollama/`llama.cpp` inference bridge in `MLXLocalEngine`.",
+        "Added 1-click Personal Migration Bundle Exporter (`GET /api/system/migration-bundle.tar.gz`) and SHA-256-verified Importer (`POST /api/system/migration-import`) transferring Regional Profile, Survival Inventory, Offline Map Waypoints (GPX), AES-256 Household Memory Notes, Field Journal, and Uploaded Personal PDFs/Manuals (with automatic FTS5 + 384-d vector re-indexing on the target computer)."
+      ],
+      "highlights_pt": [
+        "Novo Pilar 11 (`aegis_platform_setup_lan_migration`: `FM-AEGIS-01` a `FM-AEGIS-06`, elevando para `50` Manuais de Campo em `11` pilares) integrado diretamente no `AegisOrchestrator` e na `UnifiedEncyclopediaEngine`, garantindo que o `Ask AEGIS` e a `Mega Library` respondam com precisão sobre instalação, migração, acesso LAN e redes sem internet em Windows, Linux e macOS (sem alucinações ou fontes irrelevantes).",
+        "Novo centro interativo `🖧 LAN & Setup` acessível em 1 clique na barra superior (e na Secção 9 + atalhos `/` da Omnibar) com 5 abas: (1) Servidor LAN & QR de Emparelhamento, (2) Setup em Novo Computador (`macOS`, `Windows 10/11`, `Linux` — Online e 100% Air-Gapped via USB `exFAT`), (3) Migração 1-Clique & Clone Completo, (4) 4 Topologias de Rede LAN Sem Internet (`Router 12V`, `Cabo Ethernet Direto 192.168.77.1/24`, `Hotspot Autónomo do Portátil`, `Hotspot Telemóvel / App HTML`), e (5) Ponte USB LoRa & Rádios AM/LW.",
+        "Autenticação LAN compatível com navegadores reais de telemóveis, tablets e outros PCs: ler o QR Code (`/?lan_token=...`) ou introduzir o token no ecrã HTML offline grava um cookie `HttpOnly; SameSite=Strict` (`aegis_lan_session`) mantendo proteção `403` somente-leitura contra alterações destrutivas, e o QR Code passa a usar automaticamente o IP real da rede local (`192.168.x.x`) em vez de `127.0.0.1`.",
+        "Suporte nativo Multi-OS: scripts PowerShell para Windows 10/11 (`install_aegis_windows.ps1`, `run_aegis_windows.ps1`), deteção automática de Linux/Intel em `install_full_aegis.sh` (ignorando pacotes exclusivos Apple `mlx`) e ponte local estritamente `127.0.0.1`/`::1` (`AEGIS_LOCAL_LLM_URL`) para `Ollama`/`llama.cpp` GGUF em Windows e Linux.",
+        "Exportador e Importador 1-Clique de Migração Pessoal (`GET /api/system/migration-bundle.tar.gz` e `POST /api/system/migration-import`) com manifesto criptográfico SHA-256 que transfere Perfil Regional, Inventário, Waypoints GPX, Notas Encriptadas AES-256, Diário de Campo e PDFs/Manuais enviados pelo utilizador (com reindexação automática FTS5 + vetorial no novo computador)."
+      ],
+      "breaking_changes": false,
+      "requires_restart": true
+    },
     {
       "version": "9.0.1",
       "date": "2026-12-15",
