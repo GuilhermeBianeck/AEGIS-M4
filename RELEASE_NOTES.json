@@ -1,8 +1,31 @@
 {
   "schema_version": 1,
-  "current_version": "9.0.0",
+  "current_version": "9.0.1",
   "repository": "https://github.com/GuilhermeBianeck/AEGIS-M4",
   "releases": [
+    {
+      "version": "9.0.1",
+      "date": "2026-12-15",
+      "channel": "stable",
+      "title_en": "Offline GIS Map Workstation Fix & Multi-Tier Vector Stack: MapLibre v8 Style Validation, Multi-Region PMTiles Coverage Sorting, Global 1:10m Fallback & Interactive Street Detour / Well-Watershed Overlays",
+      "title_pt": "Correção e Evolução da Estação SIG de Mapas Offline: Validação MapLibre v8, Ordenação Espacial Multi-Região PMTiles, Atlas Global 1:10m e Plotagem Visual de Rotas de Desvio e Bacias de Poços",
+      "highlights_en": [
+        "Fixed critical MapLibre GL JS v8 style validation abort on `osm-city-labels` (`text-size` top-level `interpolate` zoom expression) that prevented street, building, relief, and glyph tiles from rendering.",
+        "Fixed `flyGisTo()` / `resize()` camera-reset race condition so city/neighborhood quick-jump chips (Lisboa, Porto, Coimbra, NYC, USA), place search, and country/world jumps move smoothly without snapping back.",
+        "Upgraded `PMTilesReader.get_tile_fast()` with tile bounding-box coverage ratio sorting and dedicated `/api/maps/vector-tiles-overview/{z}/{x}/{y}.pbf` (`maxzoom: 8`) + global Natural Earth 1:10m vector layers so metro extracts (e.g., NYC) never clip macro country tiles and every region on Earth renders roads, rivers, borders, peaks, and cities seamlessly.",
+        "Unlocked lock-free parallel serving for `/api/maps/relief/`, `/api/maps/vector-tiles*`, `/api/maps/world-vectors`, and `/api/maps/elevation`, and hardened local `blob:`/`data:` Web Worker CSP compatibility.",
+        "Promoted the interactive `580px` GIS viewport above the fold and wired the Turn-by-Turn Blocked-Bridge Street Detour Router & Dug-Well Upgradient Watershed Profiler to draw route polylines, red hazard exclusion circles, and 8-sector groundwater catchment roses directly onto the map."
+      ],
+      "highlights_pt": [
+        "Corrigido erro crítico de validação de estilo MapLibre GL JS v8 na camada `osm-city-labels` (`interpolate` por `zoom` no topo de `text-size`) que impedia o carregamento dos tiles de ruas, edifícios 3D, relevo e fontes.",
+        "Corrigida condição de corrida entre `flyGisTo()` e `mlMap.resize()` para que os atalhos de cidades/bairros (Lisboa, Porto, Coimbra, NYC, EUA) e a pesquisa offline naveguem instantaneamente sem voltar à origem.",
+        "Evoluído `PMTilesReader.get_tile_fast()` com ordenação por cobertura espacial do tile, endpoint macro `/api/maps/vector-tiles-overview/{z}/{x}/{y}.pbf` (`maxzoom: 8`) e camadas globais Natural Earth 1:10m para eliminar recortes entre pacotes regionais e garantir estradas, rios, fronteiras e cidades em qualquer região do mundo.",
+        "Ativado carregamento paralelo sem bloqueio (`lock-free`) para tiles de relevo SRTM, vetores e elevação do cursor, além de reforço de compatibilidade CSP local (`blob:`/`data:`) para Web Workers.",
+        "Mapa interativo de `580px` reposicionado no topo da página com plotagem direta no mapa das rotas rua-a-rua contornando pontes bloqueadas (círculo vermelho de exclusão + perfil altimétrico SRTM) e da rosa topográfica de escoamento para poços e fossas."
+      ],
+      "breaking_changes": false,
+      "requires_restart": true
+    },
     {
       "version": "9.0.0",
       "date": "2026-12-15",

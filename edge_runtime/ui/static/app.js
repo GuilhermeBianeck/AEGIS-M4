@@ -72,7 +72,7 @@
       nav_2: "2. Ask AEGIS",
       nav_3: "3. Diagnostics",
       nav_4: "4. Mega Library & PDFs",
-      nav_5: "5. Calculators (32)",
+      nav_5: "5. Calculators (35)",
       nav_6: "6. Offline GIS Maps",
       nav_7: "7. Survival Inventory",
       nav_8: "8. Part Substitution",
@@ -86,7 +86,7 @@
       h_emergency: "Emergency Dashboard (Zero-LLM Fallback Ready)",
       sub_emergency: "Instant deterministic life-safety protocols adapted to your selected country — operates with zero AI models and zero internet.",
       btn_emerg_ask: "Describe Situation to AEGIS →",
-      btn_emerg_manuals: "36 Engineering Field Manuals",
+      btn_emerg_manuals: "44 Engineering Field Manuals",
       btn_change_country: "🌍 Country & Language Setup",
       ef_all: "All Critical Protocols",
       ef_bleed: "Medical / Bleeding",
@@ -113,7 +113,7 @@
       lbl_verbatim_excerpt: "Verbatim Cited Source Excerpt",
       h_lib: "Mega Offline Encyclopedia, Technical Library & PDF Studio",
       sub_lib: "Sub-second offline search across millions of Wikipedia (EN+PT), WikiMed, WikEM, MedlinePlus, NHS, CDC, Military/ORNL/ERG, Micromorts, wikiHow, iFixit (EN+PT), Appropedia, 15 Stack Exchanges & Tier 1–3 Textbooks — plus your own PDFs.",
-      btn_open_manuals: "Open 36 Engineering Field Manuals →",
+      btn_open_manuals: "Open 44 Engineering Field Manuals →",
       h_source_cert: "Verified Source Provenance & Local Country Equivalence",
       h_pdf_studio: "📄 Add Your Own PDFs, Service Manuals & Files (100% Offline Indexing)",
       sub_pdf_studio: "Drop multiple PDFs, DOCX, EPUB, Markdown, TXT, CSV, JSON, GPX, or MBTiles/PMTiles — auto-indexed into FTS5 + 384-d vectors for Ask AEGIS.",
@@ -154,7 +154,7 @@
       wiz_s2_banner_title: "✓ Default Regional Map Pre-Selected Automatically:",
       wiz_s2_banner_body: "Your primary region's complete street & neighborhood map is pre-selected by default. Check any extra regions (e.g., United States, US states, Brazil, Europe) to download them too.",
       wiz_s3_banner_title: "✓ Recommended General Tools & Manuals Pre-Selected by Nature:",
-      wiz_s3_banner_body: "Core calculators, 36 field manuals, 3D SRTM terrain, 486k encyclopedia, medical/off-grid guides & AEGIS-E4B are pre-checked by default.",
+      wiz_s3_banner_body: "Core calculators, 44 field manuals, 3D SRTM terrain, 486k encyclopedia, medical/off-grid guides & AEGIS-E4B are pre-checked by default.",
       wiz_step1: "Select Your Primary Country / Operational Region",
       wiz_step2: "Main Interface & AI Response Language",
       wiz_step3: "Default Local AI Engine (Offline Apple Silicon MLX)",
@@ -180,7 +180,7 @@
       nav_2: "2. Perguntar ao AEGIS",
       nav_3: "3. Diagnóstico",
       nav_4: "4. Mega Biblioteca & PDFs",
-      nav_5: "5. Calculadoras (32)",
+      nav_5: "5. Calculadoras (35)",
       nav_6: "6. Mapas SIG Offline",
       nav_7: "7. Inventário",
       nav_8: "8. Substituição Peças",
@@ -194,7 +194,7 @@
       h_emergency: "Painel de Emergência (Pronto Sem IA / Zero-LLM)",
       sub_emergency: "Protocolos determinísticos imediatos adaptados ao seu país — funciona sem LLM, sem internet e com bateria mínima.",
       btn_emerg_ask: "Descrever Situação ao AEGIS →",
-      btn_emerg_manuals: "36 Manuais Práticos de Engenharia",
+      btn_emerg_manuals: "44 Manuais Práticos de Engenharia",
       btn_change_country: "🌍 Configurar País & Idioma",
       ef_all: "Todos os Protocolos",
       ef_bleed: "Médico / Hemorragia",
@@ -221,7 +221,7 @@
       lbl_verbatim_excerpt: "Excerto Verbatim da Fonte Citada",
       h_lib: "Mega Enciclopédia Offline, Biblioteca Técnica & Estúdio PDF",
       sub_lib: "Pesquisa em fração de segundo sobre milhões de artigos: Wikipédia (PT+EN), WikiMed, WikEM, MedlinePlus, NHS, CDC, Manuais Militares/ORNL/ERG, Micromorts, wikiHow, iFixit (PT+EN), Appropedia, 15 Stack Exchanges e Manuais Tier 1–3 — mais os seus PDFs.",
-      btn_open_manuals: "Abrir 36 Manuais de Engenharia →",
+      btn_open_manuals: "Abrir 44 Manuais de Engenharia →",
       h_source_cert: "Certificado de Proveniência & Equivalência Institucional no Seu País",
       h_pdf_studio: "📄 Adicionar os Seus PDFs, Manuais e Ficheiros (Indexação 100% Offline)",
       sub_pdf_studio: "Arraste vários ficheiros PDF, DOCX, EPUB, Markdown, TXT, CSV, JSON, GPX ou MBTiles/PMTiles — indexados imediatamente para o Perguntar ao AEGIS.",
@@ -1939,8 +1939,8 @@
       const totalFmt = Number(st.total_searchable_articles || 0).toLocaleString();
       if ($("brand-subtitle")) {
         $("brand-subtitle").textContent = isPt
-          ? `${totalFmt}+ Artigos & Manuais Offline · 36 Manuais de Engenharia · 32 Calculadoras`
-          : `${totalFmt}+ Offline Articles & Guides · 36 Field Manuals · 32 Deterministic Tools`;
+          ? `${totalFmt}+ Artigos & Manuais Offline · 44 Manuais de Engenharia · 35 Calculadoras`
+          : `${totalFmt}+ Offline Articles & Guides · 44 Field Manuals · 35 Deterministic Tools`;
       }
       if ($("mega-total-count")) {
         $("mega-total-count").textContent = isPt
@@ -2654,6 +2654,9 @@
     mlReady: false,
     mlFailed: false,
     mlStyleTheme: null,
+    worldNetworkGeoJson: null,
+    worldPlacesGeoJson: null,
+    pmtilesPacks: [],
   };
 
   const QUICK_STREET_HUBS = [
@@ -2732,6 +2735,143 @@
     };
   }
 
+  function buildHazardsGeoJson() {
+    return {
+      type: "FeatureCollection",
+      features: state.activeHazardFeatures || [],
+    };
+  }
+
+  function buildGeoCirclePolygon(lat, lon, radiusM, props) {
+    const coords = [];
+    const steps = 40;
+    const latScale = 111320.0;
+    const lonScale = 111320.0 * Math.max(0.2, Math.cos((lat * Math.PI) / 180.0));
+    for (let i = 0; i <= steps; i++) {
+      const ang = (i / steps) * Math.PI * 2.0;
+      const dLat = (radiusM * Math.cos(ang)) / latScale;
+      const dLon = (radiusM * Math.sin(ang)) / lonScale;
+      coords.push([Number((lon + dLon).toFixed(6)), Number((lat + dLat).toFixed(6))]);
+    }
+    return {
+      type: "Feature",
+      geometry: { type: "Polygon", coordinates: [coords] },
+      properties: Object.assign(
+        {
+          label: "Blocked Hazard",
+          fill_color: "#dc2626",
+          stroke_color: "#991b1b",
+          fill_opacity: 0.24,
+        },
+        props || {}
+      ),
+    };
+  }
+
+  function buildGeoSectorWedge(lat, lon, azCenterDeg, halfAngleDeg, radiusM, props) {
+    const latScale = 111320.0;
+    const lonScale = 111320.0 * Math.max(0.2, Math.cos((lat * Math.PI) / 180.0));
+    const coords = [[lon, lat]];
+    const segs = 8;
+    for (let i = 0; i <= segs; i++) {
+      const az = ((azCenterDeg - halfAngleDeg + (2.0 * halfAngleDeg * i) / segs) * Math.PI) / 180.0;
+      const dLat = (radiusM * Math.cos(az)) / latScale;
+      const dLon = (radiusM * Math.sin(az)) / lonScale;
+      coords.push([Number((lon + dLon).toFixed(6)), Number((lat + dLat).toFixed(6))]);
+    }
+    coords.push([lon, lat]);
+    return {
+      type: "Feature",
+      geometry: { type: "Polygon", coordinates: [coords] },
+      properties: props || {},
+    };
+  }
+
+  function buildWorldNetworkGeoJson() {
+    if (gis.worldNetworkGeoJson) return gis.worldNetworkGeoJson;
+    if (!gis.vectors) return { type: "FeatureCollection", features: [] };
+    const feats = [];
+    for (const c of gis.vectors.countries || []) {
+      const rings = [];
+      if (c.type === "Polygon" && Array.isArray(c.coords)) {
+        for (const r of c.coords) if (r && r.length >= 2) rings.push(r);
+      } else if (c.type === "MultiPolygon" && Array.isArray(c.coords)) {
+        for (const poly of c.coords) {
+          if (Array.isArray(poly) && poly[0] && poly[0].length >= 2) rings.push(poly[0]);
+        }
+      }
+      if (rings.length) {
+        feats.push({
+          type: "Feature",
+          geometry: { type: "MultiLineString", coordinates: rings },
+          properties: { fkind: "country_border" },
+        });
+      }
+    }
+    for (const al of gis.vectors.admin1_lines || []) {
+      if (al.coords && al.coords.length) {
+        feats.push({
+          type: "Feature",
+          geometry: { type: al.type || "MultiLineString", coordinates: al.coords },
+          properties: { fkind: "admin1_border" },
+        });
+      }
+    }
+    for (const rv of gis.vectors.rivers || []) {
+      if ((rv.rank || 99) > 7 || !rv.coords) continue;
+      feats.push({
+        type: "Feature",
+        geometry: { type: rv.type || "LineString", coordinates: rv.coords },
+        properties: { fkind: "river", rank: rv.rank || 5 },
+      });
+    }
+    let roadCount = 0;
+    for (const rd of gis.vectors.roads || []) {
+      if (!rd.coords) continue;
+      const rk = rd.rank || 6;
+      if (rk > 5.5 && !rd.ref && roadCount > 9000) continue;
+      feats.push({
+        type: "Feature",
+        geometry: { type: rd.type || "LineString", coordinates: rd.coords },
+        properties: { fkind: "road", rank: rk, ref: rd.ref || "" },
+      });
+      roadCount++;
+      if (roadCount >= 12000) break;
+    }
+    gis.worldNetworkGeoJson = { type: "FeatureCollection", features: feats };
+    return gis.worldNetworkGeoJson;
+  }
+
+  function buildWorldPlacesGeoJson() {
+    if (gis.worldPlacesGeoJson) return gis.worldPlacesGeoJson;
+    if (!gis.vectors) return { type: "FeatureCollection", features: [] };
+    const feats = [];
+    for (const pl of gis.vectors.places || []) {
+      feats.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [pl.lon, pl.lat] },
+        properties: {
+          fkind: pl.capital ? "capital" : "city",
+          name: pl.name,
+          pop: pl.pop || 0,
+        },
+      });
+    }
+    for (const pk of gis.vectors.peaks || []) {
+      feats.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [pk.lon, pk.lat] },
+        properties: {
+          fkind: "peak",
+          name: `▲ ${pk.name} (${pk.elev_m}m)`,
+          pop: 0,
+        },
+      });
+    }
+    gis.worldPlacesGeoJson = { type: "FeatureCollection", features: feats };
+    return gis.worldPlacesGeoJson;
+  }
+
   function buildAegisMapLibreStyle(themeMode) {
     const night = themeMode === "streets_night";
     const origin = window.location.origin;
@@ -2752,12 +2892,30 @@
           maxzoom: 12,
           attribution: "AEGIS-M4 Offline SRTM/ETOPO 3D Relief",
         },
+        aegis_world_network: {
+          type: "geojson",
+          data: buildWorldNetworkGeoJson(),
+        },
+        aegis_world_places: {
+          type: "geojson",
+          data: buildWorldPlacesGeoJson(),
+        },
+        protomaps_overview: {
+          type: "vector",
+          tiles: [`${origin}/api/maps/vector-tiles-overview/{z}/{x}/{y}.pbf`],
+          minzoom: 0,
+          maxzoom: 8,
+        },
         protomaps_osm: {
           type: "vector",
           tiles: [`${origin}/api/maps/vector-tiles/{z}/{x}/{y}.pbf`],
           minzoom: 0,
           maxzoom: 14,
           attribution: "© OpenStreetMap · Offline PMTiles",
+        },
+        aegis_hazards: {
+          type: "geojson",
+          data: buildHazardsGeoJson(),
         },
         aegis_route: {
           type: "geojson",
@@ -2772,7 +2930,114 @@
         {
           id: "bg-base",
           type: "background",
-          paint: { "background-color": night ? "#0d1724" : "#f1f3ee" },
+          paint: { "background-color": night ? "#0b1624" : "#bdd8ef" },
+        },
+        {
+          id: "srtm-hillshade-base",
+          type: "raster",
+          source: "srtm_relief",
+          paint: {
+            "raster-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.92, 8, 0.80, 14, 0.65],
+          },
+        },
+        {
+          id: "world-10m-rivers",
+          type: "line",
+          source: "aegis_world_network",
+          filter: ["==", ["get", "fkind"], "river"],
+          paint: {
+            "line-color": night ? "#38bdf8" : "#2476c0",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.8, 9, 1.8],
+            "line-opacity": 0.78,
+          },
+        },
+        {
+          id: "world-10m-admin1",
+          type: "line",
+          source: "aegis_world_network",
+          minzoom: 4.5,
+          filter: ["==", ["get", "fkind"], "admin1_border"],
+          paint: {
+            "line-color": night ? "#94a3b8" : "#55504a",
+            "line-width": 0.8,
+            "line-dasharray": [4, 3],
+            "line-opacity": 0.42,
+          },
+        },
+        {
+          id: "world-10m-roads",
+          type: "line",
+          source: "aegis_world_network",
+          minzoom: 4.5,
+          filter: ["==", ["get", "fkind"], "road"],
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": night ? "#f59e0b" : "#c85a19",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 4.5, 0.8, 9, 1.8, 13, 3.0],
+            "line-opacity": 0.68,
+          },
+        },
+        {
+          id: "world-10m-borders",
+          type: "line",
+          source: "aegis_world_network",
+          filter: ["==", ["get", "fkind"], "country_border"],
+          paint: {
+            "line-color": night ? "#cbd5e1" : "#334155",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 2, 0.9, 8, 1.6],
+            "line-opacity": 0.75,
+          },
+        },
+        {
+          id: "ov-earth",
+          type: "fill",
+          source: "protomaps_overview",
+          "source-layer": "earth",
+          paint: {
+            "fill-color": night ? "#142030" : "#f4f3ec",
+            "fill-opacity": 0.84,
+          },
+        },
+        {
+          id: "ov-water-fill",
+          type: "fill",
+          source: "protomaps_overview",
+          "source-layer": "water",
+          filter: ["==", ["geometry-type"], "Polygon"],
+          paint: {
+            "fill-color": night ? "#143d63" : "#7cb7e8",
+            "fill-opacity": 0.86,
+          },
+        },
+        {
+          id: "ov-roads-fill",
+          type: "line",
+          source: "protomaps_overview",
+          "source-layer": "roads",
+          minzoom: 4,
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": [
+              "match",
+              ["get", "kind"],
+              "highway",
+              night ? "#f59e0b" : "#ec9b3b",
+              night ? "#94a3b8" : "#d9b468",
+            ],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1.0, 9, 2.4, 14, 4.5],
+          },
+        },
+        {
+          id: "ov-boundaries",
+          type: "line",
+          source: "protomaps_overview",
+          "source-layer": "boundaries",
+          paint: {
+            "line-color": night ? "#94a3b8" : "#6b7280",
+            "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.8, 10, 1.5],
+            "line-dasharray": [3, 2],
+            "line-opacity": 0.65,
+          },
         },
         {
           id: "osm-earth",
@@ -2781,7 +3046,7 @@
           "source-layer": "earth",
           paint: {
             "fill-color": night ? "#142030" : "#f4f3ec",
-            "fill-opacity": 0.92,
+            "fill-opacity": 0.96,
           },
         },
         {
@@ -2789,7 +3054,7 @@
           type: "raster",
           source: "srtm_relief",
           paint: {
-            "raster-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.90, 9, 0.58, 13, 0.30, 16, 0.18],
+            "raster-opacity": ["interpolate", ["linear"], ["zoom"], 2, 0.45, 9, 0.30, 13, 0.22, 16, 0.14],
           },
         },
         {
@@ -2838,7 +3103,7 @@
           type: "fill",
           source: "protomaps_osm",
           "source-layer": "water",
-          filter: ["in", ["geometry-type"], ["literal", ["Polygon", "MultiPolygon"]]],
+          filter: ["==", ["geometry-type"], "Polygon"],
           paint: {
             "fill-color": night ? "#143d63" : "#7cb7e8",
             "fill-opacity": 0.88,
@@ -2849,7 +3114,7 @@
           type: "line",
           source: "protomaps_osm",
           "source-layer": "water",
-          filter: ["in", ["geometry-type"], ["literal", ["LineString", "MultiLineString"]]],
+          filter: ["==", ["geometry-type"], "LineString"],
           paint: {
             "line-color": night ? "#2b7ec2" : "#4a96d6",
             "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.9, 13, 2.2, 16, 4.0],
@@ -2875,8 +3140,8 @@
           minzoom: 14.2,
           paint: {
             "fill-extrusion-color": night ? "#273a52" : "#ded7ca",
-            "fill-extrusion-height": ["coalesce", ["get", "height"], 10],
-            "fill-extrusion-base": ["coalesce", ["get", "min_height"], 0],
+            "fill-extrusion-height": ["coalesce", ["to-number", ["get", "height"]], 10],
+            "fill-extrusion-base": ["coalesce", ["to-number", ["get", "min_height"]], 0],
             "fill-extrusion-opacity": 0.72,
           },
         },
@@ -2987,18 +3252,104 @@
           },
         },
         {
+          id: "aegis-hazards-fill",
+          type: "fill",
+          source: "aegis_hazards",
+          filter: ["==", ["geometry-type"], "Polygon"],
+          paint: {
+            "fill-color": ["coalesce", ["get", "fill_color"], "#dc2626"],
+            "fill-opacity": ["coalesce", ["get", "fill_opacity"], 0.24],
+          },
+        },
+        {
+          id: "aegis-hazards-outline",
+          type: "line",
+          source: "aegis_hazards",
+          filter: ["==", ["geometry-type"], "Polygon"],
+          paint: {
+            "line-color": ["coalesce", ["get", "stroke_color"], "#b91c1c"],
+            "line-width": 2.4,
+            "line-dasharray": [3, 2],
+          },
+        },
+        {
           id: "aegis-route-casing",
           type: "line",
           source: "aegis_route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#ffffff", "line-width": 6 },
+          paint: { "line-color": "#ffffff", "line-width": 6.5 },
         },
         {
           id: "aegis-route-line",
           type: "line",
           source: "aegis_route",
           layout: { "line-cap": "round", "line-join": "round" },
-          paint: { "line-color": "#0071e3", "line-width": 3.5, "line-dasharray": [2, 1.5] },
+          paint: { "line-color": "#0071e3", "line-width": 4.0, "line-dasharray": [2, 1.4] },
+        },
+        {
+          id: "aegis-hazards-points",
+          type: "circle",
+          source: "aegis_hazards",
+          filter: ["==", ["geometry-type"], "Point"],
+          paint: {
+            "circle-radius": 8.0,
+            "circle-color": ["coalesce", ["get", "fill_color"], "#0071e3"],
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 2.4,
+          },
+        },
+        {
+          id: "world-10m-places-dots",
+          type: "circle",
+          source: "aegis_world_places",
+          filter: ["in", ["get", "fkind"], ["literal", ["capital", "city"]]],
+          paint: {
+            "circle-radius": ["match", ["get", "fkind"], "capital", 3.6, 2.3],
+            "circle-color": ["match", ["get", "fkind"], "capital", "#dc2626", night ? "#e2e8f0" : "#1e293b"],
+            "circle-stroke-color": "#ffffff",
+            "circle-stroke-width": 1.0,
+          },
+        },
+        {
+          id: "world-10m-places-labels",
+          type: "symbol",
+          source: "aegis_world_places",
+          layout: {
+            "text-field": ["get", "name"],
+            "text-font": ["Noto Sans Medium"],
+            "text-size": ["match", ["get", "fkind"], "capital", 12.5, "peak", 10.2, 11.0],
+            "text-offset": [0, 0.75],
+            "text-anchor": "top",
+            "text-max-width": 9,
+          },
+          paint: {
+            "text-color": [
+              "match",
+              ["get", "fkind"],
+              "peak",
+              night ? "#fcd34d" : "#6b3e26",
+              night ? "#f1f5f9" : "#111827",
+            ],
+            "text-halo-color": night ? "rgba(8, 14, 24, 0.92)" : "rgba(255, 255, 255, 0.94)",
+            "text-halo-width": 1.6,
+          },
+        },
+        {
+          id: "ov-city-labels",
+          type: "symbol",
+          source: "protomaps_overview",
+          "source-layer": "places",
+          layout: {
+            "text-field": locNameExpr,
+            "text-font": ["Noto Sans Medium"],
+            "text-size": ["interpolate", ["linear"], ["zoom"], 4, 10.5, 10, 13.5],
+            "text-max-width": 9,
+          },
+          paint: {
+            "text-color": night ? "#f8fafc" : "#111827",
+            "text-halo-color": night ? "rgba(8, 14, 24, 0.94)" : "rgba(255, 255, 255, 0.95)",
+            "text-halo-width": 1.8,
+          },
         },
         {
           id: "osm-road-labels",
@@ -3122,19 +3473,38 @@
             "text-field": locNameExpr,
             "text-font": ["Noto Sans Medium"],
             "text-size": [
-              "match",
-              ["get", "kind"],
-              "country",
-              14,
-              "region",
-              12,
-              ["interpolate", ["linear"], ["zoom"], 5, 11, 12, 15],
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              3,
+              ["match", ["get", "kind"], "country", 13, "region", 11, 10],
+              8,
+              ["match", ["get", "kind"], "country", 16, "region", 13, 12.5],
+              13,
+              ["match", ["get", "kind"], "country", 18, "region", 14.5, 15.5],
             ],
             "text-max-width": 9,
           },
           paint: {
             "text-color": night ? "#f8fafc" : "#111827",
             "text-halo-color": night ? "rgba(8, 14, 24, 0.95)" : "rgba(255, 255, 255, 0.96)",
+            "text-halo-width": 2.0,
+          },
+        },
+        {
+          id: "aegis-hazards-labels",
+          type: "symbol",
+          source: "aegis_hazards",
+          layout: {
+            "text-field": ["coalesce", ["get", "label"], ""],
+            "text-font": ["Noto Sans Medium"],
+            "text-size": 11.5,
+            "text-offset": [0, 1.0],
+            "text-anchor": "top",
+          },
+          paint: {
+            "text-color": night ? "#fecaca" : "#991b1b",
+            "text-halo-color": night ? "rgba(10, 15, 24, 0.96)" : "rgba(255, 255, 255, 0.97)",
             "text-halo-width": 2.0,
           },
         },
@@ -3172,30 +3542,85 @@
 
   function syncMapLibreLayerVisibility() {
     const m = gis.mlMap;
-    if (!m || !gis.mlReady) return;
-    const setVis = (ids, on) => {
-      ids.forEach((id) => {
-        if (m.getLayer(id)) {
-          m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-        }
-      });
-    };
-    setVis(["osm-buildings-2d", "osm-buildings-3d"], !$("lyr-buildings") || $("lyr-buildings").checked);
-    setVis(["osm-poi-dots", "osm-poi-labels"], !$("lyr-pois") || $("lyr-pois").checked);
-    setVis(["osm-roads-casing", "osm-roads-fill", "osm-roads-paths", "osm-roads-rail", "osm-road-labels"], !$("lyr-roads") || $("lyr-roads").checked);
-    setVis(["osm-neighbourhood-labels", "osm-city-labels"], !$("lyr-places") || $("lyr-places").checked);
-    setVis(["osm-water-fill", "osm-water-line", "osm-water-labels"], !$("lyr-rivers") || $("lyr-rivers").checked);
-    setVis(["srtm-hillshade"], !$("lyr-peaks") || $("lyr-peaks").checked);
-    setVis(["aegis-waypoints-circle", "aegis-waypoints-label"], !$("lyr-waypoints") || $("lyr-waypoints").checked);
+    if (!m) return;
+    try {
+      const setVis = (ids, on) => {
+        ids.forEach((id) => {
+          if (m.getLayer(id)) {
+            m.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+          }
+        });
+      };
+      setVis(["osm-buildings-2d", "osm-buildings-3d"], !$("lyr-buildings") || $("lyr-buildings").checked);
+      setVis(["osm-poi-dots", "osm-poi-labels"], !$("lyr-pois") || $("lyr-pois").checked);
+      setVis(
+        ["osm-roads-casing", "osm-roads-fill", "osm-roads-paths", "osm-roads-rail", "osm-road-labels", "ov-roads-fill", "world-10m-roads"],
+        !$("lyr-roads") || $("lyr-roads").checked
+      );
+      setVis(
+        ["osm-neighbourhood-labels", "osm-city-labels", "ov-city-labels", "world-10m-places-dots", "world-10m-places-labels"],
+        !$("lyr-places") || $("lyr-places").checked
+      );
+      setVis(["osm-water-fill", "osm-water-line", "osm-water-labels", "ov-water-fill", "world-10m-rivers"], !$("lyr-rivers") || $("lyr-rivers").checked);
+      setVis(["srtm-hillshade", "srtm-hillshade-base"], !$("lyr-peaks") || $("lyr-peaks").checked);
+      setVis(["aegis-waypoints-circle", "aegis-waypoints-label"], !$("lyr-waypoints") || $("lyr-waypoints").checked);
+    } catch (_e) {}
   }
 
   function syncMapLibreGeoJsonSources() {
     const m = gis.mlMap;
-    if (!m || !gis.mlReady) return;
-    const wpSrc = m.getSource("aegis_waypoints");
-    if (wpSrc) wpSrc.setData(buildWaypointsGeoJson());
-    const rtSrc = m.getSource("aegis_route");
-    if (rtSrc) rtSrc.setData(buildRouteGeoJson());
+    if (!m) return;
+    try {
+      const wpSrc = m.getSource("aegis_waypoints");
+      if (wpSrc) wpSrc.setData(buildWaypointsGeoJson());
+      const rtSrc = m.getSource("aegis_route");
+      if (rtSrc) rtSrc.setData(buildRouteGeoJson());
+      const hzSrc = m.getSource("aegis_hazards");
+      if (hzSrc) hzSrc.setData(buildHazardsGeoJson());
+      const wnSrc = m.getSource("aegis_world_network");
+      if (wnSrc && gis.vectors) wnSrc.setData(buildWorldNetworkGeoJson());
+      const wplSrc = m.getSource("aegis_world_places");
+      if (wplSrc && gis.vectors) wplSrc.setData(buildWorldPlacesGeoJson());
+    } catch (_e) {}
+  }
+
+  function getInstalledPackTierAt(lat, lon) {
+    let hasStreetPack = false;
+    let hasMacroPack = false;
+    for (const pk of gis.pmtilesPacks || []) {
+      const b = pk.bounds || [];
+      if (b.length === 4 && lon >= b[0] && lon <= b[2] && lat >= b[1] && lat <= b[3]) {
+        if ((pk.max_zoom || 0) >= 12) hasStreetPack = true;
+        else hasMacroPack = true;
+      }
+    }
+    if (hasStreetPack) return "street";
+    if (hasMacroPack) return "macro";
+    return "global";
+  }
+
+  function updateGisCoverageBadge() {
+    const pill = $("gis-coverage-pill");
+    if (!pill) return;
+    const isPt = state.lang.toLowerCase().startsWith("pt");
+    const tier = getInstalledPackTierAt(gis.lat, gis.lon);
+    if (gis.zoom < 6.0) {
+      pill.textContent = isPt
+        ? "🌍 Atlas Global 3D SRTM + Vetores Offline"
+        : "🌍 Global 3D SRTM Relief + Offline Vector Atlas";
+    } else if (tier === "street") {
+      pill.textContent = isPt
+        ? "🟢 Mapa Completo de Ruas, Bairros & Edifícios 3D Ativo"
+        : "🟢 Street, Bairro & 3D Building Pack Active";
+    } else if (tier === "macro") {
+      pill.textContent = isPt
+        ? "🟡 Rede Rodoviária Macro Ativa · Clique p/ Baixar Ruas Locais"
+        : "🟡 Macro Highway Network Active · Click to Download Local Streets";
+    } else {
+      pill.textContent = isPt
+        ? "🔵 Topo 3D + Atlas 1:10m · Clique p/ Baixar Mapa de Ruas desta Região"
+        : "🔵 3D Topo + 1:10m Atlas · Click to Download Street Pack for Region";
+    }
   }
 
   function updateScaleHudReadout() {
@@ -3212,6 +3637,7 @@
     if ($("gis-scale-readout")) {
       $("gis-scale-readout").textContent = `Zoom ${gis.zoom.toFixed(1)} · 110px ≈ ${label}`;
     }
+    updateGisCoverageBadge();
   }
 
   function queryElevationReadoutThrottled(lat, lon) {
@@ -3229,6 +3655,45 @@
         }
       })
       .catch(() => {});
+  }
+
+  function setGisSearchStatus(msg, isWarn) {
+    const el = $("gis-search-status");
+    if (!el) return;
+    if (!msg) {
+      el.style.display = "none";
+      return;
+    }
+    el.textContent = msg;
+    el.className = isWarn ? "pill pill-AMBER" : "pill pill-offline";
+    el.style.display = "inline-flex";
+  }
+
+  function fitGisBoundsToLatLonPoints(latLonPts, maxZoomCap) {
+    if (!latLonPts || !latLonPts.length) return;
+    let minLat = 90,
+      maxLat = -90,
+      minLon = 180,
+      maxLon = -180;
+    for (const pt of latLonPts) {
+      if (pt[0] < minLat) minLat = pt[0];
+      if (pt[0] > maxLat) maxLat = pt[0];
+      if (pt[1] < minLon) minLon = pt[1];
+      if (pt[1] > maxLon) maxLon = pt[1];
+    }
+    if (isMapLibreActiveStyle() && gis.mlMap) {
+      gis.mlMap.fitBounds(
+        [
+          [minLon, minLat],
+          [maxLon, maxLat],
+        ],
+        { padding: 58, maxZoom: maxZoomCap || 15.8, duration: 450 }
+      );
+      return;
+    }
+    const span = Math.max(maxLat - minLat, maxLon - minLon, 0.004);
+    const estZ = Math.max(4.0, Math.min(maxZoomCap || 14.4, Math.log2(140.0 / span)));
+    flyGisTo((minLat + maxLat) * 0.5, (minLon + maxLon) * 0.5, estZ);
   }
 
   async function handleGisMapClickAt(lat, lon) {
@@ -3263,6 +3728,21 @@
         });
         if (r.ok) renderElevationChart(await r.json());
       }
+    } else if (gis.toolMode === "set_st_orig") {
+      if ($("st-orig")) $("st-orig").value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+      setGisSearchStatus(`Origin set: ${lat.toFixed(4)}, ${lon.toFixed(4)}`, false);
+    } else if (gis.toolMode === "set_st_dest") {
+      if ($("st-dest")) $("st-dest").value = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+      setGisSearchStatus(`Destination set: ${lat.toFixed(4)}, ${lon.toFixed(4)}`, false);
+    } else if (gis.toolMode === "set_st_block") {
+      if ($("st-block")) $("st-block").value = `${lat.toFixed(5)}, ${lon.toFixed(5)}, 150`;
+      state.activeHazardFeatures = [
+        buildGeoCirclePolygon(lat, lon, 150, { label: "Blocked Bridge / Hazard (150m)" }),
+      ];
+      if ($("gis-clear-measure-btn")) $("gis-clear-measure-btn").style.display = "inline-flex";
+      syncMapLibreGeoJsonSources();
+      requestGisDraw();
+      setGisSearchStatus(`Blocked zone marked: ${lat.toFixed(4)}, ${lon.toFixed(4)} (150m)`, true);
     }
   }
 
@@ -3286,11 +3766,24 @@
 
     if (gis.mlMap) {
       if (gis.mlStyleTheme !== gis.style) {
+        const keepLat = gis.lat;
+        const keepLon = gis.lon;
+        const keepZoom = gis.zoom;
         gis.mlStyleTheme = gis.style;
         gis.mlReady = false;
         gis.mlMap.setStyle(buildAegisMapLibreStyle(gis.style));
-      } else {
-        gis.mlMap.resize();
+        gis.mlMap.jumpTo({ center: [keepLon, keepLat], zoom: keepZoom });
+      } else if (host.clientWidth && host.clientHeight) {
+        const cvEl = gis.mlMap.getCanvas();
+        if (!cvEl || Math.abs(cvEl.clientWidth - host.clientWidth) > 2 || Math.abs(cvEl.clientHeight - host.clientHeight) > 2) {
+          const keepLat = gis.lat;
+          const keepLon = gis.lon;
+          const keepZoom = gis.zoom;
+          gis.mlMap.resize();
+          gis.lat = keepLat;
+          gis.lon = keepLon;
+          gis.zoom = keepZoom;
+        }
       }
       return;
     }
@@ -3308,15 +3801,15 @@
       });
       gis.mlMap = ml;
 
-      ml.on("style.load", () => {
+      const onStyleReady = () => {
         gis.mlReady = true;
         syncMapLibreGeoJsonSources();
         syncMapLibreLayerVisibility();
-      });
+      };
+      ml.on("style.load", onStyleReady);
+      ml.on("styledata", onStyleReady);
       ml.on("load", () => {
-        gis.mlReady = true;
-        syncMapLibreGeoJsonSources();
-        syncMapLibreLayerVisibility();
+        onStyleReady();
         updateScaleHudReadout();
       });
       ml.on("move", () => {
@@ -3337,7 +3830,11 @@
         }
       });
       ml.on("error", (ev) => {
-        if (ev && ev.error && /webgl/i.test(String(ev.error.message || ""))) {
+        const errMsg = String((ev && ev.error && (ev.error.message || ev.error)) || "");
+        if (errMsg) {
+          console.warn("[AEGIS MapLibre]", errMsg);
+        }
+        if (/webgl|Failed to initialize WebGL/i.test(errMsg) || (!gis.mlReady && /layers\[|sources\[|style/i.test(errMsg))) {
           gis.mlFailed = true;
           host.style.display = "none";
           if (canvas) canvas.style.display = "block";
@@ -3352,16 +3849,23 @@
   }
 
   function flyGisTo(lat, lon, zoom, forceStyle) {
-    gis.lat = lat;
-    gis.lon = lon;
-    if (zoom != null) gis.zoom = zoom;
+    const targetLat = Number(lat);
+    const targetLon = Number(lon);
+    const targetZoom = zoom != null ? Number(zoom) : gis.zoom;
+    if (isNaN(targetLat) || isNaN(targetLon)) return;
     if (forceStyle && $("gis-style-select")) {
       gis.style = forceStyle;
       $("gis-style-select").value = forceStyle;
     }
+    gis.lat = targetLat;
+    gis.lon = targetLon;
+    gis.zoom = targetZoom;
     ensureMapLibreEngine();
+    gis.lat = targetLat;
+    gis.lon = targetLon;
+    gis.zoom = targetZoom;
     if (isMapLibreActiveStyle() && gis.mlMap) {
-      gis.mlMap.jumpTo({ center: [gis.lon, gis.lat], zoom: gis.zoom });
+      gis.mlMap.jumpTo({ center: [targetLon, targetLat], zoom: targetZoom });
     }
     updateScaleHudReadout();
     requestGisDraw();
@@ -3445,19 +3949,28 @@
     });
   }
 
+  let _gisVectorsPromise = null;
   async function ensureGisVectors() {
-    if (gis.vectors || gis.vectorsLoading) return;
+    if (gis.vectors) return gis.vectors;
+    if (_gisVectorsPromise) return _gisVectorsPromise;
     gis.vectorsLoading = true;
-    try {
-      const resp = await fetch("/api/maps/world-vectors");
-      if (resp.ok) {
-        gis.vectors = await resp.json();
-        requestGisDraw();
+    _gisVectorsPromise = (async () => {
+      try {
+        const resp = await fetch("/api/maps/world-vectors");
+        if (resp.ok) {
+          gis.vectors = await resp.json();
+          gis.worldNetworkGeoJson = null;
+          gis.worldPlacesGeoJson = null;
+          syncMapLibreGeoJsonSources();
+          requestGisDraw();
+        }
+      } catch (_e) {
+      } finally {
+        gis.vectorsLoading = false;
       }
-    } catch (_e) {
-    } finally {
-      gis.vectorsLoading = false;
-    }
+      return gis.vectors;
+    })();
+    return _gisVectorsPromise;
   }
 
   function getOrLoadTile(style, z, x, y) {
@@ -3729,6 +4242,45 @@
       }
     }
 
+    if (state.activeHazardFeatures && state.activeHazardFeatures.length) {
+      for (const hf of state.activeHazardFeatures) {
+        const g = hf.geometry || {};
+        const pr = hf.properties || {};
+        if (g.type === "Polygon" && g.coordinates && g.coordinates[0]) {
+          ctx.save();
+          ctx.beginPath();
+          drawVectorLines(ctx, "Polygon", g.coordinates, toScreen, true);
+          ctx.fillStyle = pr.fill_color || "#dc2626";
+          ctx.globalAlpha = pr.fill_opacity != null ? pr.fill_opacity : 0.24;
+          ctx.fill();
+          ctx.globalAlpha = 0.92;
+          ctx.strokeStyle = pr.stroke_color || "#991b1b";
+          ctx.lineWidth = 2.0;
+          ctx.setLineDash([5, 4]);
+          ctx.stroke();
+          ctx.restore();
+        } else if (g.type === "Point" && g.coordinates) {
+          const sx = toScreen.x(g.coordinates[0]);
+          const sy = toScreen.y(g.coordinates[1]);
+          ctx.fillStyle = pr.fill_color || "#0071e3";
+          ctx.beginPath();
+          ctx.arc(sx, sy, 7.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          if (pr.label) {
+            ctx.font = "700 11px -apple-system, sans-serif";
+            ctx.strokeStyle = isTactical ? "rgba(10,14,22,0.92)" : "rgba(255,255,255,0.95)";
+            ctx.lineWidth = 3.0;
+            ctx.strokeText(pr.label, sx + 10, sy + 4);
+            ctx.fillStyle = isTactical ? "#fde68a" : "#111827";
+            ctx.fillText(pr.label, sx + 10, sy + 4);
+          }
+        }
+      }
+    }
+
     const routeLatLons = gis.measurePts.length >= 2 ? gis.measurePts : state.activeRouteCoords;
     if (routeLatLons && routeLatLons.length >= 2) {
       ctx.strokeStyle = "#ffffff";
@@ -3926,37 +4478,7 @@
     canvas.addEventListener("click", async (ev) => {
       if (gis.dragMoved) return;
       const pos = screenToLatLon(ev.clientX, ev.clientY);
-      if ($("wp-lat")) $("wp-lat").value = pos.lat.toFixed(4);
-      if ($("wp-lon")) $("wp-lon").value = pos.lon.toFixed(4);
-
-      if (gis.toolMode === "add_wp") {
-        const label = ($("wp-name").value || "").trim() || `Field Pin (${pos.lat.toFixed(3)}, ${pos.lon.toFixed(3)})`;
-        await fetch("/api/maps/waypoints", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            waypoint_id: "WP-USR-" + Date.now().toString().slice(-5),
-            name: label,
-            category: $("wp-cat").value,
-            lat: Number(pos.lat.toFixed(5)),
-            lon: Number(pos.lon.toFixed(5)),
-          }),
-        });
-        $("wp-name").value = "";
-        loadOfflineMap(false);
-      } else if (gis.toolMode === "measure") {
-        gis.measurePts.push([pos.lat, pos.lon]);
-        if ($("gis-clear-measure-btn")) $("gis-clear-measure-btn").style.display = "inline-flex";
-        requestGisDraw();
-        if (gis.measurePts.length >= 2) {
-          const r = await fetch("/api/maps/elevation-profile", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ coordinates: gis.measurePts, samples: 80 }),
-          });
-          if (r.ok) renderElevationChart(await r.json());
-        }
-      }
+      await handleGisMapClickAt(pos.lat, pos.lon);
     });
 
     canvas.addEventListener("dblclick", (ev) => {
@@ -4047,11 +4569,16 @@
       $("gis-clear-measure-btn").addEventListener("click", () => {
         gis.measurePts = [];
         state.activeRouteCoords = null;
+        state.activeHazardFeatures = [];
         $("gis-clear-measure-btn").style.display = "none";
         if ($("route-elevation-box")) $("route-elevation-box").style.display = "none";
+        setGisSearchStatus("", false);
         syncMapLibreGeoJsonSources();
         requestGisDraw();
       });
+    }
+    if ($("gis-coverage-pill")) {
+      $("gis-coverage-pill").addEventListener("click", () => showSection("packs"));
     }
 
     const normFold = (s) =>
@@ -4061,13 +4588,19 @@
         .toLowerCase()
         .trim();
 
-    const runPlaceSearch = () => {
+    const runPlaceSearch = async () => {
       const q = ($("gis-place-search").value || "").trim();
       if (!q) return;
       const coordMatch = q.match(/^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/);
       if (coordMatch) {
-        flyGisTo(parseFloat(coordMatch[1]), parseFloat(coordMatch[2]), Math.max(gis.zoom, 14.2));
+        const la = parseFloat(coordMatch[1]);
+        const lo = parseFloat(coordMatch[2]);
+        flyGisTo(la, lo, Math.max(gis.zoom, 14.2));
+        setGisSearchStatus(`📍 ${la.toFixed(4)}°, ${lo.toFixed(4)}°`, false);
         return;
+      }
+      if (!gis.vectors) {
+        await ensureGisVectors();
       }
       const needle = normFold(q);
       const candidates = [];
@@ -4079,16 +4612,17 @@
         if (hName.includes(needle) || matchedAlias) {
           let sc = 9000 + (hName === needle || (hub.aliases || []).includes(needle) ? 8000 : 0);
           if (hub.country === state.country) sc += 3000;
-          candidates.push({ lat: hub.lat, lon: hub.lon, zoom: hub.zoom, score: sc });
+          candidates.push({ label: hub.name, lat: hub.lat, lon: hub.lon, zoom: hub.zoom, score: sc });
         }
       }
 
       // 1. Check active waypoints & landmarks
       for (const f of state.waypointsCache || []) {
-        const nm = normFold(f.properties && f.properties.name);
+        const rawNm = (f.properties && f.properties.name) || "";
+        const nm = normFold(rawNm);
         if (nm && nm.includes(needle)) {
           let sc = 4500 + (nm.startsWith(needle) ? 2500 : 0) + (nm === needle ? 5000 : 0);
-          candidates.push({ lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], zoom: 14.4, score: sc });
+          candidates.push({ label: rawNm.split("—")[0].trim(), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], zoom: 14.4, score: sc });
         }
       }
 
@@ -4103,19 +4637,30 @@
           else if (nm.startsWith(needle)) sc += 3000;
           if (p.country === actCountry) sc += 5000;
           if (p.capital) sc += 600;
-          candidates.push({ lat: p.lat, lon: p.lon, zoom: 13.8, score: sc });
+          candidates.push({ label: `${p.name} (${p.country || ""})`, lat: p.lat, lon: p.lon, zoom: 13.8, score: sc });
         }
         for (const pk of gis.vectors.peaks || []) {
           const nm = normFold(pk.name);
           if (!nm || !nm.includes(needle)) continue;
           let sc = 3500 + (nm === needle ? 9000 : nm.startsWith(needle) ? 2500 : 0);
-          candidates.push({ lat: pk.lat, lon: pk.lon, zoom: 11.5, score: sc });
+          candidates.push({ label: `▲ ${pk.name} (${pk.elev_m}m)`, lat: pk.lat, lon: pk.lon, zoom: 11.5, score: sc });
         }
       }
 
       if (candidates.length) {
         candidates.sort((a, b) => b.score - a.score);
-        flyGisTo(candidates[0].lat, candidates[0].lon, candidates[0].zoom);
+        const best = candidates[0];
+        const tier = getInstalledPackTierAt(best.lat, best.lon);
+        const smartZoom =
+          tier === "street"
+            ? best.zoom
+            : tier === "macro"
+            ? Math.min(best.zoom, 10.4)
+            : Math.min(best.zoom, 8.8);
+        flyGisTo(best.lat, best.lon, smartZoom);
+        setGisSearchStatus(`✓ ${best.label}`, false);
+      } else {
+        setGisSearchStatus(`No offline match for "${q}" — try city or lat,lon`, true);
       }
     };
     if ($("gis-place-go-btn")) $("gis-place-go-btn").addEventListener("click", runPlaceSearch);
@@ -4159,11 +4704,26 @@
         gis.zoom = c.map_view.zoom;
       }
     }
+    const initLat = gis.lat;
+    const initLon = gis.lon;
+    const initZoom = gis.zoom;
     ensureMapLibreEngine();
     if (isMapLibreActiveStyle() && gis.mlMap) {
       gis.mlMap.resize();
-      gis.mlMap.jumpTo({ center: [gis.lon, gis.lat], zoom: gis.zoom });
+      gis.lat = initLat;
+      gis.lon = initLon;
+      gis.zoom = initZoom;
+      gis.mlMap.jumpTo({ center: [initLon, initLat], zoom: initZoom });
     }
+    fetch("/api/maps/pmtiles")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && Array.isArray(d.pmtiles)) {
+          gis.pmtilesPacks = d.pmtiles;
+          updateGisCoverageBadge();
+        }
+      })
+      .catch(() => {});
     renderInstalledStreetMapsStrip();
 
     const resp = await fetch(`/api/maps/geojson?country=${encodeURIComponent(state.country || "PT")}`);
@@ -4276,12 +4836,14 @@
       fd.append("file", f);
       const resp = await fetch("/api/maps/upload-pack", { method: "POST", body: fd });
       const d = await resp.json();
-      $("gpx-import-msg").textContent = resp.ok
+      const msgText = resp.ok
         ? `✓ Installed offline street/vector archive ${d.filename} (${d.size_mb} MB) — active immediately!`
         : `Map pack import failed: ${d.detail || ""}`;
+      if ($("gpx-import-msg")) $("gpx-import-msg").textContent = msgText;
+      setGisSearchStatus(msgText, !resp.ok);
       if (resp.ok) {
         await fetchPacksCatalog(state.country, state.lang);
-        renderInstalledStreetMapsStrip();
+        loadOfflineMap(false);
         if (gis.mlMap && gis.mlMap.getSource("protomaps_osm")) {
           gis.mlMap.getSource("protomaps_osm").setTiles([`${window.location.origin}/api/maps/vector-tiles/{z}/{x}/{y}.pbf`]);
         }
@@ -4295,7 +4857,9 @@
       body: JSON.stringify({ gpx_xml: text }),
     });
     const d = await resp.json();
-    $("gpx-import-msg").textContent = resp.ok ? `✓ Imported ${d.imported_count} GPX waypoints` : "GPX import failed";
+    const gpxMsg = resp.ok ? `✓ Imported ${d.imported_count} GPX waypoints` : "GPX import failed";
+    if ($("gpx-import-msg")) $("gpx-import-msg").textContent = gpxMsg;
+    setGisSearchStatus(gpxMsg, !resp.ok);
     loadOfflineMap(false);
   });
 
@@ -5457,6 +6021,15 @@
   if ($("inv-gen-ration-btn")) $("inv-gen-ration-btn").addEventListener("click", () => renderInventoryRationPlan(false));
   if ($("inv-consume-day-btn")) $("inv-consume-day-btn").addEventListener("click", () => renderInventoryRationPlan(true));
 
+  document.querySelectorAll(".st-preset-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if ($("st-orig") && btn.dataset.orig) $("st-orig").value = btn.dataset.orig;
+      if ($("st-dest") && btn.dataset.dest) $("st-dest").value = btn.dataset.dest;
+      if ($("st-block") && btn.dataset.block) $("st-block").value = btn.dataset.block;
+      if ($("run-street-route-btn")) $("run-street-route-btn").click();
+    });
+  });
+
   if ($("run-street-route-btn")) {
     $("run-street-route-btn").addEventListener("click", async () => {
       const out = $("street-route-out");
@@ -5477,7 +6050,53 @@
         out.innerHTML = `<div class="callout callout-danger">${escHtml(r.detail || "Routing error")}</div>`;
         return;
       }
-      const steps = (r.turn_by_turn_steps || []).slice(0, 12).map((s) => `<li>${escHtml(s.instruction)}</li>`).join("");
+      // Plot turn-by-turn street detour polyline, blocked bridge exclusion zone & A/B endpoints right on the map!
+      const rawLine = (r.geojson && r.geojson.geometry && r.geojson.geometry.coordinates) || [];
+      const routeLatLons = rawLine.map((c) => [c[1], c[0]]);
+      if (routeLatLons.length >= 2) {
+        gis.measurePts = [];
+        state.activeRouteCoords = routeLatLons;
+        const hzFeats = bzs.map((bz) =>
+          buildGeoCirclePolygon(bz.lat, bz.lon, bz.radius_m, {
+            label: `⛔ ${bz.label} (${bz.radius_m}m)`,
+            fill_color: "#dc2626",
+            stroke_color: "#991b1b",
+            fill_opacity: 0.25,
+          })
+        );
+        hzFeats.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [oLon, oLat] },
+          properties: { label: "A · Origin", fill_color: "#16a34a" },
+        });
+        hzFeats.push({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [dLon, dLat] },
+          properties: { label: "B · Destination", fill_color: "#0071e3" },
+        });
+        state.activeHazardFeatures = hzFeats;
+        if ($("gis-clear-measure-btn")) $("gis-clear-measure-btn").style.display = "inline-flex";
+        syncMapLibreGeoJsonSources();
+        requestGisDraw();
+        const fitPts = routeLatLons.concat(bzs.map((b) => [b.lat, b.lon]));
+        fitGisBoundsToLatLonPoints(fitPts, 15.6);
+        if ($("aegis-gis-workstation")) {
+          $("aegis-gis-workstation").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+
+        fetch("/api/maps/elevation-profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ coordinates: routeLatLons, samples: 72 }),
+        })
+          .then((pr) => (pr.ok ? pr.json() : null))
+          .then((prof) => {
+            if (prof) renderElevationChart(prof);
+          })
+          .catch(() => {});
+      }
+
+      const steps = (r.turn_by_turn_steps || []).slice(0, 14).map((s) => `<li>${escHtml(s.instruction)}</li>`).join("");
       out.innerHTML =
         `<div class="callout callout-action"><strong>Source:</strong> <code>${escHtml(r.routing_source)}</code> · <strong>Distance:</strong> ${escHtml(r.total_distance_km)} km (+${escHtml(r.total_ascent_m)} m ascent) · <strong>Est. Time:</strong> ${escHtml(r.estimated_duration_minutes)} min · <strong>March Water:</strong> ${escHtml(r.recommended_march_water_L)} L · <strong>Avoided:</strong> ${escHtml((r.avoided_blocked_zones || []).join(", ") || "None")}</div>` +
         `<ol style="font-size:0.84rem; margin-top:6px">${steps}</ol>`;
@@ -5495,8 +6114,43 @@
         body: JSON.stringify({ well_lat: wLat, well_lon: wLon }),
       });
       const w = await resp.json();
+      if (!resp.ok) {
+        out.innerHTML = `<div class="callout callout-danger">${escHtml(w.detail || "Well watershed error")}</div>`;
+        return;
+      }
+      // Plot 250m upgradient/downgradient watershed sectors + dug well pin right on the map!
+      const roseFeats = (w.compass_slope_rose || []).map((sec) => {
+        const up = sec.groundwater_role === "UPGRADIENT_CATCHMENT_FLOWS_TOWARD_WELL";
+        return buildGeoSectorWedge(wLat, wLon, sec.azimuth_deg, 21.5, 250, {
+          label: up ? `↑ ${sec.direction} (+${sec.delta_vs_well_m}m UPHILL)` : "",
+          fill_color: up ? "#f59e0b" : "#16a34a",
+          stroke_color: up ? "#b45309" : "#15803d",
+          fill_opacity: up ? 0.24 : 0.10,
+        });
+      });
+      roseFeats.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [wLon, wLat] },
+        properties: { label: `💧 Dug Well (${w.well_coordinates.srtm_elevation_m}m ASL)`, fill_color: "#0284c7" },
+      });
+      state.activeHazardFeatures = roseFeats;
+      state.activeRouteCoords = null;
+      gis.measurePts = [];
+      if ($("gis-clear-measure-btn")) $("gis-clear-measure-btn").style.display = "inline-flex";
+      syncMapLibreGeoJsonSources();
+      requestGisDraw();
+      flyGisTo(wLat, wLon, 15.2);
+      if ($("aegis-gis-workstation")) {
+        $("aegis-gis-workstation").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      const upHz = (w.detected_upgradient_map_hazards_within_1km || [])
+        .map((h) => `${h.name} (${h.kind}, ${h.distance_m}m away, +${h.elevation_delta_m}m)`)
+        .join("; ");
       out.innerHTML =
-        `<div class="callout"><strong>Dug-Well SRTM Elevation:</strong> ${escHtml(w.well_coordinates.srtm_elevation_m)} m ASL · <strong>Upgradient Catchment (Walk &amp; Inspect Uphill!):</strong> ${escHtml((w.upgradient_catchment_directions || []).join(", ") || "Flat terrain")}<div style="margin-top:6px; font-size:0.83rem">${escHtml(w.law10_physical_sensor_boundary)}</div></div>`;
+        `<div class="callout"><strong>Dug-Well SRTM Elevation:</strong> ${escHtml(w.well_coordinates.srtm_elevation_m)} m ASL · <strong>Upgradient Catchment (Walk &amp; Inspect Uphill!):</strong> ${escHtml((w.upgradient_catchment_directions || []).join(", ") || "Flat terrain")}` +
+        (upHz ? `<div style="margin-top:4px; font-size:0.83rem; color:var(--amber-text)"><strong>⚠️ Uphill Map Landuse Features Within 1 km:</strong> ${escHtml(upHz)}</div>` : "") +
+        `<div style="margin-top:6px; font-size:0.83rem">${escHtml(w.law10_physical_sensor_boundary)}</div></div>`;
     });
   }
 

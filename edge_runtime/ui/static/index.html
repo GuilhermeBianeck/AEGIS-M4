@@ -15,9 +15,9 @@
         <div>
           AEGIS-M4
           <span class="pill pill-offline" id="offline-pill">AIR-GAPPED OFFLINE</span>
-          <button type="button" class="pill pill-muted updater-ver-pill" id="updater-version-pill" title="Inspect Release Notes &amp; Check for Updates">v9.0.0</button>
+          <button type="button" class="pill pill-muted updater-ver-pill" id="updater-version-pill" title="Inspect Release Notes &amp; Check for Updates">v9.0.1</button>
         </div>
-        <div class="brand-sub" id="brand-subtitle">11.5M+ Offline Articles &amp; Textbooks · 36 Field Manuals · 32 Deterministic Tools</div>
+        <div class="brand-sub" id="brand-subtitle">11.5M+ Offline Articles &amp; Textbooks · 44 Field Manuals · 35 Deterministic Tools</div>
       </div>
     </div>
 
@@ -70,7 +70,7 @@
         <span data-i18n="nav_4">4. Mega Library &amp; PDFs</span><span class="kbd-hint">⌥4</span>
       </button>
       <button class="nav-btn" data-section="calculators" id="nav-calculators">
-        <span data-i18n="nav_5">5. Calculators (32)</span><span class="kbd-hint">⌥5</span>
+        <span data-i18n="nav_5">5. Calculators (35)</span><span class="kbd-hint">⌥5</span>
       </button>
 
       <div class="nav-group-label" data-i18n="grp_ops">Field Ops &amp; Logistics</div>
@@ -497,7 +497,7 @@
 
       <!-- 5. DETERMINISTIC CALCULATORS -->
       <section id="sec-calculators" class="section" aria-labelledby="h-calc">
-        <h1 id="h-calc">Deterministic Engineering &amp; Survival Calculators (32 Tools — Law 3)</h1>
+        <h1 id="h-calc">Deterministic Engineering &amp; Survival Calculators (35 Tools — Law 3)</h1>
         <p class="section-subtitle">Zero LLM mental arithmetic: every safety-critical calculation runs through unit-checked Decimal/Pydantic physics engines.</p>
 
         <div class="grid" style="margin-top:0">
@@ -536,7 +536,7 @@
         </div>
 
         <div class="card" style="margin-top:16px">
-          <h2>All 31 Deterministic Engineering, Trade, Agronomy &amp; Survival Calculators</h2>
+          <h2>All 35 Deterministic Engineering, Trade, Agronomy &amp; Survival Calculators</h2>
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end">
             <div style="flex:1 1 340px">
               <label for="calc-all-select" style="margin-top:0">Select Verified Calculator Tool</label>
@@ -581,29 +581,8 @@
           </div>
         </div>
 
-        <div id="map-vintage-banner" class="contact-banner" style="background:var(--amber-soft); border-color:var(--amber-bg); margin-bottom:10px"></div>
-        <div id="maps-installed-packs-strip" class="chip-bar" style="margin-bottom:10px" aria-label="Quick Jump to Installed Street Maps"></div>
-        <div class="card" style="margin-top:12px">
-          <h2 style="margin-bottom:6px">🧭 Offline Street-Graph Turn-by-Turn Router (Blocked-Bridge Detour) &amp; Dug-Well Watershed Profiler</h2>
-          <div class="grid" style="margin-top:0">
-            <div><label for="st-orig">Origin (lat, lon)</label><input id="st-orig" value="40.2035, -8.4310" /></div>
-            <div><label for="st-dest">Destination (lat, lon)</label><input id="st-dest" value="40.2206, -8.4133" /></div>
-            <div><label for="st-block">Blocked Bridge / Hazard (lat, lon, radius_m)</label><input id="st-block" value="40.2063, -8.4301, 150" /></div>
-            <div>
-              <label for="st-mode">Mode</label>
-              <select id="st-mode">
-                <option value="foot">🚶 Foot March (Naismith + Streets)</option>
-                <option value="bicycle">🚲 Zero-Fuel Bicycle</option>
-                <option value="vehicle">🚗 Vehicle Roads Only</option>
-              </select>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px">
-            <button type="button" class="btn btn-sm" id="run-street-route-btn">Compute Turn-by-Turn Detour Route</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="run-well-watershed-btn">💧 Screen Origin as Dug-Well Upgradient Watershed</button>
-          </div>
-          <div id="street-route-out" style="margin-top:10px; display:none"></div>
-        </div>
+        <div id="map-vintage-banner" class="contact-banner" style="background:var(--amber-soft); border-color:var(--amber-bg); margin-bottom:8px; padding:7px 12px; font-size:0.82rem"></div>
+        <div id="maps-installed-packs-strip" class="chip-bar" style="margin-bottom:8px" aria-label="Quick Jump to Installed Street Maps"></div>
 
         <div class="gis-workstation" id="aegis-gis-workstation">
           <div class="gis-toolbar">
@@ -619,13 +598,17 @@
                 <option value="pan">🖐 Pan &amp; Inspect Streets / Terrain</option>
                 <option value="add_wp">📍 Click Map to Drop Waypoint</option>
                 <option value="measure">📏 Click Map to Measure Route &amp; Elevation</option>
+                <option value="set_st_orig">🟢 Click Map to Set Street Route Origin / Dug Well</option>
+                <option value="set_st_dest">🏁 Click Map to Set Street Route Destination</option>
+                <option value="set_st_block">⛔ Click Map to Mark Blocked Bridge / Hazard</option>
               </select>
-              <button type="button" class="btn btn-secondary btn-sm" id="gis-clear-measure-btn" style="display:none">✕ Clear Route</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="gis-clear-measure-btn" style="display:none">✕ Clear Overlay</button>
             </div>
 
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center">
               <input id="gis-place-search" placeholder="Search city, neighborhood or lat,lon (e.g. Lisboa, Alfama, Manhattan, Porto)" style="width:285px; padding:6px 10px; font-size:0.84rem" />
               <button type="button" class="btn btn-sm" id="gis-place-go-btn">Go</button>
+              <span id="gis-search-status" class="pill pill-muted" style="display:none; font-size:0.75rem"></span>
               <button type="button" class="btn btn-secondary btn-sm" id="gis-fit-country-btn">🎯 Fit Country</button>
               <button type="button" class="btn btn-secondary btn-sm" id="gis-world-btn">🌍 World</button>
               <button type="button" class="btn btn-secondary btn-sm" id="gis-fullscreen-btn">⛶ Fullscreen</button>
@@ -637,6 +620,10 @@
             <canvas id="aegis-gis-canvas" aria-label="Interactive Offline Topographic Map" style="display:none"></canvas>
             <svg id="offline-map-svg" viewBox="0 0 400 460" style="display:none"></svg>
 
+            <div class="gis-coverage-badge" id="gis-coverage-pill" title="Installed offline map pack detail level for current viewport">
+              🟢 Street, Bairro &amp; 3D Building Pack Active
+            </div>
+
             <div class="gis-zoom-stack">
               <button type="button" class="btn btn-secondary btn-sm" id="gis-zoom-in-btn" title="Zoom In">+</button>
               <button type="button" class="btn btn-secondary btn-sm" id="gis-zoom-out-btn" title="Zoom Out">−</button>
@@ -645,7 +632,7 @@
 
             <div class="gis-hud-overlay">
               <div class="gis-hud-pill" id="gis-cursor-readout">WGS84: --.----° N, --.----° E · UTM -- · Elev: -- m ASL</div>
-              <div class="gis-hud-pill" id="gis-scale-readout">Zoom 13.5 · Street &amp; Bairro Level</div>
+              <div class="gis-hud-pill" id="gis-scale-readout">Zoom 13.8 · Street &amp; Bairro Level</div>
             </div>
           </div>
 
@@ -668,6 +655,35 @@
             <span id="route-elevation-summary" class="pill pill-offline"></span>
           </div>
           <div id="route-elevation-chart" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px">
+            <h2 style="margin:0">🧭 Offline Street-Graph Turn-by-Turn Router (Blocked-Bridge Detour) &amp; Dug-Well Watershed Profiler</h2>
+            <div class="chip-bar" style="margin:0">
+              <button type="button" class="chip-btn st-preset-btn" data-orig="40.2035, -8.4310" data-dest="40.2206, -8.4133" data-block="40.2063, -8.4301, 150">🇵🇹 Coimbra Bridge Detour</button>
+              <button type="button" class="chip-btn st-preset-btn" data-orig="38.7078, -9.1365" data-dest="38.7176, -9.1369" data-block="38.7124, -9.1376, 130">🇵🇹 Lisboa Baixa → Hospital S. José</button>
+              <button type="button" class="chip-btn st-preset-btn" data-orig="40.7061, -73.9969" data-dest="40.7180, -73.9900" data-block="40.7061, -73.9969, 180">🗽 NYC Brooklyn/Manhattan Detour</button>
+            </div>
+          </div>
+          <div class="grid" style="margin-top:0">
+            <div><label for="st-orig">Origin / Dug-Well (lat, lon)</label><input id="st-orig" value="40.2035, -8.4310" /></div>
+            <div><label for="st-dest">Destination (lat, lon)</label><input id="st-dest" value="40.2206, -8.4133" /></div>
+            <div><label for="st-block">Blocked Bridge / Hazard (lat, lon, radius_m)</label><input id="st-block" value="40.2063, -8.4301, 150" /></div>
+            <div>
+              <label for="st-mode">Mode</label>
+              <select id="st-mode">
+                <option value="foot">🚶 Foot March (Naismith + Streets)</option>
+                <option value="bicycle">🚲 Zero-Fuel Bicycle</option>
+                <option value="vehicle">🚗 Vehicle Roads Only</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px">
+            <button type="button" class="btn btn-sm" id="run-street-route-btn">Compute &amp; Plot Turn-by-Turn Detour on Map</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="run-well-watershed-btn">💧 Screen &amp; Plot Dug-Well Upgradient Watershed</button>
+          </div>
+          <div id="street-route-out" style="margin-top:10px; display:none"></div>
         </div>
 
         <div class="grid" style="margin-top:14px">

@@ -666,6 +666,22 @@ class PMTilesReader:
             or t_min_lat > b_max_lat
         )
 
+    @staticmethod
+    def _tile_coverage_ratio(bounds: list[float], tile_bbox: tuple[float, float, float, float]) -> float:
+        """Fraction [0.0, 1.0] of tile_bbox area covered by archive bounds (prevents city extracts clipping macro tiles)."""
+        if len(bounds) != 4:
+            return 1.0
+        b_min_lon, b_min_lat, b_max_lon, b_max_lat = bounds
+        if b_max_lon <= b_min_lon or b_max_lat <= b_min_lat:
+            return 1.0
+        t_min_lon, t_min_lat, t_max_lon, t_max_lat = tile_bbox
+        tile_area = max(1e-12, (t_max_lon - t_min_lon) * (t_max_lat - t_min_lat))
+        ix_w = max(0.0, min(b_max_lon, t_max_lon) - max(b_min_lon, t_min_lon))
+        ix_h = max(0.0, min(b_max_lat, t_max_lat) - max(b_min_lat, t_min_lat))
+        if ix_w <= 0.0 or ix_h <= 0.0:
+            return 0.0
+        return min(1.0, (ix_w * ix_h) / tile_area)
+
     def get_tile_fast(
         self,
         z: int,
@@ -674,6 +690,8 @@ class PMTilesReader:
         filename: str | None = None,
         allow_gzip_passthrough: bool = False,
         only_vector: bool = False,
+        min_archive_max_zoom: int | None = None,
+        max_archive_max_zoom: int | None = None,
     ) -> tuple[bytes, str, bool] | None:
         """Fast multi-region PMTiles lookup returning (payload_bytes, mime_type, is_gzipped)."""
         if not self.maps_dir or not self.maps_dir.exists():
@@ -685,7 +703,7 @@ class PMTilesReader:
             return None
 
         raw_paths = [self.maps_dir / filename] if filename else list(self.maps_dir.glob("*.pmtiles"))
-        loaded: list[tuple[Path, int, int, dict[str, Any], list[tuple[int, int, int, int]]]] = []
+        loaded: list[tuple[float, Path, int, int, dict[str, Any], list[tuple[int, int, int, int]]]] = []
         for p in raw_paths:
             if not p.exists():
                 continue
@@ -695,16 +713,23 @@ class PMTilesReader:
             mtime_ns, size_b, hdr, root_entries, _ = rec
             if only_vector and hdr["tile_type"] != 1:
                 continue
-            if not (hdr["min_zoom"] <= z <= hdr["max_zoom"]):
+            hdr_max_z = int(hdr["max_zoom"])
+            if min_archive_max_zoom is not None and hdr_max_z < min_archive_max_zoom:
+                continue
+            if max_archive_max_zoom is not None and hdr_max_z > max_archive_max_zoom:
+                continue
+            if not (hdr["min_zoom"] <= z <= hdr_max_z):
                 continue
             if not self._bounds_intersect(hdr["bounds"], tile_bbox):
                 continue
-            loaded.append((p, mtime_ns, size_b, hdr, root_entries))
+            cov = self._tile_coverage_ratio(hdr["bounds"], tile_bbox)
+            loaded.append((cov, p, mtime_ns, size_b, hdr, root_entries))
 
-        # Prioritize highest-zoom regional/city packs first, then smaller specific extracts over coarse wide extracts
-        loaded.sort(key=lambda item: (-int(item[3]["max_zoom"]), int(item[2])))
+        # Prioritize archives covering the full tile bbox first (so tiny metro extracts never clip macro country tiles),
+        # then highest max_zoom detail, then specific regional pack size.
+        loaded.sort(key=lambda item: (-round(item[0], 2), -int(item[4]["max_zoom"]), int(item[3])))
 
-        for p, mtime_ns, _, hdr, root_entries in loaded:
+        for _, p, mtime_ns, _, hdr, root_entries in loaded:
             try:
                 hit = self._find_entry(root_entries, target_id)
                 if hit is None:

@@ -124,6 +124,18 @@ def test_multi_region_vector_street_tiles_and_offline_glyphs(tmp_path: Path) -> 
     assert r_glyph.status_code == 200
     assert len(r_glyph.content) > 10_000
 
+    # 5. Multi-pack coverage sorting: macro US East Coast z=4 tile (4/4/6) must NOT be clipped by NYC metro pack
+    r_us_macro = client.get("/api/maps/vector-tiles/4/4/6.pbf")
+    assert r_us_macro.status_code == 200
+    raw_us_macro = gzip.decompress(r_us_macro.content) if r_us_macro.content[:2] == b"\x1f\x8b" else r_us_macro.content
+    assert b"Washington" in raw_us_macro or len(raw_us_macro) > 25_000
+
+    # 6. Dedicated macro-overview vector endpoint serves z=8 US National tiles for seamless overzooming (e.g. Chicago)
+    cx, cy = _latlon_to_xy(41.8781, -87.6298, 8)
+    r_chi_ov = client.get(f"/api/maps/vector-tiles-overview/8/{cx}/{cy}.pbf")
+    assert r_chi_ov.status_code == 200
+    assert "mapbox-vector-tile" in r_chi_ov.headers["content-type"]
+
 
 def test_playwright_e2e_skippable_onboarding_packs_hub_and_street_maplibre(tmp_path: Path) -> None:
     import socket
@@ -167,6 +179,14 @@ def test_playwright_e2e_skippable_onboarding_packs_hub_and_street_maplibre(tmp_p
                 ),
             )
             page.on("pageerror", lambda err: console_errors.append(str(err)))
+            page.on(
+                "console",
+                lambda msg: (
+                    console_errors.append(f"[{msg.type}] {msg.text}")
+                    if "[AEGIS MapLibre]" in msg.text or msg.type == "error"
+                    else None
+                ),
+            )
 
             page.goto(base_url, wait_until="networkidle")
 
@@ -216,16 +236,25 @@ def test_playwright_e2e_skippable_onboarding_packs_hub_and_street_maplibre(tmp_p
             page.wait_for_selector("#sec-maps.active")
             page.wait_for_timeout(1200)
 
-            # Search Alfama (Lisbon bairro) and verify offline place jump + street tiles
+            # Search Alfama (Lisbon bairro) and verify offline place jump + real MapLibre street tiles loaded!
             page.fill("#gis-place-search", "Alfama")
             page.click("#gis-place-go-btn")
-            page.wait_for_timeout(900)
+            page.wait_for_timeout(1200)
             expect(page.locator("#gis-scale-readout")).to_contain_text("Street")
+            expect(page.locator("#gis-coverage-pill")).to_contain_text("Street, Bairro & 3D Building Pack Active")
+            expect(page.locator("#gis-search-status")).to_contain_text("Alfama")
+
+            # Compute & plot Turn-by-Turn Blocked-Bridge Detour Route right onto the MapLibre canvas
+            page.click("#run-street-route-btn")
+            page.wait_for_timeout(1100)
+            expect(page.locator("#street-route-out")).to_contain_text("pmtiles_osm_street_graph")
+            expect(page.locator("#gis-clear-measure-btn")).to_be_visible()
 
             browser.close()
     finally:
         server.should_exit = True
         thread.join(timeout=5.0)
 
+    assert len(vector_tile_hits) >= 4, f"MapLibre failed to fetch offline street vector tiles: {vector_tile_hits}"
     assert external_requests == [], f"Air-gap violation — external requests detected: {external_requests}"
-    assert console_errors == [], f"JS console errors detected: {console_errors}"
+    assert console_errors == [], f"JS/MapLibre console errors detected: {console_errors}"

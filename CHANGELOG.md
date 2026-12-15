@@ -4,6 +4,16 @@
 
 ---
 
+## [9.0.1] — 2026-12-15
+### Offline GIS Map Workstation Fix & Multi-Tier Vector Stack: MapLibre v8 Style Validation, Multi-Region PMTiles Coverage Sorting, Global 1:10m Fallback & Interactive Street Detour / Well-Watershed Overlays
+- Fixed critical MapLibre GL JS v8 style validation abort on `osm-city-labels` (`text-size` top-level `interpolate` zoom expression) that prevented street, building, relief, and glyph tiles from rendering.
+- Fixed `flyGisTo()` / `resize()` camera-reset race condition so city/neighborhood quick-jump chips (Lisboa, Porto, Coimbra, NYC, USA), place search, and country/world jumps move smoothly without snapping back.
+- Upgraded `PMTilesReader.get_tile_fast()` with tile bounding-box coverage ratio sorting and dedicated `/api/maps/vector-tiles-overview/{z}/{x}/{y}.pbf` (`maxzoom: 8`) + global Natural Earth 1:10m vector layers so metro extracts (e.g., NYC) never clip macro country tiles and every region on Earth renders roads, rivers, borders, peaks, and cities seamlessly.
+- Unlocked lock-free parallel serving for `/api/maps/relief/`, `/api/maps/vector-tiles*`, `/api/maps/world-vectors`, and `/api/maps/elevation`, and hardened local `blob:`/`data:` Web Worker CSP compatibility.
+- Promoted the interactive `580px` GIS viewport above the fold and wired the Turn-by-Turn Blocked-Bridge Street Detour Router & Dug-Well Upgradient Watershed Profiler to draw route polylines, red hazard exclusion circles, and 8-sector groundwater catchment roses directly onto the map.
+
+---
+
 ## [9.0.0] — 2026-12-15
 ### Day-7 Total-Collapse Resilience Architecture: 72h Multi-Crisis DAG, Ration Coupler, Calculators #33-#35, Botanical Key, 44 Field Manuals, Street-Graph A* Router, USB Bridge & Zero-Battery Phone Companion
 - Fixed SafetyTriageEngine intent-polarity & myth interlocks: eliminated false-positive BLACK/RED blocks on safe olive-oil wick lamps (#048) and mutual-aid barter OPSEC (#086), promoted indoor charcoal sleeping (#053) to BLACK, and added RED flashover override for terracotta flower-pot candle heaters (#055).

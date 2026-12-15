@@ -481,8 +481,11 @@ def create_app(
         path_str = request.url.path
         lock_free_parallel = (
             path_str.startswith("/static/")
-            or path_str.startswith("/api/maps/vector-tiles/")
+            or path_str.startswith("/api/maps/vector-tiles")
+            or path_str.startswith("/api/maps/relief/")
             or path_str.startswith("/api/maps/glyphs/")
+            or path_str.startswith("/api/maps/world-vectors")
+            or path_str.startswith("/api/maps/elevation")
             or path_str.startswith("/api/packs/")
         )
         if lock_free_parallel:
@@ -491,8 +494,8 @@ def create_app(
             async with request_lock:
                 response = await call_next(request)
         response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; "
+            "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; "
             "worker-src 'self' blob:; child-src 'self' blob:; frame-ancestors 'none'"
         )
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -1309,6 +1312,7 @@ def create_app(
             y,
             allow_gzip_passthrough=accept_gzip,
             only_vector=True,
+            min_archive_max_zoom=12 if z >= 9 else None,
         )
         if fast_hit is not None:
             raw, mime, is_gz = fast_hit
@@ -1326,11 +1330,30 @@ def create_app(
             )
         return Response(status_code=204, headers={"Cache-Control": "no-store"})
 
+    @app.get("/api/maps/vector-tiles-overview/{z}/{x}/{y}.pbf")
+    def serve_offline_vector_overview_tile(request: Request, z: int, x: int, y: int) -> Response:
+        accept_gzip = "gzip" in (request.headers.get("accept-encoding", "")).lower()
+        fast_hit = pmtiles_reader.get_tile_fast(
+            z,
+            x,
+            y,
+            allow_gzip_passthrough=accept_gzip,
+            only_vector=True,
+            max_archive_max_zoom=11,
+        )
+        if fast_hit is not None:
+            raw, mime, is_gz = fast_hit
+            hdrs = {"Cache-Control": "public, max-age=3600"}
+            if is_gz:
+                hdrs["Content-Encoding"] = "gzip"
+            return Response(content=raw, media_type=mime, headers=hdrs)
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/maps/glyphs/{fontstack}/{glyph_range}.pbf")
     def serve_offline_font_glyphs(fontstack: str, glyph_range: str) -> Response:
         safe_range = Path(glyph_range).name
         candidates = [s.strip() for s in fontstack.split(",") if s.strip()]
-        candidates.extend(["Noto Sans Regular", "Noto Sans Medium"])
+        candidates.extend(["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic"])
         glyphs_root = STATIC_DIR / "glyphs"
         for font_name in candidates:
             safe_font = Path(font_name).name
@@ -1341,7 +1364,11 @@ def create_app(
                     media_type="application/x-protobuf",
                     headers={"Cache-Control": "public, max-age=86400"},
                 )
-        return Response(content=b"", media_type="application/x-protobuf")
+        return Response(
+            content=b"",
+            media_type="application/x-protobuf",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
 
     # --- 6B. Unified Regional Street-Map, Onboarding & General Pack Provisioning Hub ---
     @app.get("/api/packs/catalog")
