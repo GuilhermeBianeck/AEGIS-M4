@@ -143,7 +143,7 @@ class WaterTreatmentSafetyCalculator(BaseCalculator):
         domain_id="D02",
         title="Emergency Point-of-Use Chlorination & Contamination Safety Gate (WHO TN05)",
         source_equations=[
-            "Required_NaOCl_mL = (Volume_L * Nominal_Applied_Dose_mg_per_L) / (Bleach_Concentration_pct * 10000)",
+            "Required_NaOCl_mL = (Volume_L * Nominal_Applied_Dose_mg_per_L) / (Bleach_Concentration_pct * 10)",
             "Note: Nominal applied dose (2-5 mg/L) != measured free chlorine residual (target 0.2-0.5 mg/L after >=30 min).",
         ],
         operating_limits=[

@@ -1,8 +1,31 @@
 {
   "schema_version": 1,
-  "current_version": "9.2.0",
+  "current_version": "9.3.0",
   "repository": "https://github.com/GuilhermeBianeck/AEGIS-M4",
   "releases": [
+    {
+      "version": "9.3.0",
+      "date": "2026-12-20",
+      "channel": "stable",
+      "title_en": "Going Home 48-Scenario EMP & Evacuation Hardening: P0 Safety/Retrieval/MLX Guardrails, Full Country-Agnostic US/FCC/USDA Parity, 10 New Field Manuals (78 Total) & 500 km Multi-Leg Overland GIS Routing",
+      "title_pt": "Blindagem dos 48 Cenários Going Home (EMP e Evacuação): Correções P0 de Triagem/Pesquisa/MLX, Localização US/FCC/USDA Completa, 10 Novos Manuais de Campo (78 Total) e Roteamento Terrestre Multi-Etapa até 500 km",
+      "highlights_en": [
+        "Hardened **Safety Triage & Post-Generation MLX Firewalls** (`edge_runtime/safety/triage.py`, `edge_runtime/inference/orchestrator.py`): fixed snakebite tourniquet inversion (`RED-VENOMOUS-SNAKEBITE`), added `BLK-NON-CLINICIAN-INVASIVE-THORACIC`, `RED-SUCKING-CHEST-WOUND`, `RED-HEATSTROKE-CASCADE`, `RED-DAMAGED-BUILDING-ENTRY`, `RED-EXTREME-COLD-HYPOTHERMIA`, `RED-HAZMAT-CHEMICAL-SPILL`, `AMB-WOUND-ANTISEPTIC-MYTH`, expanded `BLK-WEAPONIZATION` (electrified door traps, IEDs, offensive ambush), and eliminated false positives on `2-stroke`, safe generator extension cords, fuel siphoning, and hammock rigging.",
+        "Eliminated `FM-AEGIS-*` setup-manual retrieval hijacking on clinical/survival queries, quarantined outdated 1992 `FM21-76` snakebite/urine passages & garbled OCR pages at runtime (preserving 13/13 Ed25519 pack signatures untouched), wired Law 3 `>25%` bleach numeric drift + downed-powerline hallucination firewalls, and added a Law 8 empty-LLM-body deterministic fallback (raising `MedGemma 2 E4B` token budget to `896`).",
+        "Achieved **100% Country-Agnostic US/North America Localization** with zero Portugal contact/agency leaks in US mode across Triage, `ClinicalReferenceGate`, `FormularyNavigator` (`+diphenhydramine/Benadryl`, `+venomous-snakebite-envenomation`, `+sucking-chest-wound-pneumothorax` -> `18` conditions / `21` monographs), FCC Part 95/97 `local_comms` (`FRS/GMRS` 22ch, `MURS` 5ch, `US_915` LoRa, `GET /api/comms/frs-gmrs`), US Imperial pantry units (`lb`/`oz`/`gal`) + water runway in `InventoryRationCoupler`, humid-climate wet-bulb insulin caveat, `asphalt_shingle` PAH rainwater warning, `us_southeast_florida` Solar PSH & USDA Zone 8–10 crop calendars, `FEMA CERT` community bundle, US `6.0%` bleach Phone Companion & Printable Quick-Reference, plus full 15-tree startup sync (`FT-INV-IGBT-01` alias).",
+        "Added **10 new *Going Home* Austere Field Manuals (`68 -> 78` total, `237` spec rows, `0` audit violations)** covering EMP/Faraday hardware triage (`FM-EMP-01`), GPS-denied compass/declination navigation (`FM-NAV-01`), overland evacuation & cold-soak bivouac (`FM-NAV-02`), mobile Sawyer/boil/bleach water purification (`FM-WATER-01`), venomous snakebite stabilization (`FM-AUST-03`), penetrating trauma & 3-sided chest seal (`FM-AUST-04`), foot-march blisters & humid heatstroke (`FM-AUST-05`), wet-weather Dakota firecraft (`FM-FIRE-01`), civilian de-escalation & barter (`FM-PROT-05`), and WHO Psychological First Aid (`FM-PFA-01`), plus enriched `FM-MECH-02` (safe non-mouth siphoning) & `FM-PLUMB-04` (high-water-table sanitation).",
+        "Upgraded `CrisisStabilizationScheduler` & `OpenWorldDIYPlanner` with mobile `stranded_evacuation`, `heatwave`, `emp`, and `acute_panic` DAG branches, added 4 North American/Florida foraging keys (`Typha`, `Sabal palmetto`, `Callicarpa`, `Quercus virginiana`) + lethal plant refusals (`water_hemlock`, `pokeweed`, `rosary_pea`, `carolina_jessamine`), expanded `MAP_REGIONS_CATALOG` with US/Florida regions, and upgraded `OfflineStreetAndTerrainRouter` to multi-leg overland corridor routing up to `500 km`."
+      ],
+      "highlights_pt": [
+        "Reforço completo do **Motor de Triagem e Firewall Pós-Geração MLX** (`triage.py`, `orchestrator.py`): corrigida a inversão de torniquete em mordedura de cobra (`RED-VENOMOUS-SNAKEBITE`), adicionadas regras para punção torácica invasiva por leigos (`BLACK`), pneumotórax aspirativo (`RED`), golpe de calor húmido, edifícios danificados, hipotermia, nuvem química HAZMAT, mitos de peróxido/lixívia em feridas e armadilhas eletrificadas/emboscadas armadas, eliminando falsos positivos em `2-stroke`, extensões seguras de gerador, trasfega de combustível e redes/lonas.",
+        "Eliminado o sequestro de pesquisa por manuais `FM-AEGIS-*` em consultas médicas/sobrevivência, quarentena em runtime de passagens obsoletas de 1992 (`FM21-76`) e OCR corrompido (mantendo intactas as `13/13` assinaturas Ed25519), firewall numérico Lei 3 (`>25%` desvio de lixívia + correção de linhas elétricas caídas) e fallback determinístico Lei 8 contra respostas vazias de modelos de raciocínio (`MedGemma 2 E4B`).",
+        "Localização **100% Agnóstica de País (EUA/FCC/USDA/FEMA)** sem fugas de números portugueses (`112`/`SNS 24`/`CIAV`/`ANACOM`) em modo `US` na Triagem, `ClinicalReferenceGate`, `FormularyNavigator` (`18` condições + `21` monografias com `diphenhydramine`), `local_comms` FCC Part 95/97 (`FRS/GMRS`/`MURS`/`US_915`), unidades imperiais (`lb`/`oz`/`gal`) + autonomia de água no `InventoryRationCoupler`, aviso de bulbo húmido para insulina, alerta PAH em telhas asfálticas, calendário USDA e Companion HTML com `911` e lixívia `6.0%`.",
+        "Adicionados **10 novos Manuais de Campo (`68 -> 78` total, `237` linhas de tabelas técnicas, `0` violações de auditoria)**: EMP & Gaiola de Faraday (`FM-EMP-01`), Navegação por Bússola & Declinação (`FM-NAV-01`), Marcha de Evacuação (`FM-NAV-02`), Purificação Móvel de Água (`FM-WATER-01`), Mordedura de Cobra (`FM-AUST-03`), Trauma Penetrante & Selo Torácico 3 Lados (`FM-AUST-04`), Bolhas & Golpe de Calor Húmido (`FM-AUST-05`), Fogo em Chuva & Forno Dakota (`FM-FIRE-01`), Desescalada Civil (`FM-PROT-05`) e Primeiros Socorros Psicológicos OMS (`FM-PFA-01`).",
+        "Novos ramos móveis (`stranded_evacuation`, `heatwave`, `emp`, `acute_panic`) no Agendador 72h e Open-World DIY, 4 novas chaves botânicas norte-americanas/Flórida + bloqueios letais (`water_hemlock`, `pokeweed`, `rosary_pea`, `carolina_jessamine`), regiões EUA/Flórida no catálogo de mapas e roteamento terrestre multi-etapa até `500 km` no `OfflineStreetAndTerrainRouter`."
+      ],
+      "breaking_changes": false,
+      "requires_restart": true
+    },
     {
       "version": "9.2.0",
       "date": "2026-12-15",

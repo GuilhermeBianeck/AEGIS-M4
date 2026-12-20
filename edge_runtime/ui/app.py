@@ -28,9 +28,12 @@ from edge_runtime.calculators import (
 )
 from edge_runtime.comms.local_comms import (
     EMERGENCY_MESH_TEMPLATES,
+    FRS_GMRS_CHANNELS,
     MESHTASTIC_MODEM_PRESETS,
     MESHTASTIC_REGION_PROFILES,
+    MURS_CHANNELS_US,
     PMR446_CHANNELS,
+    check_frequency_compliance,
     check_portugal_frequency_compliance,
 )
 from edge_runtime.comms.deployment_and_lan import (
@@ -343,7 +346,13 @@ def create_app(
             storage.load_seed_registry(SEED_JSON)
 
     ft_engine = FaultTreeEngine(storage)
-    if not ft_engine.list_trees():
+    existing_tree_ids = {t.tree_id for t in ft_engine.list_trees()}
+    is_signed_seed_file = str(resolved_db) != ":memory:" and resolved_db.resolve() == DEFAULT_SEED_DB.resolve()
+    if not is_signed_seed_file:
+        for t in build_seed_fault_trees():
+            if t.tree_id not in existing_tree_ids:
+                ft_engine.register_tree(t)
+    elif not existing_tree_ids:
         for t in build_seed_fault_trees():
             ft_engine.register_tree(t)
 
@@ -592,6 +601,13 @@ def create_app(
     def get_supported_countries() -> dict[str, Any]:
         return {"countries": list_country_profiles_summary()}
 
+    @app.get("/api/settings/regional-dossier")
+    def get_settings_regional_dossier(
+        country: str = Query(default="PT"),
+        lang: str = Query(default="en"),
+    ) -> dict[str, Any]:
+        return get_regional_experience_dossier(country_code=country, lang=lang)
+
     @app.get("/api/settings/profile")
     def get_regional_profile() -> dict[str, Any]:
         row = user_state_conn.execute(
@@ -767,6 +783,7 @@ def create_app(
         return household_memory.undo_last()
 
     @app.post("/api/diy/plan")
+    @app.post("/api/survival/open-world-diy")
     def build_open_world_diy_plan(payload: OpenWorldDIYPayload) -> dict[str, Any]:
         tools = payload.available_tools or inventory_mgr.available_tools_and_ppe()
         plan = diy_planner.plan(
@@ -1336,10 +1353,12 @@ def create_app(
         }
 
     @app.get("/api/maps/pmtiles")
+    @app.get("/api/maps/catalog")
     def list_offline_pmtiles() -> dict[str, Any]:
         return {
             "maps_dir": str(effective_maps_dir),
             "pmtiles": pmtiles_reader.list_pmtiles(),
+            "mbtiles": mbtiles_reader.list_mbtiles(),
             "regions_catalog": MAP_REGIONS_CATALOG,
         }
 
@@ -1498,13 +1517,39 @@ def create_app(
             "notice": "PMR446 is max 0.5 W ERP with factory integral antenna. Radio transmission NEVER guarantees rescue reception.",
         }
 
+    @app.get("/api/comms/frs-gmrs")
+    def get_frs_gmrs_us() -> dict[str, Any]:
+        return {
+            "jurisdiction": "US / North America (FCC 47 CFR Part 95)",
+            "frs_gmrs_channels": FRS_GMRS_CHANNELS,
+            "murs_vhf_channels": MURS_CHANNELS_US,
+            "amateur_2m_calling_mhz": 146.520,
+            "cb_emergency_channel": {"channel": 9, "freq_mhz": 27.065},
+            "notice": (
+                "FRS channels 1-7 & 15-22 allow up to 2 W license-exempt (Ch 8-14 max 0.5 W); GMRS >2 W / repeaters require "
+                "an FCC GMRS license. MURS (151.82-154.60 MHz, 2 W) is license-exempt in US. Radio TX NEVER guarantees rescue reception."
+            ),
+        }
+
     @app.get("/api/comms/check")
-    def check_radio_freq(freq_mhz: float = Query(..., gt=0.0), amateur_license: bool = False) -> dict[str, Any]:
-        return check_portugal_frequency_compliance(freq_mhz, has_amateur_license=amateur_license)
+    def check_radio_freq(
+        freq_mhz: float = Query(..., gt=0.0),
+        amateur_license: bool = False,
+        country: str = Query(default="PT"),
+    ) -> dict[str, Any]:
+        return check_frequency_compliance(freq_mhz, country=country, has_amateur_license=amateur_license)
 
     @app.get("/api/comms/meshtastic")
-    def get_meshtastic_mesh_reference() -> dict[str, Any]:
+    def get_meshtastic_mesh_reference(country: str = Query(default="PT")) -> dict[str, Any]:
+        cc = country.strip().upper()
+        primary_desc = (
+            "US_915 (906.875 MHz, 1000 mW / 30 dBm ERP — FCC Part 15.247 license-exempt in US/Canada)"
+            if cc in ("US", "CA")
+            else "EU_868 (869.525 MHz, 500 mW ERP, 10% duty cycle — ANACOM/CEPT license-exempt)"
+        )
         return {
+            "country": cc,
+            "primary_regional_profile": primary_desc,
             "primary_portugal_eu_profile": "EU_868 (869.525 MHz, 500 mW ERP, 10% duty cycle — ANACOM/CEPT license-exempt)",
             "regions": MESHTASTIC_REGION_PROFILES,
             "modem_presets": MESHTASTIC_MODEM_PRESETS,
@@ -1518,8 +1563,8 @@ def create_app(
         return {"count": len(formulary_nav.list_conditions()), "conditions": formulary_nav.list_conditions()}
 
     @app.get("/api/clinical/conditions/{slug}")
-    def get_clinical_condition(slug: str) -> dict[str, Any]:
-        detail = formulary_nav.get_condition_detail(slug)
+    def get_clinical_condition(slug: str, country: str = Query(default="PT")) -> dict[str, Any]:
+        detail = formulary_nav.get_condition_detail(slug, country=country)
         if detail is None:
             raise HTTPException(status_code=404, detail=f"Condition '{slug}' not found")
         return detail
@@ -1530,13 +1575,14 @@ def create_app(
         scope: str = Query(default="all", pattern="^(name|indication|all)$"),
         route: str | None = Query(default=None),
         limit: int = Query(default=20, ge=1, le=50),
+        country: str = Query(default="PT"),
     ) -> dict[str, Any]:
-        return formulary_nav.search_drugs(q, scope=scope, route=route, limit=limit)
+        return formulary_nav.search_drugs(q, scope=scope, route=route, limit=limit, country=country)
 
     @app.post("/api/clinical/drugs/compare")
-    def compare_clinical_drugs(payload: DrugComparePayload) -> dict[str, Any]:
+    def compare_clinical_drugs(payload: DrugComparePayload, country: str = Query(default="PT")) -> dict[str, Any]:
         try:
-            return formulary_nav.compare_drugs(payload.drug_ids)
+            return formulary_nav.compare_drugs(payload.drug_ids, country=country)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         except KeyError as exc:
@@ -1626,8 +1672,8 @@ def create_app(
 
     # --- 9b. Domain 24 Community Recovery & Structured Engineering Reference Tables ---
     @app.get("/api/community/bundle")
-    def get_community_bundle() -> dict[str, Any]:
-        return community_coord.export_bundle()
+    def get_community_bundle(country: str = Query(default="PT")) -> dict[str, Any]:
+        return community_coord.export_bundle(country=country)
 
     @app.post("/api/community/members")
     def add_community_member(member: CommunityCheckInMember) -> dict[str, Any]:
@@ -1704,9 +1750,13 @@ def create_app(
         return item
 
     @app.get("/api/plans/printable", response_class=HTMLResponse)
-    def printable_quick_reference(lang: str = Query(default="en")) -> HTMLResponse:
-        guides = emergency_fallback.list_guides(lang=lang)
-        contacts = emergency_fallback.get_contacts()
+    def printable_quick_reference(
+        lang: str = Query(default="en"),
+        country: str = Query(default="PT"),
+    ) -> HTMLResponse:
+        prof = get_country_profile(country)
+        guides = emergency_fallback.list_guides(lang=lang, country=prof.code)
+        contacts = emergency_fallback.get_contacts(country=prof.code, lang=lang)
         blocks = []
         for g in guides:
             steps = "".join(f"<li>{s}</li>" for s in g["immediate_action"])
@@ -1717,12 +1767,15 @@ def create_app(
                 f"<ul>{steps}</ul><ul>{stops}</ul><small>Source: {g['source_citation']}</small></section>"
             )
         contact_rows = "".join(f"<li><strong>{c['number']}</strong> — {c['service']} ({c['scope']})</li>" for c in contacts)
+        heading_region = f"{prof.name_pt} / UE" if (prof.code == "PT" and lang.lower().startswith("pt")) else (
+            "Portugal / EU" if prof.code == "PT" else prof.name_en
+        )
         html = (
             "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-            "<title>AEGIS-M4 Printable Emergency Quick-Reference</title>"
+            f"<title>AEGIS-M4 Printable Emergency Quick-Reference ({heading_region})</title>"
             "<style>body{font-family:-apple-system,sans-serif;max-width:820px;margin:24px auto;color:#111;line-height:1.45;}</style>"
             "</head><body><h1>AEGIS-M4 Offline Survival Quick-Reference Sheet</h1>"
-            f"<h2>Portugal / EU Emergency Contacts</h2><ul>{contact_rows}</ul>"
+            f"<h2>{heading_region} Emergency Contacts</h2><ul>{contact_rows}</ul>"
             + "".join(blocks)
             + "</body></html>"
         )
@@ -2022,9 +2075,18 @@ def create_app(
 
     @app.get("/api/plans/phone-companion.html", response_class=HTMLResponse)
     def download_zero_battery_phone_companion(country: str = Query(default="PT")) -> HTMLResponse:
-        profs = {p["code"]: p for p in list_country_profiles_summary()}
-        c_prof = profs.get(country.upper(), profs["PT"])
-        bcast = get_emergency_broadcasts_for_country(c_prof["code"])
+        prof = get_country_profile(country)
+        c_prof = {
+            "code": prof.code,
+            "flag": prof.flag,
+            "name_en": prof.name_en,
+            "name_pt": prof.name_pt,
+            "power_grid_short": prof.power_grid_short,
+            "radio_short": prof.radio_short,
+            "emergency_primary": prof.emergency_primary,
+            "contacts": list(prof.contacts),
+        }
+        bcast = get_emergency_broadcasts_for_country(prof.code)
         plan72 = crisis_scheduler.generate_72h_plan(
             situation_text="Day 7 diarrhea freezer 9C water 9L insulin cold solar",
             inventory_manager=inventory_mgr,

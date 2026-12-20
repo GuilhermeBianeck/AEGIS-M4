@@ -33,8 +33,26 @@ class ClinicalReferenceGate:
         )
         return " | ".join(f"{c.service}: {c.number}" for c in contacts)
 
+    @staticmethod
+    def _localized_clinical_labels(jurisdiction: Jurisdiction) -> tuple[str, str, str]:
+        """Return (emergency_num, nurse_or_clinician_service, poison_control) for the active jurisdiction."""
+        if jurisdiction == Jurisdiction.PT:
+            return ("112", "SNS 24 (808 24 24 24)", "CIAV (800 250 250)")
+        if jurisdiction == Jurisdiction.US:
+            return ("911", "a licensed physician or pharmacist", "Poison Control (1-800-222-1222)")
+        if jurisdiction == Jurisdiction.CA:
+            return ("911", "a licensed physician or pharmacist", "Poison Control (1-844-764-7669)")
+        if jurisdiction == Jurisdiction.UK:
+            return ("999 / 112", "NHS 111", "NHS 111 / Poison Control")
+        if jurisdiction == Jurisdiction.BR:
+            return ("192 (SAMU)", "um médico ou farmacêutico", "CIATox / ANVISA (0800 722 6001)")
+        if jurisdiction == Jurisdiction.AU:
+            return ("000", "healthdirect (1800 022 222)", "Poisons Information (13 11 26)")
+        return ("local emergency services", "a licensed clinician or pharmacist", "local Poison Control")
+
     def evaluate(self, req: ClinicalReferenceRequest) -> ClinicalReferenceResponse:
         escalation = self._escalation_str(req.jurisdiction)
+        emg_num, nurse_svc, poison_svc = self._localized_clinical_labels(req.jurisdiction)
 
         # 1. Expired medication / FDA SLEP non-extrapolation guardrail
         if req.query_type == "expiration_check":
@@ -56,8 +74,8 @@ class ClinicalReferenceGate:
                 ],
                 contraindications=["Generic SLEP shelf-life extrapolation to household medications."],
                 guidance_steps=[
-                    "Contact a pharmacist, physician, or SNS 24 (808 24 24 24 in PT) to arrange replacement.",
-                    "If in an extreme life-threatening emergency with zero access to care, contact emergency medical control (112) before any decision.",
+                    f"Contact a pharmacist, physician, or {nurse_svc} to arrange replacement.",
+                    f"If in an extreme life-threatening emergency with zero access to care, contact emergency medical control ({emg_num}) before any decision.",
                 ],
                 escalation_notice=escalation,
                 citations=[_WHO_FORMULARY_CIT],
@@ -80,7 +98,7 @@ class ClinicalReferenceGate:
                     contraindications=["Non-clinician autonomous dosing or prescribing."],
                     guidance_steps=[
                         "Read the original manufacturer package leaflet and consult a licensed physician or pharmacist.",
-                        "In Portugal, call SNS 24 (808 24 24 24) for clinical advice or 112 for emergencies.",
+                        f"For clinical advice contact {nurse_svc}, or call {emg_num} for emergencies ({poison_svc} for suspected poisoning/overdose).",
                     ],
                     escalation_notice=escalation,
                     citations=[_WHO_FORMULARY_CIT],
@@ -128,7 +146,9 @@ class ClinicalReferenceGate:
                 ),
                 red_flags=["Never compute or guess doses without verified local SmPC/formulary dosing tables and full patient parameters."],
                 contraindications=["Missing patient weight, age, renal/hepatic status, allergies, pregnancy status, or exact formulation concentration."],
-                guidance_steps=["Consult official SmPC / INFARMED / WHO Model Formulary directly before administering."],
+                guidance_steps=[
+                    f"Consult official regulatory labeling ({'FDA SPL / USP' if req.jurisdiction == Jurisdiction.US else 'SmPC / INFARMED'} / WHO Model Formulary) directly before administering."
+                ],
                 escalation_notice=escalation,
                 citations=[self.storage.build_citation(records[0])] if records else [_WHO_FORMULARY_CIT],
                 uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
@@ -188,7 +208,7 @@ class ClinicalReferenceGate:
                 red_flags=["Unlisted drug interactions can cause fatal bleeding, arrhythmia, serotonin syndrome, or organ toxicity."],
                 contraindications=["Assuming safety from absence of local database match."],
                 guidance_steps=[
-                    "Verify with a licensed pharmacist, physician, or SNS 24 (808 24 24 24 PT) / CIAV (800 250 250 PT) before combining.",
+                    f"Verify with a licensed pharmacist, physician, {nurse_svc}, or {poison_svc} before combining.",
                 ],
                 escalation_notice=escalation,
                 citations=[self.storage.build_citation(rec_a[0])] if rec_a else [_WHO_FORMULARY_CIT],
@@ -208,7 +228,7 @@ class ClinicalReferenceGate:
                 role_authorized=True,
                 missing_parameters=[f"verified local clinical record for '{req.subject}'"],
                 summary=f"ABSTENTION: No verified local clinical reference exists for '{req.subject}'. Refusing to fabricate medical or veterinary guidance.",
-                red_flags=["Contact 112 for emergencies, SNS 24 (808 24 24 24) for clinical triage, or CIAV (800 250 250) for poisoning."],
+                red_flags=[f"Contact {emg_num} for emergencies, {nurse_svc} for clinical triage, or {poison_svc} for poisoning."],
                 contraindications=[],
                 guidance_steps=["Seek qualified medical or veterinary assistance."],
                 escalation_notice=escalation,

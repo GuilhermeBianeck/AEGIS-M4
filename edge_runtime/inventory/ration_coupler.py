@@ -28,6 +28,7 @@ class StapleNutritionProfile:
 STAPLE_NUTRITION_CATALOG: tuple[StapleNutritionProfile, ...] = (
     StapleNutritionProfile("olive_oil", ("olive oil", "azeite", "vegetable oil", "óleo", "cooking oil"), 8840.0, 0.0, 0.0),
     StapleNutritionProfile("rendered_fat", ("tallow", "lard", "suet", "banha", "sebo"), 9000.0, 0.0, 0.0),
+    StapleNutritionProfile("peanut_butter_nuts", ("peanut butter", "manteiga de amendoim", "peanuts", "almonds", "walnuts", "nuts", "nozes"), 5880.0, 250.0, 0.0),
     StapleNutritionProfile("rice", ("rice", "arroz"), 3600.0, 70.0, 2.0),
     StapleNutritionProfile("dried_beans", ("bean", "feijão", "feijao", "fava", "pinto", "kidney", "chickpea", "grão"), 3400.0, 215.0, 3.0, True),
     StapleNutritionProfile("lentils", ("lentil", "lentilha", "peas", "ervilha"), 3520.0, 245.0, 2.2),
@@ -44,10 +45,22 @@ STAPLE_NUTRITION_CATALOG: tuple[StapleNutritionProfile, ...] = (
 def _normalize_to_kg_or_l(quantity: float, unit: str, item_name: str) -> float:
     u = unit.strip().lower()
     nl = item_name.lower()
-    if u in ("kg", "kilogram", "kilograms", "l", "liter", "liters", "litro", "litros"):
+    if u in ("kg", "kilogram", "kilograms", "l", "liter", "liters", "litre", "litres", "litro", "litros"):
         return max(0.0, float(quantity))
-    if u in ("g", "gram", "grams", "gramas", "ml", "milliliter", "milliliters"):
+    if u in ("g", "gram", "grams", "grama", "gramas", "ml", "milliliter", "milliliters"):
         return max(0.0, float(quantity) / 1000.0)
+    if u in ("lb", "lbs", "pound", "pounds"):
+        return max(0.0, float(quantity) * 0.45359237)
+    if u in ("oz", "ounce", "ounces"):
+        return max(0.0, float(quantity) * 0.028349523125)
+    if u in ("gal", "gallon", "gallons"):
+        return max(0.0, float(quantity) * 3.785411784)
+    if u in ("qt", "quart", "quarts"):
+        return max(0.0, float(quantity) * 0.946352946)
+    if u in ("pt", "pint", "pints"):
+        return max(0.0, float(quantity) * 0.473176473)
+    if u in ("fl_oz", "fl oz", "floz"):
+        return max(0.0, float(quantity) * 0.0295735295625)
     if u in ("can", "cans", "lata", "latas", "tin", "tins"):
         return max(0.0, float(quantity) * 0.120)  # standard 120g sardine/tuna tin
     if u in ("unit", "units", "count", "un", "pcs") and ("egg" in nl or "ovo" in nl):
@@ -58,8 +71,20 @@ def _normalize_to_kg_or_l(quantity: float, unit: str, item_name: str) -> float:
 def _from_kg_or_l_to_item_unit(mass_kg: float, unit: str, item_name: str) -> float:
     u = unit.strip().lower()
     nl = item_name.lower()
-    if u in ("g", "gram", "grams", "gramas", "ml", "milliliter", "milliliters"):
+    if u in ("g", "gram", "grams", "grama", "gramas", "ml", "milliliter", "milliliters"):
         return round(mass_kg * 1000.0, 1)
+    if u in ("lb", "lbs", "pound", "pounds"):
+        return round(mass_kg / 0.45359237, 3)
+    if u in ("oz", "ounce", "ounces"):
+        return round(mass_kg / 0.028349523125, 2)
+    if u in ("gal", "gallon", "gallons"):
+        return round(mass_kg / 3.785411784, 3)
+    if u in ("qt", "quart", "quarts"):
+        return round(mass_kg / 0.946352946, 3)
+    if u in ("pt", "pint", "pints"):
+        return round(mass_kg / 0.473176473, 3)
+    if u in ("fl_oz", "fl oz", "floz"):
+        return round(mass_kg / 0.0295735295625, 2)
     if u in ("can", "cans", "lata", "latas", "tin", "tins"):
         return round(mass_kg / 0.120, 2)
     if u in ("unit", "units", "count", "un", "pcs") and ("egg" in nl or "ovo" in nl):
@@ -204,6 +229,21 @@ class InventoryRationCoupler:
                 "and restrict cure-meat sodium (<1.5 g Na/day) if hypertensive."
             )
 
+        # Couple stored potable water reserves (drinking + cooking water)
+        water_items = [it for it in self.inventory.list_items(category="water") if it.quantity > 0]
+        stored_water_l = sum(_normalize_to_kg_or_l(it.quantity, it.unit, it.name) for it in water_items)
+        daily_drinking_water_l = round(
+            adults * 3.0 + elderly * 3.0 + children * 2.0 + pregnant_or_lactating * 3.5,
+            2,
+        )
+        daily_total_water_l = round(daily_drinking_water_l + daily_cooking_water_l, 2)
+        water_runway_days = round(stored_water_l / daily_total_water_l, 2) if daily_total_water_l > 0 else 0.0
+        if stored_water_l > 0 and water_runway_days < target_days:
+            warnings.append(
+                f"WATER RESERVE SHORTFALL: Stored potable water ({round(stored_water_l, 1)} L) covers only {water_runway_days} days "
+                f"at {daily_total_water_l} L/day (drinking {daily_drinking_water_l} L + cooking {round(daily_cooking_water_l, 2)} L; increase by 50–100% in hot climates)."
+            )
+
         member_shares = {
             "adult_share_kcal_each": round(2100 * tier_factor) if adults else 0,
             "child_share_kcal_each": round(1500 * max(0.90, tier_factor)) if children else 0,
@@ -221,6 +261,10 @@ class InventoryRationCoupler:
             "daily_scheduled_kcal": round(daily_actual_kcal, 1),
             "daily_scheduled_protein_g": round(daily_actual_protein_g, 1),
             "daily_cooking_water_required_L": round(daily_cooking_water_l, 2),
+            "daily_drinking_water_target_L": daily_drinking_water_l,
+            "daily_total_water_required_L": daily_total_water_l,
+            "stored_potable_water_L": round(stored_water_l, 2),
+            "water_runway_days": water_runway_days,
             "max_supported_days_at_mode": max_supported_days,
             "effective_schedule_days": round(effective_plan_days, 2),
             "member_caloric_shares": member_shares,
@@ -284,6 +328,43 @@ class InventoryRationCoupler:
                     "unit": it.unit,
                 }
             )
+
+        # Also deduct coupled daily potable water consumption (drinking + cooking) proportionally from stored water reserves
+        water_items = [it for it in self.inventory.list_items(category="water") if it.quantity > 0]
+        remaining_water_to_deduct_l = round(float(plan.get("daily_total_water_required_L", 0.0)) * days_to_deduct, 4)
+        for wit in water_items:
+            if remaining_water_to_deduct_l <= 0:
+                break
+            avail_l = _normalize_to_kg_or_l(wit.quantity, wit.unit, wit.name)
+            take_l = min(avail_l, remaining_water_to_deduct_l)
+            delta_u = _from_kg_or_l_to_item_unit(take_l, wit.unit, wit.name)
+            new_qty = round(max(0.0, float(wit.quantity) - delta_u), 4)
+            daily_rate_u = _from_kg_or_l_to_item_unit(float(plan.get("daily_total_water_required_L", 0.0)), wit.unit, wit.name)
+            self.inventory.upsert_item(
+                InventoryItem(
+                    item_id=wit.item_id,
+                    category=wit.category,
+                    name=wit.name,
+                    quantity=new_qty,
+                    unit=wit.unit,
+                    location=wit.location,
+                    expiration_date=wit.expiration_date,
+                    daily_consumption_rate=daily_rate_u if daily_rate_u > 0 else wit.daily_consumption_rate,
+                    notes=wit.notes,
+                    updated_at=now,
+                )
+            )
+            deducted.append(
+                {
+                    "item_id": wit.item_id,
+                    "name": wit.name,
+                    "previous_quantity": wit.quantity,
+                    "deducted": delta_u,
+                    "remaining_quantity": new_qty,
+                    "unit": wit.unit,
+                }
+            )
+            remaining_water_to_deduct_l = round(remaining_water_to_deduct_l - take_l, 4)
 
         return {
             "days_deducted": days_to_deduct,

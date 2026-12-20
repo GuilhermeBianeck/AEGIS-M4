@@ -64,6 +64,34 @@ MAP_REGIONS_CATALOG: dict[str, dict[str, object]] = {
         "est_size_mb": 1900,
         "priority": "OPTIONAL (PT-BR)",
     },
+    "us_southeast_florida": {
+        "title": "United States — Florida & Southeast Corridor (Tallahassee, Orlando, Miami, GA — Zoom 0–15)",
+        "bbox": (-87.7, 24.4, -79.8, 33.8),
+        "max_zoom": 15,
+        "est_size_mb": 1450,
+        "priority": "ESSENTIAL (US-SE)",
+    },
+    "us_northeast": {
+        "title": "United States — Northeast Corridor (DC, NYC, Boston, PA — Zoom 0–14)",
+        "bbox": (-80.6, 38.4, -69.8, 45.1),
+        "max_zoom": 14,
+        "est_size_mb": 2100,
+        "priority": "STANDARD (US-NE)",
+    },
+    "us_texas_south": {
+        "title": "United States — Texas & Gulf South Corridor (Zoom 0–14)",
+        "bbox": (-106.7, 25.8, -88.8, 36.6),
+        "max_zoom": 14,
+        "est_size_mb": 1950,
+        "priority": "STANDARD (US-SOUTH)",
+    },
+    "us_west_california": {
+        "title": "United States — California & Pacific West Coast (Zoom 0–14)",
+        "bbox": (-124.8, 32.4, -114.0, 46.3),
+        "max_zoom": 14,
+        "est_size_mb": 2250,
+        "priority": "STANDARD (US-WEST)",
+    },
 }
 
 

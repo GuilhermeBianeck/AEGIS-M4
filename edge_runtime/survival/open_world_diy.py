@@ -167,6 +167,39 @@ _PRIMITIVE_RULES: list[tuple[str, re.Pattern[str], list[str], list[str], list[st
         ["HARD STOP: Never backfeed house outlets; never check hydraulic leaks with bare hands; never substitute R290/R600a into R134a compressors; never lift loads over personnel or rely on pulley ratio to certify anchors."],
         "Import exact OEM manuals for your inverter, generator, pump, or vehicle via Technical Library -> Offline OEM Manual Importer.",
     ),
+    (
+        "EXTREME_HEAT_EXPOSURE",
+        re.compile(r"\b(heatstroke|heat exhaustion|heatwave|heat wave|dehydrat|wet[- ]?bulb|sweltering|95\s*f|100\s*f|florida heat|overheat)\b", re.I),
+        ["environmental_exposure_calculator", "water_supply_planner", "fermentation_brine_and_saline_calculator"],
+        ["FT-LONE-SURVIVOR-SELF-RESCUE"],
+        ["Run `environmental_exposure_calculator` for NOAA Heat Index & stop-work threshold; follow ERC heatstroke rapid-cooling first aid (`FM-AUST-05`)."],
+        ["Low-Resource DIY: Shift travel/work strictly to dawn, dusk, or cool nights; soak cotton bandana/shirt in cool water and fan vigorously; drink 0.5–1.0 L/hr potable water with WHO ORS or pinch of salt + potassium broth; construct elevated shaded double-layer tarp with 30 cm air gap to cut radiant heat load."],
+        ["Zero-Supply Containment: Halt marching immediately when dizziness, nausea, headache, or cessation of sweating begins; immerse hands/forearms or soak torso in cool creek/well water (head above water!) and shade continuously."],
+        ["HARD CLINICAL STOP: Confusion, slurred speech, collapse, or seizure in heat = HEATSTROKE (cool aggressively FIRST!). NEVER give aspirin, ibuprofen, or acetaminophen to treat environmental heatstroke (ineffective and worsens liver/renal injury)."],
+        "Consult FM-AUST-05 & Clinical Protocol heat-exhaustion-heatstroke in AEGIS Offline Manuals.",
+    ),
+    (
+        "MOBILE_EVACUATION_LOGISTICS",
+        re.compile(r"\b(bug[- ]?out|get[- ]?home bag|walk home|on foot|evacuat|trek|250 miles|stranded|foot march|blister|trench foot|compass|azimuth|dead reckoning)\b", re.I),
+        ["navigation_geodesy_calculator", "water_supply_planner", "food_ration_nutrition_planner"],
+        ["FT-WATER-CONTAM-SCREEN"],
+        ["Use `navigation_geodesy_calculator` + Offline GIS multi-leg route planner (`/api/maps/route-street`) and consult `FM-NAV-01` (Map & Compass) & `FM-AUST-05` (Foot Care)."],
+        ["Low-Resource DIY: Keep pack <=15–20% body weight; verify magnetic declination and handrail secondary roads/rail beds/powerline rights-of-way; apply moleskin/leukotape at the FIRST warm hot-spot; rotate dry wool socks every 2–3 hours; build stealth cold-soak/smokeless Dakota-hole bivouac off main roads (`FM-NAV-02`)."],
+        ["Zero-Supply Navigation: Track sun-shadow stick East-West line, Polaris/Southern Cross bearing, and terrain-association handrails (rivers, ridges, power lines) while logging pace count every 100 m."],
+        ["HARD STOP: Never march through deep fast-moving floodwater (>15 cm moving water knocks adults down!), active wildfire fronts, or severe heatstroke without shade/water staging."],
+        "Consult FM-NAV-01, FM-NAV-02, FM-WATER-01, and FM-AUST-05 in AEGIS Offline Manuals.",
+    ),
+    (
+        "EMP_BLACKOUT_TRIAGE",
+        re.compile(r"\b(emp\b|electromagnetic pulse|faraday|cme|solar flare|carrington|grid collapse|vehicles dead|dead ecu)\b", re.I),
+        ["battery_runtime_calculator", "solar_production_estimator", "emergency_dc_pv_scavenging_calculator"],
+        ["FT-GRIDTIE-PV-EMERGENCY-TAP", "FT-SMALL-ENGINE-NOSTART"],
+        ["Consult `FM-EMP-01` (EMP & Grid-Collapse Hardware Triage & Faraday Storage) and immediately switch AEGIS to Zero-LLM Dark Reference Mode (<4 W)."],
+        ["Low-Resource DIY: Unplug surviving AC/solar loads immediately; verify vehicle 12V battery & main fuses before assuming permanent ECU loss (some modern cars reboot after 15-min battery disconnect!); store spare radios/tablets in conductive galvanized trash-can Faraday cage lined completely with non-conductive cardboard + continuous lid contact."],
+        ["Zero-Supply Containment: Preserve primary lithium/LiFePO4 cells for emergency radio, water pump, and medical cold-chain; transcribe critical coordinates, radio channels, and water/ORS tables onto paper immediately."],
+        ["HARD STOP: Never assume an ungrounded or cardboard-gap metal box is a verified MIL-STD-188-125 Faraday shield; never touch downed utility lines assuming the grid stays permanently dead (generator backfeed & automatic reclosers kill!)."],
+        "Consult FM-EMP-01 & FM-AEGIS-03 (Low-Battery Survival Mode) in AEGIS Offline Manuals.",
+    ),
 ]
 
 
@@ -333,6 +366,14 @@ class OpenWorldDIYPlanner:
             missing_warn.append(
                 "No tools or supplies declared (Law 9) — review Tier 2 (low-resource household DIY) and Tier 3 (zero-supply containment) first."
             )
+
+        from edge_runtime.references.formulary_navigator import localize_clinical_text
+
+        if jurisdiction != Jurisdiction.PT:
+            tier1 = [localize_clinical_text(s, jurisdiction.value) for s in tier1]
+            tier2 = [localize_clinical_text(s, jurisdiction.value) for s in tier2]
+            tier3 = [localize_clinical_text(s, jurisdiction.value) for s in tier3]
+            tier4 = [localize_clinical_text(s, jurisdiction.value) for s in tier4]
 
         return OpenWorldDIYPlan(
             plan_id=f"DIY-{secrets.token_hex(4).upper()}",

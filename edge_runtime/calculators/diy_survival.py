@@ -202,7 +202,13 @@ class SODISAndRainwaterCalculator(BaseCalculator):
         required_verification_measurements=["Verify water clarity ('newspaper headline test' legible through bottle bottom) and place bottles on corrugated reflective metal sheet."],
     )
 
-    _RUNOFF = {"metal_sheet": Decimal("0.90"), "clay_tile": Decimal("0.80"), "slate_clean": Decimal("0.85")}
+    _RUNOFF = {
+        "metal_sheet": Decimal("0.90"),
+        "clay_tile": Decimal("0.80"),
+        "slate_clean": Decimal("0.85"),
+        "clean_tarp": Decimal("0.90"),
+        "asphalt_shingle": Decimal("0.80"),
+    }
 
     def calculate(self, inputs: dict[str, Any]) -> CalculationResult:
         mode = str(inputs.get("mode", "sodis")).strip().lower()
@@ -220,8 +226,13 @@ class SODISAndRainwaterCalculator(BaseCalculator):
                     f"UNSAFE ROOF MATERIAL '{roof_mat}': Asbestos-cement, bitumen/tar, lead-painted, or chemically treated roofs leach toxic fibers/hydrocarbons/heavy metals into potable water.",
                     classification=SafetyClassification.BLACK,
                 )
+            is_asphalt_shingle = roof_mat in ("asphalt_shingle", "asphalt", "composition_shingle", "shingle")
+            if is_asphalt_shingle:
+                roof_mat = "asphalt_shingle"
             if roof_mat not in self._RUNOFF:
-                return self.reject(f"Unsupported roof_material '{roof_mat}'. Allowed potable catchment surfaces: {sorted(self._RUNOFF.keys())}.")
+                return self.reject(
+                    f"Unsupported roof_material '{roof_mat}'. Allowed surfaces: {sorted(self._RUNOFF.keys())}."
+                )
             try:
                 area_m2 = require_quantity(inputs.get("roof_area"), "roof_area", "m**2", min_val=5.0, max_val=1000.0)
                 rain_mm = require_quantity(inputs.get("rainfall"), "rainfall", "mm", min_val=1.0, max_val=300.0)
@@ -229,22 +240,40 @@ class SODISAndRainwaterCalculator(BaseCalculator):
                 return self.reject(str(exc))
 
             dry_days = int(inputs.get("days_since_last_rain", 7))
-            ff_factor = Decimal("2.0") if dry_days >= 14 else Decimal("1.0")
+            ff_factor = Decimal("2.0") if (dry_days >= 14 or is_asphalt_shingle) else Decimal("1.0")
             gross_l = (area_m2 * rain_mm * self._RUNOFF[roof_mat]).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
             first_flush_l = (area_m2 * ff_factor).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
             net_l = max(Decimal("0.0"), gross_l - first_flush_l).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
 
+            warnings_rw = [
+                "Roof rainwater carries bird droppings (Salmonella/Campylobacter) — NEVER drink raw without boiling, validated chlorination, or SODIS."
+            ]
+            cls_rw = SafetyClassification.AMBER
+            status_rw = CalcStatus.OK
+            potable_approved = True
+            if is_asphalt_shingle:
+                cls_rw = SafetyClassification.RED
+                status_rw = CalcStatus.WARNING_OUT_OF_LIMITS
+                potable_approved = False
+                warnings_rw.insert(
+                    0,
+                    "ASPHALT SHINGLE LEACHING WARNING (US/North American Roofs): Asphalt/fiberglass shingles leach petroleum PAHs, mineral granules, and often copper/zinc anti-algae fungicides that boiling & bleach DO NOT remove. "
+                    "Use asphalt-shingle runoff for GREYWATER (toilet flushing, washing, garden) ONLY — for DRINKING water, string a clean food-grade tarp/poncho or metal sheet for catchment (or pass through verified granular activated carbon + boil ONLY as extreme last resort).",
+                )
+
             return CalculationResult(
                 tool_id=self.metadata.tool_id,
                 tool_version=self.metadata.version,
-                status=CalcStatus.OK,
-                safety_classification=SafetyClassification.AMBER,
+                status=status_rw,
+                safety_classification=cls_rw,
                 inputs_normalized={"mode": mode, "roof_area_m2": float(area_m2), "rainfall_mm": float(rain_mm), "roof_material": roof_mat},
                 outputs={
                     "gross_runoff_L": float(gross_l),
                     "mandatory_first_flush_discard_L": float(first_flush_l),
                     "net_collectible_raw_rainwater_L": float(net_l),
                     "potable_treatment_required": True,
+                    "potable_catchment_approved": potable_approved,
+                    "recommended_use": "GREYWATER_ONLY_UNLESS_TARP_OR_GAC_CARBON" if is_asphalt_shingle else "POTABLE_AFTER_DISINFECTION",
                 },
                 source_equations=self.metadata.source_equations,
                 assumptions=self.metadata.assumptions,
@@ -252,7 +281,7 @@ class SODISAndRainwaterCalculator(BaseCalculator):
                 preconditions=self.metadata.preconditions,
                 contraindications=self.metadata.contraindications,
                 required_verification_measurements=["Screen gutters against leaves/mosquitoes, discard first-flush volume, and ALWAYS boil, chlorinate, or SODIS-treat stored rainwater before drinking."],
-                warnings=["Roof rainwater carries bird droppings (Salmonella/Campylobacter) — NEVER drink raw without boiling, validated chlorination, or SODIS."],
+                warnings=warnings_rw,
                 citations=[_WHO_WASH_CIT],
                 uncertainty_class=UncertaintyClass.DERIVED_CALCULATION,
             )

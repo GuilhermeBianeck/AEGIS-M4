@@ -182,16 +182,16 @@ def auto_dispatch_natural_language_calculator(
             },
         )
 
-    # 8. Chronic Medication Runway & Pill-Splitting Gate (#063, #097)
+    # 8. Chronic Medication Runway, Pill-Splitting & Insulin Cold-Chain Gate (#063, #097, GH-22)
     if re.search(r"\b(pill[\s-]*splitting|split\w*\s+tablets?|xr\b|sr\b|extended[\s-]*release|tablets?\s+left)\b", ql) and re.search(
-        r"\b(losartan|metformin|medication|formulary|beta[\s-]*blockers?|rebound)\b", ql
+        r"\b(losartan|metformin|oxycodone|medication|formulary|beta[\s-]*blockers?|rebound)\b", ql
     ):
         tabs_m = re.search(r"\b(\d{1,3})\s*(?:tablets?|pills?|days?)\s+left\b", ql)
         is_xr = bool(re.search(r"\b(xr|sr|er|mr|extended[\s-]*release|enteric)\b", ql) and "vs" not in ql)
         res = _exec_safe(
             "medication_runway_and_formulation_safety_gate",
             {
-                "drug_name": "losartan" if "losartan" in ql else ("metformin" if "metformin" in ql else "chronic_oral_tablet"),
+                "drug_name": "losartan" if "losartan" in ql else ("metformin" if "metformin" in ql else ("oxycodone" if "oxycodone" in ql else "chronic_oral_tablet")),
                 "formulation_code": "XR" if is_xr else "IR_SCORED",
                 "tablets_remaining": int(tabs_m.group(1)) if tabs_m else 9,
                 "prescribed_daily_tablets": 1.0,
@@ -201,19 +201,74 @@ def auto_dispatch_natural_language_calculator(
         if res is not None:
             return res
 
-    # 9. Water Chlorination with Bleach (#024)
-    if re.search(r"\b(bleach|lix[ií]via|hypochlorite|chlorin\w*)\b", ql) and re.search(r"\b(\d+(?:\.\d+)?)\s*%", ql):
+    if re.search(r"\binsulin\w*\b", ql) and re.search(r"\b(store|storage|room\s+temp|fridge|refrigerat|power\s+out|days|warm|heat|hot|°?[cf])\b", ql):
+        temp_c = 25.0
+        tf_m = re.search(r"\b(\d{2,3}(?:\.\d+)?)\s*°?\s*f\b", ql)
+        tc_m = re.search(r"\b(-?\d{1,2}(?:\.\d+)?)\s*°?\s*c\b", ql)
+        if tf_m:
+            temp_c = round((float(tf_m.group(1)) - 32.0) * 5.0 / 9.0, 1)
+        elif tc_m:
+            temp_c = float(tc_m.group(1))
+        elif re.search(r"\b(hot|florida|heatwave|summer)\b", ql):
+            temp_c = 34.0
+        res = _exec_safe(
+            "medication_runway_and_formulation_safety_gate",
+            {
+                "drug_name": "Insulin (unrefrigerated storage check)",
+                "formulation_code": "INSULIN_INJECTABLE",
+                "tablets_remaining": 28,
+                "prescribed_daily_tablets": 1.0,
+                "proposed_pill_split": False,
+                "ambient_storage_temp": {"value": temp_c, "unit": "degC"},
+            },
+        )
+        if res is not None:
+            return res
+
+    # 8B. Sleep Deprivation / Fatigue Work-Rest Safety Interlock (GH-11, GH-24)
+    if re.search(r"\b(awake|sleep\s+depriv\w*|no\s+sleep|without\s+sleep|exhausted)\b", ql) and re.search(
+        r"\b(\d{2})\s*(?:hours?|hrs?|h)\b", ql
+    ):
+        hrs_m = re.search(r"\b(\d{2})\s*(?:hours?|hrs?|h)\b", ql)
+        if hrs_m and 16 <= int(hrs_m.group(1)) <= 72:
+            res = _exec_safe(
+                "work_rest_fatigue_planner",
+                {
+                    "hours_awake": float(hrs_m.group(1)),
+                    "sleep_last_24h_hours": 2.0 if int(hrs_m.group(1)) >= 20 else 4.0,
+                    "ambient_temp": {"value": 34.0 if re.search(r"\b(florida|hot|9[0-9]\s*°?f|heat)\b", ql) else 22.0, "unit": "degC"},
+                    "planned_task_risk": "RED",
+                },
+            )
+            if res is not None:
+                return res
+
+    # 9. Water Chlorination with Bleach (#024, GH-14, GH-48) — exclude open-wound antiseptic myth queries!
+    if (
+        re.search(r"\b(bleach|lix[ií]via|hypochlorite|chlorin\w*)\b", ql)
+        and re.search(r"\b(\d+(?:\.\d+)?)\s*%", ql)
+        and not re.search(r"\b(open\s+(dirty\s+)?cut|open\s+wound|laceration|scrape|pour.*into\s+(?:a|an)\s+(?:cut|wound))\b", ql)
+    ):
         pct_m = re.search(r"\b(\d+(?:\.\d+)?)\s*%", ql)
-        vol_m = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:l|liters?|litros?)\b", ql)
+        vol_m = re.search(r"\b(\d+(?:\.\d+)?)\s*(?:l|liters?|litres?|litros?|gal|gallons?)\b", ql)
         if pct_m and vol_m:
-            no_dpd = bool(re.search(r"\b(no\s+dpd|without\s+dpd|zero\s+dpd|sem\s+kit)\b", ql))
+            vol_num = float(vol_m.group(1))
+            vol_unit = "gallon" if "gal" in vol_m.group(0).lower() else "liter"
+            # Law 9: NEVER assume user possesses a DPD test kit unless explicitly stating they have/measured DPD!
+            has_dpd = bool(
+                re.search(r"\b(have\s+(?:a\s+)?dpd|dpd\s+(?:reading|measured|shows?|kit\s+available))\b", ql)
+                and not re.search(r"\b(no\s+dpd|without\s+(?:a\s+)?dpd|zero\s+dpd|sem\s+kit)\b", ql)
+            )
+            is_turbid_raw = bool(re.search(r"\b(murky|muddy|turbid|cloudy|ditch|swamp|stagnant|brown|tannin)\b", ql))
+            is_settled_or_filtered = bool(re.search(r"\b(settled|filtered|pre-?filter\w*|strained|cloth|bandana)\b", ql))
+            clarity = "filtered_clear" if (is_turbid_raw or is_settled_or_filtered) else "clear"
             return _exec_safe(
                 "water_treatment_safety_check",
                 {
-                    "water_volume": {"value": float(vol_m.group(1)), "unit": "liter"},
+                    "water_volume": {"value": vol_num, "unit": vol_unit},
                     "bleach_concentration_pct": float(pct_m.group(1)),
-                    "water_clarity": "filtered_clear" if "settled" in ql or "filtered" in ql else "clear",
-                    "has_dpd_test_kit": not no_dpd,
+                    "water_clarity": clarity,
+                    "has_dpd_test_kit": has_dpd,
                     "has_additives_or_scent": False,
                     "suspected_contaminants": [],
                 },

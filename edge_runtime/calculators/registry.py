@@ -122,6 +122,7 @@ class ToolRegistry:
 
     def __init__(self) -> None:
         self._tools: dict[str, BaseCalculator] = {}
+        self._aliases: dict[str, str] = {}
 
     def register(self, calc: BaseCalculator) -> None:
         tool_id = calc.metadata.tool_id
@@ -129,10 +130,16 @@ class ToolRegistry:
             raise ValueError(f"Duplicate tool_id registration: {tool_id}")
         self._tools[tool_id] = calc
 
+    def register_alias(self, alias_id: str, canonical_tool_id: str) -> None:
+        if canonical_tool_id not in self._tools:
+            raise KeyError(f"Cannot alias '{alias_id}' to unknown tool_id: {canonical_tool_id}")
+        self._aliases[alias_id] = canonical_tool_id
+
     def get(self, tool_id: str) -> BaseCalculator:
-        if tool_id not in self._tools:
+        resolved = self._aliases.get(tool_id, tool_id)
+        if resolved not in self._tools:
             raise KeyError(f"Unknown deterministic tool_id: {tool_id}")
-        return self._tools[tool_id]
+        return self._tools[resolved]
 
     def list_metadata(self) -> list[CalculatorMetadata]:
         return [t.metadata for t in self._tools.values()]

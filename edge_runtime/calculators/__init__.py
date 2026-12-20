@@ -100,6 +100,9 @@ def build_default_tool_registry() -> ToolRegistry:
     registry.register(MeatSaltingCuringAndDryingCalculator())
     registry.register(EmergencyDCPVScavengingCalculator())
     registry.register(MedicationRunwayAndFormulationSafetyGate())
+    # Backwards-compatible canonical aliases
+    registry.register_alias("water_chlorination_calculator", "water_treatment_safety_check")
+    registry.register_alias("food_canning_safety_validator", "food_preservation_validator")
     return registry
 
 

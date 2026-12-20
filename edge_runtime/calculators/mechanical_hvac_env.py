@@ -375,13 +375,15 @@ class SolarProductionEstimator(BaseCalculator):
 
     metadata = CalculatorMetadata(
         tool_id="solar_production_estimator",
-        version="1.0.0",
+        version="1.1.0",
         domain_id="D09",
-        title="Portugal / EU Seasonal Solar PV Yield & Off-Grid Autonomy Estimator",
+        title="Regional Seasonal Solar PV Yield & Off-Grid Autonomy Estimator (EU & North America)",
         source_equations=[
             "Daily_Yield_kWh = Array_kWp * Peak_Sun_Hours_Season * System_Derate (0.72 conservative)",
         ],
-        operating_limits=["Array size: 0.05..100 kWp; Region: portugal_south, portugal_central, portugal_north, central_europe"],
+        operating_limits=[
+            "Array size: 0.05..100 kWp; Region: portugal_south, portugal_central, portugal_north, central_europe, us_southeast_florida, us_southwest, us_midwest_northeast, us_pacific_nw, tropical_equatorial"
+        ],
         assumptions=["Conservative 0.72 overall derating (cell heat, wiring, dirt, MPPT, inverter); winter worst-month PSH used for reliable sizing."],
         uncertainty_notes="Multi-day overcast winter storms can reduce solar output to 10-20% of average; size battery autonomy >= 3 days for critical loads.",
         preconditions=["Verify cold-temperature string Voc using pv_cold_voc_calculator before wiring."],
@@ -396,6 +398,11 @@ class SolarProductionEstimator(BaseCalculator):
         "portugal_central": (2.7, 4.8, 6.4),    # Lisboa / Coimbra
         "portugal_north": (2.1, 4.2, 5.9),      # Porto / Minho / Bragança
         "central_europe": (1.1, 3.2, 5.0),      # Germany / France / Alps
+        "us_southeast_florida": (4.1, 5.4, 5.8),  # Florida / Georgia / Gulf Coast (summer afternoon storms cap Jul PSH)
+        "us_southwest": (4.5, 6.2, 7.2),          # Arizona / New Mexico / Southern California / West Texas
+        "us_midwest_northeast": (2.0, 4.3, 5.5),  # Great Lakes / Mid-Atlantic / New England
+        "us_pacific_nw": (1.5, 3.8, 5.6),         # Oregon / Washington / BC Coast
+        "tropical_equatorial": (4.4, 5.0, 4.8),   # Low-latitude tropical / Brazil North-Northeast
     }
 
     def calculate(self, inputs: dict[str, Any]) -> CalculationResult:
@@ -459,7 +466,7 @@ class EnvironmentalExposureCalculator(BaseCalculator):
         operating_limits=["Air temp: -60..+60 degC; Wind speed: 0..200 km/h; Relative humidity: 0..100 %"],
         assumptions=["Shade/ambient air temperature; direct intense sunlight raises apparent Heat Index by up to +8 degC."],
         uncertainty_notes="Wet clothing, dehydration, exhaustion, elderly/infant physiology, and medications drastically accelerate hypothermia and heatstroke.",
-        preconditions=["Treat altered mental status, slurred speech, or core temp extremes as immediate 112 emergencies."],
+        preconditions=["Treat altered mental status, slurred speech, or core temp extremes as immediate emergency medical situations."],
         contraindications=["Never delay rapid cooling for suspected heatstroke or dry windproof shelter for suspected hypothermia."],
         out_of_range_behavior="Rejects missing units or impossible RH; escalates to RED on Danger/Extreme Danger heat or <=-15 C wind chill.",
         required_verification_measurements=["Monitor occupant alertness, shivering cessation (severe hypothermia sign!), skin dryness, and urine output."],
@@ -510,7 +517,11 @@ class EnvironmentalExposureCalculator(BaseCalculator):
             if hi_c >= 41.0:
                 cls = SafetyClassification.RED
                 outputs["risk_level"] = "DANGER_HEATSTROKE_LIKELY"
-                warnings.append("DANGER / EXTREME HEAT: Heatstroke highly likely with continued activity — cease outdoor labor, cool actively, hydrate, watch for confusion (112).")
+                country_emg = str(inputs.get("country", "")).strip().upper()
+                emg_lbl = "911" if country_emg in ("US", "CA") else ("112" if country_emg == "PT" else "emergency medical services")
+                warnings.append(
+                    f"DANGER / EXTREME HEAT: Heatstroke highly likely with continued activity — cease outdoor labor, cool actively with water + airflow, hydrate with electrolytes, and treat confusion/collapse as a life-threatening emergency ({emg_lbl})."
+                )
             elif hi_c >= 32.0:
                 cls = SafetyClassification.AMBER
                 outputs["risk_level"] = "EXTREME_CAUTION_HEAT_EXHAUSTION"

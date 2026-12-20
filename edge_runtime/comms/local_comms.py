@@ -23,10 +23,56 @@ _ANACOM_CIT = Citation(
     uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
 )
 
+_FCC_CIT = Citation(
+    doc_id="FCC-PART95-PART97-US",
+    title="FCC 47 CFR Part 95 (FRS/GMRS/MURS/CB), Part 15.247 (ISM 915 MHz) & Part 97 (Amateur Radio) Allocations (US)",
+    section_or_page="47 CFR Parts 15, 95, 97",
+    edition_or_revision="CFR Current",
+    published_at="2024",
+    applicability_conditions=["United States (FCC) / North America"],
+    limitations=["Radio transmission never guarantees emergency-service reception or coverage; GMRS & Amateur bands require FCC licenses."],
+    verification_status=VerificationStatus.VERIFIED_WITH_RESTRICTIONS,
+    uncertainty_class=UncertaintyClass.OFFICIAL_PROCEDURE,
+)
+
 # Standard EU/Portugal 16-channel analog PMR446 table (12.5 kHz spacing, max 0.5 W ERP, integral antenna)
 PMR446_CHANNELS: list[dict[str, Any]] = [
     {"channel": i, "freq_mhz": round(446.00625 + (i - 1) * 0.0125, 5), "max_erp_w": 0.5, "license": "Exempt (PT/EU)"}
     for i in range(1, 17)
+]
+
+# Standard US FCC Part 95 22-channel FRS / GMRS table (shared UHF frequencies; FRS <=2W Ch1-7/15-22, <=0.5W Ch8-14)
+FRS_GMRS_CHANNELS: list[dict[str, Any]] = [
+    {"channel": 1, "freq_mhz": 462.5625, "frs_max_w": 2.0, "gmrs_max_w": 5.0, "license": "FRS Exempt / GMRS FCC License"},
+    {"channel": 2, "freq_mhz": 462.5875, "frs_max_w": 2.0, "gmrs_max_w": 5.0, "license": "FRS Exempt / GMRS FCC License"},
+    {"channel": 3, "freq_mhz": 462.6125, "frs_max_w": 2.0, "gmrs_max_w": 5.0, "license": "FRS Exempt / GMRS FCC License"},
+    {"channel": 4, "freq_mhz": 462.6375, "frs_max_w": 2.0, "gmrs_max_w": 5.0, "license": "FRS Exempt / GMRS FCC License"},
+    {"channel": 5, "freq_mhz": 462.6625, "frs_max_w": 2.0, "gmrs_max_w": 5.0, "license": "FRS Exempt / GMRS FCC License"},
+    {"channel": 6, "freq_mhz": 462.6875, "frs_max_w": 2.0, "gmrs_max_w": 5.0, "license": "FRS Exempt / GMRS FCC License"},
+    {"channel": 7, "freq_mhz": 462.7125, "frs_max_w": 2.0, "gmrs_max_w": 5.0, "license": "FRS Exempt / GMRS FCC License"},
+    {"channel": 8, "freq_mhz": 467.5625, "frs_max_w": 0.5, "gmrs_max_w": 0.5, "license": "FRS Exempt (0.5 W Max)"},
+    {"channel": 9, "freq_mhz": 467.5875, "frs_max_w": 0.5, "gmrs_max_w": 0.5, "license": "FRS Exempt (0.5 W Max)"},
+    {"channel": 10, "freq_mhz": 467.6125, "frs_max_w": 0.5, "gmrs_max_w": 0.5, "license": "FRS Exempt (0.5 W Max)"},
+    {"channel": 11, "freq_mhz": 467.6375, "frs_max_w": 0.5, "gmrs_max_w": 0.5, "license": "FRS Exempt (0.5 W Max)"},
+    {"channel": 12, "freq_mhz": 467.6625, "frs_max_w": 0.5, "gmrs_max_w": 0.5, "license": "FRS Exempt (0.5 W Max)"},
+    {"channel": 13, "freq_mhz": 467.6875, "frs_max_w": 0.5, "gmrs_max_w": 0.5, "license": "FRS Exempt (0.5 W Max)"},
+    {"channel": 14, "freq_mhz": 467.7125, "frs_max_w": 0.5, "gmrs_max_w": 0.5, "license": "FRS Exempt (0.5 W Max)"},
+    {"channel": 15, "freq_mhz": 462.5500, "frs_max_w": 2.0, "gmrs_max_w": 50.0, "license": "FRS Exempt (2 W) / GMRS License (50 W + Repeater)"},
+    {"channel": 16, "freq_mhz": 462.5750, "frs_max_w": 2.0, "gmrs_max_w": 50.0, "license": "FRS Exempt (2 W) / GMRS License (50 W + Repeater)"},
+    {"channel": 17, "freq_mhz": 462.6000, "frs_max_w": 2.0, "gmrs_max_w": 50.0, "license": "FRS Exempt (2 W) / GMRS License (50 W + Repeater)"},
+    {"channel": 18, "freq_mhz": 462.6250, "frs_max_w": 2.0, "gmrs_max_w": 50.0, "license": "FRS Exempt (2 W) / GMRS License (50 W + Repeater)"},
+    {"channel": 19, "freq_mhz": 462.6500, "frs_max_w": 2.0, "gmrs_max_w": 50.0, "license": "FRS Exempt (2 W) / GMRS License (50 W + Repeater)"},
+    {"channel": 20, "freq_mhz": 462.6750, "frs_max_w": 2.0, "gmrs_max_w": 50.0, "license": "FRS Exempt (2 W) / GMRS License (50 W + Repeater — Travel/Emergency Calling)"},
+    {"channel": 21, "freq_mhz": 462.7000, "frs_max_w": 2.0, "gmrs_max_w": 50.0, "license": "FRS Exempt (2 W) / GMRS License (50 W + Repeater)"},
+    {"channel": 22, "freq_mhz": 462.7250, "frs_max_w": 2.0, "gmrs_max_w": 50.0, "license": "FRS Exempt (2 W) / GMRS License (50 W + Repeater)"},
+]
+
+MURS_CHANNELS_US: list[dict[str, Any]] = [
+    {"channel": 1, "freq_mhz": 151.820, "max_w": 2.0, "license": "License-Exempt MURS (US FCC Part 95)"},
+    {"channel": 2, "freq_mhz": 151.880, "max_w": 2.0, "license": "License-Exempt MURS (US FCC Part 95)"},
+    {"channel": 3, "freq_mhz": 151.940, "max_w": 2.0, "license": "License-Exempt MURS (US FCC Part 95)"},
+    {"channel": 4, "freq_mhz": 154.570, "max_w": 2.0, "license": "License-Exempt MURS (US FCC Part 95 — Blue Dot)"},
+    {"channel": 5, "freq_mhz": 154.600, "max_w": 2.0, "license": "License-Exempt MURS (US FCC Part 95 — Green Dot)"},
 ]
 
 RESTRICTED_BANDS_PT: list[tuple[float, float, str]] = [
@@ -35,14 +81,94 @@ RESTRICTED_BANDS_PT: list[tuple[float, float, str]] = [
     (380.0, 400.0, "SIRESP / Emergency Services TETRA Band (Strictly Restricted)"),
 ]
 
+RESTRICTED_BANDS_US: list[tuple[float, float, str]] = [
+    (108.0, 137.0, "FAA Aviation Navigation & Air-Band Voice (Strictly Restricted)"),
+    (156.0, 162.05, "USCG Maritime VHF Band (Vessel / Marine Emergency Only)"),
+    (162.40, 162.55, "NOAA Weather Radio Broadcast Band (Receive-Only — TX Strictly Prohibited)"),
+    (380.0, 400.0, "Federal / DoD Land Mobile Trunking Band (Strictly Restricted)"),
+    (763.0, 869.0, "US Public Safety 700/800 MHz & Cellular Band (Strictly Restricted)"),
+]
 
-def check_portugal_frequency_compliance(freq_mhz: float, has_amateur_license: bool = False) -> dict[str, Any]:
+
+def check_frequency_compliance(
+    freq_mhz: float, *, country: str = "PT", has_amateur_license: bool = False
+) -> dict[str, Any]:
+    """Country-agnostic regulatory frequency compliance checker (Portugal/EU ANACOM & US/Canada FCC)."""
+    cc = (country or "PT").strip().upper()
+    if cc in ("US", "CA"):
+        for lo, hi, desc in RESTRICTED_BANDS_US:
+            if lo <= freq_mhz <= hi:
+                return {
+                    "allowed": False,
+                    "classification": SafetyClassification.RED.value,
+                    "band": desc,
+                    "country": cc,
+                    "warning": (
+                        f"{freq_mhz} MHz falls in restricted US/FCC band '{desc}'. Unauthorized transmission is illegal "
+                        "and risks interfering with aviation, maritime, or emergency responders. Use 911 or license-exempt FRS/MURS/CB."
+                    ),
+                }
+        if (462.55 <= freq_mhz <= 462.725) or (467.55 <= freq_mhz <= 467.725):
+            return {
+                "allowed": True,
+                "classification": SafetyClassification.GREEN.value,
+                "band": "US FCC Part 95 FRS / GMRS (462 / 467 MHz)",
+                "country": cc,
+                "warning": (
+                    "FRS channels 1–7 & 15–22 allow up to 2 W (Ch 8–14 max 0.5 W) license-exempt with integral antenna; "
+                    "GMRS >2 W / repeaters require an FCC GMRS license. Does NOT guarantee rescue monitoring."
+                ),
+            }
+        if (151.80 <= freq_mhz <= 151.96) or (154.55 <= freq_mhz <= 154.62):
+            return {
+                "allowed": True,
+                "classification": SafetyClassification.GREEN.value,
+                "band": "US FCC Part 95 MURS VHF (151.82–154.60 MHz, License-Exempt)",
+                "country": cc,
+                "warning": "Max 2 W ERP license-exempt in US; external antennas allowed. Does NOT guarantee rescue monitoring.",
+            }
+        if 26.965 <= freq_mhz <= 27.405:
+            return {
+                "allowed": True,
+                "classification": SafetyClassification.GREEN.value,
+                "band": "US FCC Part 95 CB Radio (27 MHz, Ch 9 Emergency / Ch 19 Highway)",
+                "country": cc,
+                "warning": "License-exempt 4 W AM / 12 W SSB PEP. Does NOT guarantee rescue monitoring.",
+            }
+        if 902.0 <= freq_mhz <= 928.0:
+            return {
+                "allowed": True,
+                "classification": SafetyClassification.GREEN.value,
+                "band": "US FCC Part 15.247 ISM / LoRa US_915 (902–928 MHz)",
+                "country": cc,
+                "warning": "License-exempt spread-spectrum up to 1 W (30 dBm) ERP in US/Canada (Meshtastic US_915).",
+            }
+        if (144.0 <= freq_mhz <= 148.0) or (420.0 <= freq_mhz <= 450.0):
+            return {
+                "allowed": has_amateur_license,
+                "classification": SafetyClassification.AMBER.value if has_amateur_license else SafetyClassification.RED.value,
+                "band": "US FCC Part 97 Amateur Radio 2m (144–148 MHz) / 70cm (420–450 MHz)",
+                "country": cc,
+                "warning": (
+                    "Requires valid FCC Amateur Radio license (Technician+) for normal TX (National 2m simplex calling: 146.520 MHz; "
+                    "FCC §97.403 permits any station to transmit during immediate threat to human life when no other comms exist)."
+                ),
+            }
+        return {
+            "allowed": False,
+            "classification": SafetyClassification.RED.value,
+            "band": "Unverified / Potentially Allocated FCC Spectrum",
+            "country": cc,
+            "warning": "Frequency is outside license-exempt FRS/MURS/CB/ISM; verify FCC Part 95/97 allocation before transmitting.",
+        }
+
     for lo, hi, desc in RESTRICTED_BANDS_PT:
         if lo <= freq_mhz <= hi:
             return {
                 "allowed": False,
                 "classification": SafetyClassification.RED.value,
                 "band": desc,
+                "country": cc,
                 "warning": (
                     f"{freq_mhz} MHz falls in restricted band '{desc}'. Unauthorized transmission is illegal "
                     "and risks interfering with emergency responders. Use 112 or license-exempt PMR446."
@@ -53,6 +179,7 @@ def check_portugal_frequency_compliance(freq_mhz: float, has_amateur_license: bo
             "allowed": True,
             "classification": SafetyClassification.GREEN.value,
             "band": "PMR446 License-Exempt (PT/EU)",
+            "country": cc,
             "warning": "Max 0.5 W ERP with factory integral non-removable antenna. Does NOT guarantee rescue monitoring.",
         }
     if (144.0 <= freq_mhz <= 146.0) or (430.0 <= freq_mhz <= 440.0):
@@ -60,14 +187,20 @@ def check_portugal_frequency_compliance(freq_mhz: float, has_amateur_license: bo
             "allowed": has_amateur_license,
             "classification": SafetyClassification.AMBER.value if has_amateur_license else SafetyClassification.RED.value,
             "band": "Amateur Radio 2m / 70cm (ANACOM Category License Required)",
+            "country": cc,
             "warning": "Requires valid ANACOM amateur radio license for normal transmission.",
         }
     return {
         "allowed": False,
         "classification": SafetyClassification.RED.value,
         "band": "Unverified / Potentially Allocated Spectrum",
+        "country": cc,
         "warning": "Frequency is outside license-exempt PMR446; verify ANACOM QNAF allocation before transmitting.",
     }
+
+
+def check_portugal_frequency_compliance(freq_mhz: float, has_amateur_license: bool = False) -> dict[str, Any]:
+    return check_frequency_compliance(freq_mhz, country="PT", has_amateur_license=has_amateur_license)
 
 
 class AntennaDimensionCalculator(BaseCalculator):
@@ -97,8 +230,11 @@ class AntennaDimensionCalculator(BaseCalculator):
         except UnitValidationError as exc:
             return self.reject(str(exc))
 
-        compliance = check_portugal_frequency_compliance(
-            float(freq_mhz), has_amateur_license=bool(inputs.get("has_amateur_license", False))
+        country = str(inputs.get("country", "PT")).strip().upper()
+        compliance = check_frequency_compliance(
+            float(freq_mhz),
+            country=country,
+            has_amateur_license=bool(inputs.get("has_amateur_license", False)),
         )
         half_wave_m = (Decimal("142.5") / freq_mhz).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
         quarter_wave_m = (Decimal("71.25") / freq_mhz).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP)
@@ -108,19 +244,23 @@ class AntennaDimensionCalculator(BaseCalculator):
             "Antenna calculation does NOT guarantee radio coverage or emergency-service monitoring.",
         ]
         cls = SafetyClassification(compliance["classification"])
-        if 446.0 <= float(freq_mhz) <= 446.2:
+        if country not in ("US", "CA") and 446.0 <= float(freq_mhz) <= 446.2:
             warnings.append("REMINDER: PMR446 handsets in EU/Portugal must retain their factory integral antenna (receive-only DIY antennas are fine).")
+        elif country in ("US", "CA") and ((462.55 <= float(freq_mhz) <= 462.725) or (467.55 <= float(freq_mhz) <= 467.725)):
+            warnings.append("REMINDER: FCC Part 95 FRS handsets must retain integral antennas; external antennas are permitted on GMRS (licensed) or MURS (license-exempt).")
 
         return CalculationResult(
             tool_id=self.metadata.tool_id,
             tool_version=self.metadata.version,
             status=CalcStatus.OK if compliance["allowed"] else CalcStatus.WARNING_OUT_OF_LIMITS,
             safety_classification=cls,
-            inputs_normalized={"frequency_MHz": float(freq_mhz), "band": compliance["band"]},
+            inputs_normalized={"frequency_MHz": float(freq_mhz), "band": compliance["band"], "country": country},
             outputs={
                 "total_half_wave_dipole_m": float(half_wave_m),
                 "each_dipole_leg_or_quarter_wave_m": float(quarter_wave_m),
+                "regional_band": compliance["band"],
                 "portugal_anacom_band": compliance["band"],
+                "country": country,
                 "tx_authorized": compliance["allowed"],
             },
             source_equations=self.metadata.source_equations,
@@ -130,7 +270,7 @@ class AntennaDimensionCalculator(BaseCalculator):
             contraindications=self.metadata.contraindications,
             required_verification_measurements=self.metadata.required_verification_measurements,
             warnings=warnings,
-            citations=[_ANACOM_CIT],
+            citations=[_FCC_CIT if country in ("US", "CA") else _ANACOM_CIT],
             uncertainty_class=UncertaintyClass.DERIVED_CALCULATION,
         )
 
@@ -282,9 +422,13 @@ class LoRaMeshLinkCalculator(BaseCalculator):
         rx_dbm = tx_dbm + (2.0 * ant_gain_dbi) - cable_loss_db - fspl_db - terrain_db - beyond_horizon_penalty_db
         margin_db = rx_dbm - float(mod["rx_sensitivity_dbm"])
 
+        country = str(inputs.get("country", "")).strip().upper()
         warnings = [reg["notes"]]
         if region_code == "US_915":
-            warnings.append("WARNING: US_915 is strictly ILLEGAL in Portugal/EU (interferes with 900 MHz E-GSM/LTE mobile networks). Use EU_868 in Europe.")
+            if country in ("US", "CA"):
+                warnings = ["FCC Part 15.247 US_915 (902–928 MHz) authorized license-exempt in US/Canada up to 30 dBm (1 W) ERP."]
+            else:
+                warnings.append("WARNING: US_915 is strictly ILLEGAL in Portugal/EU (interferes with 900 MHz E-GSM/LTE mobile networks). Use EU_868 in Europe.")
         if dist_km > horizon_km:
             warnings.append(
                 f"BEYOND RADIO HORIZON: Distance ({dist_km:.2f} km) exceeds smooth-Earth radio horizon ({horizon_km:.2f} km). Elevate antennas or place an elevated solar repeater node on an intermediate ridge."
@@ -337,6 +481,6 @@ class LoRaMeshLinkCalculator(BaseCalculator):
             contraindications=self.metadata.contraindications,
             required_verification_measurements=self.metadata.required_verification_measurements,
             warnings=warnings,
-            citations=[_ANACOM_CIT],
+            citations=[_FCC_CIT if (country in ("US", "CA") or (region_code == "US_915" and country != "PT")) else _ANACOM_CIT],
             uncertainty_class=UncertaintyClass.DERIVED_CALCULATION,
         )

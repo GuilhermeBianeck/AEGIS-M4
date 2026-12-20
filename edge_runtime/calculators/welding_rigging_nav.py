@@ -392,7 +392,7 @@ class NavigationGeodesyCalculator(BaseCalculator):
         ],
         operating_limits=["Latitude: -80..84 deg (UTM valid band)", "Longitude: -180..180 deg", "Datum MUST be explicitly WGS84 or ETRS89"],
         assumptions=["Straight-line distance underestimates real trail/road distance by 20–60%.", "Terrain obstacles, weather, fatigue, and road closures are NOT modeled."],
-        uncertainty_notes="Mixing incompatible datums (e.g., ED50 or Lisbon Datum 73 vs WGS84) causes 100–300 m horizontal positioning error in Portugal.",
+        uncertainty_notes="Mixing incompatible datums (e.g., NAD27, ED50, or Lisbon Datum 73 vs WGS84) causes 100–300 m horizontal positioning error.",
         preconditions=["Confirm all input coordinates share WGS84 / ETRS89 datum."],
         contraindications=["Treating offline route estimates as proof of open/passable roads during wildfire or flood."],
         out_of_range_behavior="Rejects mixed or unsupported coordinate datums and out-of-range lat/lon.",

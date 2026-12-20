@@ -242,17 +242,36 @@ def build_phone_companion_html(
     pinned_manuals: list[dict[str, Any]],
 ) -> str:
     """Build a single-file, zero-server offline HTML5 survival app for household phones while MacBook sleeps."""
-    c_flag = html.escape(str(country_profile.get("flag", "🛡️")))
-    c_name = html.escape(str(country_profile.get("name_en", "Offline Region")))
-    c_grid = html.escape(str(country_profile.get("power_grid_short", "230V/50Hz")))
-    c_radio = html.escape(str(country_profile.get("radio_short", "PMR446")))
+    from edge_runtime.localization.country_profiles import get_country_profile
+    from edge_runtime.references.formulary_navigator import localize_clinical_text
+
+    c_code = str(country_profile.get("code") or "PT").strip().upper()
+    full_prof = get_country_profile(c_code)
+    c_flag = html.escape(str(country_profile.get("flag") or full_prof.flag))
+    c_name = html.escape(str(country_profile.get("name_en") or full_prof.name_en))
+    c_grid = html.escape(str(country_profile.get("power_grid_short") or full_prof.power_grid_short))
+    c_radio = html.escape(str(country_profile.get("radio_short") or full_prof.radio_short))
+    contacts_list = list(country_profile.get("contacts") or full_prof.contacts)
+    contacts_html = "".join(
+        f"<li><strong>{html.escape(str(ct.get('number', '')))}</strong> — {html.escape(str(ct.get('service') or ct.get('service_en') or ct.get('service_pt') or ''))}</li>"
+        for ct in contacts_list
+    )
+    bleach_default_pct = "6.0" if c_code in ("US", "CA") else "4.2"
+    bleach_clear_ml = "0.67" if c_code in ("US", "CA") else "0.95"
+    bleach_clear_drops = "13" if c_code in ("US", "CA") else "19"
+    bleach_murky_ml = "1.33" if c_code in ("US", "CA") else "1.90"
+    bleach_murky_drops = "27" if c_code in ("US", "CA") else "38"
+
+    def _loc_html(s: str) -> str:
+        return html.escape(localize_clinical_text(s, c_code))
+
     am_list = "".join(f"<li><strong>{html.escape(x)}</strong></li>" for x in broadcasts.get("am_mw_lw_frequencies", []))
     fm_list = "".join(f"<li>{html.escape(x)}</li>" for x in broadcasts.get("fm_emergency_network", []))
     bcast_proto = html.escape(str(broadcasts.get("battery_conservation_protocol", "")))
 
     sched_rows = "".join(
         f'<div class="card"><div class="badge">{html.escape(a["phase_window"])} · #{a["priority_rank"]} · {html.escape(a["safety_class"])}</div>'
-        f'<h3>{html.escape(a["title"])}</h3><p>{html.escape(a["exact_action"])}</p>'
+        f'<h3>{_loc_html(a["title"])}</h3><p>{_loc_html(a["exact_action"])}</p>'
         f'<small>Ref: {html.escape(a["linked_tool_or_manual"])} [{html.escape(a["source_doc_id"])}]</small></div>'
         for a in crisis_72h_plan.get("schedule", [])
     )
@@ -264,14 +283,14 @@ def build_phone_companion_html(
     ) or "<tr><td colspan='4'>Log pantry items in Section 7 before exporting to populate custom gram rations.</td></tr>"
 
     manuals_html = "".join(
-        f"<details class='card'><summary><strong>{html.escape(m['manual_id'])}</strong> — {html.escape(m['title_en'])}</summary>"
-        f"<p><em>Fallback:</em> {html.escape(' '.join(m.get('austere_tool_fallbacks', ())))}</p>"
-        + "<ol>" + "".join(f"<li>{html.escape(s)}</li>" for s in m.get("step_by_step_procedure", ())) + "</ol>"
-        + f"<p class='stop'><strong>STOP:</strong> {html.escape(' '.join(m.get('hard_stop_boundaries', ())))}</p></details>"
+        f"<details class='card'><summary><strong>{html.escape(m['manual_id'])}</strong> — {_loc_html(m['title_en'])}</summary>"
+        f"<p><em>Fallback:</em> {_loc_html(' '.join(m.get('austere_tool_fallbacks', ())))}</p>"
+        + "<ol>" + "".join(f"<li>{_loc_html(s)}</li>" for s in m.get("step_by_step_procedure", ())) + "</ol>"
+        + f"<p class='stop'><strong>STOP:</strong> {_loc_html(' '.join(m.get('hard_stop_boundaries', ())))}</p></details>"
         for m in pinned_manuals[:12]
     )
 
-    meta_json = html.escape(json.dumps({"country": country_profile.get("code"), "version": "9.2.0"}))
+    meta_json = html.escape(json.dumps({"country": c_code, "version": "9.3.0"}))
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -296,6 +315,11 @@ button{{background:var(--acc);color:#0f172a;font-weight:700;border:none;border-r
 <h1>🛡️ AEGIS-M4 Zero-Battery Phone Companion</h1>
 <small>{c_flag} {c_name} · Grid: {c_grid} · Radio: {c_radio} · Works 100% Offline While MacBook Is Powered OFF</small>
 
+<h2>0. Emergency Contacts ({c_name})</h2>
+<div class="card">
+  <ul>{contacts_html}</ul>
+</div>
+
 <h2>1. Interactive Offline Life-Safety Calculators</h2>
 <div class="card">
   <h3>💧 WHO Pediatric / Household ORS &amp; Bleach Chlorination</h3>
@@ -305,9 +329,9 @@ button{{background:var(--acc);color:#0f172a;font-weight:700;border:none;border-r
   <div id="ors-out" class="out">1.0 L boiled water + 2.6 g (1/2 level tsp) salt + 18.0 g (6 level tsp) sugar. Taste check: NEVER saltier than tears!</div>
   <hr style="border-color:#1e293b;margin:10px 0"/>
   <div>Clear Water (L): <input id="bl-l" type="number" value="20" step="1" min="1"/>
-  Plain Bleach (%): <input id="bl-p" type="number" value="4.2" step="0.1" min="1"/>
+  Plain Bleach (%): <input id="bl-p" type="number" value="{bleach_default_pct}" step="0.1" min="1"/>
   <button onclick="calcBleach()">Compute Bleach</button></div>
-  <div id="bl-out" class="out">20 L @ 4.2% plain unscented bleach = 0.95 mL (~19 drops) clear / 1.90 mL (~38 drops) settled; wait 30 min (60 min if &lt;10°C).</div>
+  <div id="bl-out" class="out">20 L @ {bleach_default_pct}% plain unscented bleach = {bleach_clear_ml} mL (~{bleach_clear_drops} drops) clear / {bleach_murky_ml} mL (~{bleach_murky_drops} drops) settled; wait 30 min (60 min if &lt;10°C).</div>
 </div>
 
 <div class="card">

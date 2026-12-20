@@ -235,7 +235,22 @@ class EmergencyFallbackEngine:
 
         results: list[dict[str, Any]] = []
         for g in EMERGENCY_GUIDES:
-            primary_doc = g.source_citation.split("|")[0].strip().split()[0]
+            src_cit = g.source_citation
+            if prof.code != "PT":
+                if prof.code in ("US", "CA"):
+                    src_cit = (
+                        src_cit.replace("ANEPC-PT-EMERG-2024", "FEMA / American Red Cross Emergency Reference")
+                        .replace("ANACOM-PT-RADIO-2024", "FCC Part 95/97 Radio Reference")
+                    )
+                else:
+                    src_cit = (
+                        src_cit.replace(" | ANEPC-PT-EMERG-2024", "")
+                        .replace("ANEPC-PT-EMERG-2024 | ", "")
+                        .replace("ANEPC-PT-EMERG-2024", "International Civil Protection Reference")
+                        .replace(" | ANACOM-PT-RADIO-2024", "")
+                        .replace("ANACOM-PT-RADIO-2024", "ITU Regional Radio Reference")
+                    )
+            primary_doc = src_cit.split("|")[0].strip().split()[0]
             loc_meta = explain_source_for_country(primary_doc, country_code=prof.code, lang=lang)
             results.append(
                 {
@@ -246,7 +261,7 @@ class EmergencyFallbackEngine:
                     "safety_class": g.safety_class,
                     "immediate_action": [_adapt_line(x) for x in (g.immediate_action_pt if is_pt else g.immediate_action_en)],
                     "stop_conditions": [_adapt_line(x) for x in (g.stop_conditions_pt if is_pt else g.stop_conditions_en)],
-                    "source_citation": g.source_citation,
+                    "source_citation": src_cit,
                     "source_localized_label": loc_meta["display_badge"],
                     "source_country_note": loc_meta["country_adaptation_note"],
                 }

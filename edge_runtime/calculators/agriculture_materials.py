@@ -10,12 +10,15 @@ from schemas.engineering.models import CalcStatus, CalculationResult, Calculator
 from schemas.evidence.models import Citation, UncertaintyClass, VerificationStatus
 from schemas.safety.models import SafetyClassification
 
-# Verified Iberian / Portugal (Koppen Csa Mediterranean & Csb Atlantic) Staple Crop Calendar
+# Verified Regional Staple Crop Calendar (Iberian/EU Csa/Csb & North American USDA Zones 5–10)
 PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     "potato": {
         "pt_name": "Batata",
+        "en_name": "Potato",
         "sow_months_csa_south": ["Feb", "Mar", "Aug"],
         "sow_months_csb_north": ["Mar", "Apr", "May"],
+        "sow_months_usda_8_10_se": ["Jan", "Feb", "Sep"],
+        "sow_months_usda_5_7_temp": ["Apr", "May"],
         "days_to_harvest": [90, 120],
         "optimal_soil_ph": [5.2, 6.2],
         "frost_tolerant": False,
@@ -25,8 +28,11 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     },
     "dry_beans": {
         "pt_name": "Feijão seco",
+        "en_name": "Dry Beans / Cowpeas",
         "sow_months_csa_south": ["Apr", "May", "Jul"],
         "sow_months_csb_north": ["May", "Jun"],
+        "sow_months_usda_8_10_se": ["Mar", "Apr", "Aug", "Sep"],
+        "sow_months_usda_5_7_temp": ["May", "Jun"],
         "days_to_harvest": [85, 110],
         "optimal_soil_ph": [6.0, 7.0],
         "frost_tolerant": False,
@@ -36,8 +42,11 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     },
     "galega_kale_cabbage": {
         "pt_name": "Couve-galega / Repolho",
+        "en_name": "Collards / Kale / Cabbage",
         "sow_months_csa_south": ["Feb", "Mar", "Aug", "Sep", "Oct"],
         "sow_months_csb_north": ["Feb", "Mar", "Apr", "Aug", "Sep"],
+        "sow_months_usda_8_10_se": ["Sep", "Oct", "Nov", "Jan", "Feb"],
+        "sow_months_usda_5_7_temp": ["Apr", "May", "Jul", "Aug"],
         "days_to_harvest": [65, 100],
         "optimal_soil_ph": [6.2, 7.2],
         "frost_tolerant": True,
@@ -47,8 +56,11 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     },
     "tomato": {
         "pt_name": "Tomate",
+        "en_name": "Tomato",
         "sow_months_csa_south": ["Feb (indoor)", "Mar", "Apr"],
         "sow_months_csb_north": ["Mar (indoor)", "Apr", "May"],
+        "sow_months_usda_8_10_se": ["Feb", "Mar", "Aug"],
+        "sow_months_usda_5_7_temp": ["Apr (indoor)", "May"],
         "days_to_harvest": [70, 95],
         "optimal_soil_ph": [6.0, 6.8],
         "frost_tolerant": False,
@@ -58,8 +70,11 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     },
     "winter_squash": {
         "pt_name": "Abóbora-menina / Butternut",
+        "en_name": "Winter Squash / Seminole Pumpkin",
         "sow_months_csa_south": ["Apr", "May"],
         "sow_months_csb_north": ["May", "Jun"],
+        "sow_months_usda_8_10_se": ["Mar", "Apr", "Aug"],
+        "sow_months_usda_5_7_temp": ["May", "Jun"],
         "days_to_harvest": [95, 120],
         "optimal_soil_ph": [6.0, 6.8],
         "frost_tolerant": False,
@@ -69,8 +84,11 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     },
     "garlic_onion": {
         "pt_name": "Alho / Cebola",
+        "en_name": "Garlic / Onion",
         "sow_months_csa_south": ["Oct", "Nov", "Dec"],
         "sow_months_csb_north": ["Oct", "Nov", "Feb"],
+        "sow_months_usda_8_10_se": ["Oct", "Nov", "Dec"],
+        "sow_months_usda_5_7_temp": ["Oct", "Apr"],
         "days_to_harvest": [150, 210],
         "optimal_soil_ph": [6.0, 7.0],
         "frost_tolerant": True,
@@ -80,8 +98,11 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     },
     "carrot": {
         "pt_name": "Cenoura",
+        "en_name": "Carrot",
         "sow_months_csa_south": ["Feb", "Mar", "Sep", "Oct"],
         "sow_months_csb_north": ["Mar", "Apr", "May", "Aug"],
+        "sow_months_usda_8_10_se": ["Sep", "Oct", "Nov", "Jan", "Feb"],
+        "sow_months_usda_5_7_temp": ["Apr", "May", "Jul"],
         "days_to_harvest": [70, 85],
         "optimal_soil_ph": [6.0, 6.8],
         "frost_tolerant": True,
@@ -91,8 +112,11 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     },
     "maize_grain": {
         "pt_name": "Milho de grão",
+        "en_name": "Dent / Flint Grain Corn (Maize)",
         "sow_months_csa_south": ["Apr", "May"],
         "sow_months_csb_north": ["Apr", "May", "Jun"],
+        "sow_months_usda_8_10_se": ["Mar", "Apr", "Aug"],
+        "sow_months_usda_5_7_temp": ["May", "Jun"],
         "days_to_harvest": [100, 130],
         "optimal_soil_ph": [5.8, 7.0],
         "frost_tolerant": False,
@@ -102,8 +126,11 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     },
     "jar_sprouts_lentil_mung": {
         "pt_name": "Rebentos em Frasco (Lentilha / Feijão-Mungo — 5 Dias)",
+        "en_name": "Indoor Jar Sprouts (Lentil / Mung — 5 Days)",
         "sow_months_csa_south": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         "sow_months_csb_north": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        "sow_months_usda_8_10_se": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        "sow_months_usda_5_7_temp": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
         "days_to_harvest": [4, 5],
         "optimal_soil_ph": [6.0, 7.0],
         "frost_tolerant": True,
@@ -113,24 +140,30 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
     },
     "radish_turnip_fast_greens": {
         "pt_name": "Rabanete e Nabiças Rápidas (25–35 Dias)",
+        "en_name": "Fast Radish & Turnip Greens (25–35 Days)",
         "sow_months_csa_south": ["Jan", "Feb", "Mar", "Apr", "Sep", "Oct", "Nov", "Dec"],
         "sow_months_csb_north": ["Feb", "Mar", "Apr", "May", "Aug", "Sep", "Oct", "Nov"],
+        "sow_months_usda_8_10_se": ["Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar"],
+        "sow_months_usda_5_7_temp": ["Apr", "May", "Aug", "Sep"],
         "days_to_harvest": [25, 35],
         "optimal_soil_ph": [6.0, 7.0],
         "frost_tolerant": True,
         "irrigation_mm_per_week": 20,
-        "seed_saving": "Fastest outdoor soil calorie/Vitamin-C bridge (roots + 100% edible tops); under a salvaged glass cold-frame in December Coimbra, baby greens harvest in 21-28 days.",
+        "seed_saving": "Fastest outdoor soil calorie/Vitamin-C bridge (roots + 100% edible tops); under a salvaged glass cold-frame in cool winters, baby greens harvest in 21–28 days.",
         "seed_viability_years": 4,
     },
     "fava_broad_bean": {
         "pt_name": "Fava de Inverno (Azoto + Proteína)",
+        "en_name": "Winter Broad Bean / Fava (Nitrogen Fixer)",
         "sow_months_csa_south": ["Oct", "Nov", "Dec", "Jan"],
         "sow_months_csb_north": ["Oct", "Nov", "Feb"],
+        "sow_months_usda_8_10_se": ["Oct", "Nov", "Dec"],
+        "sow_months_usda_5_7_temp": ["Mar", "Apr"],
         "days_to_harvest": [90, 130],
         "optimal_soil_ph": [6.0, 7.5],
         "frost_tolerant": True,
         "irrigation_mm_per_week": 15,
-        "seed_saving": "Top-tier Portuguese winter legume fixing atmospheric nitrogen for companion potatoes; WARNING: screen household for Mediterranean G6PD deficiency (Favism hemolytic crisis)!",
+        "seed_saving": "Top-tier cool-season legume fixing atmospheric nitrogen for companion potatoes; WARNING: screen household for G6PD deficiency (Favism hemolytic crisis)!",
         "seed_viability_years": 4,
     },
 }
@@ -138,9 +171,9 @@ PORTUGAL_EU_CROP_CALENDAR: dict[str, dict[str, Any]] = {
 STARVATION_BRIDGE_TIMELINE: list[dict[str, Any]] = [
     {"days": "Day 4–5", "crop": "jar_sprouts_lentil_mung", "yield_note": "Fresh Vitamin-C & bioavailable protein indoors from dry pantry lentils (200 ppm bleach seed soak + potable 2x/day rinse; zero soil required)."},
     {"days": "Day 10–14", "crop": "brassica_pea_microgreens", "yield_note": "2 cm shallow soil tray indoors by south window using cabbage/mustard/pea seeds."},
-    {"days": "Day 25–35", "crop": "radish_turnip_fast_greens", "yield_note": "Radish bulbs + nutrient-dense radish/turnip tops (nabiças) under salvaged-window brick cold frame (+6°C soil gain)."},
-    {"days": "Day 50–70", "crop": "galega_kale_cabbage", "yield_note": "Continuous outer-leaf harvesting from hardy Portuguese couve-galega without killing the plant."},
-    {"days": "Day 90–120", "crop": "potato / fava_broad_bean", "yield_note": "Dense starch & protein staple harvest from chitted pantry potato eyes intercropped with winter favas."},
+    {"days": "Day 25–35", "crop": "radish_turnip_fast_greens", "yield_note": "Radish bulbs + nutrient-dense radish/turnip tops under salvaged-window brick cold frame (+6°C soil gain)."},
+    {"days": "Day 50–70", "crop": "galega_kale_cabbage", "yield_note": "Continuous outer-leaf harvesting from hardy collards / kale without killing the plant."},
+    {"days": "Day 90–120", "crop": "potato / fava_broad_bean", "yield_note": "Dense starch & protein staple harvest from chitted pantry potato eyes intercropped with cool-season legumes."},
 ]
 
 # GHS Chemical Incompatibility Pairs (Domain 19 Hard Blocks)
@@ -203,8 +236,15 @@ class AgricultureSoilCropPlanner(BaseCalculator):
             return self.reject(str(exc), classification=SafetyClassification.AMBER)
 
         crop = PORTUGAL_EU_CROP_CALENDAR[crop_key]
-        climate_zone = str(inputs.get("portugal_zone", "csa_south")).strip().lower()
-        sow_months = crop["sow_months_csb_north"] if "north" in climate_zone or "csb" in climate_zone else crop["sow_months_csa_south"]
+        climate_zone = str(inputs.get("climate_zone") or inputs.get("portugal_zone") or "csa_south").strip().lower()
+        if any(k in climate_zone for k in ("usda_8", "usda_9", "usda_10", "florida", "southeast", "gulf", "us_south")):
+            sow_months = crop["sow_months_usda_8_10_se"]
+        elif any(k in climate_zone for k in ("usda_5", "usda_6", "usda_7", "temperate", "midwest", "northeast")):
+            sow_months = crop["sow_months_usda_5_7_temp"]
+        elif "north" in climate_zone or "csb" in climate_zone:
+            sow_months = crop["sow_months_csb_north"]
+        else:
+            sow_months = crop["sow_months_csa_south"]
 
         weekly_l = (area_m2 * Decimal(crop["irrigation_mm_per_week"])).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
         mulched_l = (weekly_l * Decimal("0.65")).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
@@ -232,8 +272,9 @@ class AgricultureSoilCropPlanner(BaseCalculator):
             tool_version=self.metadata.version,
             status=CalcStatus.OK,
             safety_classification=SafetyClassification.GREEN,
-            inputs_normalized={"crop_key": crop_key, "plot_area_m2": float(area_m2), "portugal_zone": climate_zone},
+            inputs_normalized={"crop_key": crop_key, "plot_area_m2": float(area_m2), "climate_zone": climate_zone, "portugal_zone": climate_zone},
             outputs={
+                "crop_en_name": crop["en_name"],
                 "crop_pt_name": crop["pt_name"],
                 "recommended_sow_months": sow_months,
                 "days_to_harvest_range": crop["days_to_harvest"],

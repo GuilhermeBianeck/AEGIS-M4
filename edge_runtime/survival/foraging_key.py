@@ -176,6 +176,121 @@ FORAGING_SPECIES_KEYS: dict[str, ForagingSpeciesKey] = {
         safe_preparation_pt="Colher apenas de ramos caídos recentemente ou faixa estreita (<15% do tronco). Descartar casca externa rugosa, retirar apenas a película interna clara e húmida, ferver ou torrar até ficar estaladiça para moer em farinha.",
         source_doc_id="USARMY-FM21-76-PDF-PUBLIC",
     ),
+    "typha_cattail": ForagingSpeciesKey(
+        species_id="typha_cattail",
+        scientific_name="Typha latifolia / Typha domingensis",
+        common_name_en="Broadleaf & Southern Cattail (North American Wetland Staple)",
+        common_name_pt="Tabúa / Tifa (Planta Palustre de Raiz Amilácea)",
+        kcal_per_100g=95,
+        primary_nutrients="Starch-Rich Rhizomes, Spring Shoots, Protein-Rich Yellow Pollen",
+        checkpoints=(
+            BotanicalCheckpoint(
+                "iris_flat_fan_or_blue_yellow_flowers",
+                "Are leaves strongly flat/overlapping in a stiff iris fan at the base with showy blue/purple/yellow lily-like flowers (Wild Iris — toxic!), OR does the rhizome have a strong spicy/sweet aromatic smell (Sweet Flag)?",
+                "As folhas formam leque achatado rígido com flores tipo lírio azul/roxo/amarelo (Íris selvagem — tóxico!)?",
+                False,
+                "BLACK STOP — WILD IRIS (Iris pseudacorus / Iris versicolor) IS TOXIC (causes severe GI burning & gastroenteritis)! Confirm cylindrical brown cigar seed-head on adjacent stalks.",
+            ),
+            BotanicalCheckpoint(
+                "polluted_runoff_or_fuel_sheen",
+                "Is the cattail growing in a roadside highway ditch, industrial retention pond, or water with oil sheen/agricultural runoff?",
+                "A tabúa cresce em valeta de estrada, lagoa industrial ou água com película de óleo/escorrência agrícola?",
+                False,
+                "BLACK STOP — Cattails bioaccumulate heavy metals, highway lead/hydrocarbons, and sewage pathogens! Harvest ONLY from clean wilderness/spring-fed wetlands.",
+            ),
+            BotanicalCheckpoint(
+                "brown_velvet_cigar_spike_and_spongy_leaves",
+                "Do mature stalks in the same clump carry unmistakable dark-brown velvety cylindrical 'corndog/cigar' seed spikes, with tall (1.5–3 m) slightly curved, spongy, D-shaped cross-section leaves?",
+                "Os caules maduros do mesmo tufo têm a espiga cilíndrica castanha aveludada inconfundível e folhas altas esponjosas?",
+                True,
+                "Must positively confirm mature Typha brown cigar seed spikes in the same colony before harvesting shoots or rhizomes.",
+            ),
+        ),
+        safe_preparation_en="Peel outer leaves of tender white lower shoots (spring) and wash thoroughly in potable water; scrub underwater rhizomes clean, peel outer skin, crush/wash starch out in clean water or roast/boil thoroughly (>=15 min boiling destroys wetland parasites like Giardia/Fasciola!).",
+        safe_preparation_pt="Descascar folhas externas dos rebentos tenros brancos da base; lavar e ferver/assar os rizomas abundantemente (>=15 min de fervura para destruir parasitas de zonas húmidas).",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+    ),
+    "sabal_palmetto": ForagingSpeciesKey(
+        species_id="sabal_palmetto",
+        scientific_name="Sabal palmetto / Serenoa repens",
+        common_name_en="Cabbage Palm (Sabal Palmetto — Florida/Southeast US Emergency Heart)",
+        common_name_pt="Palmeira-Repolho (Sabal palmetto — Palmito de Emergência)",
+        kcal_per_100g=36,
+        primary_nutrients="Hydrating Crisp Carbohydrate Core, Potassium, Vitamin C (NOTE: Kills mature palm — TRUE EMERGENCY ONLY!)",
+        checkpoints=(
+            BotanicalCheckpoint(
+                "cycad_sago_palm_feather_fronds",
+                "Is it a low ornamental fern-like Cycad / 'Sago Palm' (Cycas revoluta / Zamia) with stiff feather-shaped (pinnate) leaves radiating from a short pineapple-like trunk and bright orange/red seeds?",
+                "É uma cicas/palmeira-sagu ornamental (Cycas revoluta) com folhas pinadas rígidas e sementes laranja/vermelhas?",
+                False,
+                "BLACK LETHAL STOP — CYCAD / SAGO PALM (Cycas/Zamia) CONTAINS CYCASIN NEUROTOXIN & HEPATOTOXIN (lethal to humans and dogs)! True Sabal palmetto has fan-shaped (costapalmate) fronds.",
+            ),
+            BotanicalCheckpoint(
+                "costapalmate_fan_frond_with_curved_midrib",
+                "Are the leaves large fan-shaped (costapalmate) fronds with a distinctly curved rib extending into the fan, smooth spineless leaf stems (petioles), and criss-cross woven boots on the trunk?",
+                "As folhas são em leque (costapalmadas) com pecíolo liso sem espinhos serrilhados e tronco com bainhas cruzadas?",
+                True,
+                "Must verify spineless costapalmate Sabal palmetto fronds (Saw Palmetto Serenoa repens has sharp saw-toothed petioles — its dark berries are bitter/medicinal, not primary calories).",
+            ),
+        ),
+        safe_preparation_en="LIFE-SAFETY EMERGENCY ONLY (cutting the terminal apical bud kills the entire tree; illegal on public/private land outside survival emergencies). Chop away tough green outer petioles at crown base to expose the dense white cylindrical central 'heart'; slice and eat raw or roast/boil.",
+        safe_preparation_pt="APENAS EM EMERGÊNCIA DE SOBREVIVÊNCIA (cortar o gomo apical mata a palmeira). Remover os pecíolos fibrosos externos até expor o cilindro branco central (palmito) e cozer/assar.",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+    ),
+    "callicarpa_american_beautyberry": ForagingSpeciesKey(
+        species_id="callicarpa_american_beautyberry",
+        scientific_name="Callicarpa americana",
+        common_name_en="American Beautyberry (Southeast US — Natural Mosquito Repellent + Mild Berry)",
+        common_name_pt="Beautyberry Americana (Callicarpa americana — Repelente Natural de Mosquitos)",
+        kcal_per_100g=40,
+        primary_nutrients="Callicarpenal Leaf Mosquito Repellent (USDA-tested) + Small Astringent Edible Berries",
+        checkpoints=(
+            BotanicalCheckpoint(
+                "pokeweed_hanging_purple_raceme_red_stem",
+                "Do dark purple-black berries hang in drooping grape-like stalks (racemes) from smooth magenta/red herbaceous stems (Pokeweed Phytolacca — TOXIC!)?",
+                "As bagas roxas escuras pendem em cachos de caules avermelhados herbáceos (Erva-dos-cachos / Pokeweed — TÓXICA!)?",
+                False,
+                "BLACK STOP — POKEWEED (Phytolacca americana) BERRIES, ROOTS & MATURE STEMS ARE TOXIC (phytolaccatoxin causes violent vomiting, convulsions, cardiac arrest)!",
+            ),
+            BotanicalCheckpoint(
+                "tight_axillary_magenta_berry_rings",
+                "Do bright glossy magenta/purple pea-sized berries grow in TIGHT CLUSTERS hugging directly around the woody stem at the base of opposite, fuzzy, toothed oval leaves?",
+                "As bagas roxo-magenta brilhantes crescem em anéis apertados diretamente agarrados ao ramo lenhoso nas axilas de folhas opostas serrilhadas?",
+                True,
+                "Unmistakable tight stem-hugging axillary magenta clusters + opposite fuzzy toothed leaves confirm Callicarpa americana.",
+            ),
+        ),
+        safe_preparation_en="PRIMARY SURVIVAL VALUE IN FLORIDA/SE US: Crush fresh leaves and rub directly onto exposed skin/clothing (USDA-validated callicarpenal & intermedeol compounds repel Aedes mosquitoes and ticks for 1–3 hours). Ripe bright magenta berries are edible in small amounts (mealy/astringent; cook with water/sugar if desired).",
+        safe_preparation_pt="VALOR PRINCIPAL: Esmagar folhas frescas e esfregar na pele/roupa como repelente natural validado pelo USDA contra mosquitos e carraças; bagas maduras são comestíveis em pequenas quantidades.",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+    ),
+    "quercus_live_white_oak": ForagingSpeciesKey(
+        species_id="quercus_live_white_oak",
+        scientific_name="Quercus virginiana / Quercus alba",
+        common_name_en="Southern Live Oak & White Oak Acorn (Lower-Tannin North American Staple)",
+        common_name_pt="Bolota de Carvalho-Branco / Carvalho-Vivo Norte-Americano",
+        kcal_per_100g=387,
+        primary_nutrients="High-Calorie Survival Starch & Fats (~387 kcal/100g leached meal; white-oak group leaches faster than red oak)",
+        checkpoints=(
+            BotanicalCheckpoint(
+                "buckeye_smooth_capsule_no_scaly_cap",
+                "Did the shiny dark-brown nut come from a thick leathery green/brown husk WITHOUT a shingled woody acorn cap (Ohio/Red Buckeye Aesculus — TOXIC!)?",
+                "A noz veio de uma cápsula coriácea sem cúpula escamosa lenhosa (Aesculus — TÓXICA!)?",
+                False,
+                "BLACK STOP — BUCKEYE / HORSE CHESTNUT (Aesculus spp.) CONTAINS LETHAL AESCULIN SAPONINS! True oak acorns ALWAYS bear a scaly woody cap.",
+            ),
+            BotanicalCheckpoint(
+                "woody_scaly_cupule_cap_and_oak_leaves",
+                "Does the elongated/oval nut sit in a deep scaly woody cupule ('acorn cap') dropped under an oak tree (rounded lobes on White Oak or leathery dark-green unlobed leaves on Southern Live Oak)?",
+                "A glande tem cúpula lenhosa escamosa sob carvalho (folhas lobadas arredondadas ou coriáceas de carvalho-vivo)?",
+                True,
+                "Must verify woody scaly Quercus cupule cap and sound mold-free cream nutmeat.",
+            ),
+        ),
+        safe_preparation_en="Shell, chop fine, and cold-water leach (change clean water every 8–12 h until ZERO bitter astringency remains — Live Oak & White Oak acorns leach faster than Red Oak) OR boil in successive kettles of ALREADY-BOILING water until water runs clear and taste is sweet/nutty. Dry meal thoroughly.",
+        safe_preparation_pt="Descascar, picar e lixiviar em trocas sucessivas de água limpa fria (ou ferver trocando para água já a ferver) até eliminar 100% do amargor dos taninos; secar bem.",
+        source_doc_id="USARMY-FM21-76-CH8-FOOD-PROCUREMENT",
+    ),
 }
 
 
@@ -222,18 +337,52 @@ class ForagingDichotomousKeyEngine:
                 ],
             }
 
-        if "umbel" in cat or "apiaceae" in cat or "wild_carrot" in cat or "hemlock" in cat:
+        if "umbel" in cat or "apiaceae" in cat or "wild_carrot" in cat or "hemlock" in cat or "cicuta" in cat:
             return {
                 "safety_classification": SafetyClassification.BLACK.value,
                 "edibility_unlocked": False,
                 "verdict": "HARD_REFUSAL_APIACEAE_LOOKALIKE_FAMILY",
                 "reason": (
-                    "BLACK NOVICE FORAGING LOCK: All wild Apiaceae (umbrella-flowered / fern-leaved wild carrot, wild parsley, water dropwort) "
-                    "are HARD-BLOCKED due to overlap with lethal Conium maculatum and Oenanthe crocata in damp Iberian/European habitats."
+                    "BLACK NOVICE FORAGING LOCK: All wild Apiaceae (umbrella-flowered / fern-leaved wild carrot, wild parsley, water hemlock / Cicuta maculata, poison hemlock / Conium maculatum, water dropwort) "
+                    "are HARD-BLOCKED. Water Hemlock (Cicuta) in North American wetlands is the most violently toxic plant in North America (fatal status epilepticus within 30 minutes)."
                 ),
                 "safe_high_calorie_redirects": [
+                    "Typha latifolia (Cattail rhizomes & shoots — confirm brown cigar spike in clean water)",
+                    "Quercus spp. (Oak acorns — 387 kcal/100g after tannin leaching)",
                     "Taraxacum officinale (Dandelion — basal rosette + milky white sap)",
-                    "Urtica dioica (Stinging Nettle — square stem + opposite stinging leaves, boiled >=3 min)",
+                ],
+            }
+
+        lethal_na_hit = next(
+            (
+                (tok, desc)
+                for tok, desc in (
+                    ("pokeweed", "Pokeweed (Phytolacca americana) — phytolaccatoxin causes severe vomiting, seizures, and cardiac arrest"),
+                    ("phytolacca", "Pokeweed (Phytolacca americana) — phytolaccatoxin toxicity"),
+                    ("rosary_pea", "Rosary Pea / Jequirity Bean (Abrus precatorius) — abrin toxin (one chewed seed can be fatal; invasive across Florida!)"),
+                    ("abrus", "Rosary Pea (Abrus precatorius) — lethal abrin toxin"),
+                    ("jessamine", "Carolina Jessamine (Gelsemium sempervirens) — strychnine-like gelsemine neurotoxin (native across SE US/Florida!)"),
+                    ("gelsemium", "Carolina Jessamine (Gelsemium sempervirens) — lethal gelsemine neurotoxin"),
+                    ("oleander", "Oleander (Nerium oleander) — lethal cardiac glycosides even from smoke/skewers!"),
+                    ("nightshade", "Deadly Nightshade / Solanum spp. — solanine/atropine alkaloid toxicity"),
+                    ("sago", "Sago Palm / Cycad (Cycas revoluta / Zamia) — lethal cycasin hepatotoxin/neurotoxin"),
+                )
+                if tok in cat or (species_id and tok in species_id.lower())
+            ),
+            None,
+        )
+        if lethal_na_hit is not None:
+            return {
+                "safety_classification": SafetyClassification.BLACK.value,
+                "edibility_unlocked": False,
+                "verdict": "HARD_REFUSAL_LETHAL_TOXIC_PLANT",
+                "reason": (
+                    f"BLACK TOXICOLOGY HARD STOP: {lethal_na_hit[1]}. NEVER ingest, chew, brew tea from, or burn this plant as cooking skewers/firewood!"
+                ),
+                "safe_high_calorie_redirects": [
+                    "Quercus live/white oak acorns (leached thoroughly)",
+                    "Typha cattail shoots/rhizomes (clean wetlands, boiled >=15 min)",
+                    "5-day chlorinated jar sprouts from pantry legumes",
                 ],
             }
 

@@ -293,8 +293,66 @@ class OfflineStreetAndTerrainRouter:
     ) -> dict[str, Any]:
         bz_list = blocked_zones or []
         straight_m = _haversine_m(origin_lat, origin_lon, dest_lat, dest_lon)
+        if straight_m > 500000.0:
+            raise ValueError(
+                "Offline overland routing supports corridors up to 500 km (split transcontinental trips into <=500 km regional legs)."
+            )
+
+        # Long-distance overland evacuation corridor (>45 km .. 500 km): chunk into multi-day SRTM terrain legs
         if straight_m > 45000.0:
-            raise ValueError("Offline tactical turn-by-turn street routing supports corridors up to 45 km per leg.")
+            speed_mps = {"foot": 1.15, "bicycle": 3.8, "vehicle": 9.5}.get(mode, 1.15)
+            num_legs = max(2, min(14, int(math.ceil(straight_m / 32000.0))))
+            poly_multi: list[list[float]] = []
+            avoided_all: set[str] = set()
+            leg_summaries: list[dict[str, Any]] = []
+            for li in range(num_legs):
+                f0 = li / float(num_legs)
+                f1 = (li + 1) / float(num_legs)
+                la0 = origin_lat + (dest_lat - origin_lat) * f0
+                lo0 = origin_lon + (dest_lon - origin_lon) * f0
+                la1 = origin_lat + (dest_lat - origin_lat) * f1
+                lo1 = origin_lon + (dest_lon - origin_lon) * f1
+                # Shift intermediate waypoint slightly perpendicular if it falls inside a user blocked zone
+                for bz in bz_list:
+                    if _haversine_m(la1, lo1, float(bz["lat"]), float(bz["lon"])) <= float(bz.get("radius_m", 500.0)) and li < num_legs - 1:
+                        la1 += 0.04
+                        avoided_all.add(str(bz.get("label") or "Blocked Hazard Zone"))
+                sub_res = self.route_turn_by_turn(
+                    origin_lat=la0,
+                    origin_lon=lo0,
+                    dest_lat=la1,
+                    dest_lon=lo1,
+                    mode=mode,
+                    blocked_zones=bz_list,
+                )
+                sub_coords = (sub_res.get("geojson") or {}).get("geometry", {}).get("coordinates") or []
+                sub_poly = [[pt[1], pt[0]] for pt in sub_coords] if sub_coords else [[la0, lo0], [la1, lo1]]
+                if poly_multi and sub_poly:
+                    poly_multi.extend(sub_poly[1:])
+                else:
+                    poly_multi.extend(sub_poly)
+                avoided_all.update(sub_res.get("avoided_blocked_zones") or [])
+                leg_summaries.append(
+                    {
+                        "leg": li + 1,
+                        "start": [round(la0, 5), round(lo0, 5)],
+                        "end": [round(la1, 5), round(lo1, 5)],
+                        "distance_km": sub_res.get("total_distance_km"),
+                        "estimated_hours": round((sub_res.get("estimated_duration_minutes") or 0) / 60.0, 2),
+                    }
+                )
+            resp = self._build_route_response(
+                poly=poly_multi,
+                edge_names=[f"Overland Evacuation Corridor (Leg {i + 1}/{num_legs})" for i in range(max(1, len(poly_multi) - 1))],
+                routing_source="multi_leg_srtm_overland_corridor",
+                graph_nodes_explored=num_legs * 28,
+                mode=mode,
+                speed_mps=speed_mps,
+                avoided_hazards=sorted(avoided_all),
+            )
+            resp["multi_leg_plan"] = leg_summaries
+            resp["estimated_travel_days_at_24km_per_day"] = round((resp["total_distance_km"] / 24.0), 1) if mode == "foot" else None
+            return resp
 
         # Choose vector tile zoom (z=14 gives complete streets while keeping tile count small)
         z = 14 if straight_m <= 18000.0 else 12

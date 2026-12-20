@@ -2168,4 +2168,330 @@ FIELD_MANUAL_LITERATURE_SUPPLEMENTS: dict[str, dict[str, Any]] = {
             "Upload your municipality's official *Plano Municipal de Emergência de Proteção Civil* PDF and your exact household solar inverter/generator manuals into Section 4 before exporting your `exFAT` rescue bundle.",
         ),
     },
+    # ==========================================================================
+    # 12. EMP, OVERLAND NAVIGATION, MOBILE WATER, AUSTERE TRAUMA & PFA (10)
+    # ==========================================================================
+    "FM-EMP-01": {
+        "primary_literature_doc_ids": (
+            "FEMA-READY-OUTAGE-2020",
+            "ORNL-NWSS-KEARNY-FALLOUT",
+            "DOE-NLR-MICROGRID-GEN",
+            "IEC-60364-NEC690-PV",
+        ),
+        "literature_search_query": "power outage surge disconnect generator battery electronics blackout",
+        "reference_specs_table": (
+            {
+                "component": "Improvised Galvanized Steel Faraday Bin",
+                "specification": "0.5–0.8 mm continuous galvanized steel can + bare-metal rim lid + conductive Al foil tape",
+                "critical_tolerance": "Zero unsealed slots >10 mm; 100% internal cardboard/foam dielectric lining",
+                "verification_check": "RF attenuation check (cell/FM signal drop) — note: NOT formal 50 kV/m MIL-STD certification",
+            },
+            {
+                "component": "Post-EMP Vehicle ECU Latch Triage",
+                "specification": "Disconnect 12V negative (-) post for 10–15 min; inspect 80–120A main fuse & fuel-pump relay",
+                "critical_tolerance": "Resting 12V lead-acid >= 12.2 V before cranking; max 15 s crank / 60 s cool",
+                "verification_check": "Confirm dash check-engine illumination & fuel-pump prime hum on Key-ON",
+            },
+            {
+                "component": "Offline Workstation Power Preservation",
+                "specification": "Switch AEGIS-M4 to Zero-LLM Dark Reference Mode (<4 W vs 22 W FULL GPU)",
+                "critical_tolerance": "Export <350 KB Phone Companion HTML before shutting laptop completely OFF",
+                "verification_check": "Verify 12V USB-C PD car charging (92% eff) vs idling AC inverter (~55% eff)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Applies universally across 120V/60Hz North American (NEC/NFPA 70) and 230V/50Hz European (IEC 60364 / RTIEBT) grids: immediately open the main service disconnect breaker (Disjuntor Geral / Main 200A Breaker) after a violent grid anomaly to protect surviving household appliances from destructive utility re-energization spikes.",
+            "Keep a pre-printed emergency radio schedule matching your region (US NOAA Weather Radio 162.400–162.550 MHz + AM 640–1610 kHz; Portugal Antena 1 AM 666/720/756 kHz + FM) inside the shielded container.",
+        ),
+    },
+    "FM-NAV-01": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM3-25-26-LANDNAV",
+            "USGS-TOPO-MAP-SYMBOLS",
+            "USARMY-FM21-76-PDF-PUBLIC",
+        ),
+        "literature_search_query": "compass azimuth declination map contour grid utm pace count navigation",
+        "reference_specs_table": (
+            {
+                "parameter": "Magnetic Declination Conversion (True <-> Magnetic)",
+                "rule_or_formula": "East is Least (Mag = True - East°); West is Best (Mag = True + West°)",
+                "field_magnitude": "Florida ~5° W; Portugal ~1° W; US West Coast ~12–15° E (10° error = 175 m/km drift)",
+                "verification_check": "Verify declination diagram & publication year on map margin",
+            },
+            {
+                "parameter": "100-Meter Calibrated Double-Pace Count",
+                "rule_or_formula": "Count every left footfall over measured 100 m flat (typically 62–68 paces)",
+                "field_magnitude": "Add +15–25% pace adjustment uphill, in soft sand/swamp, or with heavy pack",
+                "verification_check": "Track every 100 m on ranger beads; cross-check against terrain handrails",
+            },
+            {
+                "parameter": "Compass Magnetic Interference Stand-Off Distances",
+                "rule_or_formula": "Keep compass away from ferromagnetic steel & live DC/AC conductors",
+                "field_magnitude": "Car/truck >= 10 m; high-voltage tower >= 55 m; barbed wire >= 10 m; rifle/radio >= 1–2 m",
+                "verification_check": "Take back-azimuth (+/-180°) from distant clear spot to verify needle stability",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In Portugal/EU use 1:25,000 IGeoE Military Topographic Series (ETRS89/WGS84 UTM Zone 29N) and in the United States use 1:24,000 USGS 7.5-minute quads (NAD83/WGS84 UTM Zones 10N–19N) — NEVER mix legacy Datum 73 / ED50 / NAD27 coordinates with WGS84 without applying datum shifts.",
+            "Keep a waterproof printed copy of local 1:50,000 corridor maps with pre-plotted water sources, secondary bridges, and magnetic azimuths in your pack so navigation survives complete battery or EMP loss.",
+        ),
+    },
+    "FM-NAV-02": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM21-76-PDF-PUBLIC",
+            "USARMY-FM3-25-26-LANDNAV",
+            "FEMA-P2064-KIT-LOGISTICS",
+        ),
+        "literature_search_query": "evacuation march shelter travel movement pack water conservation bivouac",
+        "reference_specs_table": (
+            {
+                "planning_metric": "Maximum Sustainable Loaded Foot-March Pack Weight",
+                "recommended_limit": "<= 15–20% of lean body weight (e.g., 12–16 kg / 26–35 lb for 80 kg adult)",
+                "failure_mode_if_exceeded": "Rapid knee/ankle tendinitis, severe foot blisters, and +40% water/calorie depletion",
+                "mitigation": "Drop heavy non-essentials; prioritize water, filtration, wool socks, tarp & high-kcal food",
+            },
+            {
+                "planning_metric": "Daily Overland Foot Travel Pace & Work-Rest Cadence",
+                "recommended_limit": "50 min steady walk / 10 min shaded rest (3.5–4.5 km/h flat; 18–26 km/day loaded)",
+                "failure_mode_if_exceeded": "Heatstroke in >32°C humidity, blisters, or darkness navigation errors",
+                "mitigation": "Shift travel to 05:30–10:30 and 17:30–20:30 during summer heatwaves; rest mid-day",
+            },
+            {
+                "planning_metric": "Safe Discreet Bivouac Siting Buffers",
+                "recommended_limit": "100–200 m off roads/trails; >= 60 m from water; zero overhead dead limbs; above flood line",
+                "failure_mode_if_exceeded": "Flash-flood drowning, falling pine widowmakers, or unwanted roadside encounters",
+                "mitigation": "Cold-soak meals in sealed jar 100 m away from sleeping tarp; red-LED light discipline",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Applies across both North American long-distance rural evacuations (county roads, rail-trails, utility corridors) and Iberian/European mountainous routes (apply Naismith +1 hour per 600 m vertical climb in Serra da Estrela / Minho / Appalachian terrain).",
+            "In both Mediterranean/Portuguese dry summers and Florida/US pine flatwoods, respect strict wildland fire bans and use zero-flame cold-soak meals whenever vegetation is dry or smoke visibility must stay zero.",
+        ),
+    },
+    "FM-WATER-01": {
+        "primary_literature_doc_ids": (
+            "WHO-HWTS-SODIS-BIOSAND-2011",
+            "WHO-WEDC-WASH-TN01-15",
+            "EPA-816-F-15-003-WATER",
+            "WHO-TN-WASH-2013",
+        ),
+        "literature_search_query": "filtration boiling chlorine disinfection turbidity hollow fiber pathogen water",
+        "reference_specs_table": (
+            {
+                "treatment_barrier": "0.1 Micron Hollow-Fiber Filter (Sawyer / Katadyn)",
+                "pathogens_removed": "Bacteria (99.9999%) + Protozoa/Giardia/Crypto (99.999%)",
+                "critical_blind_spot": "DOES NOT remove Viruses or Chemicals; silently destroyed if frozen wet (<0°C)!",
+                "field_verification": "Pre-filter turbid water through cloth; sleep with wet filter in jacket in frost; pair with ClO2/bleach/boil",
+            },
+            {
+                "treatment_barrier": "Rolling Thermal Boil (Single-Wall Metal Pot)",
+                "pathogens_removed": "100% of Bacteria, Viruses, Protozoa & Helminth eggs",
+                "critical_blind_spot": "DOES NOT remove fuel, solvents, heavy metals, or blue-green cyanotoxins!",
+                "field_verification": "Full rolling bubbles >= 1 full minute (>= 3 min above 2,000 m / 6,500 ft)",
+            },
+            {
+                "treatment_barrier": "Labeled Plain Unscented NaOCl Bleach Chlorination",
+                "pathogens_removed": "Bacteria + Viruses (weak against Cryptosporidium unless pre-filtered <=1 µm)",
+                "critical_blind_spot": "Inactivated by mud/tannins; NEVER dose unknown-% or scented/splashless bleach!",
+                "field_verification": "6% US bleach = ~0.33 mL (7 drops)/10 L clear (~14 drops settled); 4.2% PT = ~0.48 mL/10 L; wait >=30 min (60 min <10°C)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Verify exact household bleach NaOCl % on the bottle label before calculating drops: standard US plain unscented bleach is typically **6.0% or 7.5%**, whereas Portuguese/EU plain *lixívia tradicional* is typically **3.5%–5.0%** (and Brazilian *água sanitária* is **2.0%–2.5%**) — always run `water_treatment_safety_check` with exact label %.",
+            "After regional floods or hurricanes in both Florida and Portugal/EU river valleys, assume surface ditches and shallow wells carry agricultural/sewage/fuel runoff: screen visually/olfactorily first and combine sediment pre-filtration + 0.1 µm filter + boiling or validated chlorination.",
+        ),
+    },
+    "FM-AUST-03": {
+        "primary_literature_doc_ids": (
+            "WHO-ICRC-BEC-2018",
+            "USARMY-FM21-76-PDF-PUBLIC",
+            "ERC-FIRSTAID-2021",
+        ),
+        "literature_search_query": "snakebite venom viper envenomation immobilize swelling tourniquet first aid",
+        "reference_specs_table": (
+            {
+                "snake_group": "North American Pit Vipers (Rattlesnake, Cottonmouth, Copperhead) & EU Vipers",
+                "primary_toxicity": "Hemotoxic / Cytotoxic (progressive edema, necrosis, coagulopathy bleeding)",
+                "mandatory_first_aid": "Calm & immobilize limb at/slightly below heart; remove rings/watches/boots immediately; mark swelling border + time",
+                "strictly_prohibited": "NO tourniquet, NO cutting/sucking, NO ice, NO electric shock, NO aspirin/ibuprofen!",
+            },
+            {
+                "snake_group": "Elapids (Eastern/Texas Coral Snake — Neurotoxic)",
+                "primary_toxicity": "Post-synaptic neurotoxin (delayed ptosis, dysphagia, diaphragmatic respiratory arrest)",
+                "mandatory_first_aid": "Immobilize casualty completely; monitor airway & breathing for >=24 hours; urgent hospital evacuation",
+                "strictly_prohibited": "NEVER assume minimal early swelling/pain means harmless dry bite!",
+            },
+            {
+                "snake_group": "Monitoring Cadence & Definitive Escalation",
+                "primary_toxicity": "Compartment-like tension, shock, or delayed bleeding over 2–12 hours",
+                "mandatory_first_aid": "Mark leading edema edge every 15–30 min; maintain hydration; contact Poison Control / EMS",
+                "strictly_prohibited": "NEVER chase/handle snake (severed heads strike reflexively up to 60 min post-mortem)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "United States Poison Control (`1-800-222-1222` / `911`) stocks Crotalidae Polyvalent Fab/F(ab')2 antivenom (CroFab / Anavip) for rattlesnakes, cottonmouths, and copperheads; Portugal/EU (`112` / CIAV `800 250 250`) treats native *Vipera latastei* and *Vipera seoanei* bites with identical evidence-based immobilization and hospital Viperfav/antivenom escalation.",
+            "Ignore outdated pre-1995 survival manuals that still depict blade-incision ('cut-and-suck') or tourniquets for pit-viper bites — modern Wilderness Medical Society, ERC, and WHO guidelines strictly ban both practices due to severe tendon/arterial injury and tissue necrosis.",
+        ),
+    },
+    "FM-AUST-04": {
+        "primary_literature_doc_ids": (
+            "WHO-ICRC-BEC-2018",
+            "WHO-AUSTERE-SURGICAL-WOUND-CARE",
+            "ERC-FIRSTAID-2021",
+        ),
+        "literature_search_query": "hemorrhage bleeding tourniquet chest wound pneumothorax wound irrigation dressing",
+        "reference_specs_table": (
+            {
+                "injury_pattern": "Life-Threatening Limb Arterial Bleed",
+                "immediate_intervention": "Direct pressure -> commercial windlass tourniquet (>=3.8 cm wide) 5–7 cm proximal to wound",
+                "verification_and_monitoring": "Bright arterial bleeding stops completely; write exact application time on casualty",
+                "hard_layperson_boundary": "Do NOT periodically loosen field tourniquet; NEVER use narrow wire/paracord",
+            },
+            {
+                "injury_pattern": "Open / Bubbling ('Sucking') Chest Wound",
+                "immediate_intervention": "Seal on EXHALATION with vented chest seal OR clean heavy plastic taped on THREE (3) sides",
+                "verification_and_monitoring": "Check back/axilla for exit wound; 'burp' corner on exhale if dyspnea/cyanosis worsens",
+                "hard_layperson_boundary": "BLACK STOP: Non-clinicians MUST NEVER perform needle chest decompression or thoracostomy!",
+            },
+            {
+                "injury_pattern": "Contaminated Laceration / Puncture / Animal Bite",
+                "immediate_intervention": "High-volume lukewarm potable water or boiled cooled 0.9% saline (9 g salt/1 L); leave dirty wounds open",
+                "verification_and_monitoring": "Mark skin redness border + timestamp; monitor fever, pus, or red streaks",
+                "hard_layperson_boundary": "NEVER pour peroxide/bleach/alcohol inside deep wounds; NEVER glue/suture bites or dirty >6h wounds",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Follows synchronized WHO Basic Emergency Care (BEC 2018), ERC First Aid 2021, and American College of Surgeons Stop-the-Bleed priorities — universally valid in Portugal/EU (`112`), United States (`911`), and prolonged grid-down austerity.",
+            "Trauma hypothermia ('lethal triad': hypothermia + acidosis + coagulopathy) kills casualties even in 20°C air: strip wet clothes, insulate underneath off damp ground/concrete, and wrap torso immediately after hemorrhage control.",
+        ),
+    },
+    "FM-AUST-05": {
+        "primary_literature_doc_ids": (
+            "NOAA-NWS-HEAT-SAFETY",
+            "FEMA-READY-HEAT-2020",
+            "WHO-ICRC-BEC-2018",
+            "USARMY-FM21-76-PDF-PUBLIC",
+        ),
+        "literature_search_query": "heatstroke heat exhaustion cooling hydration blister foot care electrolyte",
+        "reference_specs_table": (
+            {
+                "condition": "Friction Hot-Spot / Intact vs Pressurized Blister",
+                "trigger_threshold": "First localized warm rub inside boot (BEFORE fluid bubble lifts skin)",
+                "austere_action": "Dry foot completely; apply smooth zinc-oxide leukotape/moleskin; keep blister roof INTACT",
+                "hard_contraindication": "NEVER peel blister roof off; NEVER hike in cotton socks or sleep in wet boots (trench foot)",
+            },
+            {
+                "condition": "Humid Heat Exhaustion (Alert, Sweating, Weak)",
+                "trigger_threshold": "Heat Index >= 32°C (90°F) or >70% RH heavy marching",
+                "austere_action": "Stop exertion -> deep shade -> loosen gear -> wet skin + vigorous fanning -> cool WHO ORS sips",
+                "hard_contraindication": "NEVER drink 6+ L plain water without electrolytes (fatal dilutional hyponatremia)",
+            },
+            {
+                "condition": "Heatstroke (Confusion, Slurred Speech, Collapse, >40°C)",
+                "trigger_threshold": "ANY altered mental status in hot/humid environment = IMMEDIATE LIFE THREAT",
+                "austere_action": "COOL FIRST: rapid cool-water immersion (head above water!) or continuous wet-sheet + intense fanning",
+                "hard_contraindication": "NEVER give aspirin, ibuprofen, or acetaminophen for heatstroke (ineffective + organ injury!)",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Crucial for both humid Southeast US summers (Florida / Gulf Coast Heat Index 40–46°C where evaporative cooling slows near wet-bulb limits) and Iberian Alentejo / interior Portugal 42–45°C heatwaves: always schedule heavy foot movement for dawn/dusk and carry measured ORS electrolytes.",
+            "Cross-check ambient temperature & relative humidity with AEGIS `environmental_exposure_calculator` before starting any loaded march.",
+        ),
+    },
+    "FM-FIRE-01": {
+        "primary_literature_doc_ids": (
+            "USARMY-FM21-76-PDF-PUBLIC",
+            "FEMA-P737-WILDFIRE-DEFENSIBLE-SPACE",
+            "FEMA-P2064-SHELTER-THERMAL",
+        ),
+        "literature_search_query": "fire tinder wood kindling stove smoke ventilation carbon monoxide wildfire",
+        "reference_specs_table": (
+            {
+                "technique": "Wet-Weather Fatwood & Split Heartwood Prep",
+                "key_dimension": "Split dead standing timber >= 6 cm dia; shave fine dry curls + resinous pine fatwood",
+                "operating_advantage": "Ignites from ferrocerium spark in pouring rain without liquid fuel accelerants",
+                "safety_boundary": "Build on dry bark raft above bare mineral soil (clear >= 2 m ring)",
+            },
+            {
+                "technique": "Low-Smoke Dakota Fire Hole (Firm Mineral Soil Only)",
+                "key_dimension": "25–30 cm deep x 20 cm burn pit + 12 cm windward slant air-intake tunnel spaced 25 cm",
+                "operating_advantage": "High-oxygen vortex burns pencil-thin dry twigs hot with minimal smoke/flame glow",
+                "safety_boundary": "NEVER dig in dry peat/pine-duff root beds (causes undetectable underground wildfires)",
+            },
+            {
+                "technique": "Combustion & Thermal Safety Clearance",
+                "key_dimension": ">= 6 m from tents/structures; ZERO indoor unvented fires/stoves; cold-hand drown check",
+                "operating_advantage": "Eliminates carbon monoxide asphyxiation, tent flash fires & wildfire escape",
+                "safety_boundary": "NEVER burn wet river stones (explode!), Poison Ivy/Sumac, or Oleander wood",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "In Portugal (ICNF / DL 82/2021) and US National Forests / Florida Red-Flag seasons, open outdoor fires are strictly prohibited during high fire-danger alerts: during dry fire weather, default strictly to enclosed cold-soak food preparation or safe off-grid electric/Solar cooking.",
+            "Both Iberian *Pinho Bravo* and North American Slash/Longleaf Pine produce abundant natural resinous fatwood (*lenha de nó resinoso*) in dead stump roots for reliable emergency ignition in winter rain.",
+        ),
+    },
+    "FM-PROT-05": {
+        "primary_literature_doc_ids": (
+            "WHO-PFA-FIELD-GUIDE-2011",
+            "WHO-COMM-EMERG-PREP-1999",
+            "FEMA-P2064-ARE-YOU-READY",
+        ),
+        "literature_search_query": "community coordination safety communication preparedness shelter emergency",
+        "reference_specs_table": (
+            {
+                "protocol_domain": "Low-Profile Movement & Verbal De-Escalation",
+                "operational_standard": "Plain muted clothing; visible open hands; calm steady speech at >= 2–3 m standoff",
+                "risk_reduced": "Prevents avoidable violent escalation, robbery targeting & unrecoverable field trauma",
+                "non_negotiable_rule": "Yield disputed ground/replaceable items peacefully rather than fighting over property",
+            },
+            {
+                "protocol_domain": "Neutral-Site Barter & Stockpile Privacy",
+                "operational_standard": "Trade in visible daylight neutral site with buddy; bring ONLY the exact agreed trade item",
+                "risk_reduced": "Protects household storage location & prevents counterfeit/contaminated food/fuel trades",
+                "non_negotiable_rule": "Inspect factory seals on water/food/fuel; never disclose total household reserves",
+            },
+            {
+                "protocol_domain": "Civilian Mutual-Aid & Watch Cadence",
+                "operational_standard": "2 h rotating watch paired with mandatory 6–8 h protected sleep; consent-gated roster",
+                "risk_reduced": "Eliminates sleep-deprived guard errors and multiplies labor for water/wood/elder care",
+                "non_negotiable_rule": "ZERO booby-traps, ZERO electrified barriers, ZERO unauthenticated personal-data broadcasts",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Aligns with both US FEMA Community Emergency Response Team (CERT) civilian mutual-aid frameworks and Portugal's ANEPC *Aldeia Segura* neighborhood coordination guidelines — strictly peaceful, lawful, and consent-based.",
+            "Use AEGIS Section 9 Community Recovery consent-gated check-in bundles and legal regional license-exempt channels (US FCC Part 95 FRS/MURS; PT/EU ANACOM PMR446) for scheduled welfare roll calls.",
+        ),
+    },
+    "FM-PFA-01": {
+        "primary_literature_doc_ids": (
+            "WHO-PFA-FIELD-GUIDE-2011",
+            "WHO-COMM-EMERG-PREP-1999",
+            "WHO-PFA-2011",
+        ),
+        "literature_search_query": "psychological first aid look listen link stress children distress support",
+        "reference_specs_table": (
+            {
+                "intervention_phase": "Acute Panic / Hyperventilation (0–5 min)",
+                "verified_protocol": "4-4-4-4 Box Breathing (4 cycles) + 5-4-3-2-1 Sensory Grounding + 1 concrete small task",
+                "clinical_goal": "Restores prefrontal executive judgment before hazardous travel or tool operation",
+                "harm_avoidance": "Do NOT force trauma narration ('debriefing') or give alcohol/unprescribed sedatives",
+            },
+            {
+                "intervention_phase": "WHO PFA Core Triad (5–60 min)",
+                "verified_protocol": "LOOK (safety/basic needs) -> LISTEN (calm presence, no pressure) -> LINK (family, water, facts)",
+                "clinical_goal": "Stabilizes shock, restores agency & prevents panic-driven abandonment of safety rules",
+                "harm_avoidance": "Share ONLY verified factual information; never make false promises of rescue timelines",
+            },
+            {
+                "intervention_phase": "Sleep Deprivation & High-Risk Task Gate",
+                "verified_protocol": "Enforce >= 6–8 h sleep/24 h; mandatory rested double-check if awake >= 17–18 hours",
+                "clinical_goal": "Prevents cognitive impairment equivalent to 0.05–0.10% BAC during generator/saw/dosing work",
+                "harm_avoidance": "Never leave an actively suicidal/psychotic individual alone; secure hazards & reach 988/911/112",
+            },
+        ),
+        "portugal_eu_adaptation_notes": (
+            "Grounded directly in the World Health Organization *Psychological First Aid: Guide for Field Workers* (2011), valid globally across US (`988` Suicide & Crisis Lifeline / `911`), Portugal (`112` / `SNS 24` Psychological Counseling Line `808 24 24 24`), and completely disconnected off-grid survival.",
+            "Pair `FM-PFA-01` with AEGIS deterministic calculator `work_rest_fatigue_planner` to verify safe operator shift rotations during multi-day infrastructure outages.",
+        ),
+    },
 }

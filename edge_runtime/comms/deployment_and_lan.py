@@ -164,9 +164,9 @@ def build_deployment_and_lan_guide(
         "lan_token": exposed_token,
         "lan_qr_paired_urls": paired_urls,
         "lan_start_commands": {
-            "macos": f"./run_aegis_offline.sh --lan   # ou com token fixo: AEGIS_LAN_TOKEN=meu-pin-2026 ./run_aegis_offline.sh --lan",
-            "linux": f"./run_aegis_offline.sh --lan   # ou: AEGIS_ALLOW_LAN=1 AEGIS_PORT={port} .venv/bin/python -m edge_runtime.ui.app",
-            "windows_powershell": f".\\run_aegis_windows.ps1 -Lan -Port {port}   # ou com token fixo: .\\run_aegis_windows.ps1 -Lan -LanToken meu-pin-2026",
+            "macos": f"./run_aegis_offline.sh --lan   # or with fixed token: AEGIS_LAN_TOKEN=my-pin-2026 ./run_aegis_offline.sh --lan",
+            "linux": f"./run_aegis_offline.sh --lan   # or: AEGIS_ALLOW_LAN=1 AEGIS_PORT={port} .venv/bin/python -m edge_runtime.ui.app",
+            "windows_powershell": f".\\run_aegis_windows.ps1 -Lan -Port {port}   # or with fixed token: .\\run_aegis_windows.ps1 -Lan -LanToken my-pin-2026",
         },
         "firewall_allow_commands": {
             "macos": f"sudo /usr/libexec/ApplicationFirewall/socketfilterfw --add $(pwd)/.venv/bin/python && sudo /usr/libexec/ApplicationFirewall/socketfilterfw --unblockapp $(pwd)/.venv/bin/python",

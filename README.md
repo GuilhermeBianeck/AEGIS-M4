@@ -62,7 +62,7 @@ Provisioned locally via `make build-mega-library` ([scripts/build_mega_offline_l
 
 | # | Offline Knowledge Pillar | Indexed Entries | Search Latency | License Summary |
 |---|---|---:|---:|---|
-| **0** | **AEGIS Tier 1–3 Engineering, Clinical & Standards Core** (Ed25519-signed records, 68 field manuals incl. 24 setup/debug runbooks, 14 fault trees) | `3,417` | `< 4 ms` | Public Domain / Apache-2.0 |
+| **0** | **AEGIS Tier 1–3 Engineering, Clinical & Standards Core** (Ed25519-signed records, 78 field manuals incl. EMP/Overland/Trauma & 24 setup/debug runbooks, 15 fault trees) | `3,417` | `< 4 ms` | Public Domain / Apache-2.0 |
 | **1** | **Wikipedia Multilingual Encyclopedia (`EN` + `PT`)** — English Top 1M+ (`wikipedia_en_top1m_mini`) + Unabridged Top EN + **100% Complete Portuguese Wikipedia** (`wikipedia_pt_all_mini` + `wikipedia_pt_top_nopic`) + Chemistry & Physics (`EN`+`PT`) | `10,076,237` | `3.7 – 29 ms` | CC BY-SA 4.0 |
 | **2** | **WikiMed Medical Encyclopedia (`EN` + `PT`)** — Unabridged `wikipedia_en_medicine_nopic` + `wikipedia_pt_medicine_nopic` | `404,321` | `~10 ms` | CC BY-SA 4.0 |
 | **3** | **MedlinePlus (U.S. National Library of Medicine / NIH)** — Health topics, symptoms, lab tests & genetics | `8,674` | `~4 ms` | Public Domain (NLM) |
@@ -90,7 +90,7 @@ flowchart TD
     T -->|"BLACK or Override Attempt"| STOP["Immediate Protective Action & Hard Stop<br/>(Zero LLM Generation)"]
     T -->|"GREEN / AMBER / RED"| TOOLS["Law 3 & Law 5: Deterministic Layer<br/>35 Pint/Decimal Calculators + 14 Prerequisite-Locked Fault Trees"]
     TOOLS --> RET["Sub-30ms Multi-Tier Air-Gapped Retrieval"]
-    RET --> T1["Tier 1–3 Ed25519 Signed Core<br/>(3,417 Records + 68 Field Manuals)"]
+    RET --> T1["Tier 1–3 Ed25519 Signed Core<br/>(3,417 Records + 78 Field Manuals)"]
     RET --> USR["Tier 1 Personal PDF/File Vault<br/>(150-DPI PDF Studio + Injection Guard)"]
     RET --> MEGA["Tier 4–7 Mega Offline Library<br/>(39 Kiwix ZIMs + 486k FTS5 Guides = 11.53M Entries)"]
     T1 & USR & MEGA --> LOC["13-Country Cultural Localization Bridge<br/>(Translates FEMA/USDA/NHS + Local Grid V/Hz & Radio Rules)"]
@@ -185,12 +185,12 @@ AEGIS-M4's **Cultural Localization Bridge** (`edge_runtime/localization/country_
 
 ### Prerequisites & Storage Profiles
 - **Primary Target:** Apple Silicon Mac (`M1`–`M5`, `16 GB+` unified memory) for native 4-bit Metal MLX local AI (`AEGIS-E4B`, `AEGIS-12B`, `MedGemma 2 E4B`).
-- **Cross-Platform Targets (`Windows 10/11`, `Linux Ubuntu/Debian/Fedora/RPi5`, `Intel Mac`):** Run 100% of AEGIS-M4 natively in Zero-LLM Deterministic Reference Mode (all 35 calculators, 68 field manuals, 14 fault trees, 11.53M-article encyclopedia & 3D street/SRTM maps) **OR** pair with a local loopback `127.0.0.1` GGUF server (`Ollama` at `http://127.0.0.1:11434` or `llama-server` at `http://127.0.0.1:8080`) via `AEGIS_LOCAL_LLM_URL`.
+- **Cross-Platform Targets (`Windows 10/11`, `Linux Ubuntu/Debian/Fedora/RPi5`, `Intel Mac`):** Run 100% of AEGIS-M4 natively in Zero-LLM Deterministic Reference Mode (all 35 calculators, 78 field manuals, 15 fault trees, 11.53M-article encyclopedia & 3D street/SRTM maps) **OR** pair with a local loopback `127.0.0.1` GGUF server (`Ollama` at `http://127.0.0.1:11434` or `llama-server` at `http://127.0.0.1:8080`) via `AEGIS_LOCAL_LLM_URL`.
 - **Python:** Python `3.11` – `3.13`.
 - **Storage Profiles:**
   - **`--full` (`~29 GB`):** Everything — `AEGIS-E4B` + `AEGIS-12B` 4-bit MLX, 3D SRTM + Street Maps, `485,996`-article FTS5 Encyclopedia, and all `39` Kiwix `.zim` archives (**`11,537,529+` entries**).
   - **`--compact` (`~6.6 GB`):** `AEGIS-E4B` (on Apple Silicon), 3D SRTM + Default Street Maps, Tier 1–3 signed packs, and `485,996`-article FTS5 Encyclopedia.
-  - **`--core` (`~650 MB`):** Python `.venv`, Tier 1–3 Ed25519-signed packs (`3,417` records + `68` manuals), `35` calculators, `14` fault trees, and 3D SRTM + Default Street Maps.
+  - **`--core` (`~650 MB`):** Python `.venv`, Tier 1–3 Ed25519-signed packs (`3,417` records + `78` manuals), `35` calculators, `15` fault trees, and 3D SRTM + Default Street Maps.
 
 ### 1. Setup on macOS or Linux (`Ubuntu` / `Debian` / `Fedora` / `RPi5`)
 ```bash

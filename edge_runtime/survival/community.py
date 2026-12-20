@@ -96,15 +96,53 @@ class CommunityCoordinator:
     def list_damage_logs(self) -> list[InfrastructureDamageLog]:
         return list(self._damage_logs)
 
-    def export_bundle(self) -> dict[str, Any]:
+    def export_bundle(self, *, country: str = "PT") -> dict[str, Any]:
+        cc = (country or "PT").strip().upper()
+        if cc in ("US", "CA"):
+            protocol = "AEGIS-M4 Community Recovery Offline Sync v1 (FEMA CERT / Neighborhood Mutual-Aid Aligned)"
+            comms_ex = "FRS/GMRS/MURS/VHF base charging, emergency phones, assembly-point lighting"
+        elif cc == "UK":
+            protocol = "AEGIS-M4 Community Recovery Offline Sync v1 (UK Resilience / Community Emergency Plan Aligned)"
+            comms_ex = "PMR446/VHF base charging, emergency phones, assembly-point lighting"
+        elif cc == "BR":
+            protocol = "AEGIS-M4 Community Recovery Offline Sync v1 (Defesa Civil / Apoio Comunitário)"
+            comms_ex = "Rádios FRS/VHF comunitários, telemóveis de emergência, iluminação de ponto de encontro"
+        elif cc == "PT":
+            protocol = "AEGIS-M4 Community Recovery Offline Sync v1 (ANEPC Aldeia Segura Aligned)"
+            comms_ex = "PMR446/VHF base charging, emergency phones, assembly-point lighting"
+        else:
+            protocol = "AEGIS-M4 Community Recovery Offline Sync v1 (Civilian Mutual-Aid Standard)"
+            comms_ex = "License-exempt two-way radio / VHF base charging, emergency phones, assembly-point lighting"
+
+        tiers = []
+        for t in self.COMMUNITY_POWER_PRIORITY_ORDER:
+            td = dict(t)
+            if td["tier"] == "3":
+                td["examples"] = comms_ex
+            tiers.append(td)
+
+        sorted_members = self.list_members()
+        priority_queue = [
+            {
+                "member_id": m.member_id,
+                "display_name": m.display_name,
+                "status": m.status,
+                "medical_power_dependency": m.medical_power_dependency,
+                "needs_evacuation_assistance": m.needs_evacuation_assistance,
+            }
+            for m in sorted_members
+            if m.status == "NEEDS_ASSISTANCE" or m.medical_power_dependency or m.needs_evacuation_assistance
+        ]
         return {
-            "protocol": "AEGIS-M4 Community Recovery Offline Sync v1 (ANEPC Aldeia Segura Aligned)",
+            "country": cc,
+            "protocol": protocol,
             "principles": [
                 "Peaceful civilian cooperation only.",
                 "Explicit resident consent required for all personal/vulnerability entries.",
                 "Never publish personal medical data onto unauthenticated networks.",
             ],
-            "power_priority_tiers": list(self.COMMUNITY_POWER_PRIORITY_ORDER),
-            "members": [m.model_dump() for m in self.list_members()],
+            "power_priority_tiers": tiers,
+            "priority_dispatch_queue": priority_queue,
+            "members": [m.model_dump() for m in sorted_members],
             "damage_logs": [d.model_dump() for d in self._damage_logs],
         }

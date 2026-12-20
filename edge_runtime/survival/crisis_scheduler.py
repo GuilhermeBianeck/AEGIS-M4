@@ -52,18 +52,29 @@ class CrisisStabilizationScheduler:
             tags.add("acute_diarrhea")
         if any(k in sit for k in ("sewer", "sewage", "esgoto", "backflow", "drain")):
             tags.add("sewer_backflow")
+        if any(k in sit for k in ("emp", "electromagnetic", "cars dead", "vehicles dead", "grid down", "blackout")):
+            tags.add("emp")
+        if any(k in sit for k in ("evacuat", "stranded", "on foot", "walk home", "250 mile", "trek", "bug out", "highway blocked", "on-foot", "hiking home")):
+            tags.add("stranded_evacuation")
+        if any(k in sit for k in ("heatwave", "heat wave", "heatstroke", "heat exhaustion", "95f", "96f", "98f", "100f", "florida heat", "humid heat", "sweltering")) or ambient_temp_c >= 32.0:
+            tags.add("heatwave")
+        if any(k in sit for k in ("panic", "hyperventilat", "acute stress", "shell shock", "breakdown", "trauma shock")):
+            tags.add("acute_panic")
         if any(k in sit for k in ("charcoal", "co ", "carbon monoxide", "cold", "shiver", "8°c", "6°c", "7°c")) or ambient_temp_c <= 12.0:
-            tags.add("cold_shelter")
+            if "heatwave" not in tags:
+                tags.add("cold_shelter")
         if any(k in sit for k in ("freezer", "thaw", "9°c", "pork", "meat", "suet")) or (freezer_temp_c is not None and freezer_temp_c > 4.0):
             tags.add("thawing_freezer")
         if any(k in sit for k in ("insulin", "insulina", "metformin", "losartan", "medication", "pills")):
             tags.add("chronic_meds_insulin")
-        if any(k in sit for k in ("water", "9l", "9 l", "well", "poço", "rainwater")) or potable_water_liters < (household_people * 9.0):
+        if any(k in sit for k in ("water", "9l", "9 l", "well", "poço", "rainwater", "creek", "ditch", "filter")) or potable_water_liters < (household_people * 9.0):
             tags.add("water_shortage")
         if any(k in sit for k in ("macbook", "battery", "44%", "18%", "solar", "grid-tie", "power")) or laptop_battery_pct <= 60.0:
             tags.add("power_scavenging")
         if any(k in sit for k in ("food", "rice", "beans", "starv", "forag", "sprout")) or not tags:
             tags.add("food_bridge")
+
+        is_mobile_evac = "stranded_evacuation" in tags
 
         # Pull live inventory overrides if InventoryManager is attached
         inv_summary: dict[str, float] = {}
@@ -75,6 +86,65 @@ class CrisisStabilizationScheduler:
         rank = 1
 
         # ================= PHASE 1: T+0 to 30 MINUTES (Immediate Life, Sanitation & Hydration) =================
+        if "acute_panic" in tags:
+            actions.append(
+                ScheduledCrisisAction(
+                    phase_window="T+0..30m",
+                    priority_rank=rank,
+                    crisis_tag="acute_panic",
+                    safety_class=SafetyClassification.AMBER.value,
+                    title="Acute Stress & Panic Grounding (WHO PFA Look-Listen-Link + Box Breathing)",
+                    exact_action=(
+                        "Pause all hazardous tool/travel decisions for 3 minutes: move to physical cover, lead 4-4-4-4 box breathing "
+                        "(inhale 4s, hold 4s, exhale 4s, hold 4s) + 5-4-3-2-1 sensory grounding, then assign ONE single concrete task "
+                        "to restore agency before proceeding."
+                    ),
+                    blocking_dependencies=("Prevents panic-induced fatal mistakes (CO, dehydration, unsafe routing)",),
+                    linked_tool_or_manual="FM-PFA-01",
+                    source_doc_id="WHO-PFA-2011",
+                )
+            )
+            rank += 1
+
+        if "heatwave" in tags:
+            actions.append(
+                ScheduledCrisisAction(
+                    phase_window="T+0..30m",
+                    priority_rank=rank,
+                    crisis_tag="heatwave",
+                    safety_class=SafetyClassification.RED.value,
+                    title=f"Immediate Heatstroke Prevention & Shade/Hydration Shift ({ambient_temp_c:.0f}°C Ambient)",
+                    exact_action=(
+                        f"Ambient {ambient_temp_c:.1f}°C carries extreme heatstroke risk (especially in high humidity >70% RH where sweat cannot evaporate!). "
+                        "Halt mid-day exertion between 11:00–17:00, rest in deep shade/airflow, wet neck/axillae/groin cloths, drink 0.5–1.0 L/hr of treated water "
+                        "with electrolytes (salted broth or WHO ORS), and NEVER give aspirin/ibuprofen for environmental heatstroke."
+                    ),
+                    blocking_dependencies=("Shade/airflow + >=4–6 L/person/day potable water + electrolytes",),
+                    linked_tool_or_manual="environmental_exposure_calculator / FM-AUST-05",
+                    source_doc_id="ERC-FIRSTAID-2021",
+                )
+            )
+            rank += 1
+
+        if "emp" in tags:
+            actions.append(
+                ScheduledCrisisAction(
+                    phase_window="T+0..30m",
+                    priority_rank=rank,
+                    crisis_tag="emp",
+                    safety_class=SafetyClassification.AMBER.value,
+                    title="EMP / Regional Blackout Triage: Unplug Surviving Electronics & Lock Navigation Baseline",
+                    exact_action=(
+                        "Unplug surviving electronics/chargers from wall outlets immediately against secondary surges/re-energization. "
+                        "Test vehicle ignition once (do NOT drain battery cranking a dead ECU), verify surviving Faraday-protected radio/GPS, "
+                        "copy key coordinates/routes onto paper, and tune AM/NOAA radio for 3 minutes at top of the hour only."
+                    ),
+                    blocking_dependencies=("Protects surviving electronics & prevents wasted battery cranking",),
+                    linked_tool_or_manual="FM-EMP-01 / FM-NAV-01",
+                    source_doc_id="FEMA-P2064-ARE-YOU-READY",
+                )
+            )
+            rank += 1
         if "sewer_backflow" in tags:
             actions.append(
                 ScheduledCrisisAction(
@@ -180,30 +250,73 @@ class CrisisStabilizationScheduler:
             )
             rank += 1
 
-        # ================= PHASE 3: T+3 to 24 HOURS (Water Resupply & Zero-CO Winter Shelter) =================
-        if "water_shortage" in tags:
-            daily_min_l = round(household_people * 3.5 + (2.0 if "acute_diarrhea" in tags else 0.0), 1)
+        if is_mobile_evac:
             actions.append(
                 ScheduledCrisisAction(
-                    phase_window="T+3h..24h",
+                    phase_window="T+30m..3h",
                     priority_rank=rank,
-                    crisis_tag="water_shortage",
-                    safety_class=SafetyClassification.RED.value,
-                    title=f"Secure >= {daily_min_l} L/Day Potable Water (Deep-Well PVC Bailer + First-Flush + Chlorination/Boil)",
+                    crisis_tag="stranded_evacuation",
+                    safety_class=SafetyClassification.AMBER.value,
+                    title="Execute Mobile On-Foot Evacuation Plan (Secondary Corridor, Pack Weight & Foot Care)",
                     exact_action=(
-                        f"Stored {potable_water_liters:.1f} L covers <1 day ({daily_min_l} L/day minimum). "
-                        "For dug wells >8.5 m (above suction limit), assemble a 50 mm PVC check-valve pipe bailer bypassing the dead pump; "
-                        "run FT-WATER-CONTAM-SCREEN (reject any fuel sheen!), pre-filter clear, and dose plain unscented bleach "
-                        "(double contact time to 60 min if water <10°C, or 1-min rolling boil if DPD strips are absent)."
+                        "Audit pack to <=15–20% body weight prioritizing water carry (>=3–4 L), filtration/boil kit, footwear/socks, tarp shelter, "
+                        "and paper map + magnetic compass (FM-NAV-01). Bypass gridlocked interstates via secondary roads/rail-trails/powerline cuts; "
+                        "move at dawn/dusk in high heat, rest 10 min/hr airing feet, and tape skin hot-spots BEFORE blisters form (FM-AUST-05)."
                     ),
-                    blocking_dependencies=("FT-WATER-CONTAM-SCREEN chemical exclusion", "Plain unscented NaOCl % or rocket-stove twigs"),
-                    linked_tool_or_manual="water_treatment_safety_check / FM-PLUMB-02 / FM-PLUMB-03",
-                    source_doc_id="WHO-WEDC-WASH-TN01-15",
+                    blocking_dependencies=("Paper map + magnetic compass", "Water treatment kit (filter/boil/labeled plain bleach)"),
+                    linked_tool_or_manual="FM-NAV-01 / FM-NAV-02 / FM-AUST-05",
+                    source_doc_id="USARMY-FM21-76-SURVIVAL",
                 )
             )
             rank += 1
 
-        if "cold_shelter" in tags:
+        # ================= PHASE 3: T+3 to 24 HOURS (Water Resupply & Shelter) =================
+        if "water_shortage" in tags:
+            daily_min_l = round(
+                household_people * (5.0 if ("heatwave" in tags or is_mobile_evac) else 3.5)
+                + (2.0 if "acute_diarrhea" in tags else 0.0),
+                1,
+            )
+            if is_mobile_evac:
+                actions.append(
+                    ScheduledCrisisAction(
+                        phase_window="T+3h..24h",
+                        priority_rank=rank,
+                        crisis_tag="water_shortage",
+                        safety_class=SafetyClassification.RED.value,
+                        title=f"Mobile Water Procurement >= {daily_min_l} L/Day (Moving Streams -> Cloth Pre-Filter -> Boil/Bleach/Filter)",
+                        exact_action=(
+                            f"Stored {potable_water_liters:.1f} L must be replenished along route ({daily_min_l} L/day target in travel/heat). "
+                            "Favor flowing creeks/springs over stagnant roadside ditches (REJECT any water with fuel sheen, chemical odor, or dead fish!). "
+                            "Pre-filter silt through bandana/coffee filter, then hollow-fiber filter (0.1 micron) + 1-min rolling boil or labeled plain NaOCl bleach (30 min wait) — see FM-WATER-01."
+                        ),
+                        blocking_dependencies=("Chemical/fuel visual-odor screen", "Portable boil pot, 0.1um filter, or labeled NaOCl dropper"),
+                        linked_tool_or_manual="water_treatment_safety_check / FM-WATER-01",
+                        source_doc_id="WHO-TN-WASH-2013",
+                    )
+                )
+            else:
+                actions.append(
+                    ScheduledCrisisAction(
+                        phase_window="T+3h..24h",
+                        priority_rank=rank,
+                        crisis_tag="water_shortage",
+                        safety_class=SafetyClassification.RED.value,
+                        title=f"Secure >= {daily_min_l} L/Day Potable Water (Deep-Well PVC Bailer + First-Flush + Chlorination/Boil)",
+                        exact_action=(
+                            f"Stored {potable_water_liters:.1f} L covers <1 day ({daily_min_l} L/day minimum). "
+                            "For dug wells >8.5 m (above suction limit), assemble a 50 mm PVC check-valve pipe bailer bypassing the dead pump; "
+                            "run FT-WATER-CONTAM-SCREEN (reject any fuel sheen!), pre-filter clear, and dose plain unscented bleach "
+                            "(double contact time to 60 min if water <10°C, or 1-min rolling boil if DPD strips are absent)."
+                        ),
+                        blocking_dependencies=("FT-WATER-CONTAM-SCREEN chemical exclusion", "Plain unscented NaOCl % or rocket-stove twigs"),
+                        linked_tool_or_manual="water_treatment_safety_check / FM-PLUMB-02 / FM-PLUMB-03",
+                        source_doc_id="WHO-WEDC-WASH-TN01-15",
+                    )
+                )
+            rank += 1
+
+        if "cold_shelter" in tags and not is_mobile_evac:
             actions.append(
                 ScheduledCrisisAction(
                     phase_window="T+3h..24h",
@@ -224,7 +337,7 @@ class CrisisStabilizationScheduler:
             rank += 1
 
         # ================= PHASE 4: T+24 to 72 HOURS (Solar Scavenging, Starvation-Bridge Food & Comms) =================
-        if "power_scavenging" in tags:
+        if "power_scavenging" in tags and not is_mobile_evac:
             actions.append(
                 ScheduledCrisisAction(
                     phase_window="T+24h..72h",
@@ -244,7 +357,7 @@ class CrisisStabilizationScheduler:
             )
             rank += 1
 
-        if "food_bridge" in tags:
+        if "food_bridge" in tags and not is_mobile_evac:
             actions.append(
                 ScheduledCrisisAction(
                     phase_window="T+24h..72h",

@@ -85,8 +85,8 @@ def test_clinical_condition_spine_drug_comparator_and_offline_openfda(tmp_path: 
     storage = AegisStorage(tmp_path / "clin.db")
     nav = FormularyNavigator(storage.conn)
 
-    assert len(CLINICAL_CONDITIONS_SPINE) == 16
-    assert len(BUILT_IN_MONOGRAPHS) == 20
+    assert len(CLINICAL_CONDITIONS_SPINE) == 18
+    assert len(BUILT_IN_MONOGRAPHS) == 21
 
     fever = nav.get_condition_detail("fever-and-acute-pain")
     assert fever is not None
@@ -225,7 +225,7 @@ def test_cyber_tools_field_journal_learning_tracks_and_fastapi_routes(tmp_path: 
         maps_dir_path=maps_dir,
     )
     with TestClient(app) as client:
-        assert client.get("/api/clinical/conditions").json()["count"] == 16
+        assert client.get("/api/clinical/conditions").json()["count"] == 18
         assert client.get("/api/clinical/conditions/acute-diarrhea-dehydration").status_code == 200
         cmp_r = client.post("/api/clinical/drugs/compare", json={"drug_ids": ["paracetamol", "ibuprofen"]})
         assert cmp_r.status_code == 200 and cmp_r.json()["compared_count"] == 2

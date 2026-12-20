@@ -118,9 +118,14 @@ class FaultTreeEngine:
             )
         return topo_order
 
+    _TREE_ID_ALIASES: dict[str, str] = {
+        "FT-INV-IGBT-01": "FT-INVERTER-IGBT-REPLACE",
+    }
+
     def get_tree(self, tree_id: str) -> FaultTreeDefinition | None:
+        canonical = self._TREE_ID_ALIASES.get(tree_id, tree_id)
         row = self.storage.conn.execute(
-            "SELECT definition_json FROM fault_trees WHERE tree_id = ?", (tree_id,)
+            "SELECT definition_json FROM fault_trees WHERE tree_id = ?", (canonical,)
         ).fetchone()
         if not row:
             return None
@@ -138,6 +143,7 @@ class FaultTreeEngine:
         tree = self.get_tree(tree_id)
         if tree is None:
             raise KeyError(f"Unknown fault tree: {tree_id}")
+        canonical_id = tree.tree_id
         sid = session_id or f"SESS-{uuid.uuid4().hex[:12].upper()}"
         now = datetime.now(timezone.utc).isoformat()
         with self.storage.conn:
@@ -146,7 +152,7 @@ class FaultTreeEngine:
                 INSERT INTO diagnostic_sessions (session_id, tree_id, status, available_tools_json, created_at, updated_at)
                 VALUES (?, ?, 'ACTIVE', ?, ?, ?)
                 """,
-                (sid, tree_id, json.dumps(available_tools or []), now, now),
+                (sid, canonical_id, json.dumps(available_tools or []), now, now),
             )
             for node in tree.nodes:
                 initial_state = NodeState.READY.value if not node.prerequisites else NodeState.LOCKED.value

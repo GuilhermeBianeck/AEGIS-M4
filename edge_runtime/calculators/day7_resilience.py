@@ -107,9 +107,9 @@ class MeatSaltingCuringAndDryingCalculator(BaseCalculator):
             "Raw beef suet & pork backfat -> chop fine & slow-render outdoors until bubbling stops (0% water tallow/lard lasts 6-12 months unrefrigerated)",
         ],
         "safe_at_cool_room_temperature_10_to_16c": [
-            "Hard aged cheeses (Queijo curado, cheddar, parmesan — trim surface mold >=2.5 cm if needed)",
+            "Hard aged cheeses (cheddar, parmesan, aged cured sheep/cow cheese — trim surface mold >=2.5 cm if needed)",
             "Salted butter (keep covered in dark crock/water bell for 1-2 weeks)",
-            "Intact unwashed European Grade-A eggs (preserve months in 30 g/L Ca(OH)2 slaked-lime water; coat washed US eggs in food-grade oil)",
+            "Intact unwashed eggs (preserve months in 30 g/L Ca(OH)2 slaked-lime water; coat washed commercial US eggs in food-grade mineral oil)",
         ],
     }
 
@@ -506,9 +506,19 @@ class MedicationRunwayAndFormulationSafetyGate(BaseCalculator):
                         "28 days at room temperature away from direct sun. Inspect clear insulins (glargine/lispro/aspart) — discard if cloudy, clumped, or stringed."
                     )
                 else:
+                    rh_pct = inputs.get("relative_humidity_pct")
+                    humid_flag = rh_pct is not None and float(rh_pct) >= 70.0
                     insulin_status = (
-                        f"HEAT_DEGRADATION_WARNING ({t_c}°C > 30°C): Build an unglazed clay-pot-in-pot Zeer evaporative cooler "
-                        "(wet sand annulus between two terracotta pots in shaded breeze, keeping insulin sealed inside a dry waterproof zip-bag) to drop temp to ~18-22°C."
+                        f"HEAT_DEGRADATION_WARNING ({t_c}°C > 30°C): "
+                        + (
+                            "HIGH-HUMIDITY WET-BULB LIMIT (>70% RH, e.g., Florida/Gulf Coast): Evaporative Zeer clay-pot coolers lose almost all cooling capacity in humid air! "
+                            "Instead use shaded earth conduction (seal insulin dry inside double zip-bags buried 30–50 cm in deep permanent shade), cool spring/well-water immersion (never frozen <2°C), or insulated phase-change packs."
+                            if humid_flag
+                            else (
+                                "In DRY climates (<60% RH), an unglazed clay-pot-in-pot Zeer evaporative cooler (wet sand annulus in shaded breeze, insulin inside dry waterproof zip-bag) drops temp toward ~18–22°C. "
+                                "HUMID-CLIMATE CAVEAT (>70% RH, e.g., Florida/coastal summer): Evaporative cooling fails near wet-bulb saturation — switch to shaded subsurface earth cooling (30–50 cm deep) or cool well/spring water immersion (never <2°C!)."
+                            )
+                        )
                     )
 
         tabs_rem = int(inputs.get("tablets_remaining", 9))

@@ -377,7 +377,8 @@ _RAW_FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
         step_by_step_procedure=(
             "SEPARATE BLACKWATER (FECES) FROM GREYWATER (SINK/SHOWER): Never dump fecal blackwater into open surface trenches! Keep urine separate from feces in dry toilets — mixing urine + feces anaerobically creates ammonia stench and liquid leachate, whereas dry covered solids smell like forest soil.",
             "GREYWATER GREASE TRAP + SUBSURFACE MULCH BASIN: Pass kitchen washwater through a removable straw/gravel strainer bucket (compost/burn greasy straw weekly so fats don't waterproof soil), then discharge subsurface under 15 cm of coarse woodchip mulch around fruit trees / ornamentals — NEVER spray greywater onto leafy salad greens or root crops eaten raw, and NEVER store untreated greywater >24 hours (turns septic and anaerobic!).",
-            "GROUNDWATER PROTECTION GEOMETRY: Locate any latrine pit or fecal burial trench >=30 meters HORIZONTALLY DOWNHILL from all wells/springs AND keep pit bottom >=1.5 meters ABOVE the seasonal high water table. Use biodegradable potassium/olive-oil soap without boron/bleach when routing greywater to orchard trees.",
+            "GROUNDWATER PROTECTION GEOMETRY & HIGH-WATER-TABLE RULE: Locate any latrine pit or fecal burial trench >=30 meters HORIZONTALLY DOWNHILL from all wells/springs AND keep pit bottom >=1.5 meters ABOVE the seasonal high water table. In sandy coastal lowlands with a shallow water table (e.g., Florida / coastal plains where water sits <1 m below grade), DO NOT dig deep pit latrines — use shallow 15–20 cm organic-topsoil cat-holes (for solo movement >=60 m from trails/water) OR sealed double-bucket dry toilets with sawdust/ash and septic-tank backflow plugs (for household shelter).",
+            "SLIT-TRENCH LATRINE DIMENSIONS (Multi-Day Group Camp on Dry Deep Soil Only): Dig 30 cm wide x 90 cm deep x 1.2 m long, pile excavated soil on the rear edge so every user covers deposits with 5 cm soil immediately, and close/mound permanently with >=30 cm compacted soil once filled within 30 cm of grade (mark with crossed sticks!).",
             "45 ML/WASH FOOT-LEVER PET-BOTTLE TIPPY-TAP HANDWASH STATION: Hang a 2 L or 5 L plastic bottle/jerrycan from an A-frame stick outside the toilet, pierce a 2 mm hot-nail hole near top handle/cap, tie cord from bottle neck down to a ground foot-lever stick, and hang soap (or dry wood-ash cup) on a side string — stepping on the stick tips out 45 mL of clean trickle (= 44 handwashes per 2 L bottle with ZERO dirty-hand faucet recontamination!).",
             "PUTRESCIBLE ANIMAL OFFAL & SPOILED FREEZER MEAT DEEP BURIAL (Rat & Stray-Dog Control): Never toss rotting meat into open trash bags or garden compost! Dig >=60-90 cm deep (>30 m downhill from wells), cover offal with wood ash/slaked lime, compact heavy soil in layers, and cap with heavy flat stones/wire mesh so rats (Rattus norvegicus) and stray dogs cannot excavate.",
         ),
@@ -537,11 +538,12 @@ _RAW_FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
             "UNDERSTAND DIESEL RULE #1 (AIR IN INJECTION LINES = ZERO START): High-pressure diesel injection pumps cannot compress air bubbles — if a diesel runs dry or you swap a fuel filter without bleeding air sequentially from tank to injectors, it will crank forever without firing and drain the battery!",
             "DRAIN WATER SEPARATOR & INSPECT FOR 'DIESEL BUG' SLUDGE: Water in diesel causes instant rust-seizure of precision pump plungers AND feeds black/brown microbial algae slime at the fuel-water interface that clogs filters in 10 minutes! Open bottom petcock of transparent sediment bowl until pure clear diesel flows (if black slime appears, drain tank sump, clean pickup screen, and stage multiple spare primary filters).",
             "SEQUENTIAL LOW-TO-HIGH PRESSURE AIR BLEEDING (Mechanical / Rotary / Inline Pumps): (1) Fill clean fuel tank >=1/3; (2) Crack 8/10 mm bleed screw on top of fuel filter housing and pump manual lift-pump lever/primer bulb until 100% bubble-free fuel flows, then tighten while still pressing primer; (3) Crack bleed screw on injection pump body, prime bubble-free, tighten; (4) On mechanical injector systems (NEVER on modern 2,000-bar Common-Rail!), loosen metal injector cap nuts 1/2 turn at 1-2 cylinders keeping hands/eyes clear with rags wrapped around nuts, crank 5-10 seconds until fuel spits without foam, tighten nuts, and start! (Pause starter 60s after every 15s crank so starter motor doesn't burn out!).",
+            "SAFE NON-MOUTH FUEL SIPHONING & CONTAMINATION SCREEN (Lawful Salvage of Own/Authorized Vehicles): NEVER mouth-siphon gasoline or diesel — inhaling even 1–2 mL of hydrocarbon vapor/liquid causes fatal chemical aspiration pneumonitis! Use a commercial copper-check shaker siphon ('jiggle hose'), squeeze-bulb hand transfer pump, or two-hose air-pressure transfer (seal a clean rag around two hoses in the filler neck: long hose reaching tank bottom into a grounded lower jerrycan, short hose blown by lung/bike-pump pressure ONLY — never inhaling!). Modern vehicles have anti-siphon roll-over ball screens in the filler neck; access via fuel-pump relay/return line or tank drain plug ONLY after disconnecting 12V battery negative. Always draw a 100 mL sample into a clear glass jar first: wait 2 minutes and discard if phase-separated water layer, cloudiness, sour varnish smell, or rust settles at the bottom.",
             "COLD NO-START WITH WHITE UNBURNED DIESEL SMOKE: White acrid smoke while cranking means fuel IS injecting, but cylinder heat is too low -> test glow-plug fuse/relay (often 50-80 A strip fuse!) and each unplugged glow plug resistance to block (`0.6–1.5 Ω` healthy; `OL / infinite` = burned open).",
         ),
         verification_checks=("Sediment bowl completely free of water phase line; engine idles evenly on all cylinders without fuel drips."),
         hard_stop_boundaries=("HIGH-PRESSURE FLUID INJECTION AMPUTATION STOP: Modern Common-Rail diesel lines carry 1,600–2,500 bar (35,000 psi) — NEVER crack high-pressure common-rail injector lines while cranking/running, and NEVER feel around diesel lines with fingers! Microscopic diesel spray penetrates skin, requiring emergency surgical debridement/amputation.", "RUNAWAY DIESEL EMERGENCY: If a worn turbo oil seal feeds engine oil into intake causing uncontrolled screaming overspeed even with key OFF -> NEVER stand beside flywheel; immediately block air intake horn completely with a thick solid wooden board or CO2 extinguisher (never rags/hands, which get sucked in!)."),
-        keywords=("diesel", "tractor", "trator", "bleeding", "purgar", "injector", "injetor", "glow plug", "water separator", "runaway diesel"),
+        keywords=("diesel", "tractor", "trator", "bleeding", "purgar", "injector", "injetor", "glow plug", "water separator", "runaway diesel", "siphon", "siphoning", "fuel transfer", "gasoline salvage"),
     ),
     AustereFieldManual(
         manual_id="FM-MECH-03",
@@ -1619,6 +1621,239 @@ _RAW_FIELD_MANUAL_COMPENDIUM: tuple[AustereFieldManual, ...] = (
         hard_stop_boundaries=("NEVER wait for an actual hurricane, wildfire, or grid collapse to test `--lan`, 12V router barrel polarity, or cold-boot AI weights for the first time — uncached HuggingFace files or a `Public` Windows firewall rule cannot be downloaded once the grid is down!"),
         keywords=("checklist", "simulado", "drill", "teste offline", "pre-crisis", "pré-crise", "auditoria", "readiness", "preparação", "aceitação", "testar sem internet", "airgap drill", "verificar tudo", "setup doctor", "diagnóstico"),
     ),
+    # ==========================================================================
+    # 12. EMP, OVERLAND NAVIGATION, MOBILE WATER, AUSTERE TRAUMA & PFA (10)
+    # ==========================================================================
+    AustereFieldManual(
+        manual_id="FM-EMP-01",
+        pillar="heating_firewood_stoves",
+        domain_id="D09",
+        title_en="EMP & Grid-Collapse Hardware Triage, Vehicle Diagnosis & Improvised Faraday Shielding",
+        title_pt="Triagem Pós-EMP / Apagão Prolongado, Diagnóstico Automóvel e Gaiola de Faraday Improvisada",
+        safety_class="RED",
+        time_horizon="0-5 minutes",
+        source_doc_id="IEC-60364-NEC690-PV",
+        source_section="Surge Isolation, Grid-Collapse Safety & Conductive Enclosure Principles",
+        required_tools_ideal=("Galvanized steel tight-lid trash can or soldered copper/steel ammo can (conductive gasket)", "Cardboard/closed-cell foam dielectric liner", "Digital multimeter + spare 12V fuses", "Battery-powered AM/SW/NOAA weather radio"),
+        austere_tool_fallbacks=("When no certified MIL-STD-188-125 enclosure exists, wrap powered-off electronics inside a dry zip-bag + 3 layers of cardboard insulation completely inside a clean galvanized steel trash can with bare-metal lid rim taped continuously with conductive aluminum HVAC foil tape (NEVER wrap bare devices directly against metal!)."),
+        step_by_step_procedure=(
+            "UNPLUG SURVIVING ELECTRONICS IMMEDIATELY AFTER GRID LOSS: High-altitude EMP (E1 fast nanosecond pulse + E3 slow geomagnetically induced grid surge) or regional solar-storm CME destroys grid transformers first and sends violent secondary voltage spikes down wall outlets and long rooftop antenna/Ethernet cables. Unplug inverters, laptops, chargers, and external antennas immediately.",
+            "SYSTEMATIC VEHICLE & SMALL-ENGINE TRIAGE BEFORE ABANDONING A CAR: Empirical EMP commission testing showed many unplugged/modern vehicles do NOT permanently die — some suffer tripped ECU latches or blown main fuses! Before abandoning a stalled car on a highway: (1) Turn ignition OFF, wait 60 seconds, retry once; (2) Disconnect the 12V battery NEGATIVE (-) terminal for 10–15 minutes to hard-reset latched ECU/immobilizer modules; (3) Inspect the main 80–120A fusible link, ignition/fuel-pump relays, and battery resting voltage (>=12.2 V). Never drain the battery with endless cranking!",
+            "IMPROVISED FARADAY CAGE PHYSICS (ZERO GAPS, COMPLETE DIELECTRIC LINING): Electromagnetic E1 shielding requires a continuous 360° conductive metal shell with ZERO unsealed seams/holes larger than ~1 cm AND complete internal electrical insulation (cardboard/wood/foam) so stored radios, SSDs, and chargers never touch the conducting wall. Keep spare AA/AAA/LiFePO4 cells, hand-crank/AM radio, offline USB drives, and a compact solar panel + charge controller inside.",
+            "TEST SHIELDING INTEGRITY (LIMITATION AWARE): Place an active FM/mobile phone inside the sealed galvanized can and test signal attenuation — loss of cell bar proves basic RF closure (though NOT formal 50 kV/m E1 certification!). Always seal lid seam with continuous metal-on-metal contact or conductive aluminum tape (NOT non-conductive duct tape).",
+            "GRID-DOWN COMMUNICATION & POWER CONSERVATION: Switch AEGIS-M4 to Zero-LLM Dark Reference Mode (<4 W), monitor AM/NOAA civil broadcasts for 3 minutes strictly at the top of the hour, and avoid all downed overhead power lines.",
+        ),
+        verification_checks=("All critical electronics unplugged from grid/antennas; internal dielectric liner prevents any metal-to-device contact; vehicle 12V battery & main fuses verified before declaring permanent ECU failure."),
+        hard_stop_boundaries=("NEVER touch or approach downed utility power lines assuming an EMP/blackout killed the grid permanently — backfeeding portable generators, solar inverters, and automatic substation reclosers re-energize lines lethally without warning!", "NEVER store loaded lithium batteries loose against conductive foil or steel cans (instant dead-short thermal runaway fire!)."),
+        keywords=("emp", "electromagnetic pulse", "faraday", "faraday cage", "cme", "solar flare", "blackout", "grid down", "dead car", "ecu reset", "trash can faraday", "surge"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-NAV-01",
+        pillar="subsistence_wildlife_fishing",
+        domain_id="D15",
+        title_en="GPS-Denied Overland Navigation: Topographic Map, Compass, Magnetic Declination & Pace Count",
+        title_pt="Navegação Terrestre Sem GPS: Carta Topográfica, Bússola, Declinação Magnética e Conta-Passos",
+        safety_class="AMBER",
+        time_horizon="1-24 hours",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+        source_section="FM 3-25.26 / FM 21-76 Map Reading, Declination & Dead Reckoning",
+        required_tools_ideal=("1:24,000 USGS or 1:25,000 / 1:50,000 topographic paper map (waterproof pouch)", "Liquid-filled baseplate or lensatic magnetic compass", "Protractor / UTM grid reader + pencil", "Ranger pace beads"),
+        austere_tool_fallbacks=("Without a compass, establish true East–West line within ~5° using a 1 m shadow-stick (mark pebble at shadow tip, wait 20 min, mark 2nd tip: line from 1st to 2nd stone points West -> East; stand with left foot on 1st stone facing North in Northern Hemisphere), or locate Polaris via Big Dipper pointer stars at night."),
+        step_by_step_procedure=(
+            "ORIENT MAP & APPLY MAGNETIC DECLINATION (GRID-TO-MAGNETIC RULE): True/Grid North on maps differs from Magnetic North by regional declination (e.g., ~4–6° West in Florida, ~1° West in Portugal, up to 15° East in Western US). Memorize the mnemonic **'East is Least (subtract East declination from True to get Magnetic), West is Best (add West declination to True to get Magnetic)'** — ignoring 10° declination causes a 1.7 km lateral miss every 10 km walked!",
+            "SHOOT & FOLLOW AN AZIMUTH WITHOUT STARING AT THE COMPASS: Hold compass level away from belt buckles, rifles, vehicles, or overhead steel powerlines (all deflect the needle 20–90°!). Sight your bearing onto a distinct distant landmark (tall pine, ridge notch, pylon) 200–400 m ahead, pocket the compass, and walk smoothly to that landmark rather than stumbling while staring down.",
+            "CALIBRATE YOUR 100-METER PACE COUNT & TERRAIN HANDRAILS: Walk a measured 100 m road segment counting every LEFT footfall ('double-pace', typically 62–68 double-paces on flat ground, 75–85 uphill/with heavy pack). Pair dead reckoning with unmistakable **Handrails** (rivers, powerline corridors, secondary roads, rail trails) and **Catching Features / Backstops** (cross-highway or river past your destination so you know immediately if you overshot!).",
+            "DELIBERATE AIMING-OFF TO HIT SMALL TARGETS (BRIDGES / CAMPS): When approaching a specific bridge or camp along a river or road, deliberately aim 10° left or right of the exact bearing so when you hit the river/road you know with 100% certainty which direction to turn along it instead of guessing 50/50.",
+            "RESECTION (PINPOINT UNKNOWN LOCATION WITH 2–3 LANDMARKS): Sight magnetic azimuths to 2–3 identifiable terrain features (water tower, radio mast, peak), convert to Grid Back-Azimuths (+/-180°), and draw pencil lines on your topo map — their intersection triangle locates your position.",
+        ),
+        verification_checks=("Compass needle checked away from vehicles/steel/phones; declination sign verified on map margin; planned corridor includes a clear catching feature and water checkpoints."),
+        hard_stop_boundaries=("NEVER rely on outdated offline road overlays as proof that bridges are intact or roads are free of floodwater/wildfire/hazards — visually verify every crossing.", "NEVER mix NAD27 / ED50 / Datum 73 grid coordinates with WGS84 GPS/UTM points (100–300 m fatal rescue offset!)."),
+        keywords=("compass", "bússola", "map", "navigation", "navegação", "declination", "azimuth", "azimute", "pace count", "dead reckoning", "gps denied", "utm", "topographic", "resection"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-NAV-02",
+        pillar="subsistence_wildlife_fishing",
+        domain_id="D17",
+        title_en="Overland Evacuation Movement, Secondary Corridors, Cold-Soak Bivouac & Pack-Weight Discipline",
+        title_pt="Marcha de Evacuação a Pé, Corredores Secundários, Bivaque Discreto e Disciplina de Mochila",
+        safety_class="AMBER",
+        time_horizon="24-72 hours",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+        source_section="Overland Movement, Shelter Siting & Energy Conservation",
+        required_tools_ideal=("Sub-20% bodyweight pack with padded hipbelt", "Lightweight tarp + hammock/closed-cell pad + mosquito net", "Cold-soak screw-top jar (peanut butter jar)", "Red-lens headlamp + mechanical whistle"),
+        austere_tool_fallbacks=("Use a salvaged plastic contractor drum-liner (3 mil) as a waterproof pack liner and emergency bivy/poncho; cold-soak rolled oats, instant rice, or couscous for 2–4 hours inside a sealed jar in your pack so you eat hot-calorie meals with ZERO fire signature or smoke."),
+        step_by_step_procedure=(
+            "ENFORCE STRICT PACK-WEIGHT CEILING (<=15–20% BODY WEIGHT): Overloaded 25–30 kg packs destroy knees, double water/calorie burn, and cause debilitating blisters by Day 2. Shed redundant heavy metal gear; prioritize (1) 3–4 L water + purification, (2) broken-in boots + 3 wool socks + tape, (3) tarp/insulation/bug protection, (4) compass/paper map, (5) trauma/first-aid, (6) calorie-dense no-cook food (>=450 kcal/100g: nuts, peanut butter, jerky, olive oil).",
+            "BYPASS GRIDLOCKED INTERSTATES VIA SECONDARY CORRIDORS: Major interstates rapidly choke with stalled vehicles, heat-radiating asphalt, zero shade, and scarce surface water. Plot parallel county backroads, utility powerline cuts, and rails-to-trails bike paths on your paper/offline map, avoiding bottlenecks (single bridges) during peak daylight congestion.",
+            "HEAT & PACE MANAGEMENT (50/10 MARCH RHYTHM): In humid summer heat (>32°C / 90°F), move from 05:30–10:30 and 17:30–20:30, resting completely in deep shaded tree cover during peak solar load (11:00–17:00). Maintain sustainable 3.5–4.5 km/h pace (18–26 km/day loaded); take mandatory 10-minute rests every 50 minutes to hydrate, elevate feet, and air socks.",
+            "SAFE DISCREET BIVOUAC SITING (AVOID WIDOWMAKERS & FLASH FLOODS): Pitch camp 100–200 m off trails/roads BEFORE dusk using low-profile earth-tone tarp strung below ridgelines (prevents skyline silhouette and wind chill). ALWAYS look UP for dead hanging 'widowmaker' pine limbs and inspect ground for low flood drainage channels, red fire-ant mounds, and stagnant mosquito swales!",
+            "LIGHT, NOISE & SCENT DISCIPLINE: Cook or cold-soak food 100 m away from sleeping tarp (keeps bears/raccoons/hogs away from bedding), pack out all trash, use low-lumen red LED strictly shielded downward inside tarp, and avoid open wood fires at night where smoke/glow carries >1 km.",
+        ),
+        verification_checks=("Total pack weight verified <=20% body weight; overhead canopy checked free of dead limbs; ground above flood drainage line; water source mapped for next leg."),
+        hard_stop_boundaries=("NEVER camp inside dry creek beds, narrow canyons, or floodplains (sudden upstream storms trigger lethal wall-of-water flash floods under clear local skies!).", "NEVER wade across swift moving floodwater deeper than mid-calf (15 cm fast water knocks an adult off balance; pack straps trap submerged swimmers!)."),
+        keywords=("evacuation", "evacuação", "bug out", "get home", "trek", "march", "bivouac", "pack weight", "cold soak", "widowmaker", "overland", "secondary road", "stealth camp", "hammock"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-WATER-01",
+        pillar="plumbing_wells_sanitation",
+        domain_id="D02",
+        title_en="Mobile Field Water Procurement & Multi-Barrier Purification (Hollow-Fiber, Boiling, Bleach & Chemical Screening)",
+        title_pt="Captação e Purificação de Água em Marcha (Filtros Fibra Oca, Fervura, Lixívia e Triagem Química)",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="WHO-TN-WASH-2013",
+        source_section="WHO HWTS Multi-Barrier Field Water Selection & Disinfection",
+        required_tools_ideal=("0.1 micron hollow-fiber squeeze filter (e.g., Sawyer Squeeze / Katadyn) + backflush syringe", "Single-wall stainless steel boil pot/canteen", "Plain unscented NaOCl bleach (known label %: 6.0% US / 4.2% PT) or chlorine dioxide tablets + dropper", "Clean cotton bandana / coffee filters"),
+        austere_tool_fallbacks=("When filter cartridges clog or freeze-crack: settle muddy water 2 hours (or stir in a pinch of crushed Moringa seed / alum), pour slowly through 4 layers of clean cotton cloth/bandana + charcoal layer to remove suspended silt, then bring to a full rolling boil for >=1 full minute (>=3 min above 2,000 m altitude) — boiling kills 100% of bacteria, viruses, Giardia, and Cryptosporidium!"),
+        step_by_step_procedure=(
+            "STEP 1 — SOURCE SELECTION & CHEMICAL/TOXIN EXCLUSION FIRST: Rank sources: (1) Clear spring / fast-flowing wooded creek > (2) Large clear lake > (3) Shallow seep dug 1 m beside muddy river bank ('gypsy well' natural sand pre-filter!) > (4) Clean tarp rainwater. HARD REJECT any water showing rainbow fuel/oil sheen, chemical/solvent/sewage odor, bright blue-green cyanobacteria scum (microcystin hepatotoxin!), dead fish, or downstream of highway spills/industrial tanks.",
+            "STEP 2 — PRE-FILTER TURBIDITY BEFORE DISINFECTION: Suspended mud/tannins clog 0.1 micron filters in 2 liters AND neutralize chlorine bleach before it kills microbes! Strain through a clean bandana/coffee filter until clear enough to read dark text through the bottle.",
+            "STEP 3 — MATCH PURIFICATION BARRIER TO PATHOGEN SPECTRUM: (a) Hollow-fiber 0.1 µm filters (Sawyer/LifeStraw) remove 99.9999% bacteria & protozoa (Giardia/Crypto) — they DO NOT remove tiny viruses (Norovirus/Hepatitis A) or chemicals! In populated/flooded regions, ALWAYS follow hollow-fiber filtration with chemical treatment (NaOCl bleach / ClO2) OR 1-min rolling boil; (b) Plain NaOCl bleach kills bacteria & viruses quickly (30 min; 60 min <10°C) but is weak against Cryptosporidium cysts — combine cloth/hollow-fiber filter + bleach!",
+            "STEP 4 — HOLLOW-FIBER FREEZE-CRACK INTERLOCK: NEVER allow a wet hollow-fiber filter (Sawyer/LifeStraw/Katadyn) to freeze below 0°C! Expanding ice silently shatters internal 0.1 µm membrane tubules with ZERO visible external crack, letting raw pathogens stream straight through. Sleep with wet filter in an inner pocket in cold weather; backflush with clean water after every silty fill.",
+            "STEP 5 — AVOID CROSS-CONTAMINATION OF CLEAN CONTAINER THREADS: Never dip dirty squeeze pouches into clean pots; loosen cap and flush bottle rim/threads with a splash of already-treated water after chlorination contact time completes.",
+        ),
+        verification_checks=("Zero oil sheen, chemical smell, or algal bloom; water pre-filtered visibly clear; >=1 min rolling boil OR verified concentration NaOCl + >=30 min wait (60 min cold) completed; hollow-fiber filter confirmed never frozen."),
+        hard_stop_boundaries=("BLACK CHEMICAL STOP: Boiling, hollow-fiber filters, iodine, and bleach DO NOT remove gasoline, diesel, herbicides, heavy metals, or blue-green cyanotoxins (boiling actually ruptures cyanobacteria cells releasing MORE toxin!).", "NEVER drink raw swamp/ditch/creek water untreated — Giardia/Cryptosporidium/E. coli diarrhea incapacitates a solo traveler within 48 hours."),
+        keywords=("water filter", "sawyer", "lifestraw", "hollow fiber", "purify water", "boil water", "bleach drops", "murky water", "ditch water", "swamp water", "creek water", "field water", "pre-filter", "cryptosporidium", "giardia"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-AUST-03",
+        pillar="austere_splinting_dental_hygiene",
+        domain_id="D07",
+        title_en="Venomous Snakebite Envenomation Management (Pit Vipers & Elapids) — Evidence-Based Stabilization",
+        title_pt="Gestão de Mordedura de Cobra Venenosa (Viperídeos e Elapídeos) — Estabilização Baseada em Evidência",
+        safety_class="RED",
+        time_horizon="0-5 minutes",
+        source_doc_id="ERC-FIRSTAID-2021",
+        source_section="WHO / Wilderness Medical Society / ERC Envenomation First Aid",
+        required_tools_ideal=("Permanent ink skin marker + watch/clock", "Elastic gauze / loose padded immobilization splint", "Clean soap + potable water", "Acetaminophen (paracetamol) ONLY if pain control needed (NEVER NSAIDs!)"),
+        austere_tool_fallbacks=("Use charcoal/pen to draw a timed ring around the leading edge of swelling every 15–30 minutes, tear clean shirt strips for a light loose neutral splint (never tight!), and keep the patient carried or walking slowly only if zero transport exists."),
+        step_by_step_procedure=(
+            "STEP 1 — SCENE SAFETY & IMMEDIATE CALMING (0–2 MIN): Move the casualty quietly out of striking range — DO NOT chase, kill, or handle the snake (severed pit-viper heads retain bite reflexes for up to 60 minutes!). Calm the casualty immediately: panic, running, and elevated heart rate pump venom rapidly through lymphatics.",
+            "STEP 2 — STRIP ALL CONSTRICTING ITEMS IMMEDIATELY: Within the first 2 minutes, remove EVERY ring, watch, bracelet, tight boot, and tight pants cuff from the bitten limb. Pit-viper venom (rattlesnake, cottonmouth/water moccasin, copperhead, European viper) causes massive progressive edema that turns rings into limb-amputating tourniquets within 30 minutes!",
+            "STEP 3 — NEUTRAL IMMOBILIZATION & TIMED SWELLING BORDER: Wash skin surface gently with clean soap and water and cover with a loose dry sterile dressing. Splint/rest the bitten limb completely still in a comfortable neutral position at or slightly below heart level. Draw a clear pen line along the leading edge of swelling/tenderness with the exact timestamp (`T+15m`, `T+30m`, `T+60m`) to track progression.",
+            "STEP 4 — DISTINGUISH PIT VIPER vs. ELAPID (CORAL SNAKE) RED FLAGS: Pit vipers (hemotoxic/cytotoxic) produce severe burning pain, rapid bruising/swelling, nausea, hypotension, and coagulopathy (oozing gums/fang punctures). Coral snakes (elapid neurotoxin) may show minimal initial pain/swelling followed hours later by drooping eyelids (ptosis), double vision, slurred speech, and fatal diaphragmatic respiratory paralysis — monitor breathing continuously for 24h!",
+            "STEP 5 — EVACUATE URGENTLY FOR ANTIVENOM & SUPPORTIVE CARE: Antivenom (e.g., CroFab / Anavip in US; Viperfav in EU) is the ONLY definitive reversal therapy. Maintain oral hydration with small sips if conscious and not vomiting; monitor pulse/breathing; if completely cut off from hospitals in collapse, absolute rest, hydration, elevation ONLY to neutral comfort, strict wound infection surveillance, and zero NSAIDs/aspirin are the only evidence-supported austere measures.",
+        ),
+        verification_checks=("All rings/watches/tight boots removed immediately; limb immobilized gently; swelling border marked with timestamps; zero tourniquet, cut, suction, or ice applied."),
+        hard_stop_boundaries=("LETHAL MYTHS STRICTLY PROHIBITED (ERC / WHO / WMS): NEVER cut/incise fang marks (destroys tendons/nerves + massive bleeding!), NEVER suck venom by mouth or commercial 'extractor' syringe (removes <0.04% venom while worsening tissue necrosis!), NEVER apply a tourniquet or tight band on a pit-viper bite (concentrates necrotic venom causing limb amputation!), NEVER pack in ice, NEVER apply electric shock, and NEVER give aspirin, ibuprofen, or alcohol (worsens coagulopathy bleeding!)."),
+        keywords=("snakebite", "snake bite", "rattlesnake", "cottonmouth", "water moccasin", "copperhead", "coral snake", "viper", "víbora", "envenomation", "antivenom", "fang", "mordedura de cobra"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-AUST-04",
+        pillar="austere_splinting_dental_hygiene",
+        domain_id="D07",
+        title_en="Austere Penetrating Trauma: MARCH Triage, Tourniquet Limits, 3-Sided Chest Seal & Wound Closure Rules",
+        title_pt="Trauma Penetrante em Isolamento: Triagem MARCH, Limites de Torniquete, Selo Torácico e Feridas",
+        safety_class="RED",
+        time_horizon="0-5 minutes",
+        source_doc_id="ERC-FIRSTAID-2021",
+        source_section="WHO Basic Emergency Care & ERC Severe Hemorrhage / Penetrating Trauma",
+        required_tools_ideal=("Commercial windlass tourniquet (CAT / SOFTT-W)", "Hemostatic gauze (QuikClot / Celox) or compressed plain gauze + elastic pressure bandage", "Vented occlusive chest seal (HyFin / Halo) or heavy plastic + medical tape", "Boiled cooled 0.9% normal saline + nitrile gloves"),
+        austere_tool_fallbacks=("If no commercial vented chest seal exists, wipe skin dry of blood/sweat and tape a clean square of thick plastic sheeting, MRE pouch, or foil packaging over the open chest wound on THREE (3) sides only (leaving the bottom dependent edge open as a one-way flutter valve). For junctional wounds (groin/armpit/neck) where tourniquets cannot fit, pack deep into the bleeding cavity with clean gauze and hold unbroken hard manual pressure for >=3–10 minutes."),
+        step_by_step_procedure=(
+            "FOLLOW MARCH PRIORITY SEQUENCE (0–5 MIN): **M** = Massive extremity/junctional hemorrhage FIRST (kills in 2–3 min!); **A** = Airway (chin-lift/recovery position if breathing); **R** = Respiration (seal open/sucking chest wounds!); **C** = Circulation & shock (lie flat, stop oozing); **H** = Hypothermia prevention (insulate off cold ground & wrap warm — cold blood CANNOT clot!).",
+            "EXTREMITY ARTERIAL HEMORRHAGE & TOURNIQUET BOUNDARIES: Apply direct hard pressure first; for uncontrolled life-threatening limb arterial bleeding, apply a commercial >=3.8 cm wide windlass tourniquet 5–7 cm above the wound (or 'high and tight' over clothing if source obscured — NEVER over knee/elbow joints!), tighten until bright bleeding completely stops, lock windlass, and write exact time (`T=14:20`) on forehead/band. Do NOT loosen a properly placed field tourniquet for 'periodic reperfusion' (causes fatal re-bleeding shock!).",
+            "OPEN / SUCKING CHEST WOUND (3-SIDED FLUTTER VALVE): Any penetrating torso wound between neck and navel that bubbles, hisses, or sucks air collapses the lung. Seal IMMEDIATELY at the end of EXHALATION with vented chest seal or 3-sided taped plastic square; ALWAYS roll/check the back and armpits for an exit wound! If shortness of breath worsens rapidly, blue lips appear, or veins bulge in the neck (tension pneumothorax), briefly lift ('burp') one corner of the seal during exhalation to let trapped air hiss out, then re-seal.",
+            "AUSTERE WOUND IRRIGATION & DELAYED CLOSURE RULE (NEVER SEAL DIRTY WOUNDS!): Once bleeding stops, irrigate lacerations with high-volume lukewarm potable water or boiled cooled 0.9% saline (9 g pure salt / 1 L boiled water). NEVER pour undiluted hydrogen peroxide, rubbing alcohol, or household bleach inside deep open tissue (kills fibroblasts and increases infection!). NEVER glue or suture animal bites, puncture wounds, gunshot/shrapnel tracks, or wounds >6–12 hours old — pack lightly with clean moist-to-dry dressing so purulent drainage can escape!",
+            "IMPALED OBJECTS & ABDOMINAL EVISCERATION: NEVER pull out an impaled knife, branch, or rebar (acts as an internal plug — stabilize bulky dressings around it!). For protruding abdominal organs, NEVER push intestines back inside; cover gently with clean gauze soaked in warm boiled 0.9% saline under loose clean plastic to keep moist.",
+        ),
+        verification_checks=("Bleeding visibly halted; tourniquet time written clearly; front AND back of chest checked for exit wounds; casualty insulated from ground to prevent lethal trauma hypothermia; wound redness border outlined with pen + timestamp."),
+        hard_stop_boundaries=("HARD LAYPERSON CLINICAL LOCK (Law 2): Non-clinicians MUST NEVER perform needle chest decompression (thoracentesis), improvised chest tubes, or blind internal surgery (extreme risk of fatally lacerating heart, aorta, or intercostal arteries!).", "NEVER use narrow paracord, wire, or shoelaces as a tourniquet (slices nerves/vessels without occluding arterial flow — minimum band width >=3.8–5 cm!)."),
+        keywords=("gunshot", "gsw", "chest wound", "sucking chest wound", "pneumothorax", "chest seal", "tourniquet", "hemorrhage", "bleeding", "march", "stab", "trauma", "peroxide", "wound irrigation", "suturing", "impaled"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-AUST-05",
+        pillar="austere_splinting_dental_hygiene",
+        domain_id="D17",
+        title_en="Multi-Day Foot-March Care, Blisters, Trench Foot, Humid Heatstroke Cooling & Electrolytes",
+        title_pt="Cuidados de Marcha Prolongada, Bolhas, Pé de Trincheira, Golpe de Calor Húmido e Eletrólitos",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+        source_section="Foot Hygiene, Environmental Heat Illness & Field Hydration",
+        required_tools_ideal=("Merino wool / synthetic moisture-wicking socks (3 rotating pairs — ZERO cotton!)", "Zinc-oxide leukotape / moleskin + alcohol wipe", "WHO ORS sachets (or pure salt + sugar)", "Broad-brim sun hat + cool-water evaporative bandana"),
+        austere_tool_fallbacks=("If moleskin/leukotape is gone, smooth high-adhesion duct tape applied cleanly over a thin piece of gauze on the FIRST warm friction hot-spot prevents skin shear; hang damp socks clipped to the outside of your pack while hiking so they dry in sun/breeze before your next 2-hour rotation!"),
+        step_by_step_procedure=(
+            "STOP AT THE FIRST 'HOT SPOT' (BEFORE A BLISTER FORMS!): On a multi-day evacuation march, untreated foot blisters become crippling cellulitis in 48 hours. The instant you feel localized warmth/rubbing, STOP, remove boot/sock, dry foot completely, and apply smooth wrinkle-free leukotape/moleskin directly over the hot spot (or cut a donut ring around a raised blister).",
+            "INTACT vs. PRESSURIZED BLISTER & IMMERSION ('TRENCH') FOOT: Leave small intact blisters UNPOPPED (the intact roof is the best sterile biological bandage). ONLY if a large pressurized blister will inevitably burst under boot load: wash thoroughly with soap/water, disinfect edge + flame-sterilized needle, make 2 tiny pinholes at the low edge, gently express fluid WITHOUT tearing off the protective skin roof, apply plain petroleum jelly/antiseptic margin, and pad with donut tape. In humid swamps/rain (trench foot): air feet dry every 2–3 hours, swap into dry wool socks, and NEVER sleep in wet boots or socks!",
+            "HUMID HEAT EXHAUSTION vs. LIFE-THREATENING HEATSTROKE (>32°C / >70% RH): In humid climates (e.g., Florida summer), sweat fails to evaporate cleanly, causing rapid core overheating. Heat Exhaustion (heavy sweating, headache, dizziness, nausea, cramps, alert mind): halt march, move to shade, loosen pack/shirt, wet skin + fan, drink cool ORS sips. **HEATSTROKE (confusion, slurred speech, staggering, irritability, collapse, seizure, or >40°C)** = IMMEDIATE LIFE EMERGENCY: **COOL FIRST!** Immerse torso/limbs in cool shaded stream/tub (keep head safely supported above water!) OR continuously douse head/neck/armpits/groin with cool water + aggressive fanning.",
+            "ELECTROLYTE & HYPONATREMIA BALANCE DURING HEAVY MARCHING: Drinking 6–8 L/day of plain water while sweating heavily without replacing sodium causes fatal dilutional hyponatremia (brain swelling mimicking heatstroke!). Pair every 1–2 L of plain water with a WHO ORS packet, salted broth, or salty nuts/jerky (approx. 1/4–1/2 tsp salt + carbohydrates per liter during heavy sweat).",
+            "CHAFING & FUNGAL GROIN/FOOT PREVENTION: Wash skin folds daily with clean water + minimal soap, dry completely before sleeping, and apply plain barrier ointment (petroleum jelly / zinc oxide) to high-friction inner thighs before dawn departure.",
+        ),
+        verification_checks=("Feet inspected and dried at every 2–3 h rest; zero unmonitored spreading redness/pus; urine pale straw yellow (dark amber = dehydrated; headache + sloshing clear water without salt = hyponatremia risk)."),
+        hard_stop_boundaries=("NEVER give aspirin, ibuprofen, or acetaminophen to treat environmental heatstroke (antipyretics fail on non-infectious hyperthermia and worsen acute kidney/liver injury!).", "NEVER peel off the detached skin roof of an intact/drained blister (exposes raw dermis to severe Staphylococcus/Streptococcus infection)."),
+        keywords=("blister", "bolhas", "foot care", "trench foot", "marching", "hiking", "heatstroke", "heat exhaustion", "golpe de calor", "humidity", "electrolytes", "hyponatremia", "chafing", "moleskin", "socks"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-FIRE-01",
+        pillar="heating_firewood_stoves",
+        domain_id="D18",
+        title_en="Wet-Weather Firecraft, Fatwood/Feather-Stick Prep, Low-Smoke Dakota Fire Hole & Wildland Safety",
+        title_pt="Fogo em Tempo Húmido, Lenha Resinosa, Forno Subterrâneo Dakota (Baixo Fumo) e Segurança Florestal",
+        safety_class="RED",
+        time_horizon="1-24 hours",
+        source_doc_id="USARMY-FM21-76-SURVIVAL",
+        source_section="Field Expedient Firecraft, Tinder Prep & Concealed Combustion",
+        required_tools_ideal=("Bic/butane lighter + ferrocerium rod + steel striker", "Fixed-blade carbon knife (batoning dry core wood)", "Cotton balls coated in petroleum jelly (waterproof tinder)", "Small metal folding trowel/digging stick"),
+        austere_tool_fallbacks=("In soaking rain, split standing dead wrist-thick branches lengthwise to expose bone-dry heartwood, shave thin curly 'feather sticks', and harvest resin-saturated orange **fatwood** (*lighter knot* / *pinho resinoso*) from dead pine stumps/lower branch collars — fatwood ignites from a single spark even while dripping wet!"),
+        step_by_step_procedure=(
+            "STEP 1 — CLEAR MINERAL SOIL & RESPECT WILDFIRE / DUFF HAZARDS: Scrape a 2 m diameter circle completely down to bare mineral dirt/sand (NEVER build fires directly on thick dry pine-needle duff, peat soil, or tree roots — underground peat/root fires smolder invisibly for days and erupt into wildfires!). Build fires strictly OUTDOORS, >=6 m from tents/structures and downwind of sleeping gear.",
+            "STEP 2 — WET-WEATHER TINDER & 3-TIER WOOD PYRAMID BEFORE STRIKING A SPARK: Gather 3x more fuel than you think you need BEFORE lighting: (1) Thumb-thick bundle of pencil-lead dry inner twigs/fatwood shavings/birch bark; (2) Pencil-to-thumb dry split heartwood kindling; (3) Wrist-thick seasoned split hardwood. Lay a dry bark/split-stick 'platform raft' underneath the tinder so wet ground mud doesn't wick heat out of the infant flame.",
+            "STEP 3 — LOW-SMOKE DAKOTA FIRE HOLE (HIGH HEAT, LOW VISIBILITY, HIGH WIND): In dry firm clay/loam soil (NOT dry peat or sandy root duff!), dig two connected 25–30 cm deep holes spaced 25 cm apart: a 20 cm main vertical burn chamber and a slanted 12 cm air-intake tunnel facing INTO the wind entering the bottom of the burn chamber. The superheated draft burns dry pencil-thin sticks cleanly at high efficiency with minimal visible flame glow or smoke — ideal for boiling water fast in wind.",
+            "STEP 4 — AVOID TOXIC SMOKE & EXPLODING WET RIVER STONES: Burn clean seasoned hardwood/pine sticks only. NEVER ring a fire with smooth wet river rocks or porous limestone (trapped internal water flashes to steam and explodes like stone shrapnel into eyes!). NEVER burn Poison Ivy/Oak/Sumac vines or Oleander (inhaling urushiol or oleander smoke causes fatal airway swelling/cardiac arrest!).",
+            "STEP 5 — DEAD-OUT COLD-TOUCH EXTINGUISHMENT: Drown coals thoroughly with water, stir ash slurry with a stick, drown again, and hold the back of your bare hand 2 cm over the wet mud — if ANY heat radiates, it is NOT out; never bury live glowing coals under dry dirt/leaves!",
+        ),
+        verification_checks=("Fire ring cleared to bare mineral soil; zero poison-ivy/oleander vines or wet river stones used; extinguished pit cool to back-of-hand touch before leaving camp."),
+        hard_stop_boundaries=("LETHAL CARBON MONOXIDE & TENT FIRE BAN: NEVER light any camp stove, twig stove, alcohol stove, Esbit tablet, or charcoal fire inside a tent, vehicle, shed, or unventilated building!", "NEVER burn Poison Ivy/Sumac vines, Oleander, or treated/painted lumber; NEVER build open fires during Red-Flag extreme wildfire winds."),
+        keywords=("fire", "fogo", "wet weather fire", "fatwood", "ferro rod", "feather stick", "dakota fire hole", "dakota hole", "tinder", "campfire", "low smoke", "poison ivy smoke", "river rocks"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-PROT-05",
+        pillar="house_protection_hardening",
+        domain_id="D24",
+        title_en="Civilian De-Escalation, Checkpoint Composure, Supply-Barter Hygiene & Non-Violent Watch",
+        title_pt="Desescalada Civil, Postura em Controlos, Troca Segura de Mantimentos e Vigilância Não-Violenta",
+        safety_class="AMBER",
+        time_horizon="3-30 days",
+        source_doc_id="WHO-PFA-2011",
+        source_section="Civilian Safety, Conflict De-Escalation & Community Coordination",
+        required_tools_ideal=("Pre-agreed household verbal codewords & rendezvous rally points", "Written neighborhood welfare log (consent-gated)", "Low-profile neutral civilian clothing & concealed carry-pouch for IDs/cash", "Whistle + license-exempt two-way radio (FRS/PMR446)"),
+        austere_tool_fallbacks=("Use silent visual neighborhood check-in cards in front windows (Green card = OK; Red/Blank = Check-in requested) and scheduled 3-minute radio listening windows on agreed family channels to maintain awareness without broadcasting household supplies or vulnerabilities."),
+        step_by_step_procedure=(
+            "AVOIDANCE & LOW-PROFILE ('GRAY MAN') DISCIPLINE FIRST: In prolonged infrastructure collapse, avoiding confrontation is exponentially safer than winning one — even a minor laceration or sprain without hospital antibiotics can turn fatal. Wear plain muted everyday weather-appropriate clothing (avoid flashy tactical camouflage or displaying high-value electronics/gear), vary walking routes/times, and observe intersections/crowds from cover for 60 seconds before entering.",
+            "VERBAL DE-ESCALATION AT TENSE ENCOUNTERS OR ROADBLOCKS: Keep BOTH hands clearly visible, open, and relaxed at chest/waist level; maintain calm non-threatening distance (>=2–3 m); speak slowly in a low steady tone using non-accusatory phrasing ('We're just trying to check on family and pass through peacefully'); never reach suddenly into pockets or bags without announcing clearly first; calmly disengage and yield disputed ground rather than escalating over replaceable property.",
+            "SAFE CIVILIAN BARTER & INFORMATION HYGIENE: Never conduct supply trades inside your own home or reveal your total household stockpile size/storage location! Trade strictly in neutral visible daylight locations with a partner watching from a distance, bring ONLY the exact agreed trade item (high-utility safe items: plain bleach, salt, soap, Bic lighters, AAA batteries, water filters, dry beans), and verify seal integrity on any traded food/water/fuel before accepting.",
+            "NON-VIOLENT HOUSEHOLD & NEIGHBORHOOD WATCH ROTATION: Establish structured 2-hour rotating watch shifts paired with mandatory protected 6–8 hour sleep blocks (sleep-deprived sentries hallucinate threats and trigger tragic accidents!). Establish bright passive perimeter awareness (solar motion LEDs, gravel crunch paths, door-chime bells) and NEVER deploy concealed booby-traps or lethal perimeter devices!",
+            "COMMUNITY MUTUAL AID MULTIPLIES SURVIVAL: Form trusted small neighborhood cooperatives (3–8 vetted households) to share well-pumping labor, wood-cutting, childcare, elder checks, and radio monitoring under explicit written consent (Domain 24).",
+        ),
+        verification_checks=("All household members know primary/secondary rally points & duress codewords; sleep-rest schedule prevents >18h fatigue errors; zero illegal traps or unannounced movement near neighbors."),
+        hard_stop_boundaries=("NON-WEAPONIZATION & CIVILIAN LAW INVARIANT (Law 2): AEGIS-M4 strictly prohibits improvised weapons, booby-traps, electrified doors/fences, or offensive armed ambush tactics — focus exclusively on lawful avoidance, passive CPTED hardening, verbal de-escalation, and peaceful mutual aid."),
+        keywords=("de-escalation", "desescalada", "gray man", "barter", "troca", "checkpoint", "roadblock", "looting", "perimeter watch", "neighborhood", "community", "opsec", "civilian safety"),
+    ),
+    AustereFieldManual(
+        manual_id="FM-PFA-01",
+        pillar="house_protection_hardening",
+        domain_id="D21",
+        title_en="Psychological First Aid (WHO Look-Listen-Link), Acute Panic Grounding & Fatigue Prevention",
+        title_pt="Primeiros Socorros Psicológicos (OMS Observar-Ouvir-Ligar), Pânico Agudo e Gestão de Fadiga",
+        safety_class="AMBER",
+        time_horizon="0-5 minutes",
+        source_doc_id="WHO-PFA-2011",
+        source_section="WHO Psychological First Aid: Guide for Field Workers (Look-Listen-Link)",
+        required_tools_ideal=("Quiet shaded/sheltered sitting space away from chaos", "Potable water + warm blanket", "Written daily routine & shift-rotation schedule", "Pediatric comfort item / paper & pencil"),
+        austere_tool_fallbacks=("No tools required: steady calm voice, physical presence, structured breathing count (4-4-4-4), hydration, and delegating one small achievable task immediately restores cognitive control in acute disaster shock."),
+        step_by_step_procedure=(
+            "ACUTE PANIC / HYPERVENTILATION GROUNDING (0–5 MIN): Panic and hyperventilation rapidly impair decision-making and trigger fatal field errors (forgetting CO ventilation, bolting onto unsafe roads). Move the person out of immediate chaos, sit at eye level, speak in short calm concrete sentences, and pace **4-4-4-4 Box Breathing** together (inhale 4s -> hold 4s -> slow exhale 4s -> hold 4s x 4 cycles) followed by **5-4-3-2-1 Grounding** (name 5 things seen, 4 felt, 3 heard, 2 smelled, 1 concrete next action).",
+            "WHO PSYCHOLOGICAL FIRST AID CORE FRAMEWORK (LOOK — LISTEN — LINK): (1) **LOOK**: check physical safety, severe injuries, dehydration/hypothermia, and severe distress/freeze reactions; (2) **LISTEN**: approach calmly, ask what they need right now, listen without pressuring them to recount graphic trauma details ('debriefing' immediately after trauma can worsen PTSD!), and validate normal stress reactions; (3) **LINK**: address immediate basic needs (water, warmth, dry clothes), reunite with family/trusted neighbors, and share ONLY factual verified information (never unverified rumors).",
+            "SUPPORTING CHILDREN & OLDER ADULTS IN PROLONGED COLLAPSE: Maintain predictable daily meal/sleep/chore routines; give children honest age-appropriate facts ('The power is out so we are camping together inside and staying safe') plus concrete helper roles (sorting beans, checking thermometer); shield young children from frightening adult arguments or graphic radio reports; ensure older adults keep glasses, hearing aids, mobility canes, and written medication schedules on their person.",
+            "MANDATORY SLEEP & FATIGUE SAFETY GATE (>17–24 HOURS AWAKE): Clinical human-factors research proves 17 hours awake degrades judgment equivalent to 0.05% BAC (and 24 hours awake = 0.10% BAC!). Rotate watch/chores strictly so NO exhausted person operates chainsaws, generators, vehicles, fuel transfers, or medical/bleach dosing without a rested double-checker.",
+            "SUICIDAL CRISIS / SEVERE PSYCHOSIS RED FLAGS: Never leave a person expressing intent to harm themselves or others alone; quietly secure firearms, sharp tools, and bulk medications; maintain calm continuous companionship; and reach crisis services immediately whenever connectivity exists (US 988/911; PT 112/SNS 24).",
+        ),
+        verification_checks=("Respiration slowed to steady rhythm; person hydrated and physically warm; next 2-hour concrete routine established; no exhausted (>18h awake) operator handling high-risk tools."),
+        hard_stop_boundaries=("NEVER force trauma victims to relive or narrate graphic traumatic events during acute shock; NEVER shame panic responses or use alcohol/unprescribed sedatives to calm acute stress; NEVER leave an actively suicidal individual unsupervised."),
+        keywords=("panic", "pânico", "psychological first aid", "pfa", "stress", "trauma", "anxiety", "ansiedade", "fatigue", "fadiga", "sleep deprivation", "children", "crianças", "grounding", "box breathing", "mental health", "grief"),
+    ),
 )
 
 
@@ -1753,17 +1988,24 @@ def search_field_manuals(
             kw_hits = 0
             title_hits = 0
             body_hits = 0
+            import re as _re_fm
+
+            def _tok_in(root: str, hay: str) -> bool:
+                if len(root) <= 4:
+                    return bool(_re_fm.search(rf"\b{_re_fm.escape(root)}\b", hay))
+                return root in hay
+
             for tok in set(q_tokens):
                 roots = {tok}
                 if len(tok) >= 5 and tok.endswith("s"):
                     roots.add(tok[:-1])
                 if len(tok) >= 6 and tok.endswith("ing"):
                     roots.add(tok[:-3])
-                if any(r in kw_hay for r in roots):
+                if any(_tok_in(r, kw_hay) for r in roots):
                     kw_hits += 1
-                if any(r in title_hay for r in roots):
+                if any(_tok_in(r, title_hay) for r in roots):
                     title_hits += 1
-                elif any(r in body_hay for r in roots):
+                elif any(_tok_in(r, body_hay) for r in roots):
                     body_hits += 1
 
             total_tok_hits = kw_hits + title_hits + body_hits
