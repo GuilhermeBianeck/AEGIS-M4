@@ -37,7 +37,8 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from edge_runtime.inference.model_registry import _resolve_local_hf_snapshot
+from edge_runtime.inference.hardware_profiler import detect_host_hardware, recommend_models_for_hardware
+from edge_runtime.inference.model_registry import _resolve_local_dist_gguf, _resolve_local_hf_snapshot
 from edge_runtime.localization.country_profiles import COUNTRY_PROFILES, get_country_profile
 
 PMTILES_CLI_VERSION = "1.31.2"
@@ -601,15 +602,17 @@ PACK_CATALOG: list[dict[str, Any]] = [
         "pack_id": "ai-model-aegis-e4b-mlx",
         "section": "general",
         "kind": "mlx_model",
-        "region_group": "Offline Apple Silicon AI Models",
+        "backend": "mlx",
+        "model_id": "aegis-e4b-mlx-4bit",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
         "flag": "⚡",
         "countries": ["ALL"],
         "default_for_countries": ["ALL"],
         "recommended_default": True,
         "title_en": "AEGIS-E4B Local Survival AI Model (4-Bit Apple Silicon MLX · ~35 tok/s)",
         "title_pt": "Modelo IA Local AEGIS-E4B (4-Bit Apple Silicon MLX · Rápido ~35 tok/s)",
-        "description_en": "Default local survival-tuned Gemma-4 E4B model in 4-bit MLX format. Runs 100% air-gapped in ~3.94 GB unified RAM with austere DIY fallback training.",
-        "description_pt": "Modelo padrão Gemma-4 E4B ajustado para sobrevivência em MLX 4-bit. Corre 100% offline em ~3,94 GB de RAM unificada com raciocínio DIY austero.",
+        "description_en": "Survival-tuned Gemma-4 E4B model in 4-bit MLX format. Runs 100% air-gapped in ~4.0 GB unified RAM (8 GB+ Apple Silicon).",
+        "description_pt": "Modelo Gemma-4 E4B ajustado para sobrevivência em MLX 4-bit. Corre 100% offline em ~4,0 GB de RAM unificada (Mac Apple Silicon 8 GB+).",
         "est_size_mb": 3940,
         "hf_repo_id": "Ggabc/AEGIS-E4B-MLX-4bit",
         "model_dir_name": "aegis-e4b-mlx-4bit",
@@ -618,15 +621,17 @@ PACK_CATALOG: list[dict[str, Any]] = [
         "pack_id": "ai-model-aegis-12b-mlx",
         "section": "general",
         "kind": "mlx_model",
-        "region_group": "Offline Apple Silicon AI Models",
+        "backend": "mlx",
+        "model_id": "aegis-12b-mlx-4bit",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
         "flag": "🧠",
         "countries": ["ALL"],
         "default_for_countries": [],
         "recommended_default": False,
-        "title_en": "AEGIS-12B Deep Reasoning Survival AI Model (4-Bit Apple Silicon MLX · 6.27 GB)",
-        "title_pt": "Modelo IA Local AEGIS-12B Raciocínio Profundo (4-Bit Apple Silicon MLX · 6,27 GB)",
-        "description_en": "Maximum-accuracy 12-billion-parameter survival & engineering model in 4-bit MLX format for complex multi-system diagnostics on 16 GB+ Macs.",
-        "description_pt": "Modelo de 12 mil milhões de parâmetros em MLX 4-bit para diagnóstico técnico complexo, medicina austera e engenharia em Macs com 16 GB+.",
+        "title_en": "AEGIS-12B Deep Reasoning Survival AI Model (4-Bit Apple Silicon MLX · 6.3 GB)",
+        "title_pt": "Modelo IA Local AEGIS-12B Raciocínio Profundo (4-Bit Apple Silicon MLX · 6,3 GB)",
+        "description_en": "Fine-tuned 12B survival & engineering model in 4-bit MLX format for 16 GB+ Apple Silicon Macs.",
+        "description_pt": "Modelo de 12B ajustado em MLX 4-bit para diagnóstico técnico complexo e medicina austera em Macs Apple Silicon 16 GB+.",
         "est_size_mb": 6270,
         "hf_repo_id": "Ggabc/AEGIS-12B-MLX-4bit",
         "model_dir_name": "aegis-12b-mlx-4bit",
@@ -635,18 +640,217 @@ PACK_CATALOG: list[dict[str, Any]] = [
         "pack_id": "ai-model-medgemma-2-e4b-mlx",
         "section": "general",
         "kind": "mlx_model",
-        "region_group": "Offline Apple Silicon AI Models",
+        "backend": "mlx",
+        "model_id": "medgemma-2-e4b-mlx-4bit",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
         "flag": "⚕️",
         "countries": ["ALL"],
         "default_for_countries": [],
         "recommended_default": False,
-        "title_en": "MedGemma 2 E4B Clinical & Medical Vision Specialist (4-Bit Apple Silicon MLX · 5.15 GB)",
-        "title_pt": "Modelo Clínico & Visão Médica MedGemma 2 E4B (4-Bit Apple Silicon MLX · 5,15 GB)",
+        "title_en": "MedGemma 2 E4B Clinical & Medical Vision Specialist (4-Bit Apple Silicon MLX · 4.8 GB)",
+        "title_pt": "Modelo Clínico & Visão Médica MedGemma 2 E4B (4-Bit Apple Silicon MLX · 4,8 GB)",
         "description_en": "Google MedGemma 2 E4B (gemma4 architecture) 4-bit MLX clinical & multimodal vision specialist for D07/D08 trauma, pharmacology, and medication label/chart photo inspection (HAI-DEF Terms).",
         "description_pt": "Especialista clínico e multimodal Google MedGemma 2 E4B (gemma4 MLX 4-bit) para trauma/primeiros socorros (D07), farmacologia (D08) e inspeção visual offline de rótulos/tabelas médicas (Termos HAI-DEF).",
         "est_size_mb": 5155,
         "hf_repo_id": "nativ-community/medgemma-2-E4B-it-4bit",
         "model_dir_name": "medgemma-2-e4b-mlx-4bit",
+    },
+    {
+        "pack_id": "ai-model-gemma3-27b-mlx",
+        "section": "general",
+        "kind": "mlx_model",
+        "backend": "mlx",
+        "model_id": "gemma-3-27b-mlx-4bit",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "🚀",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Gemma 3 27B IT Multimodal Workstation Model (4-Bit Apple Silicon MLX · 15.5 GB · 24 GB+ RAM)",
+        "title_pt": "Gemma 3 27B IT Multimodal Workstation (4-Bit Apple Silicon MLX · 15,5 GB · RAM 24 GB+)",
+        "description_en": "High-capacity 27B multimodal text+vision reasoning model automatically recommended for 24 GB–36 GB Apple Silicon Macs.",
+        "description_pt": "Modelo multimodal 27B texto+visão recomendado automaticamente para Macs Apple Silicon com 24 GB–36 GB de RAM unificada.",
+        "est_size_mb": 15500,
+        "hf_repo_id": "mlx-community/gemma-3-27b-it-4bit",
+        "model_dir_name": "gemma-3-27b-mlx-4bit",
+    },
+    {
+        "pack_id": "ai-model-qwen25-32b-mlx",
+        "section": "general",
+        "kind": "mlx_model",
+        "backend": "mlx",
+        "model_id": "qwen2.5-32b-mlx-4bit",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "🚀",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Qwen 2.5 32B Instruct Workstation Flagship (4-Bit Apple Silicon MLX · 18.5 GB · 32 GB+ RAM)",
+        "title_pt": "Qwen 2.5 32B Instruct Workstation (4-Bit Apple Silicon MLX · 18,5 GB · RAM 32 GB+)",
+        "description_en": "Apache-2.0 32B engineering & deep-reasoning flagship automatically unlocked for 32 GB–48 GB Apple Silicon Macs.",
+        "description_pt": "Modelo Apache-2.0 de 32B desbloqueado automaticamente para Macs Apple Silicon de 32 GB–48 GB de memória unificada.",
+        "est_size_mb": 18500,
+        "hf_repo_id": "mlx-community/Qwen2.5-32B-Instruct-4bit",
+        "model_dir_name": "qwen2.5-32b-mlx-4bit",
+    },
+    {
+        "pack_id": "ai-model-qwen25-72b-mlx",
+        "section": "general",
+        "kind": "mlx_model",
+        "backend": "mlx",
+        "model_id": "qwen2.5-72b-mlx-4bit",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "🏆",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Qwen 2.5 72B Instruct Superstation Flagship (4-Bit Apple Silicon MLX · 41.0 GB · 64 GB+ RAM)",
+        "title_pt": "Qwen 2.5 72B Instruct Superstation (4-Bit Apple Silicon MLX · 41,0 GB · RAM 64 GB+)",
+        "description_en": "Frontier 72B local reasoning powerhouse automatically unlocked for 64 GB–192 GB Apple Silicon Max/Ultra workstations.",
+        "description_pt": "Modelo local de 72B desbloqueado automaticamente para workstations Apple Silicon Max/Ultra com 64 GB–192 GB de RAM.",
+        "est_size_mb": 41000,
+        "hf_repo_id": "mlx-community/Qwen2.5-72B-Instruct-4bit",
+        "model_dir_name": "qwen2.5-72b-mlx-4bit",
+    },
+    {
+        "pack_id": "ai-model-qwen25-3b-gguf",
+        "section": "general",
+        "kind": "gguf_model",
+        "backend": "gguf",
+        "model_id": "qwen2.5-3b-gguf-q4",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "💻",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Qwen 2.5 3B Instruct GGUF (Windows / Linux / RPi 5 · 2.0 GB · 8 GB RAM)",
+        "title_pt": "Qwen 2.5 3B Instruct GGUF (Windows / Linux / RPi 5 · 2,0 GB · 8 GB RAM)",
+        "description_en": "Cross-platform Apache-2.0 GGUF Q4_K_M model for 8 GB Windows/Linux laptops and Raspberry Pi 5 (runs via llama.cpp or Ollama).",
+        "description_pt": "Modelo multiplataforma Apache-2.0 GGUF Q4_K_M para portáteis Windows/Linux de 8 GB e Raspberry Pi 5.",
+        "est_size_mb": 2000,
+        "hf_repo_id": "Qwen/Qwen2.5-3B-Instruct-GGUF",
+        "gguf_filename": "qwen2.5-3b-instruct-q4_k_m.gguf",
+        "model_dir_name": "qwen2.5-3b-gguf-q4",
+    },
+    {
+        "pack_id": "ai-model-gemma3-4b-gguf",
+        "section": "general",
+        "kind": "gguf_model",
+        "backend": "gguf",
+        "model_id": "gemma-3-4b-gguf-q4",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "💻",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Gemma 3 4B IT GGUF (Windows / Linux / Intel Mac · 2.6 GB · 6 GB VRAM / 8-16 GB RAM)",
+        "title_pt": "Gemma 3 4B IT GGUF (Windows / Linux / Mac Intel · 2,6 GB · 6 GB VRAM / 8-16 GB RAM)",
+        "description_en": "Fast cross-platform Gemma 3 4B GGUF Q4_K_M checkpoint for 6–8 GB GPUs and 8–16 GB Windows/Linux/Intel systems.",
+        "description_pt": "Modelo multiplataforma Gemma 3 4B GGUF Q4_K_M rápido para GPUs de 6–8 GB e PCs Windows/Linux de 8–16 GB.",
+        "est_size_mb": 2600,
+        "hf_repo_id": "bartowski/google_gemma-3-4b-it-GGUF",
+        "gguf_filename": "google_gemma-3-4b-it-Q4_K_M.gguf",
+        "model_dir_name": "gemma-3-4b-gguf-q4",
+    },
+    {
+        "pack_id": "ai-model-qwen25-7b-gguf",
+        "section": "general",
+        "kind": "gguf_model",
+        "backend": "gguf",
+        "model_id": "qwen2.5-7b-gguf-q4",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "💻",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Qwen 2.5 7B Instruct GGUF (Windows / Linux · 4.7 GB · 8 GB VRAM / 16 GB RAM)",
+        "title_pt": "Qwen 2.5 7B Instruct GGUF (Windows / Linux · 4,7 GB · 8 GB VRAM / 16 GB RAM)",
+        "description_en": "Cross-platform Apache-2.0 7B GGUF Q4_K_M fitting 100% inside 8 GB NVIDIA/AMD GPUs (RTX 4060/3070) or 16 GB PCs.",
+        "description_pt": "Modelo Apache-2.0 7B GGUF Q4_K_M que corre a 100% em GPUs de 8 GB (RTX 4060/3070) ou PCs de 16 GB.",
+        "est_size_mb": 4700,
+        "hf_repo_id": "bartowski/Qwen2.5-7B-Instruct-GGUF",
+        "gguf_filename": "Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+        "model_dir_name": "qwen2.5-7b-gguf-q4",
+    },
+    {
+        "pack_id": "ai-model-gemma3-12b-gguf",
+        "section": "general",
+        "kind": "gguf_model",
+        "backend": "gguf",
+        "model_id": "gemma-3-12b-gguf-q4",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "🧠",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Gemma 3 12B IT GGUF (Windows / Linux · 7.3 GB · 10-16 GB VRAM / 32 GB CPU)",
+        "title_pt": "Gemma 3 12B IT GGUF (Windows / Linux · 7,3 GB · 10-16 GB VRAM / 32 GB CPU)",
+        "description_en": "Cross-platform 12B Gemma 3 GGUF Q4_K_M for 10–16 GB NVIDIA/AMD GPUs or 32 GB CPU-only workstations.",
+        "description_pt": "Modelo 12B Gemma 3 GGUF Q4_K_M para GPUs NVIDIA/AMD de 10–16 GB ou computadores CPU de 32 GB.",
+        "est_size_mb": 7300,
+        "hf_repo_id": "bartowski/google_gemma-3-12b-it-GGUF",
+        "gguf_filename": "google_gemma-3-12b-it-Q4_K_M.gguf",
+        "model_dir_name": "gemma-3-12b-gguf-q4",
+    },
+    {
+        "pack_id": "ai-model-qwen25-14b-gguf",
+        "section": "general",
+        "kind": "gguf_model",
+        "backend": "gguf",
+        "model_id": "qwen2.5-14b-gguf-q4",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "🧠",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Qwen 2.5 14B Instruct GGUF (Windows / Linux · 9.0 GB · 12-16 GB VRAM)",
+        "title_pt": "Qwen 2.5 14B Instruct GGUF (Windows / Linux · 9,0 GB · 12-16 GB VRAM)",
+        "description_en": "Cross-platform Apache-2.0 14B GGUF Q4_K_M recommended for RTX 3060 12GB, RTX 4070/4080, and RX 7800 XT.",
+        "description_pt": "Modelo Apache-2.0 14B GGUF Q4_K_M recomendado para GPUs de 12–16 GB (RTX 3060 12GB, RTX 4070/4080, RX 7800 XT).",
+        "est_size_mb": 9000,
+        "hf_repo_id": "bartowski/Qwen2.5-14B-Instruct-GGUF",
+        "gguf_filename": "Qwen2.5-14B-Instruct-Q4_K_M.gguf",
+        "model_dir_name": "qwen2.5-14b-gguf-q4",
+    },
+    {
+        "pack_id": "ai-model-qwen25-32b-gguf",
+        "section": "general",
+        "kind": "gguf_model",
+        "backend": "gguf",
+        "model_id": "qwen2.5-32b-gguf-q4",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "🚀",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Qwen 2.5 32B Instruct GGUF (Windows / Linux · 19.9 GB · 24 GB+ VRAM)",
+        "title_pt": "Qwen 2.5 32B Instruct GGUF (Windows / Linux · 19,9 GB · 24 GB+ VRAM)",
+        "description_en": "Apache-2.0 32B workstation GGUF Q4_K_M fitting 100% in 24 GB–32 GB GPUs (RTX 3090/4090/5090, RX 7900 XTX).",
+        "description_pt": "Modelo Apache-2.0 32B GGUF Q4_K_M que corre a 100% em GPUs de 24–32 GB (RTX 3090/4090/5090, RX 7900 XTX).",
+        "est_size_mb": 19900,
+        "hf_repo_id": "bartowski/Qwen2.5-32B-Instruct-GGUF",
+        "gguf_filename": "Qwen2.5-32B-Instruct-Q4_K_M.gguf",
+        "model_dir_name": "qwen2.5-32b-gguf-q4",
+    },
+    {
+        "pack_id": "ai-model-llama33-70b-gguf",
+        "section": "general",
+        "kind": "gguf_model",
+        "backend": "gguf",
+        "model_id": "llama-3.3-70b-gguf-q4",
+        "region_group": "Offline Local AI Models (Hardware-Adaptive)",
+        "flag": "🏆",
+        "countries": ["ALL"],
+        "default_for_countries": [],
+        "recommended_default": False,
+        "title_en": "Llama 3.3 70B Instruct GGUF (Windows / Linux · 42.5 GB · 48 GB+ Multi-GPU VRAM)",
+        "title_pt": "Llama 3.3 70B Instruct GGUF (Windows / Linux · 42,5 GB · 48 GB+ Multi-GPU VRAM)",
+        "description_en": "Flagship 70B GGUF Q4_K_M automatically unlocked for 48 GB+ GPU servers (Dual RTX 3090/4090, RTX 6000 Ada, A6000).",
+        "description_pt": "Modelo flagship 70B GGUF Q4_K_M desbloqueado para workstations com 48 GB+ VRAM (Dual RTX 3090/4090, RTX 6000 Ada).",
+        "est_size_mb": 42500,
+        "hf_repo_id": "bartowski/Llama-3.3-70B-Instruct-GGUF",
+        "gguf_filename": "Llama-3.3-70B-Instruct-Q4_K_M.gguf",
+        "model_dir_name": "llama-3.3-70b-gguf-q4",
     },
     {
         "pack_id": "zim-medical-suite",
@@ -934,6 +1138,17 @@ class PackProvisioningManager:
                     return True, round(total_b / 1e6, 1), f"hf-cache:{hf_repo}"
             return False, 0.0, "Not installed"
 
+        if kind == "gguf_model":
+            gpath = _resolve_local_dist_gguf(
+                str(pack.get("gguf_filename", "")),
+                str(pack.get("model_dir_name", "")),
+                str(pack.get("hf_repo_id", "")),
+                models_dir=self.models_dir,
+            )
+            if gpath is not None and gpath.is_file():
+                return True, round(gpath.stat().st_size / 1e6, 1), gpath.name
+            return False, 0.0, "Not installed"
+
         if kind == "zim_bundle":
             prefixes: list[str] = list(pack.get("zim_prefixes", []))
             if not self.zims_dir.exists() or not prefixes:
@@ -995,17 +1210,37 @@ class PackProvisioningManager:
             for jb in self._jobs.values():
                 active_jobs_by_pack[jb.pack_id] = jb.to_dict()
 
+        hw_profile = detect_host_hardware(self.root_dir)
+        hw_plan = recommend_models_for_hardware(hw_profile)
+        recommended_model_ids = {m.model_id for m in hw_plan.install_queue}
+        default_checked_model_ids = {
+            m.model_id
+            for m in hw_plan.install_queue
+            if m.role != "clinical_vision" and "HAI-DEF" not in m.license_id
+        }
+        fitting_model_ids = {m.model_id for m in hw_plan.all_fitting_models}
+
         for raw in all_defs:
             installed, actual_mb, detail = self.inspect_pack_status(raw)
             def_countries = raw.get("default_for_countries", [])
             is_region_default = (prof.code in def_countries) or ("ALL" in def_countries)
-            is_default_checked = bool(is_region_default or (raw["section"] == "general" and raw.get("recommended_default")))
+            if raw["kind"] in ("mlx_model", "gguf_model"):
+                mid = str(raw.get("model_id") or "")
+                is_hw_rec = mid in recommended_model_ids
+                is_compat = (raw["kind"] == "mlx_model" and hw_profile.is_apple_silicon) or (raw["kind"] == "gguf_model")
+                is_default_checked = bool(mid in default_checked_model_ids)
+            else:
+                is_hw_rec = False
+                is_compat = True
+                is_default_checked = bool(is_region_default or (raw["section"] == "general" and raw.get("recommended_default")))
 
             items.append(
                 {
                     "pack_id": raw["pack_id"],
                     "section": raw["section"],
                     "kind": raw["kind"],
+                    "backend": raw.get("backend"),
+                    "model_id": raw.get("model_id"),
                     "region_group": raw.get("region_group", "General"),
                     "flag": raw.get("flag", "📦"),
                     "countries": raw.get("countries", []),
@@ -1019,6 +1254,9 @@ class PackProvisioningManager:
                     "status_detail": detail,
                     "default_for_active_country": is_region_default,
                     "default_checked": is_default_checked,
+                    "recommended_for_this_computer": is_hw_rec,
+                    "compatible_with_host": is_compat,
+                    "fits_host_memory": (str(raw.get("model_id") or "") in fitting_model_ids) if raw["kind"] in ("mlx_model", "gguf_model") else True,
                     "target_filename": raw.get("target_filename"),
                     "bbox": raw.get("bbox"),
                     "max_zoom": raw.get("max_zoom"),
@@ -1039,6 +1277,7 @@ class PackProvisioningManager:
             "active_country": prof.code,
             "language": lang,
             "disk_free_gb": disk_free_gb,
+            "hardware_plan": hw_plan.to_dict(),
             "regional_dossier": get_regional_experience_dossier(prof.code, lang=lang),
             "regional_packs": [i for i in items if i["section"] == "regional"],
             "general_packs": [i for i in items if i["section"] == "general"],
@@ -1049,6 +1288,14 @@ class PackProvisioningManager:
                 "total_general_packs": sum(1 for i in items if i["section"] == "general"),
             },
         }
+
+    def get_recommended_model_pack_ids(self, *, commercial_only: bool = False) -> list[str]:
+        """Return catalog pack_ids matching the best model stack for this exact host computer."""
+        hw_profile = detect_host_hardware(self.root_dir)
+        hw_plan = recommend_models_for_hardware(hw_profile, commercial_only=commercial_only)
+        wanted_model_ids = [m.model_id for m in hw_plan.install_queue]
+        pack_by_model = {str(p.get("model_id")): p["pack_id"] for p in PACK_CATALOG if p.get("model_id")}
+        return [pack_by_model[mid] for mid in wanted_model_ids if mid in pack_by_model]
 
     def list_jobs(self) -> list[dict[str, Any]]:
         with self._lock:
@@ -1353,6 +1600,8 @@ class PackProvisioningManager:
             elif kind == "mlx_model":
                 from huggingface_hub import snapshot_download
 
+                os.environ["HF_HUB_OFFLINE"] = "0"
+                os.environ["TRANSFORMERS_OFFLINE"] = "0"
                 repo_id = str(spec["hf_repo_id"])
                 out_dir = self.models_dir / str(spec["model_dir_name"])
                 out_dir.mkdir(parents=True, exist_ok=True)
@@ -1363,6 +1612,23 @@ class PackProvisioningManager:
                 job.bytes_downloaded = total_b
                 job.target_path = str(out_dir)
                 job.detail_msg = f"Installed {out_dir.name} ({total_b / 1e9:.2f} GB) — Ready offline!"
+
+            elif kind == "gguf_model":
+                from huggingface_hub import hf_hub_download
+
+                os.environ["HF_HUB_OFFLINE"] = "0"
+                os.environ["TRANSFORMERS_OFFLINE"] = "0"
+                repo_id = str(spec["hf_repo_id"])
+                fname = str(spec["gguf_filename"])
+                out_dir = self.models_dir / str(spec["model_dir_name"])
+                out_dir.mkdir(parents=True, exist_ok=True)
+                job.detail_msg = f"Downloading {repo_id}/{fname} into {out_dir.name}..."
+                job.progress_pct = 15.0
+                dl_path = Path(hf_hub_download(repo_id=repo_id, filename=fname, local_dir=str(out_dir)))
+                total_b = dl_path.stat().st_size if dl_path.exists() else 0
+                job.bytes_downloaded = total_b
+                job.target_path = str(dl_path)
+                job.detail_msg = f"Installed {fname} ({total_b / 1e9:.2f} GB) — Ready offline for llama.cpp / Ollama!"
 
             elif kind == "zim_bundle":
                 from huggingface_hub import HfApi, hf_hub_download

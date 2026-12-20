@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aegis-m4"
-version = "9.3.0"
-description = "AEGIS-M4: Air-gapped offline survival, clinical & infrastructure intelligence workstation for macOS, Linux & Windows (11.5M+ offline articles, 35 deterministic calculators, 78 field manuals incl. EMP/Overland/Trauma & 24 setup/debug runbooks, multi-leg 500km SRTM/street A* GIS, authenticated LAN hosting, fine-tuned Gemma 4 & MedGemma 2 MLX/VLM)."
+version = "9.4.0"
+description = "AEGIS-M4: Computer-agnostic, hardware-adaptive air-gapped survival, clinical & infrastructure intelligence workstation for macOS, Linux & Windows (auto-installs optimal 1.2B–72B MLX/GGUF local AI per host RAM/VRAM, 11.5M+ offline articles, 35 deterministic calculators, 78 field manuals, multi-leg 500km SRTM/street A* GIS, authenticated LAN hosting)."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
 license = { file = "LICENSE" }
@@ -42,6 +42,9 @@ runtime = [
     "mlx>=0.22.0",
     "mlx-lm>=0.21.0",
     "mlx-vlm>=0.3.0",
+]
+runtime-gguf = [
+    "llama-cpp-python>=0.3.0",
 ]
 ui = [
     "fastapi>=0.115.0",

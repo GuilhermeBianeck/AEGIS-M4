@@ -47,6 +47,7 @@ from edge_runtime.comms.deployment_and_lan import (
 from edge_runtime.comms.usb_radio_bridge import LocalRadioHardwareBridge
 from edge_runtime.diagnostics.fault_tree import FaultTreeEngine, build_seed_fault_trees
 from edge_runtime.emergency_fallback.engine import EmergencyFallbackEngine
+from edge_runtime.inference.hardware_profiler import detect_host_hardware, recommend_models_for_hardware
 from edge_runtime.inference.memory_profiler import capture_memory_snapshot
 from edge_runtime.inference.mlx_engine import MLXLocalEngine
 from edge_runtime.inference.model_registry import MLXModelRegistry, OperatingProfile, read_battery_status
@@ -358,7 +359,8 @@ def create_app(
 
     tool_registry = build_default_tool_registry()
     scenario_registry = ScenarioRegistry(SCENARIOS_YAML)
-    mlx_registry = MLXModelRegistry()
+    cached_host_hw = detect_host_hardware(ROOT)
+    mlx_registry = MLXModelRegistry(hardware_profile=cached_host_hw)
     mlx_engine = MLXLocalEngine(mlx_registry)
     orchestrator = AegisOrchestrator(
         storage=storage,
@@ -523,6 +525,7 @@ def create_app(
                 or request.url.path.startswith("/api/packs")
                 or request.url.path.startswith("/api/updater")
                 or request.url.path.startswith("/api/system/migration")
+                or request.url.path.startswith("/api/system/models")
             ) and (request.method != "GET" or request.url.path == "/api/system/migration-bundle.tar.gz")
             if is_sensitive and request.headers.get("X-AEGIS-LAN-Role") != "admin":
                 return JSONResponse(
@@ -701,11 +704,13 @@ def create_app(
     def ask_aegis(payload: AskPayload) -> dict[str, Any]:
         profile = payload.profile
         if payload.model_id and profile == OperatingProfile.REFERENCE and not disable_llm:
-            profile = (
-                OperatingProfile.ECONOMY
-                if payload.model_id.lower() in ("auto", "aegis-e4b-mlx-4bit", "medgemma-2-e4b-mlx-4bit")
-                else OperatingProfile.FULL
-            )
+            chosen_spec = mlx_registry.get_by_id(payload.model_id)
+            if payload.model_id.lower() in ("auto", "aegis-e4b-mlx-4bit", "medgemma-2-e4b-mlx-4bit") or (
+                chosen_spec is not None and chosen_spec.estimated_weights_gb <= 5.2
+            ):
+                profile = OperatingProfile.ECONOMY
+            else:
+                profile = OperatingProfile.FULL
         if disable_llm and profile in (OperatingProfile.FULL, OperatingProfile.ECONOMY):
             profile = OperatingProfile.REFERENCE
         res = orchestrator.query(
@@ -1806,6 +1811,8 @@ def create_app(
                             "valid": vres.valid,
                         }
                     )
+        hw_prof = cached_host_hw
+        hw_plan = recommend_models_for_hardware(hw_prof)
         return {
             "status": "OK",
             "offline_only": True,
@@ -1816,14 +1823,45 @@ def create_app(
             "fault_trees_count": len([t for t in ft_engine.list_trees() if not t.is_reusable_subgraph]),
             "memory": mem.__dict__,
             "battery": batt,
+            "hardware_profile": {
+                "os_name": hw_prof.os_name,
+                "os_version": hw_prof.os_version,
+                "arch": hw_prof.arch,
+                "cpu_model": hw_prof.cpu_model,
+                "cpu_cores_physical": hw_prof.cpu_cores_physical,
+                "total_ram_gb": hw_prof.total_ram_gb,
+                "free_disk_gb": hw_prof.free_disk_gb,
+                "is_apple_silicon": hw_prof.is_apple_silicon,
+                "acceleration": hw_prof.acceleration,
+                "total_gpu_vram_gb": hw_prof.total_gpu_vram_gb,
+                "gpus": [
+                    {"name": g.name, "vendor": g.vendor, "vram_gb": g.vram_gb, "api": g.acceleration_api}
+                    for g in hw_prof.gpus
+                ],
+                "tier": hw_plan.tier.value,
+                "selected_backend": hw_plan.selected_backend,
+                "execution_mode": hw_plan.execution_mode,
+                "recommended_primary_model": hw_plan.primary_model.model_id if hw_plan.primary_model else None,
+                "recommended_economy_model": hw_plan.economy_model.model_id if hw_plan.economy_model else None,
+                "recommended_clinical_model": (
+                    hw_plan.clinical_vision_model.model_id if hw_plan.clinical_vision_model else None
+                ),
+            },
             "models": [
                 {
                     "model_id": m.model_id,
+                    "backend": m.backend,
                     "profile": m.profile.value,
                     "cached_locally": m.is_locally_cached,
+                    "fits_current_host": mlx_registry.fits_current_host(m),
+                    "compatible_with_host": mlx_registry.is_backend_supported_on_host(m.backend),
+                    "estimated_weights_gb": m.estimated_weights_gb,
+                    "min_memory_gb": m.min_memory_gb,
+                    "recommended_tier": m.recommended_tier,
                     "quantization": m.quantization,
                     "supports_vision": m.supports_vision,
                     "specialist_domains": list(m.specialist_domains),
+                    "is_aegis_finetuned": m.is_aegis_finetuned,
                     "license_id": m.license_id,
                 }
                 for m in mlx_registry.list_models()
@@ -2008,6 +2046,40 @@ def create_app(
             url = f"http://{host_hdr}/?lan_token={app.state.lan_token}"
         svg = generate_qr_svg(url)
         return Response(content=svg, media_type="image/svg+xml", headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/system/hardware-profile")
+    def get_system_hardware_profile(
+        profile: str = Query(default="auto"),
+        commercial_only: bool = Query(default=False),
+    ) -> dict[str, Any]:
+        """Return live offline hardware detection + best adaptive model recommendation for this computer."""
+        hw_prof = cached_host_hw
+        hw_plan = recommend_models_for_hardware(
+            hw_prof,
+            profile=profile,
+            commercial_only=commercial_only,
+        )
+        out = hw_plan.to_dict()
+        # Enrich each candidate in install_queue with live local installation status
+        for bucket in ("install_queue", "all_fitting_models"):
+            for item in out.get(bucket, []):
+                spec = mlx_registry.get_by_id(str(item.get("model_id", "")))
+                item["installed"] = bool(spec.is_locally_cached) if spec else False
+        for key in ("primary_model", "economy_model", "clinical_vision_model"):
+            if isinstance(out.get(key), dict):
+                spec = mlx_registry.get_by_id(str(out[key].get("model_id", "")))
+                out[key]["installed"] = bool(spec.is_locally_cached) if spec else False
+        out["recommended_pack_ids"] = pack_manager.get_recommended_model_pack_ids(commercial_only=commercial_only)
+        return out
+
+    @app.post("/api/system/models/install-recommended")
+    def install_recommended_models_for_host(commercial_only: bool = Query(default=False)) -> dict[str, Any]:
+        """Opt-in online setup helper: queue downloads for the best compatible AI model(s) for this computer."""
+        pack_ids = pack_manager.get_recommended_model_pack_ids(commercial_only=commercial_only)
+        if not pack_ids:
+            return {"started_jobs": [], "recommended_pack_ids": [], "message": "Zero-LLM tier or no downloads required."}
+        jobs = pack_manager.start_downloads(pack_ids, skip_installed=True)
+        return {"started_jobs": jobs, "recommended_pack_ids": pack_ids}
 
     @app.get("/api/system/deployment-guide")
     def get_system_deployment_and_lan_guide(request: Request) -> dict[str, Any]:

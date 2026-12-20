@@ -1,8 +1,31 @@
 {
   "schema_version": 1,
-  "current_version": "9.3.0",
+  "current_version": "9.4.0",
   "repository": "https://github.com/GuilhermeBianeck/AEGIS-M4",
   "releases": [
+    {
+      "version": "9.4.0",
+      "date": "2026-12-20",
+      "channel": "stable",
+      "title_en": "Computer-Agnostic Hardware-Adaptive Local AI Engine (macOS · Linux · Windows · NVIDIA/AMD/Apple Silicon · Auto-Installs Best 1.2B–72B MLX/GGUF Model per Host)",
+      "title_pt": "Motor de IA Local Agnóstico de Computador e Adaptativo ao Hardware (macOS · Linux · Windows · NVIDIA/AMD/Apple Silicon · Instala Automaticamente o Melhor Modelo 1.2B–72B MLX/GGUF)",
+      "highlights_en": [
+        "Added **Offline Cross-Platform Hardware Profiler & Adaptive Model Tier Planner** (`edge_runtime/inference/hardware_profiler.py`): detects macOS Apple Silicon (unified memory 8–192 GB), macOS Intel, Linux (`x86_64`/`aarch64`/Raspberry Pi), Windows 10/11, NVIDIA CUDA (`nvidia-smi` multi-GPU VRAM), AMD ROCm/Vulkan, CPU physical cores, and free disk space — 100% offline with zero network probes.",
+        "Expanded local model support from Apple-only 4B–12B up to **24 verified, ungated cross-platform MLX & GGUF checkpoints (`1.2B -> 72B`)** across 5 automatic hardware tiers: `ZERO_LLM` (<6.5 GB RAM e.g. RPi 4), `EDGE_ULTRA_COMPACT` (`AEGIS-E4B` MLX on 8 GB Mac / `Qwen 2.5 3B` GGUF on 8 GB Linux/Windows), `STANDARD_16GB` (`AEGIS-12B + AEGIS-E4B + MedGemma 2` on 16 GB Mac / `Qwen 2.5 7B–14B` or `Gemma 3 12B` GGUF on 8–16 GB GPUs & 16 GB PCs), `WORKSTATION_32GB` (`Gemma 3 27B` / `Qwen 2.5 32B` MLX or GGUF on 24–36 GB Macs & RTX 3090/4090/5090 24 GB GPUs), and `SUPERSTATION_64GB_PLUS` (`Qwen 2.5 72B` / `Llama 3.3 70B` MLX or GGUF on 64–192 GB Mac Studio Ultra & 48–80 GB+ multi-GPU workstations), with automatic disk-space step-down protection.",
+        "Upgraded `MLXLocalEngine` (`AdaptiveLocalEngine`) and `MLXModelRegistry` (`LocalModelRegistry`) into a **3-backend air-gapped local engine**: (1) native Apple Silicon `mlx-lm`/`mlx-vlm`, (2) native in-process `.gguf` inference via `llama-cpp-python` (automatic CUDA/ROCm/Vulkan/Metal GPU offload + CPU threads + auto-discovery of user-dropped `dist/models/*.gguf`), and (3) strictly loopback-only (`127.0.0.1`/`::1`) Ollama/`llama-server` bridge with automatic `/api/tags` & `/v1/models` best-model discovery.",
+        "Created turnkey **Hardware-Adaptive Provisioner (`scripts/auto_provision_models.py`)** wired directly into `install_full_aegis.sh` (macOS & Linux), `install_aegis_windows.ps1` (Windows 10/11), `run_aegis_offline.sh`, and `run_aegis_windows.ps1` — removing the Linux/Windows `SKIP_MODELS=1` restriction so every computer automatically downloads and persists its optimal local AI stack (`dist/models/hardware_model_plan.json`).",
+        "Upgraded cross-platform memory & battery telemetry (`dynamic_memory_budget_gb` scaling proportionally with RAM, `psutil.sensors_battery()` + `/sys/class/power_supply` + AC-desktop recognition), added `GET /api/system/hardware-profile`, LAN-protected `POST /api/system/models/install-recommended`, dynamic `#ask-model` dropdown population, hardware-aware default checks in `PackProvisioningManager`, and a live **Hardware-Adaptive Local AI** card in System Health (`#sec-health`)."
+      ],
+      "highlights_pt": [
+        "Novo **Perfilador de Hardware Multiplataforma Offline e Planeador Adaptativo de Modelos** (`edge_runtime/inference/hardware_profiler.py`): deteta macOS Apple Silicon (8–192 GB), macOS Intel, Linux (`x86_64`/`aarch64`/Raspberry Pi), Windows 10/11, GPUs NVIDIA CUDA (`nvidia-smi` multi-GPU), AMD ROCm/Vulkan, núcleos de CPU e espaço livre em disco — 100% offline.",
+        "Catálogo expandido para **24 modelos verificados MLX e GGUF (`1.2B -> 72B`)** em 5 níveis automáticos de hardware: `ZERO_LLM` (<6,5 GB RAM), `EDGE_ULTRA_COMPACT` (`AEGIS-E4B` MLX em Mac 8 GB / `Qwen 2.5 3B` GGUF em Linux/Windows 8 GB), `STANDARD_16GB` (`AEGIS-12B + AEGIS-E4B + MedGemma 2` em Mac 16 GB / `Qwen 7B–14B` e `Gemma 3 12B` GGUF em GPUs 8–16 GB), `WORKSTATION_32GB` (`Gemma 3 27B` / `Qwen 2.5 32B` MLX ou GGUF em Macs 24–36 GB e GPUs 24 GB) e `SUPERSTATION_64GB_PLUS` (`Qwen 2.5 72B` / `Llama 3.3 70B` em Macs 64–192 GB e servidores multi-GPU 48–80 GB+), com proteção automática contra pouco espaço em disco.",
+        "Motor de inferência `MLXLocalEngine` (`AdaptiveLocalEngine`) atualizado para **3 backends locais 100% air-gapped**: (1) `mlx-lm`/`mlx-vlm` nativo em Apple Silicon, (2) execução nativa `.gguf` via `llama-cpp-python` com aceleração automática CUDA/ROCm/Vulkan/CPU e deteção de ficheiros `dist/models/*.gguf` do utilizador, e (3) ponte estritamente loopback (`127.0.0.1`) Ollama/`llama-server` com autodescoberta do melhor modelo instalado.",
+        "Criado o provisionador automático **`scripts/auto_provision_models.py`** integrado no `install_full_aegis.sh` (macOS/Linux), `install_aegis_windows.ps1` (Windows 10/11) e nos scripts de arranque — eliminando o bloqueio `SKIP_MODELS=1` em Linux/Windows para que qualquer computador instale automaticamente o melhor modelo compatível.",
+        "Telemetria multiplataforma de memória dinâmica e bateria/AC, novos endpoints `GET /api/system/hardware-profile` e `POST /api/system/models/install-recommended` (protegido contra LAN não-admin), seletor dinâmico `#ask-model`, recomendação automática no Packs Hub e cartão ao vivo de **Hardware & Melhor Modelo Local** em Saúde do Sistema (`#sec-health`)."
+      ],
+      "breaking_changes": false,
+      "requires_restart": true
+    },
     {
       "version": "9.3.0",
       "date": "2026-12-20",

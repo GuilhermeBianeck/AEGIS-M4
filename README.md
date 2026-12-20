@@ -12,7 +12,7 @@
 [![Air-Gap: Kernel Verified](https://img.shields.io/badge/Air--Gap-macOS_sandbox--exec_Verified-222222?style=flat-square)](SECURITY.md)
 [![Localization: 13 Countries](https://img.shields.io/badge/Localization-13_Countries_%C2%B7_EN_%7C_PT--PT_%7C_PT--BR-00796b?style=flat-square)](#country-agnostic-localization-bridge-solving-the-fema-problem)
 
-**An offline-first, evidence-grounded, deterministic field operations workstation engineered for 16 GB Apple Silicon Macs when internet connectivity, electrical grids, telecommunications, and professional infrastructure are unavailable.**
+**A computer-agnostic, hardware-adaptive, offline-first survival, clinical & infrastructure intelligence workstation for macOS (Apple Silicon & Intel), Linux, and Windows — automatically installing the best compatible local AI model (`1.2B`–`72B` MLX or GGUF) for your exact hardware when internet connectivity, power grids, telecommunications, and professional infrastructure are unavailable.**
 
 [Quickstart](#-quickstart--offline-installation) ·
 [11.5M+ Offline Library](#whats-in-the-115m-entry-offline-library) ·
@@ -183,27 +183,43 @@ AEGIS-M4's **Cultural Localization Bridge** (`edge_runtime/localization/country_
 
 ## 🚀 Quickstart, Multi-OS Setup (`macOS` · `Linux` · `Windows 10/11`), LAN Hosting & Migration
 
-### Prerequisites & Storage Profiles
-- **Primary Target:** Apple Silicon Mac (`M1`–`M5`, `16 GB+` unified memory) for native 4-bit Metal MLX local AI (`AEGIS-E4B`, `AEGIS-12B`, `MedGemma 2 E4B`).
-- **Cross-Platform Targets (`Windows 10/11`, `Linux Ubuntu/Debian/Fedora/RPi5`, `Intel Mac`):** Run 100% of AEGIS-M4 natively in Zero-LLM Deterministic Reference Mode (all 35 calculators, 78 field manuals, 15 fault trees, 11.53M-article encyclopedia & 3D street/SRTM maps) **OR** pair with a local loopback `127.0.0.1` GGUF server (`Ollama` at `http://127.0.0.1:11434` or `llama-server` at `http://127.0.0.1:8080`) via `AEGIS_LOCAL_LLM_URL`.
+### Prerequisites & Hardware-Adaptive Auto-Model Tiers (`v9.4.0`)
+- **Runs on ANY Computer (`macOS` Apple Silicon & Intel · `Linux` x86_64/ARM64/RPi · `Windows 10/11`):** During installation, `scripts/auto_provision_models.py` inspects your host's OS, CPU cores, unified RAM, NVIDIA CUDA / AMD ROCm / Vulkan GPU VRAM, and free disk space, then automatically downloads and configures the **best compatible local AI model(s)** without OOM crashes or swap thrashing:
+
+| Detected Computer Class | Automatic Hardware Tier | Backend | Automatically Provisioned Best Local AI Model(s) |
+|---|---|---|---|
+| **< 6.5 GB RAM** *(e.g. Raspberry Pi 4 4 GB)* | `ZERO_LLM` | Deterministic | Zero-LLM Reference Mode (35 calculators, 78 manuals, 15 fault trees, maps & encyclopedia) |
+| **8 GB Apple Silicon Mac** *(M1–M4 Air)* | `EDGE_ULTRA_COMPACT` | Native Metal `MLX` | `AEGIS-E4B` (4.0 GB fine-tuned) + `LFM2.5-1.2B` (never swaps 12B!) |
+| **8 GB Windows / Linux / RPi 5** *(CPU)* | `EDGE_ULTRA_COMPACT` | Native `llama.cpp` GGUF / Ollama | `Gemma 3 4B` / `Qwen 2.5 3B` GGUF (`Q4_K_M`, 2.0–2.6 GB) |
+| **16 GB Apple Silicon Mac** *(M1–M5)* | `STANDARD_16GB` | Native Metal `MLX` | `AEGIS-12B` (6.3 GB) + `AEGIS-E4B` (4.0 GB) + `MedGemma 2 E4B` (4.8 GB clinical/VLM) |
+| **8–16 GB NVIDIA/AMD GPU or 16 GB PC** | `STANDARD_16GB` | Native `llama.cpp` GGUF (CUDA/ROCm/CPU) | `Qwen 2.5 7B` (8 GB VRAM / 16 GB CPU) or `Qwen 2.5 14B` / `Gemma 3 12B` (12–16 GB VRAM) |
+| **24–36 GB Apple Silicon** *(Pro/Max)* | `WORKSTATION_32GB` | Native Metal `MLX` | `Gemma 3 27B` (24 GB) or `Qwen 2.5 32B` (32–36 GB) + `AEGIS-12B` + `MedGemma 2 E4B` |
+| **20–32 GB GPU** *(RTX 3090/4090/5090, RX 7900 XTX)* | `WORKSTATION_32GB` | Native `llama.cpp` GGUF (Full GPU) | `Qwen 2.5 32B` (`19.9 GB`) or `Gemma 3 27B` (`16.6 GB`) + `Gemma 3 12B` / `Qwen 2.5 7B` |
+| **48–192 GB Apple Silicon** *(Max/Ultra)* | `SUPERSTATION_64GB_PLUS` | Native Metal `MLX` | `Gemma 3 27B 8-bit` (48 GB) or `Qwen 2.5 72B` / `Llama 3.3 70B` (64–192 GB) + `AEGIS-12B` |
+| **48–80 GB+ Multi-GPU** *(Dual 3090/4090, A6000, A100)* | `SUPERSTATION_64GB_PLUS` | Native `llama.cpp` GGUF (Multi-GPU) | `Llama 3.3 70B` (`42.5 GB`) or `Qwen 2.5 72B` (`47.4 GB`) + fast economy companion |
+
+- **Inspect your machine anytime offline before downloading:** `python scripts/auto_provision_models.py --inspect` (or check **System Health -> Hardware-Adaptive Local AI** in the web UI).
 - **Python:** Python `3.11` – `3.13`.
 - **Storage Profiles:**
-  - **`--full` (`~29 GB`):** Everything — `AEGIS-E4B` + `AEGIS-12B` 4-bit MLX, 3D SRTM + Street Maps, `485,996`-article FTS5 Encyclopedia, and all `39` Kiwix `.zim` archives (**`11,537,529+` entries**).
-  - **`--compact` (`~6.6 GB`):** `AEGIS-E4B` (on Apple Silicon), 3D SRTM + Default Street Maps, Tier 1–3 signed packs, and `485,996`-article FTS5 Encyclopedia.
-  - **`--core` (`~650 MB`):** Python `.venv`, Tier 1–3 Ed25519-signed packs (`3,417` records + `78` manuals), `35` calculators, `15` fault trees, and 3D SRTM + Default Street Maps.
+  - **`--full`:** Everything — Hardware-matched flagship local AI model(s) (`1.2B`–`72B`), 3D SRTM + Street Maps, `485,996`-article FTS5 Encyclopedia, and all `39` Kiwix `.zim` archives (**`11,537,529+` entries**).
+  - **`--compact`:** Hardware-matched compact local AI model, 3D SRTM + Default Street Maps, Tier 1–3 signed packs, and `485,996`-article FTS5 Encyclopedia.
+  - **`--core` (`~650 MB`):** Zero-LLM deterministic core: Python `.venv`, Tier 1–3 Ed25519-signed packs (`3,417` records + `78` manuals), `35` calculators, `15` fault trees, and 3D SRTM + Default Street Maps.
 
-### 1. Setup on macOS or Linux (`Ubuntu` / `Debian` / `Fedora` / `RPi5`)
+### 1. Setup on macOS or Linux (`Ubuntu` / `Debian` / `Fedora` / `RPi5` / GPU Servers)
 ```bash
 git clone https://github.com/GuilhermeBianeck/AEGIS-M4.git
 cd AEGIS-M4
 
-# Automatically detects macOS arm64 (installs Metal MLX) vs Linux/x86_64 (skips Apple-only MLX wheels):
-./install_full_aegis.sh --compact   # or --full (~29 GB) / --country=BR / --country=US
+# Automatically profiles your CPU, RAM, Apple/NVIDIA/AMD GPU VRAM & disk, then installs the best model(s):
+./install_full_aegis.sh --full      # or --compact / --core / --country=US / --country=BR
+
+# Preview detected hardware tier & exact models without downloading:
+.venv/bin/python scripts/auto_provision_models.py --inspect
 
 # Launch 100% air-gapped on http://127.0.0.1:8421:
 ./run_aegis_offline.sh
 
-# Optional on Linux/Intel Mac with local Ollama or llama.cpp running on loopback:
+# Optional: attach a local loopback Ollama / llama-server (auto-discovers your best installed model):
 AEGIS_LOCAL_LLM_URL=http://127.0.0.1:11434 ./run_aegis_offline.sh
 ```
 
@@ -212,7 +228,7 @@ AEGIS_LOCAL_LLM_URL=http://127.0.0.1:11434 ./run_aegis_offline.sh
 git clone https://github.com/GuilhermeBianeck/AEGIS-M4.git
 cd AEGIS-M4
 
-# Creates .venv, installs cross-platform dependencies, downloads 3D SRTM + Street Maps & 486k Encyclopedia, and verifies Ed25519 packs:
+# Automatically profiles Windows CPU, RAM & NVIDIA/AMD VRAM, installs llama-cpp-python + best GGUF model, maps & encyclopedia:
 powershell -ExecutionPolicy Bypass -File .\install_aegis_windows.ps1 -Profile compact -Country PT
 
 # Launch 100% offline on http://127.0.0.1:8421 (add -LocalLlmUrl http://127.0.0.1:11434 for local Ollama/llama.cpp):

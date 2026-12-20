@@ -1,10 +1,11 @@
 ﻿<#
 .SYNOPSIS
-  AEGIS-M4 Single-Command Air-Gapped Windows 10/11 Launcher.
+  AEGIS-M4 v9.4.0 Computer-Agnostic Air-Gapped Windows 10/11 Launcher.
 .DESCRIPTION
-  Binds strictly to 127.0.0.1 by default. Pass -Lan to bind 0.0.0.0 with token/QR authentication
-  so phones, tablets, and other computers on the LAN can connect offline.
-  Supports optional local 127.0.0.1 Ollama / llama.cpp LLM inference via -LocalLlmUrl.
+  Binds strictly to 127.0.0.1 by default. Automatically uses hardware-matched local GGUF
+  weights via native `llama-cpp-python` OR loopback-only `127.0.0.1` Ollama / `llama-server`.
+  Pass -Lan to bind 0.0.0.0 with token/QR authentication so phones, tablets, and other
+  computers on the LAN can connect offline.
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\run_aegis_windows.ps1
   powershell -ExecutionPolicy Bypass -File .\run_aegis_windows.ps1 -Lan -Port 8421
@@ -37,6 +38,16 @@ if (-not (Test-Path $VenvPy)) {
     & "$RootDir\install_aegis_windows.ps1" -Profile compact
 }
 
+# Cross-platform battery guard on Windows laptops
+try {
+    $batt = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($batt -and $batt.BatteryStatus -eq 1 -and $batt.EstimatedChargeRemaining -le 10) {
+        Write-Host "[AEGIS BATTERY GUARD] Critical battery ($($batt.EstimatedChargeRemaining)%) — forcing LLM-disabled Emergency/Reference mode." -ForegroundColor Yellow
+        $env:AEGIS_DISABLE_LLM = "1"
+    }
+} catch {}
+
+& $VenvPy "scripts\auto_provision_models.py" --summary
 & $VenvPy "scripts\verify_pack_integrity.py"
 
 if ($Lan) {

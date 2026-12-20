@@ -1,29 +1,32 @@
 #!/usr/bin/env bash
-# AEGIS-M4 v8.0 — Single-Command Turnkey Full Installer & Offline Content Provisioner
+# AEGIS-M4 v9.4.0 — Computer-Agnostic Single-Command Turnkey Installer & Adaptive Model Provisioner
 #
-# Provisions 100% of AEGIS-M4 locally so any user who clones the repository gets:
-#   1. Python 3.11-3.13 virtual environment (.venv) & all dependencies
-#   2. 3D Shaded-Relief SRTM/ETOPO Offline Topographic GIS Pack (dist/maps/)
-#   3. Ready-to-run 4-bit Apple Silicon MLX AI Models:
-#        - Ggabc/AEGIS-E4B-MLX-4bit (3.94 GB, ~35 tok/s)
-#        - Ggabc/AEGIS-12B-MLX-4bit (6.27 GB, ~14 tok/s)
-#   4. Pre-compiled 485,996-article Distilled SQLite FTS5 Mega-Encyclopedia (dist/encyclopedia/)
-#      (wikiHow, iFixit EN+PT, MedlinePlus, Ready.gov, 16 Military/ORNL/ERG/WHO/IFRC Manuals,
-#       USDA Canning, Micromorts & Life Tables, DIY Stack Exchange)
-#   5. All 39 Native Fast Kiwix .zim Archives (11,048,116 entries: Wikipedia EN+PT, WikiMed EN+PT,
-#      WikEM, NHS Medicines, CDC, Appropedia, Energypedia, WikiCiv, 14 Stack Exchange sites)
+# Automatically profiles ANY host computer (macOS Apple Silicon 8–192 GB, macOS Intel,
+# Linux x86_64/ARM64/Raspberry Pi, NVIDIA CUDA, AMD ROCm/Vulkan, or CPU-only) and installs:
+#   1. Python 3.11-3.13 virtual environment (.venv) & platform-matched AI runtime (MLX or llama-cpp-python)
+#   2. 3D Shaded-Relief SRTM/ETOPO Offline Topographic GIS Pack + Regional Complete Street .pmtiles
+#   3. Hardware-Adaptive Best Local AI Model(s) matched to this computer's RAM, GPU VRAM & free disk:
+#        - 4 GB / Low-RAM edge  -> Zero-LLM Deterministic Reference Mode (0 GB AI download)
+#        - 8 GB Mac / RPi 5     -> AEGIS-E4B (MLX 4.0 GB) or Qwen 2.5 3B (GGUF 2.0 GB)
+#        - 16 GB Mac / 8-16GB GPU -> AEGIS-12B + AEGIS-E4B + MedGemma 2 (MLX) or Qwen 7B–14B / Gemma 12B (GGUF)
+#        - 24–36 GB Mac / 24GB GPU -> Gemma 3 27B / Qwen 2.5 32B (MLX/GGUF) + AEGIS-12B
+#        - 48–192 GB Mac / 48GB+ GPU -> Qwen 2.5 72B / Llama 3.3 70B (MLX/GGUF) + AEGIS-12B
+#   4. 485,996-article Distilled SQLite FTS5 Mega-Encyclopedia (dist/encyclopedia/)
+#   5. All 39 Native Fast Kiwix .zim Archives (11.04M+ entries across EN & PT)
 #   6. Ed25519 + SHA-256 cryptographic integrity verification
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-PROFILE="full"          # full (~29 GB) | compact (~9.5 GB: E4B + GIS + 486k FTS5 DB) | core (~650 MB: Zero-LLM + GIS + Street Maps)
+PROFILE="full"          # full | compact | core
 COMMERCIAL_ONLY=0
 SKIP_ZIMS=0
 SKIP_MODELS=0
 SKIP_STREET_MAPS=0
 WITH_MEDGEMMA=0
+MODEL_BACKEND="auto"
+TIER_OVERRIDE=""
 TARGET_COUNTRY="${AEGIS_COUNTRY:-PT}"
 
 for arg in "$@"; do
@@ -36,22 +39,26 @@ for arg in "$@"; do
     --skip-models)      SKIP_MODELS=1 ;;
     --skip-street-maps) SKIP_STREET_MAPS=1 ;;
     --country=*)        TARGET_COUNTRY="${arg#*=}" ;;
+    --backend=*)        MODEL_BACKEND="${arg#*=}" ;;
+    --tier=*)           TIER_OVERRIDE="${arg#*=}" ;;
     --commercial-only)  COMMERCIAL_ONLY=1 ;;
     -h|--help)
       cat <<'EOF'
 Usage: ./install_full_aegis.sh [OPTIONS]
 
 Profiles:
-  --full              Install everything: AEGIS-E4B + AEGIS-12B + MedGemma 2 E4B (4-bit MLX),
-                      3D SRTM GIS, Default Complete Street & Neighborhood Maps, 486k-article FTS5
-                      Encyclopedia, and 39 Kiwix ZIMs (11.53M+ entries) [default]
-  --compact           Install AEGIS-E4B (4-bit MLX), 3D SRTM GIS, Default Street Maps, and 486k FTS5 DB (~6.6 GB)
-  --with-medgemma     Also provision Google MedGemma 2 E4B (4-bit MLX clinical & medical VLM specialist, 5.15 GB)
-  --core              Install Python environment, Tier 1-3 signed packs, 32 calculators, 3D SRTM GIS & Street Maps (~650 MB)
+  --full              Auto-profile this computer and install its best compatible local AI model(s)
+                      (1.2B–72B MLX on Apple Silicon OR GGUF on Linux/Intel Mac/NVIDIA/AMD/CPU),
+                      3D SRTM GIS, Regional Street Maps, 486k FTS5 Encyclopedia & 39 Kiwix ZIMs [default]
+  --compact           Install compact hardware-matched AI model, 3D SRTM GIS, Street Maps & 486k FTS5 DB
+  --core              Zero-LLM deterministic core: Python env, signed packs, 35 calculators, GIS & Street Maps
+  --with-medgemma     Include Google MedGemma 2 E4B clinical & medical vision specialist (Apple Silicon)
   --country=CODE      Pre-install complete street & neighborhood maps for country CODE (PT, US, BR, ES, UK, FR, DE, IT, CA, AU, JP)
-  --commercial-only   Build offline library excluding non-commercial (CC BY-NC-SA) and HAI-DEF collections
+  --backend=TYPE      Force local AI backend: auto | mlx | llama_cpp | ollama | zero_llm
+  --tier=TIER         Override auto-detected tier: ZERO_LLM | EDGE_ULTRA_COMPACT | STANDARD_16GB | WORKSTATION_32GB | SUPERSTATION_64GB_PLUS
+  --commercial-only   Exclude CC BY-NC-SA and HAI-DEF collections
   --skip-zims         Skip downloading the 39 native Kiwix .zim archives (16.7 GB)
-  --skip-models       Skip downloading local 4-bit MLX LLM weights
+  --skip-models       Skip downloading local LLM weights
   --skip-street-maps  Skip downloading complete OpenStreetMap/Protomaps street .pmtiles packs
 EOF
       exit 0
@@ -63,12 +70,12 @@ GH_RELEASE_BASE="https://github.com/GuilhermeBianeck/AEGIS-M4/releases/download/
 HF_DATASET_BASE="https://huggingface.co/datasets/Ggabc/AEGIS-M4-Offline-Library/resolve/main"
 
 echo "============================================================================"
-echo " AEGIS-M4 v8.0 — Turnkey Offline Survival & Engineering Workstation Setup"
-echo " Profile: ${PROFILE} | Commercial-Only Filter: ${COMMERCIAL_ONLY}"
+echo " AEGIS-M4 v9.4.0 — Computer-Agnostic Turnkey Offline Workstation Setup"
+echo " Profile: ${PROFILE} | Backend: ${MODEL_BACKEND} | Commercial-Only: ${COMMERCIAL_ONLY}"
 echo "============================================================================"
 
 # ---------------------------------------------------------------------------
-# 1. Provision Python 3.11-3.13 Virtual Environment (.venv)
+# 1. Provision Python 3.11-3.13 Virtual Environment (.venv) & Platform AI Engine
 # ---------------------------------------------------------------------------
 if [[ ! -x ".venv/bin/python" ]]; then
   PY_BIN=""
@@ -81,23 +88,23 @@ if [[ ! -x ".venv/bin/python" ]]; then
     fi
   done
   if [[ -z "$PY_BIN" ]]; then
-    echo "[ERROR] Python 3.11, 3.12, or 3.13 is required. Install via: brew install python@3.12" >&2
+    echo "[ERROR] Python 3.11, 3.12, or 3.13 is required. Install via Homebrew/apt/dnf." >&2
     exit 1
   fi
   echo "[1/6] Creating virtual environment (.venv) with $PY_BIN ..."
   "$PY_BIN" -m venv .venv
 fi
 
-echo "[1/6] Ensuring Python dependencies & huggingface_hub are installed ..."
+echo "[1/6] Installing dependencies matched to host architecture ..."
 OS_KERNEL="$(uname -s 2>/dev/null || echo Unknown)"
 CPU_ARCH="$(uname -m 2>/dev/null || echo Unknown)"
 if [[ "$OS_KERNEL" == "Darwin" && "$CPU_ARCH" == "arm64" ]]; then
   PIP_EXTRAS=".[dev,ingestion,runtime,ui,e2e]"
 else
-  echo "  [CROSS-PLATFORM] Detected ${OS_KERNEL}/${CPU_ARCH} — installing cross-platform profile (skipping Apple-only MLX wheels; use Reference Mode or local 127.0.0.1 Ollama/llama.cpp via AEGIS_LOCAL_LLM_URL)."
+  echo "  [COMPUTER-AGNOSTIC] Detected ${OS_KERNEL}/${CPU_ARCH} — installing cross-platform core + GGUF runtime."
   PIP_EXTRAS=".[dev,ingestion,ui,e2e]"
-  SKIP_MODELS=1
 fi
+
 if ! .venv/bin/python -c "import fastapi, pymupdf, huggingface_hub" >/dev/null 2>&1; then
   if [[ -x ".venv/bin/pip" ]]; then
     .venv/bin/pip install -q --upgrade pip
@@ -108,6 +115,22 @@ if ! .venv/bin/python -c "import fastapi, pymupdf, huggingface_hub" >/dev/null 2
     .venv/bin/python -m ensurepip --upgrade
     .venv/bin/python -m pip install -q --upgrade pip
     .venv/bin/python -m pip install -q -e "$PIP_EXTRAS" "huggingface_hub>=0.26.0"
+  fi
+fi
+
+# Best-effort native GGUF (`llama-cpp-python`) install on non-Apple-Silicon Linux / Intel macOS
+if [[ ! ("$OS_KERNEL" == "Darwin" && "$CPU_ARCH" == "arm64") && "$SKIP_MODELS" -eq 0 ]]; then
+  if ! .venv/bin/python -c "import llama_cpp" >/dev/null 2>&1; then
+    echo "  [GGUF ENGINE] Installing native llama-cpp-python for air-gapped GGUF inference ..."
+    if command -v nvidia-smi >/dev/null 2>&1; then
+      echo "  [CUDA DETECTED] Attempting CUDA-accelerated llama-cpp-python install (falls back to CPU wheel if nvcc absent) ..."
+      CMAKE_ARGS="-DGGML_CUDA=on" .venv/bin/python -m pip install -q "llama-cpp-python>=0.3.0" 2>/dev/null \
+        || .venv/bin/python -m pip install -q "llama-cpp-python>=0.3.0" \
+        || echo "  [NOTE] llama-cpp-python wheel unavailable on this host; Ollama (127.0.0.1:11434) or Zero-LLM Reference Mode remains fully supported."
+    else
+      .venv/bin/python -m pip install -q "llama-cpp-python>=0.3.0" 2>/dev/null \
+        || echo "  [NOTE] llama-cpp-python wheel unavailable on this host; Ollama (127.0.0.1:11434) or Zero-LLM Reference Mode remains fully supported."
+    fi
   fi
 fi
 
@@ -168,7 +191,6 @@ default_map_ids = [
     for p in cat["regional_packs"]
     if p["default_for_active_country"] and not p["installed"]
 ]
-# Always include US National Overview + Portugal Complete if PT/INTL so street maps work out-of-the-box
 for base_id in ("map-pt-complete", "map-us-national-overview"):
     if base_id not in default_map_ids:
         spec_list = [p for p in cat["regional_packs"] if p["pack_id"] == base_id and not p["installed"]]
@@ -187,35 +209,17 @@ PY
 fi
 
 # ---------------------------------------------------------------------------
-# 3. Download Ready-to-Run 4-Bit Apple Silicon MLX AI Models from Hugging Face
+# 3. Hardware-Adaptive Best Local AI Model Provisioning (MLX or GGUF/Ollama)
 # ---------------------------------------------------------------------------
 if [[ "$SKIP_MODELS" -eq 0 ]]; then
-  echo "[3/6] Provisioning Pre-Quantized 4-Bit Apple Silicon MLX Models ..."
-  "$PYTHON" - "$PROFILE" "$WITH_MEDGEMMA" "$COMMERCIAL_ONLY" <<'PY'
-import sys
-from pathlib import Path
-from huggingface_hub import snapshot_download
-
-profile = sys.argv[1]
-with_medgemma = sys.argv[2] == "1"
-commercial_only = sys.argv[3] == "1"
-models = [("Ggabc/AEGIS-E4B-MLX-4bit", Path("dist/models/aegis-e4b-mlx-4bit"))]
-if profile == "full":
-    models.append(("Ggabc/AEGIS-12B-MLX-4bit", Path("dist/models/aegis-12b-mlx-4bit")))
-if (profile == "full" or with_medgemma) and not commercial_only:
-    models.append(("nativ-community/medgemma-2-E4B-it-4bit", Path("dist/models/medgemma-2-e4b-mlx-4bit")))
-
-for repo_id, target_dir in models:
-    if (target_dir / "config.json").exists() and any(target_dir.resolve().glob("*.safetensors")):
-        print(f"  [SKIP] {target_dir.name} already installed locally.")
-        continue
-    target_dir.mkdir(parents=True, exist_ok=True)
-    print(f"  [HF] Downloading {repo_id} -> {target_dir} ...", flush=True)
-    snapshot_download(repo_id=repo_id, local_dir=str(target_dir))
-    print(f"  [OK] {repo_id} ready for air-gapped MLX inference.", flush=True)
-PY
+  echo "[3/6] Profiling host computer & installing best compatible local AI model(s) ..."
+  PROVISION_ARGS=(--install --profile "$PROFILE" --backend "$MODEL_BACKEND")
+  [[ "$COMMERCIAL_ONLY" -eq 1 ]] && PROVISION_ARGS+=(--commercial-only)
+  [[ "$WITH_MEDGEMMA" -eq 1 ]] && PROVISION_ARGS+=(--with-medgemma)
+  [[ -n "$TIER_OVERRIDE" ]] && PROVISION_ARGS+=(--tier "$TIER_OVERRIDE")
+  HF_HUB_OFFLINE=0 TRANSFORMERS_OFFLINE=0 "$PYTHON" scripts/auto_provision_models.py "${PROVISION_ARGS[@]}"
 else
-  echo "[3/6] Skipping local MLX LLM download (--skip-models / --core)."
+  echo "[3/6] Skipping local LLM download (--skip-models / --core)."
 fi
 
 # ---------------------------------------------------------------------------
@@ -275,7 +279,8 @@ export TRANSFORMERS_OFFLINE=1
 
 rm -rf dist/tmp/aegis_offline_gis_pack_v8.tar.gz dist/tmp/aegis_mega_encyclopedia_v8.db.gz
 echo "============================================================================"
-echo " ✓ AEGIS-M4 v8.0 INSTALLATION COMPLETE (100% READY FOR AIR-GAPPED OPERATION)"
+echo " ✓ AEGIS-M4 v9.4.0 INSTALLATION COMPLETE (100% READY FOR AIR-GAPPED OPERATION)"
+"$PYTHON" scripts/auto_provision_models.py --summary || true
 echo "   Disconnect Wi-Fi anytime and start the workstation with:"
 echo "     ./run_aegis_offline.sh"
 echo "============================================================================"

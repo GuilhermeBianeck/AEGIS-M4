@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# AEGIS-M4 Single-Command Air-Gapped Launcher (Phase 6)
+# AEGIS-M4 v9.4.0 — Computer-Agnostic Single-Command Air-Gapped Launcher (macOS & Linux)
 # Binds strictly to 127.0.0.1 by default. LAN access requires explicit --lan opt-in + bearer token.
 set -euo pipefail
 
@@ -31,13 +31,13 @@ done
 
 PYTHON="$ROOT_DIR/.venv/bin/python"
 if [[ ! -x "$PYTHON" ]]; then
-  echo "[AEGIS BOOTSTRAP] Local .venv not found — running first-time turnkey setup (./install_full_aegis.sh --compact)..."
-  echo "                  (Tip: run './install_full_aegis.sh --full' anytime to add all 11.53M Kiwix ZIMs + AEGIS-12B)"
+  echo "[AEGIS BOOTSTRAP] Local .venv not found — running first-time hardware-adaptive setup (./install_full_aegis.sh --compact)..."
+  echo "                  (Tip: run './install_full_aegis.sh --full' anytime to add all 11.53M Kiwix ZIMs & flagship models)"
   chmod +x "$ROOT_DIR/install_full_aegis.sh"
   "$ROOT_DIR/install_full_aegis.sh" --compact
 fi
 
-# 1. Battery-conscious auto-degradation check (macOS pmset)
+# 1. Cross-platform battery-conscious auto-degradation check (macOS pmset & Linux /sys/class/power_supply)
 if command -v pmset >/dev/null 2>&1; then
   BATT_INFO="$(pmset -g batt 2>/dev/null || true)"
   if echo "$BATT_INFO" | grep -q "Battery Power"; then
@@ -47,12 +47,27 @@ if command -v pmset >/dev/null 2>&1; then
       export AEGIS_DISABLE_LLM=1
     fi
   fi
+elif [[ -d "/sys/class/power_supply" ]]; then
+  for bat in /sys/class/power_supply/BAT*; do
+    if [[ -f "$bat/capacity" && -f "$bat/status" ]]; then
+      ST="$(cat "$bat/status" 2>/dev/null || true)"
+      PCT="$(cat "$bat/capacity" 2>/dev/null || echo 100)"
+      if [[ "$ST" == "Discharging" && "$PCT" -le 10 ]]; then
+        echo "[AEGIS BATTERY GUARD] Critical Linux battery (${PCT}% Discharging) — forcing LLM-disabled Emergency/Reference mode."
+        export AEGIS_DISABLE_LLM=1
+      fi
+      break
+    fi
+  done
 fi
 
-# 2. Verify cryptographic Ed25519 + SHA-256 pack integrity before boot
+# 2. Print detected hardware tier & optimal local AI backend (zero network)
+"$PYTHON" scripts/auto_provision_models.py --summary || true
+
+# 3. Verify cryptographic Ed25519 + SHA-256 pack integrity before boot
 "$PYTHON" scripts/verify_pack_integrity.py
 
-# 3. Emergency CLI fast-path (works even with zero FastAPI/LLM)
+# 4. Emergency CLI fast-path (works even with zero FastAPI/LLM)
 if [[ "$EMERGENCY_ONLY" -eq 1 && "$CHECK_ONLY" -eq 1 ]]; then
   "$PYTHON" scripts/emergency_smoke_test.py
   exit 0

@@ -1206,6 +1206,11 @@
           }
         }
       }
+      const hBootResp = await fetch("/api/health").catch(() => null);
+      if (hBootResp && hBootResp.ok) {
+        const hBoot = await hBootResp.json();
+        syncAskModelDropdownFromHealth(hBoot.models || []);
+      }
     } catch (_e) {}
     applyLanguageChrome();
     renderCountryContextWidgets();
@@ -5475,12 +5480,37 @@
   });
 
   // =========================================================================
-  // 10. System Health Visual Dashboard + Raw Telemetry
+  // 10. System Health Visual Dashboard + Hardware-Adaptive AI Engine + Raw Telemetry
   // =========================================================================
+  function syncAskModelDropdownFromHealth(modelsList) {
+    const sel = $("ask-model");
+    if (!sel || !Array.isArray(modelsList)) return;
+    const compatCached = modelsList.filter((m) => m.cached_locally && m.compatible_with_host !== false);
+    if (!compatCached.length) return;
+    const prevVal = sel.value;
+    const existingIds = new Set(Array.from(sel.options).map((o) => o.value));
+    for (const m of compatCached) {
+      if (!existingIds.has(m.model_id)) {
+        const opt = document.createElement("option");
+        opt.value = m.model_id;
+        const badge = m.specialist_domains && m.specialist_domains.length ? "⚕️ " : (m.backend === "gguf" ? "💻 " : "🚀 ");
+        opt.textContent = `${badge}${m.model_id} (${m.quantization || m.backend} · ${m.estimated_weights_gb || "?"} GB)`;
+        sel.appendChild(opt);
+      }
+    }
+    if (prevVal) sel.value = prevVal;
+  }
+
   async function loadHealth() {
-    const resp = await fetch("/api/health");
+    const [resp, hwResp] = await Promise.all([
+      fetch("/api/health"),
+      fetch("/api/system/hardware-profile").catch(() => null),
+      loadUpdaterStatus(false, false),
+    ]);
     const h = await resp.json();
-    $("health-json").textContent = JSON.stringify(h, null, 2);
+    const hwPlan = hwResp && hwResp.ok ? await hwResp.json() : null;
+    $("health-json").textContent = JSON.stringify({ health: h, hardware_plan: hwPlan }, null, 2);
+    syncAskModelDropdownFromHealth(h.models || []);
 
     const mem = h.memory || {};
     const seed = h.seed_pack_integrity || {};
@@ -5495,6 +5525,50 @@
       )
       .join("");
 
+    let hwCardHtml = "";
+    if (hwPlan && hwPlan.hardware) {
+      const hw = hwPlan.hardware;
+      const gpus = (hw.gpus || []).length
+        ? hw.gpus.map((g) => `${escHtml(g.name)} (${escHtml(g.vram_gb)} GB ${escHtml((g.acceleration_api || "").toUpperCase())})`).join(", ")
+        : "CPU-Only (No Discrete GPU)";
+      const queueRows = (hwPlan.install_queue || [])
+        .map(
+          (m) =>
+            `<tr>` +
+            `<td><strong>${escHtml(m.display_name || m.model_id)}</strong><div style="font-size:0.78rem;color:var(--muted)"><code>${escHtml(m.model_id)}</code> · ${escHtml(m.license_id || "")}</div></td>` +
+            `<td>${escHtml((m.role || "primary").toUpperCase())}</td>` +
+            `<td>${escHtml(m.weights_gb)} GB (${escHtml((m.backend || "").toUpperCase())})</td>` +
+            `<td><span class="pill ${m.installed ? "pill-GREEN" : "pill-AMBER"}">${m.installed ? "✓ INSTALLED OFFLINE" : "AVAILABLE TO INSTALL"}</span></td>` +
+            `</tr>`
+        )
+        .join("");
+      const missingRec = (hwPlan.install_queue || []).some((m) => !m.installed);
+      const rationaleLis = (hwPlan.rationale || []).map((r) => `<li>${escHtml(r)}</li>`).join("");
+      const warnLis = (hwPlan.warnings || []).map((w) => `<li style="color:var(--amber-bg)">${escHtml(w)}</li>`).join("");
+
+      hwCardHtml =
+        `<div class="card" id="health-hardware-adaptive-card" style="margin-top:14px">` +
+        `<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px">` +
+        `<div>` +
+        `<div style="font-size:0.75rem;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:var(--accent)">Computer-Agnostic Hardware Profiler &amp; Adaptive Local AI</div>` +
+        `<h2 style="margin:3px 0 4px 0">${escHtml(hw.os_name)} (${escHtml(hw.arch)}) · ${escHtml(hw.cpu_model)} · ${escHtml(hw.total_ram_gb)} GB RAM</h2>` +
+        `<div style="font-size:0.84rem;color:var(--muted)">GPU/VRAM: ${gpus} · Free Disk: ${escHtml(hw.free_disk_gb)} GB</div>` +
+        `</div>` +
+        `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">` +
+        `<span class="pill pill-GREEN">TIER: ${escHtml(hwPlan.tier)}</span>` +
+        `<span class="pill pill-muted">BACKEND: ${escHtml((hwPlan.selected_backend || "").toUpperCase())}</span>` +
+        (missingRec
+          ? `<button type="button" class="btn btn-sm" id="health-install-rec-models-btn">⬇ Install Best Model(s) for This Computer</button>`
+          : `<span class="pill pill-GREEN">✓ OPTIMAL MODEL INSTALLED</span>`) +
+        `</div></div>` +
+        `<div id="health-rec-install-msg" style="margin-top:8px;font-size:0.85rem"></div>` +
+        (rationaleLis || warnLis ? `<ul style="margin:8px 0 10px 0;padding-left:20px;font-size:0.86rem;line-height:1.45">${rationaleLis}${warnLis}</ul>` : "") +
+        (queueRows
+          ? `<div class="table-wrap"><table class="data-table"><thead><tr><th>Recommended Model for This Host</th><th>Role</th><th>Size &amp; Engine</th><th>Offline Status</th></tr></thead><tbody>${queueRows}</tbody></table></div>`
+          : `<div style="font-size:0.88rem;color:var(--muted)">Zero-LLM Deterministic Reference Mode selected automatically for maximum reliability on this hardware.</div>`) +
+        `</div>`;
+    }
+
     $("health-visual-dashboard").innerHTML =
       `<div class="grid-kpi">` +
       `<div class="kpi-tile"><div class="kpi-label">Air-Gap Enforcement</div><div class="kpi-value" style="color:var(--green-bg)">${h.offline_only ? "LOCKED OFFLINE" : "ACTIVE"}</div></div>` +
@@ -5504,13 +5578,32 @@
       `<div class="kpi-tile"><div class="kpi-label">Safety Fault-Tree DAGs</div><div class="kpi-value">${escHtml(h.fault_trees_count)} Workflows</div></div>` +
       `<div class="kpi-tile"><div class="kpi-label">24-Domain Coverage</div><div class="kpi-value">${escHtml((h.coverage || {}).verified_with_restrictions || 24)} / 24</div></div>` +
       `</div>` +
+      hwCardHtml +
       `<div class="card" style="margin-top:14px">` +
       `<h2>Signed Modular Knowledge Packs (${packs.filter((p) => p.valid).length}/${packs.length} Cryptographically Verified)</h2>` +
       `<div class="table-wrap"><table class="data-table"><thead><tr><th>Pack Identifier</th><th>Version</th><th>Cryptographic Signature Status</th></tr></thead><tbody>` +
       `<tr><td><strong>${escHtml(seed.pack_id || "aegis-seed-essentials")} (Master Corpus)</strong></td><td>${escHtml(seed.version || "2.3.0")}</td><td><span class="pill ${seed.valid ? "pill-GREEN" : "pill-RED"}">${seed.valid ? "✓ Ed25519 + SHA-256 VALID" : "✗ INVALID"}</span></td></tr>` +
       packRows +
       `</tbody></table></div></div>`;
-    await loadUpdaterStatus(false, false);
+
+    const installBtn = $("health-install-rec-models-btn");
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        installBtn.disabled = true;
+        const msgEl = $("health-rec-install-msg");
+        if (msgEl) msgEl.textContent = "Queuing hardware-matched model download(s)...";
+        try {
+          const r = await fetch("/api/system/models/install-recommended", { method: "POST" });
+          const d = await r.json();
+          if (msgEl) {
+            msgEl.innerHTML = `<span style="color:var(--green-bg)">✓ Queued ${(d.started_jobs || []).length} hardware-matched model pack(s). Monitor progress in Regional &amp; Offline Packs Hub.</span>`;
+          }
+        } catch (err) {
+          if (msgEl) msgEl.innerHTML = `<span style="color:var(--red-bg)">Error: ${escHtml(err)}</span>`;
+          installBtn.disabled = false;
+        }
+      });
+    }
   }
   $("refresh-health-btn").addEventListener("click", loadHealth);
 
