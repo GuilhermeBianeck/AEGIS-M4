@@ -290,7 +290,7 @@ def build_phone_companion_html(
         for m in pinned_manuals[:12]
     )
 
-    meta_json = html.escape(json.dumps({"country": c_code, "version": "9.3.0"}))
+    meta_json = html.escape(json.dumps({"country": c_code, "version": "9.4.1"}).replace("</", "<\\/"))
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -347,7 +347,7 @@ button{{background:var(--acc);color:#0f172a;font-weight:700;border:none;border-r
 
 <h2>3. Daily Household Pantry Ration Table</h2>
 <div class="card">
-  <small>Daily Target: <strong>{ration_schedule.get('daily_target_kcal', 0)} kcal/day</strong> · Max Runway: <strong>{ration_schedule.get('max_supported_days_at_mode', 0)} days</strong> · Cooking Water: <strong>{ration_schedule.get('daily_cooking_water_required_L', 0)} L/day</strong></small>
+  <small>Daily Target: <strong>{html.escape(str(ration_schedule.get('daily_target_kcal', 0)))} kcal/day</strong> · Max Runway: <strong>{html.escape(str(ration_schedule.get('max_supported_days_at_mode', 0)))} days</strong> · Cooking Water: <strong>{html.escape(str(ration_schedule.get('daily_cooking_water_required_L', 0)))} L/day</strong></small>
   <table><thead><tr><th>Staple</th><th>Daily Portion</th><th>Energy</th><th>Prep Gate</th></tr></thead><tbody>{ration_rows}</tbody></table>
 </div>
 

@@ -397,18 +397,37 @@ def import_personal_migration_bundle(
     if not raw_tar_gz or len(raw_tar_gz) > 250 * 1024 * 1024:
         raise ValueError("Invalid or oversized migration bundle (max 250 MB for personal state archive).")
 
+    MAX_MIGRATION_MEMBERS = 2500
+    MAX_MIGRATION_UNCOMPRESSED_BYTES = 350 * 1024 * 1024
     extracted: dict[str, bytes] = {}
+    total_uncompressed = 0
     try:
         with tarfile.open(fileobj=io.BytesIO(raw_tar_gz), mode="r:gz") as tf:
-            for member in tf.getmembers():
+            members = tf.getmembers()
+            if len(members) > MAX_MIGRATION_MEMBERS:
+                raise ValueError(f"Migration bundle exceeds maximum file count ({MAX_MIGRATION_MEMBERS}).")
+            for member in members:
+                if member.issym() or member.islnk() or member.isdev() or member.isfifo():
+                    raise ValueError(f"Blocked unsafe symlink/device entry in migration bundle: {member.name}")
                 if not member.isfile():
                     continue
                 norm_name = member.name.lstrip("./")
                 if ".." in Path(norm_name).parts or norm_name.startswith("/"):
                     raise ValueError(f"Blocked unsafe archive path in migration bundle: {member.name}")
+                if member.size < 0 or (total_uncompressed + member.size) > MAX_MIGRATION_UNCOMPRESSED_BYTES:
+                    raise ValueError("Migration bundle exceeds uncompressed safety quota (350 MB decompression guard).")
                 fobj = tf.extractfile(member)
                 if fobj is not None:
-                    extracted[norm_name] = fobj.read()
+                    chunks: list[bytes] = []
+                    while True:
+                        chunk = fobj.read(65536)
+                        if not chunk:
+                            break
+                        total_uncompressed += len(chunk)
+                        if total_uncompressed > MAX_MIGRATION_UNCOMPRESSED_BYTES:
+                            raise ValueError("Migration bundle stream exceeded 350 MB decompression bomb limit.")
+                        chunks.append(chunk)
+                    extracted[norm_name] = b"".join(chunks)
     except tarfile.TarError as exc:
         raise ValueError(f"Corrupted tar.gz migration archive: {exc}") from exc
 

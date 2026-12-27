@@ -46,7 +46,8 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 
   function fmtRichText(val) {
@@ -1770,6 +1771,11 @@
   // Encrypted Household Memory
   async function loadHouseholdMemory() {
     const resp = await fetch("/api/memory");
+    if (resp.status === 403) {
+      $("mem-list").innerHTML =
+        "<small style='color:var(--muted)'>🔒 Encrypted household vault is restricted to the local host session (hidden from LAN guests).</small>";
+      return;
+    }
     const data = await resp.json();
     $("mem-list").innerHTML =
       (data.notes || [])

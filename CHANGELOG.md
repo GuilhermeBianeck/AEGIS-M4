@@ -4,6 +4,16 @@
 
 ---
 
+## [9.4.1] — 2026-12-27
+### CVE Remediation (MapLibre 5.24.2 CVE-2026-85061 & Pillow CVE-2026-137940), Unforgeable Dual-Token LAN Auth, CSRF Guard, Parser Bomb Defenses & Dependabot/OSV Gate
+- Patched **CRITICAL `CVE-2026-85061` (`GHSA-jrc7-96c5-q579`)** by upgrading offline-vendored **MapLibre GL JS** (`edge_runtime/ui/static/vendor/maplibre/`) from `5.3.0` to SHA-512-verified **`5.24.2`**, eliminating the `DOM.sanitize()` live `NamedNodeMap` XSS bypass while preserving 100% zero-CDN air-gap compliance.
+- Mitigated **`CVE-2026-137940` (`GHSA-rr9w-vmjp-9cg9`)** in `Pillow` (`13.0.0`): verified zero `PIL.ImageMath` imports across the codebase, blocked crafted 32-bit/16-bit signed numeric TIFF (`mode='I'`) uploads in `/api/library/photo-inspect`, enforced a `40 MP` `MAX_IMAGE_PIXELS` decompression-bomb cap, and re-encoded VLM visual inputs to clean RGB PNG; raised 9 `pyproject.toml` dependency floors (`cryptography>=51.0.0`, `pillow>=13.0.0`, `python-multipart>=0.0.31`, `jinja2>=3.1.6`, `lxml>=6.1.0`, `mlx>=0.29.4`, `pytest>=9.0.3`, `fastapi>=0.135.0`, `uvicorn>=0.34.0`) closing 127+ historical floor CVEs.
+- Closed **LAN Peer Spoofing, Admin Escalation & Vault Leakage** in `edge_runtime/ui/app.py`: restricted `X-AEGIS-Simulated-Client` strictly to Starlette's in-memory `testclient` (never honored on real TCP sockets), introduced separate cryptographic `X-AEGIS-LAN-Admin-Token` (`AEGIS_LAN_ADMIN_TOKEN`) in `--lan` mode so QR/cookie guest sessions can never self-escalate via `X-AEGIS-LAN-Role: admin`, and isolated the AES-256-GCM personal vault (`GET /api/memory` & `/api/ask` prompt context), waypoints, and USB LoRa TX from LAN guests.
+- Added **Same-Origin Browser CSRF Guard, Hardened Security Headers & Parser Decompression-Bomb Defenses**: blocked cross-origin/drive-by localhost mutations (`Sec-Fetch-Site: cross-site` / mismatched or `null` `Origin`), hardened CSP (`object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`) + `X-Frame-Options: DENY` + `Referrer-Policy: no-referrer` + `Permissions-Policy` + `COOP`/`CORP`, escaped single quotes in `escHtml()` and HTML in `/api/plans/printable`, fixed `Path.is_relative_to()` sibling-prefix confinement (`CWE-22`), enforced streaming upload caps + `.mbtiles`/`.pmtiles` magic-header checks, blocked GPX XML `<!DOCTYPE`/`<!ENTITY` bombs, and capped tar/zip decompression streams.
+- Enabled **GitHub Dependabot Alerts, Automated Security Updates & Secret Scanning Push Protection** on `GuilhermeBianeck/AEGIS-M4`, added `.github/dependabot.yml`, `.github/workflows/security-cve-and-integrity.yml`, `scripts/verify_cve_and_web_security.py` (`make verify-security`), and `tests/safety/test_web_and_cve_hardening_v941.py`.
+
+---
+
 ## [9.4.0] — 2026-12-20
 ### Computer-Agnostic Hardware-Adaptive Local AI Engine (macOS · Linux · Windows · NVIDIA/AMD/Apple Silicon · Auto-Installs Best 1.2B–72B MLX/GGUF Model per Host)
 - Added **Offline Cross-Platform Hardware Profiler & Adaptive Model Tier Planner** (`edge_runtime/inference/hardware_profiler.py`): detects macOS Apple Silicon (unified memory 8–192 GB), macOS Intel, Linux (`x86_64`/`aarch64`/Raspberry Pi), Windows 10/11, NVIDIA CUDA (`nvidia-smi` multi-GPU VRAM), AMD ROCm/Vulkan, CPU physical cores, and free disk space — 100% offline with zero network probes.

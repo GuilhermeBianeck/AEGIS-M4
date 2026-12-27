@@ -146,6 +146,10 @@ def _extract_sections_from_bytes(
         return "pdf", out, total_pages
 
     if ext == ".docx":
+        with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zcheck:
+            infos = zcheck.infolist()
+            if len(infos) > 1500 or sum(max(0, zi.file_size) for zi in infos) > 120 * 1024 * 1024:
+                raise ValueError("DOCX archive exceeds safe entry or uncompressed size limits (zip bomb guard).")
         document = docx.Document(io.BytesIO(raw_bytes))
         paras = [p.text.strip() for p in document.paragraphs if p.text.strip()]
         for tbl in document.tables[:20]:
@@ -158,10 +162,24 @@ def _extract_sections_from_bytes(
 
     if ext == ".epub":
         texts: list[str] = []
+        total_uncompressed = 0
         with zipfile.ZipFile(io.BytesIO(raw_bytes)) as zf:
-            for name in sorted(zf.namelist()):
+            infos = zf.infolist()
+            if len(infos) > 1500:
+                raise ValueError("EPUB archive exceeds maximum safe entry count (1500).")
+            for zi in sorted(infos, key=lambda item: item.filename):
+                name = zi.filename
+                if ".." in Path(name).parts or name.startswith("/"):
+                    raise ValueError(f"Unsafe archive entry path in EPUB: {name}")
                 if name.lower().endswith((".xhtml", ".html", ".htm")):
-                    soup = BeautifulSoup(zf.read(name).decode("utf-8", errors="ignore"), "lxml")
+                    if zi.file_size < 0 or (total_uncompressed + zi.file_size) > 120 * 1024 * 1024:
+                        raise ValueError("EPUB archive exceeds 120 MB uncompressed safety limit.")
+                    with zf.open(zi, "r") as zfh:
+                        entry_bytes = zfh.read(120 * 1024 * 1024 + 1)
+                    total_uncompressed += len(entry_bytes)
+                    if total_uncompressed > 120 * 1024 * 1024:
+                        raise ValueError("EPUB stream exceeded 120 MB uncompressed safety limit.")
+                    soup = BeautifulSoup(entry_bytes.decode("utf-8", errors="ignore"), "lxml")
                     for tag in soup(["script", "style"]):
                         tag.decompose()
                     t = soup.get_text(" ", strip=True)
@@ -418,7 +436,7 @@ class OfflineOEMManualImporter:
         }
 
     def get_stored_file_path(self, doc_id: str) -> Path | None:
-        if not doc_id.startswith("USER-OEM-"):
+        if not re.fullmatch(r"USER-OEM-[A-Z0-9\-]{1,64}", doc_id):
             return None
         row = self.storage.conn.execute(
             "SELECT applicability_metadata_json FROM source_documents WHERE doc_id = ?",
@@ -430,8 +448,9 @@ class OfflineOEMManualImporter:
         stored_fn = meta.get("stored_filename")
         if not stored_fn:
             return None
+        base_resolved = self.uploads_dir.resolve()
         cand = (self.uploads_dir / doc_id / Path(str(stored_fn)).name).resolve()
-        if not str(cand).startswith(str(self.uploads_dir.resolve())) or not cand.exists():
+        if cand == base_resolved or not cand.is_relative_to(base_resolved) or not cand.is_file():
             return None
         return cand
 
@@ -449,9 +468,11 @@ class OfflineOEMManualImporter:
             return pix.tobytes("png"), total
 
     def delete_user_document(self, doc_id: str) -> bool:
-        """Delete a user-uploaded document (strictly restricted to USER-OEM-* prefix)."""
+        """Delete a user-uploaded document (strictly restricted to canonical USER-OEM-* IDs)."""
         if not doc_id.startswith("USER-OEM-"):
             raise ValueError("Cannot delete signed core reference corpus documents.")
+        if not re.fullmatch(r"USER-OEM-[A-Z0-9\-]{1,64}", doc_id):
+            raise ValueError("Invalid user document identifier format.")
         row = self.storage.conn.execute("SELECT doc_id FROM source_documents WHERE doc_id = ?", (doc_id,)).fetchone()
         if not row:
             return False
@@ -469,8 +490,9 @@ class OfflineOEMManualImporter:
         self.storage.conn.execute("DELETE FROM source_documents WHERE doc_id = ?", (doc_id,))
         self.storage.conn.commit()
         self.storage.rebuild_fts_index()
+        base_resolved = self.uploads_dir.resolve()
         doc_dir = (self.uploads_dir / doc_id).resolve()
-        if str(doc_dir).startswith(str(self.uploads_dir.resolve())) and doc_dir.exists():
+        if doc_dir != base_resolved and doc_dir.is_relative_to(base_resolved) and doc_dir.exists():
             shutil.rmtree(doc_dir, ignore_errors=True)
         return True
 

@@ -98,7 +98,7 @@ def verify_pack_directory(pack_dir: Path, public_key_path: Path) -> PackVerifica
         if rel_path.is_absolute() or ".." in rel_path.parts:
             return PackVerificationResult(False, manifest, checked, f"Path traversal blocked in manifest: {rel_name}")
         target = (pack_dir / rel_path).resolve()
-        if not str(target).startswith(str(base_resolved)):
+        if target == base_resolved or not target.is_relative_to(base_resolved):
             return PackVerificationResult(False, manifest, checked, f"Path escape blocked: {rel_name}")
         if not target.exists() or target.is_symlink():
             return PackVerificationResult(False, manifest, checked, f"Missing or symlinked pack file: {rel_name}")
@@ -115,27 +115,59 @@ def verify_pack_directory(pack_dir: Path, public_key_path: Path) -> PackVerifica
     return PackVerificationResult(True, manifest, checked, None)
 
 
-def safe_extract_pack_tarball(tar_path: Path, dest_dir: Path) -> None:
-    """Extract `.tar.gz` while strictly rejecting path traversal, absolute paths, symlinks, and special files."""
+MAX_PACK_ARCHIVE_MEMBERS = 2500
+MAX_PACK_UNCOMPRESSED_BYTES = 512 * 1024 * 1024
+
+
+def safe_extract_pack_tarball(
+    tar_path: Path,
+    dest_dir: Path,
+    *,
+    max_members: int = MAX_PACK_ARCHIVE_MEMBERS,
+    max_total_bytes: int = MAX_PACK_UNCOMPRESSED_BYTES,
+) -> None:
+    """Extract `.tar.gz` while strictly rejecting path traversal, symlinks, special files, and decompression bombs."""
     dest_dir.mkdir(parents=True, exist_ok=True)
     dest_resolved = dest_dir.resolve()
+    total_extracted = 0
     with tarfile.open(tar_path, "r:gz") as tf:
-        for member in tf.getmembers():
+        members = tf.getmembers()
+        if len(members) > max_members:
+            raise PackVerificationError(
+                f"Archive member limit exceeded ({len(members)} > {max_members}) — suspected tar bomb rejected."
+            )
+        for member in members:
             p = Path(member.name)
             if p.is_absolute() or ".." in p.parts:
                 raise PackVerificationError(f"Malicious archive path traversal rejected: {member.name}")
             if member.issym() or member.islnk() or member.isdev() or member.isfifo():
                 raise PackVerificationError(f"Unsafe archive entry type (symlink/device) rejected: {member.name}")
             target = (dest_dir / p).resolve()
-            if not str(target).startswith(str(dest_resolved)):
+            if not target.is_relative_to(dest_resolved):
                 raise PackVerificationError(f"Archive path escape rejected: {member.name}")
             if member.isdir():
                 target.mkdir(parents=True, exist_ok=True)
             elif member.isfile():
+                if member.size < 0 or (total_extracted + member.size) > max_total_bytes:
+                    raise PackVerificationError(
+                        f"Archive uncompressed size limit exceeded (>{max_total_bytes} bytes) — tar bomb rejected."
+                    )
                 target.parent.mkdir(parents=True, exist_ok=True)
                 src = tf.extractfile(member)
                 if src is not None:
-                    target.write_bytes(src.read())
+                    with target.open("wb") as out_fh:
+                        while True:
+                            chunk = src.read(65536)
+                            if not chunk:
+                                break
+                            total_extracted += len(chunk)
+                            if total_extracted > max_total_bytes:
+                                out_fh.close()
+                                target.unlink(missing_ok=True)
+                                raise PackVerificationError(
+                                    f"Archive stream exceeded {max_total_bytes} bytes — decompression bomb rejected."
+                                )
+                            out_fh.write(chunk)
                     target.chmod(0o644)  # strip executable bits
 
 

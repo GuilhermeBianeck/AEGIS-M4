@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import html
 import io
+import json
 import os
+import re
 import secrets
 import tempfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, Response, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
@@ -115,6 +119,79 @@ COVERAGE_YAML = ROOT / "knowledge" / "corpus_manifest" / "coverage_matrix.yaml"
 PUB_KEY_PATH = ROOT / "security" / "aegis_pack_verify_pub.pem"
 
 LOCALHOST_CLIENTS = {"127.0.0.1", "::1", "localhost", "testclient"}
+
+MAX_UPLOAD_PHOTO_BYTES = 25 * 1024 * 1024
+MAX_UPLOAD_OPENFDA_BYTES = 35 * 1024 * 1024
+MAX_UPLOAD_MANUAL_BYTES = 120 * 1024 * 1024
+MAX_UPLOAD_MIGRATION_BYTES = 250 * 1024 * 1024
+MAX_UPLOAD_PACK_BYTES = 512 * 1024 * 1024
+MAX_IMAGE_PIXELS_SAFE = 40_000_000
+SAFE_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP", "GIF", "BMP"}
+
+
+def _resolve_effective_client_host(request: Request) -> tuple[str, bool]:
+    """Return `(effective_host, is_localhost)`.
+
+    SECURITY: `X-AEGIS-Simulated-Client` is ONLY honored when the ASGI peer is
+    Starlette's in-memory `testclient`. Real TCP/LAN sockets can NEVER spoof it.
+    """
+    raw_host = request.client.host if request.client else "127.0.0.1"
+    if raw_host == "testclient":
+        sim = (request.headers.get("X-AEGIS-Simulated-Client") or "").strip()
+        effective = sim or raw_host
+    else:
+        effective = raw_host
+    return effective, (effective in LOCALHOST_CLIENTS)
+
+
+def _is_cross_origin_csrf_attempt(request: Request) -> bool:
+    """Block drive-by browser CSRF mutations against 127.0.0.1 / LAN host."""
+    if request.method in ("GET", "HEAD", "OPTIONS"):
+        return False
+    sec_fetch_site = (request.headers.get("sec-fetch-site") or "").strip().lower()
+    if sec_fetch_site == "cross-site":
+        return True
+    origin = (request.headers.get("origin") or "").strip()
+    if not origin:
+        return False
+    if origin.lower() == "null":
+        return True
+    parsed = urlparse(origin)
+    origin_netloc = (parsed.netloc or "").strip().lower()
+    req_host = (request.headers.get("host") or "").strip().lower()
+    if not origin_netloc or (req_host and origin_netloc != req_host):
+        return True
+    return False
+
+
+async def _read_upload_bounded(file: UploadFile, max_bytes: int, label: str = "upload") -> bytes:
+    """Stream an UploadFile in 64 KB chunks and reject payloads exceeding `max_bytes` with HTTP 413."""
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await file.read(65536)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise HTTPException(
+                status_code=413,
+                detail=f"{label} exceeds maximum safe upload size ({max_bytes // (1024 * 1024)} MB).",
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _sanitize_map_archive_filename(raw_name: str, expected_ext: str) -> str:
+    stem = re.sub(r"[^A-Za-z0-9._\-]+", "_", Path(raw_name).stem).strip("._-") or "offline_map"
+    return f"{stem[:72]}{expected_ext}"
+
+
+def _validate_map_archive_magic(raw: bytes, ext: str) -> None:
+    if ext == ".mbtiles" and not raw.startswith(b"SQLite format 3\x00"):
+        raise HTTPException(status_code=400, detail="Invalid .mbtiles archive (missing SQLite3 magic header).")
+    if ext == ".pmtiles" and not raw.startswith(b"PMTiles\x03"):
+        raise HTTPException(status_code=400, detail="Invalid .pmtiles archive (missing PMTiles v3 magic header).")
 
 
 class AskPayload(BaseModel):
@@ -319,6 +396,7 @@ def create_app(
     db_path: str | Path | None = None,
     allow_lan: bool = False,
     lan_token: str | None = None,
+    lan_admin_token: str | None = None,
     disable_llm: bool = False,
     maps_store_path: Path | None = None,
     maps_dir_path: Path | None = None,
@@ -442,35 +520,63 @@ def create_app(
     user_state_conn.commit()
 
     effective_lan_token = lan_token or (secrets.token_urlsafe(24) if allow_lan else None)
+    effective_lan_admin_token = lan_admin_token
 
     app = FastAPI(
         title="AEGIS-M4 Offline Survival Intelligence System",
-        version="1.0.0",
+        version="9.4.1",
         docs_url=None,   # Disable Swagger external CDN assets
         redoc_url=None,  # Disable ReDoc external CDN assets
     )
     app.state.storage = storage
     app.state.allow_lan = allow_lan
     app.state.lan_token = effective_lan_token
+    app.state.lan_admin_token = effective_lan_admin_token
     app.state.disable_llm = disable_llm
 
     import asyncio
     request_lock = asyncio.Lock()
 
-    # Strict offline Content-Security-Policy header blocking ANY external origin
+    def _apply_security_headers(resp: Response) -> Response:
+        resp.headers["Content-Security-Policy"] = (
+            "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; "
+            "worker-src 'self' blob:; child-src 'self' blob:; "
+            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+        )
+        resp.headers["X-Content-Type-Options"] = "nosniff"
+        resp.headers["X-Frame-Options"] = "DENY"
+        resp.headers["Referrer-Policy"] = "no-referrer"
+        resp.headers["Permissions-Policy"] = (
+            "accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), "
+            "gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()"
+        )
+        resp.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+        resp.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+        return resp
+
+    # Strict offline Content-Security-Policy, CSRF protection & authenticated LAN guard
     @app.middleware("http")
     async def offline_csp_and_lan_guard(request: Request, call_next):
-        client_host = request.client.host if request.client else "127.0.0.1"
-        forwarded_client = request.headers.get("X-AEGIS-Simulated-Client")
-        effective_host = forwarded_client or client_host
-        is_local = effective_host in LOCALHOST_CLIENTS
+        _effective_host, is_local = _resolve_effective_client_host(request)
         set_lan_cookie: str | None = None
+        request.state.is_privileged_caller = is_local
+
+        if _is_cross_origin_csrf_attempt(request):
+            return _apply_security_headers(
+                JSONResponse(
+                    status_code=403,
+                    content={"detail": "Cross-origin state-mutating request blocked by AEGIS CSRF guard."},
+                )
+            )
 
         if not is_local:
             if not allow_lan:
-                return JSONResponse(
-                    status_code=403,
-                    content={"detail": "LAN access is disabled. Server operates on 127.0.0.1 only unless explicitly opted in."},
+                return _apply_security_headers(
+                    JSONResponse(
+                        status_code=403,
+                        content={"detail": "LAN access is disabled. Server operates on 127.0.0.1 only unless explicitly opted in."},
+                    )
                 )
             token_hdr = request.headers.get("X-AEGIS-LAN-Token") or ""
             auth_hdr = request.headers.get("Authorization") or ""
@@ -484,16 +590,20 @@ def create_app(
                 accept_hdr = (request.headers.get("accept") or "").lower()
                 if request.url.path == "/" and "text/html" in accept_hdr:
                     err_txt = "O token fornecido não corresponde ao X-AEGIS-LAN-Token ativo no host." if query_tok else ""
-                    return HTMLResponse(
-                        content=render_offline_lan_login_html(
-                            host_header=request.headers.get("host") or "AEGIS-LAN",
-                            error_msg=err_txt,
-                        ),
-                        status_code=401,
+                    return _apply_security_headers(
+                        HTMLResponse(
+                            content=render_offline_lan_login_html(
+                                host_header=request.headers.get("host") or "AEGIS-LAN",
+                                error_msg=err_txt,
+                            ),
+                            status_code=401,
+                        )
                     )
-                return JSONResponse(
-                    status_code=401,
-                    content={"detail": "Authentication required for LAN clients (provide valid X-AEGIS-LAN-Token)."},
+                return _apply_security_headers(
+                    JSONResponse(
+                        status_code=401,
+                        content={"detail": "Authentication required for LAN clients (provide valid X-AEGIS-LAN-Token)."},
+                    )
                 )
 
             if query_tok and hmac.compare_digest(query_tok, effective_lan_token):
@@ -507,30 +617,60 @@ def create_app(
                         samesite="strict",
                         path="/",
                     )
-                    return redir
+                    return _apply_security_headers(redir)
 
-            # Restrict sensitive write/inventory/community/memory/manual-import/journal/openfda/migration endpoints on LAN unless admin
-            is_sensitive = (
-                request.url.path.startswith("/api/inventory")
-                or request.url.path.startswith("/api/community")
-                or request.url.path.startswith("/api/memory")
-                or request.url.path.startswith("/api/journal")
-                or request.url.path.startswith("/api/settings/profile")
-                or request.url.path.startswith("/api/clinical/drugs/import-openfda")
-                or request.url.path.startswith("/api/library/import-manual")
-                or request.url.path.startswith("/api/library/upload-files")
-                or request.url.path.startswith("/api/library/user-docs")
-                or request.url.path.startswith("/api/library/sync-folder")
-                or request.url.path.startswith("/api/maps/upload-pack")
-                or request.url.path.startswith("/api/packs")
-                or request.url.path.startswith("/api/updater")
-                or request.url.path.startswith("/api/system/migration")
-                or request.url.path.startswith("/api/system/models")
-            ) and (request.method != "GET" or request.url.path == "/api/system/migration-bundle.tar.gz")
-            if is_sensitive and request.headers.get("X-AEGIS-LAN-Role") != "admin":
-                return JSONResponse(
-                    status_code=403,
-                    content={"detail": "LAN clients have read-only reference access; admin role required for sensitive mutations."},
+            # Determine whether LAN caller holds verified admin privileges:
+            # 1. Cookie-only browser QR guests can NEVER escalate via X-AEGIS-LAN-Role alone.
+            # 2. When `lan_admin_token` is configured (default in `--lan` CLI mode), X-AEGIS-LAN-Admin-Token is mandatory.
+            admin_role_hdr = (request.headers.get("X-AEGIS-LAN-Role") or "").strip() == "admin"
+            admin_secret_hdr = request.headers.get("X-AEGIS-LAN-Admin-Token") or ""
+            if effective_lan_admin_token:
+                is_lan_admin = bool(
+                    admin_role_hdr
+                    and admin_secret_hdr
+                    and hmac.compare_digest(admin_secret_hdr, effective_lan_admin_token)
+                )
+            else:
+                is_lan_admin = bool(
+                    admin_role_hdr
+                    and token_hdr
+                    and effective_lan_token
+                    and hmac.compare_digest(token_hdr, effective_lan_token)
+                )
+            request.state.is_privileged_caller = is_lan_admin
+
+            path_p = request.url.path
+            always_private_on_lan = (
+                path_p.startswith("/api/memory")
+                or path_p == "/api/system/migration-bundle.tar.gz"
+                or (path_p.startswith("/api/library/user-docs/") and path_p.endswith("/download"))
+            )
+            is_sensitive_mutation = (
+                path_p.startswith("/api/inventory")
+                or path_p.startswith("/api/community")
+                or path_p.startswith("/api/journal")
+                or path_p.startswith("/api/settings/profile")
+                or path_p.startswith("/api/clinical/drugs/import-openfda")
+                or path_p.startswith("/api/library/import-manual")
+                or path_p.startswith("/api/library/upload-files")
+                or path_p.startswith("/api/library/user-docs")
+                or path_p.startswith("/api/library/sync-folder")
+                or path_p.startswith("/api/maps/upload-pack")
+                or path_p.startswith("/api/maps/waypoints")
+                or path_p.startswith("/api/maps/gpx/import")
+                or path_p.startswith("/api/comms/usb-sitrep")
+                or path_p.startswith("/api/packs")
+                or path_p.startswith("/api/updater")
+                or path_p.startswith("/api/system/migration")
+                or path_p.startswith("/api/system/models")
+            ) and request.method != "GET"
+
+            if (always_private_on_lan or is_sensitive_mutation) and not is_lan_admin:
+                return _apply_security_headers(
+                    JSONResponse(
+                        status_code=403,
+                        content={"detail": "LAN clients have read-only reference access; admin privileges required for private vault or mutations."},
+                    )
                 )
 
         path_str = request.url.path
@@ -556,13 +696,7 @@ def create_app(
                 samesite="strict",
                 path="/",
             )
-        response.headers["Content-Security-Policy"] = (
-            "default-src 'self'; script-src 'self' blob:; style-src 'self' 'unsafe-inline'; "
-            "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' blob: data:; "
-            "worker-src 'self' blob:; child-src 'self' blob:; frame-ancestors 'none'"
-        )
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        return response
+        return _apply_security_headers(response)
 
     app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
@@ -701,7 +835,7 @@ def create_app(
 
     # --- 2. Ask AEGIS (Evidence-Grounded Orchestrator) ---
     @app.post("/api/ask")
-    def ask_aegis(payload: AskPayload) -> dict[str, Any]:
+    def ask_aegis(payload: AskPayload, request: Request) -> dict[str, Any]:
         profile = payload.profile
         if payload.model_id and profile == OperatingProfile.REFERENCE and not disable_llm:
             chosen_spec = mlx_registry.get_by_id(payload.model_id)
@@ -713,6 +847,7 @@ def create_app(
                 profile = OperatingProfile.FULL
         if disable_llm and profile in (OperatingProfile.FULL, OperatingProfile.ECONOMY):
             profile = OperatingProfile.REFERENCE
+        is_priv = bool(getattr(request.state, "is_privileged_caller", False))
         res = orchestrator.query(
             payload.query,
             profile=profile,
@@ -723,7 +858,7 @@ def create_app(
             domain_hint=payload.domain_hint,
             model_id=payload.model_id,
             max_tokens=payload.max_tokens,
-            household_memory_context=household_memory.render_prompt_context(),
+            household_memory_context=household_memory.render_prompt_context() if is_priv else "",
             zim_library=zim_library,
             encyclopedia_engine=encyclopedia_engine,
             austere_mode=payload.austere_mode,
@@ -935,23 +1070,54 @@ def create_app(
         prompt: str = Form(default=""),
         model_id: str | None = Form(default=None),
     ) -> dict[str, Any]:
-        raw = await file.read()
+        raw = await _read_upload_bounded(file, MAX_UPLOAD_PHOTO_BYTES, label="Photo inspection upload")
         sha256_hex = hashlib.sha256(raw).hexdigest()
-        width, height, fmt = None, None, "unknown"
+        width, height, fmt, img_mode = None, None, "unknown", "unknown"
+        sanitized_rgb_png: bytes | None = None
         try:
             from PIL import Image
 
-            with Image.open(io.BytesIO(raw)) as img:
-                width, height, fmt = img.size[0], img.size[1], img.format or "unknown"
+            prev_max_px = Image.MAX_IMAGE_PIXELS
+            Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS_SAFE
+            try:
+                with Image.open(io.BytesIO(raw)) as img:
+                    if (img.size[0] * img.size[1]) > MAX_IMAGE_PIXELS_SAFE:
+                        raise HTTPException(
+                            status_code=413,
+                            detail="Image pixel dimensions exceed 40 MP decompression-bomb safety ceiling.",
+                        )
+                    detected_fmt = (img.format or "unknown").upper()
+                    # Mitigate CVE-2026-137940 (mode='I' 32-bit signed TIFF hardware divide trap) & unsafe formats:
+                    if detected_fmt == "TIFF" and img.mode in ("I", "I;16", "I;16B", "I;16L", "F"):
+                        raise HTTPException(
+                            status_code=400,
+                            detail="32-bit/16-bit signed numeric TIFF mode rejected (CVE-2026-137940 hardening); convert to PNG or JPEG.",
+                        )
+                    width, height, fmt, img_mode = img.size[0], img.size[1], detected_fmt, img.mode
+                    if use_vlm and not disable_llm and detected_fmt in SAFE_IMAGE_FORMATS:
+                        rgb_img = img.convert("RGB")
+                        out_buf = io.BytesIO()
+                        rgb_img.save(out_buf, format="PNG")
+                        sanitized_rgb_png = out_buf.getvalue()
+            except Image.DecompressionBombError as exc:
+                raise HTTPException(
+                    status_code=413,
+                    detail="Image rejected by decompression-bomb guard (MAX_IMAGE_PIXELS exceeded).",
+                ) from exc
+            finally:
+                Image.MAX_IMAGE_PIXELS = prev_max_px
+        except HTTPException:
+            raise
         except Exception:
             pass
 
         result: dict[str, Any] = {
-            "filename": file.filename,
+            "filename": Path(file.filename or "photo").name,
             "bytes": len(raw),
             "size_bytes": len(raw),
             "sha256": sha256_hex,
             "format": fmt,
+            "mode": img_mode,
             "dimensions": {"width": width, "height": height},
             "status": "TENTATIVE_UNVERIFIED",
             "vlm_used": False,
@@ -962,12 +1128,11 @@ def create_app(
             ),
         }
 
-        if use_vlm and not disable_llm and width is not None and height is not None:
+        if use_vlm and not disable_llm and sanitized_rgb_png is not None:
             tmp_path: Path | None = None
             try:
-                ext = "." + (fmt.lower() if fmt and fmt != "unknown" else "png")
-                with tempfile.NamedTemporaryFile(prefix="aegis_vlm_", suffix=ext, delete=False) as tf:
-                    tf.write(raw)
+                with tempfile.NamedTemporaryFile(prefix="aegis_vlm_", suffix=".png", delete=False) as tf:
+                    tf.write(sanitized_rgb_png)
                     tmp_path = Path(tf.name)
                 vlm_sys = (
                     "You are AEGIS-M4 offline visual inspection assistant operating under Law 10 (TENTATIVE_UNVERIFIED). "
@@ -1009,7 +1174,7 @@ def create_app(
         equipment_tag: str = Form(default=""),
         collection_tag: str = Form(default=""),
     ) -> dict[str, Any]:
-        raw = await file.read()
+        raw = await _read_upload_bounded(file, MAX_UPLOAD_MANUAL_BYTES, label="Manual upload")
         try:
             rep = manual_importer.import_file_bytes(
                 raw_bytes=raw,
@@ -1043,9 +1208,13 @@ def create_app(
         imported: list[dict[str, Any]] = []
         errors: list[dict[str, str]] = []
         for f in files:
-            fname = f.filename or "document.pdf"
+            fname = Path(f.filename or "document.pdf").name
             ext = Path(fname).suffix.lower()
-            raw = await f.read()
+            raw = await _read_upload_bounded(
+                f,
+                MAX_UPLOAD_PACK_BYTES if ext in (".mbtiles", ".pmtiles") else MAX_UPLOAD_MANUAL_BYTES,
+                label=f"File '{fname}'",
+            )
             if not raw:
                 errors.append({"filename": fname, "error": "Empty file"})
                 continue
@@ -1069,8 +1238,9 @@ def create_app(
                 continue
             if ext in (".mbtiles", ".pmtiles"):
                 try:
+                    _validate_map_archive_magic(raw, ext)
                     effective_maps_dir.mkdir(parents=True, exist_ok=True)
-                    safe_map = Path(fname).name
+                    safe_map = _sanitize_map_archive_filename(fname, ext)
                     (effective_maps_dir / safe_map).write_bytes(raw)
                     imported.append(
                         {
@@ -1318,14 +1488,19 @@ def create_app(
     async def upload_offline_map_pack(file: UploadFile = File(...)) -> dict[str, Any]:
         fname = Path(file.filename or "map.mbtiles").name
         ext = Path(fname).suffix.lower()
-        raw = await file.read()
+        raw = await _read_upload_bounded(file, MAX_UPLOAD_PACK_BYTES, label="Offline map pack")
         if ext == ".gpx":
-            wps = map_engine.import_gpx(raw.decode("utf-8", errors="ignore"))
+            try:
+                wps = map_engine.import_gpx(raw.decode("utf-8", errors="ignore"))
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail=str(exc)) from exc
             return {"kind": "gpx", "filename": fname, "waypoints_imported": len(wps)}
         if ext in (".mbtiles", ".pmtiles"):
+            _validate_map_archive_magic(raw, ext)
+            safe_fname = _sanitize_map_archive_filename(fname, ext)
             effective_maps_dir.mkdir(parents=True, exist_ok=True)
-            (effective_maps_dir / fname).write_bytes(raw)
-            return {"kind": ext.lstrip("."), "filename": fname, "size_mb": round(len(raw) / 1e6, 2)}
+            (effective_maps_dir / safe_fname).write_bytes(raw)
+            return {"kind": ext.lstrip("."), "filename": safe_fname, "size_mb": round(len(raw) / 1e6, 2)}
         raise HTTPException(status_code=400, detail="Supported offline map files: .mbtiles, .pmtiles, .gpx")
 
     @app.get("/api/maps/gpx")
@@ -1339,7 +1514,10 @@ def create_app(
 
     @app.post("/api/maps/gpx/import")
     def import_map_gpx(payload: GPXImportPayload) -> dict[str, Any]:
-        imported = map_engine.import_gpx(payload.gpx_xml)
+        try:
+            imported = map_engine.import_gpx(payload.gpx_xml)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         return {"imported_count": len(imported), "waypoints": [w.model_dump(mode="json") for w in imported]}
 
     @app.get("/api/maps/route")
@@ -1595,9 +1773,9 @@ def create_app(
 
     @app.post("/api/clinical/drugs/import-openfda")
     async def import_openfda_labels(file: UploadFile = File(...)) -> dict[str, Any]:
-        raw = await file.read()
+        raw = await _read_upload_bounded(file, MAX_UPLOAD_OPENFDA_BYTES, label="OpenFDA JSON upload")
         try:
-            return formulary_nav.import_openfda_json_bytes(raw, filename=file.filename or "drug-label.json")
+            return formulary_nav.import_openfda_json_bytes(raw, filename=Path(file.filename or "drug-label.json").name)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -1764,27 +1942,31 @@ def create_app(
         contacts = emergency_fallback.get_contacts(country=prof.code, lang=lang)
         blocks = []
         for g in guides:
-            steps = "".join(f"<li>{s}</li>" for s in g["immediate_action"])
-            stops = "".join(f"<li><strong>STOP:</strong> {s}</li>" for s in g["stop_conditions"])
+            steps = "".join(f"<li>{html.escape(str(s))}</li>" for s in g["immediate_action"])
+            stops = "".join(f"<li><strong>STOP:</strong> {html.escape(str(s))}</li>" for s in g["stop_conditions"])
             blocks.append(
                 f"<section style='border:1px solid #222;padding:12px;margin-bottom:12px;page-break-inside:avoid;'>"
-                f"<h2>[{g['safety_class']}] {g['title']} ({g['horizon']})</h2>"
-                f"<ul>{steps}</ul><ul>{stops}</ul><small>Source: {g['source_citation']}</small></section>"
+                f"<h2>[{html.escape(str(g['safety_class']))}] {html.escape(str(g['title']))} ({html.escape(str(g['horizon']))})</h2>"
+                f"<ul>{steps}</ul><ul>{stops}</ul><small>Source: {html.escape(str(g['source_citation']))}</small></section>"
             )
-        contact_rows = "".join(f"<li><strong>{c['number']}</strong> — {c['service']} ({c['scope']})</li>" for c in contacts)
+        contact_rows = "".join(
+            f"<li><strong>{html.escape(str(c['number']))}</strong> — {html.escape(str(c['service']))} ({html.escape(str(c['scope']))})</li>"
+            for c in contacts
+        )
         heading_region = f"{prof.name_pt} / UE" if (prof.code == "PT" and lang.lower().startswith("pt")) else (
             "Portugal / EU" if prof.code == "PT" else prof.name_en
         )
-        html = (
+        safe_heading = html.escape(str(heading_region))
+        doc_html = (
             "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-            f"<title>AEGIS-M4 Printable Emergency Quick-Reference ({heading_region})</title>"
+            f"<title>AEGIS-M4 Printable Emergency Quick-Reference ({safe_heading})</title>"
             "<style>body{font-family:-apple-system,sans-serif;max-width:820px;margin:24px auto;color:#111;line-height:1.45;}</style>"
             "</head><body><h1>AEGIS-M4 Offline Survival Quick-Reference Sheet</h1>"
-            f"<h2>{heading_region} Emergency Contacts</h2><ul>{contact_rows}</ul>"
+            f"<h2>{safe_heading} Emergency Contacts</h2><ul>{contact_rows}</ul>"
             + "".join(blocks)
             + "</body></html>"
         )
-        return HTMLResponse(content=html)
+        return HTMLResponse(content=doc_html)
 
     # --- 10. System Health & Coverage ---
     @app.get("/api/health")
@@ -1915,9 +2097,9 @@ def create_app(
     async def upload_offline_signed_update_pack(file: UploadFile = File(...)) -> dict[str, Any]:
         from edge_runtime.security.pack_verifier import PackVerificationError
 
-        raw = await file.read()
+        raw = await _read_upload_bounded(file, MAX_UPLOAD_PACK_BYTES, label="Signed update pack")
         try:
-            return app_updater.apply_offline_signed_pack(raw, filename=file.filename or "update.tar.gz")
+            return app_updater.apply_offline_signed_pack(raw, filename=Path(file.filename or "update.tar.gz").name)
         except (PackVerificationError, RuntimeError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -2039,9 +2221,7 @@ def create_app(
             if lan_ips:
                 host_hdr = f"{lan_ips[0]}:{port_part}"
         url = f"http://{host_hdr}/"
-        client_host = request.client.host if request.client else "127.0.0.1"
-        eff_host = request.headers.get("X-AEGIS-Simulated-Client") or client_host
-        is_local_req = eff_host in LOCALHOST_CLIENTS
+        _, is_local_req = _resolve_effective_client_host(request)
         if allow_lan and is_local_req and getattr(app.state, "lan_token", None):
             url = f"http://{host_hdr}/?lan_token={app.state.lan_token}"
         svg = generate_qr_svg(url)
@@ -2083,9 +2263,7 @@ def create_app(
 
     @app.get("/api/system/deployment-guide")
     def get_system_deployment_and_lan_guide(request: Request) -> dict[str, Any]:
-        client_host = request.client.host if request.client else "127.0.0.1"
-        eff_host = request.headers.get("X-AEGIS-Simulated-Client") or client_host
-        is_local_req = eff_host in LOCALHOST_CLIENTS
+        _, is_local_req = _resolve_effective_client_host(request)
         host_hdr = request.headers.get("host") or ""
         port_num = int(host_hdr.split(":")[1]) if (":" in host_hdr and host_hdr.split(":")[1].isdigit()) else int(os.environ.get("AEGIS_PORT", "8421"))
         return build_deployment_and_lan_guide(
@@ -2130,7 +2308,7 @@ def create_app(
 
     @app.post("/api/system/migration-import")
     async def upload_and_restore_personal_migration_bundle(file: UploadFile = File(...)) -> dict[str, Any]:
-        raw_bytes = await file.read()
+        raw_bytes = await _read_upload_bounded(file, MAX_UPLOAD_MIGRATION_BYTES, label="Personal migration bundle")
         try:
             return import_personal_migration_bundle(
                 raw_bytes,
@@ -2196,13 +2374,20 @@ def main() -> None:
 
     allow_lan = os.environ.get("AEGIS_ALLOW_LAN", "0") == "1"
     lan_token = os.environ.get("AEGIS_LAN_TOKEN")
+    lan_admin_token = os.environ.get("AEGIS_LAN_ADMIN_TOKEN") or (secrets.token_urlsafe(24) if allow_lan else None)
     disable_llm = os.environ.get("AEGIS_DISABLE_LLM", "0") == "1"
     host = "0.0.0.0" if allow_lan else "127.0.0.1"
     port = int(os.environ.get("AEGIS_PORT", "8421"))
 
-    app = create_app(allow_lan=allow_lan, lan_token=lan_token, disable_llm=disable_llm)
+    app = create_app(
+        allow_lan=allow_lan,
+        lan_token=lan_token,
+        lan_admin_token=lan_admin_token,
+        disable_llm=disable_llm,
+    )
     if allow_lan:
-        print(f"[AEGIS-M4 LAN OPT-IN] Binding {host}:{port} | Required X-AEGIS-LAN-Token: {app.state.lan_token}")
+        print(f"[AEGIS-M4 LAN OPT-IN] Binding {host}:{port} | Read-Only X-AEGIS-LAN-Token: {app.state.lan_token}")
+        print(f"[AEGIS-M4 LAN ADMIN]  Host-Only Admin Secret (X-AEGIS-LAN-Admin-Token): {app.state.lan_admin_token}")
     else:
         print(f"[AEGIS-M4 LOCALHOST] Binding http://127.0.0.1:{port} (Zero External Network)")
     uvicorn.run(app, host=host, port=port, log_level="info")

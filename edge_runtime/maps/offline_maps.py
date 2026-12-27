@@ -169,13 +169,23 @@ class OfflineMapEngine:
                 ET.SubElement(wpt, "desc").text = w.notes
         return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(gpx, encoding="unicode")
 
+    MAX_GPX_XML_CHARS = 5_000_000
+    MAX_GPX_WAYPOINTS = 5000
+
     def import_gpx(self, gpx_xml: str) -> list[OfflineWaypoint]:
-        """Parse GPX 1.1 `<wpt>` entries safely (disables external entities via stdlib ElementTree)."""
+        """Parse GPX 1.1 `<wpt>` entries safely (blocks DTD/ENTITY bombs & external entities)."""
+        if len(gpx_xml) > self.MAX_GPX_XML_CHARS:
+            raise ValueError(f"GPX XML payload exceeds {self.MAX_GPX_XML_CHARS} character safety limit.")
+        upper_head = gpx_xml[:65536].upper()
+        if "<!DOCTYPE" in upper_head or "<!ENTITY" in upper_head:
+            raise ValueError("Unsafe XML DTD/ENTITY declarations are forbidden in GPX imports.")
         root = ET.fromstring(gpx_xml)
         imported: list[OfflineWaypoint] = []
         idx = len(self._waypoints) + 1
         for elem in root.iter():
             if elem.tag.endswith("wpt"):
+                if len(imported) >= self.MAX_GPX_WAYPOINTS:
+                    break
                 lat = float(elem.attrib["lat"])
                 lon = float(elem.attrib["lon"])
                 name = "Imported Waypoint"
@@ -275,7 +285,17 @@ class MBTilesReader:
             return None
         import sqlite3
 
-        candidates = [self.maps_dir / filename] if filename else sorted(self.maps_dir.glob("*.mbtiles"))
+        base_dir = self.maps_dir.resolve()
+        if filename:
+            safe_name = Path(filename).name
+            if safe_name != filename or ".." in Path(filename).parts:
+                return None
+            cand_p = (self.maps_dir / safe_name).resolve()
+            if not cand_p.is_relative_to(base_dir):
+                return None
+            candidates = [cand_p]
+        else:
+            candidates = sorted(self.maps_dir.glob("*.mbtiles"))
         tms_y = (1 << z) - 1 - y
         for p in candidates:
             if not p.exists():
@@ -702,7 +722,17 @@ class PMTilesReader:
         except ValueError:
             return None
 
-        raw_paths = [self.maps_dir / filename] if filename else list(self.maps_dir.glob("*.pmtiles"))
+        base_dir = self.maps_dir.resolve()
+        if filename:
+            safe_name = Path(filename).name
+            if safe_name != filename or ".." in Path(filename).parts:
+                return None
+            cand_p = (self.maps_dir / safe_name).resolve()
+            if not cand_p.is_relative_to(base_dir):
+                return None
+            raw_paths = [cand_p]
+        else:
+            raw_paths = list(self.maps_dir.glob("*.pmtiles"))
         loaded: list[tuple[float, Path, int, int, dict[str, Any], list[tuple[int, int, int, int]]]] = []
         for p in raw_paths:
             if not p.exists():

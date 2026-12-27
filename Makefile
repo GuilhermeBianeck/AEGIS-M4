@@ -1,4 +1,4 @@
-.PHONY: help setup install-full install-compact build-mega-library verify-phase-1 verify-phase-2 verify-phase-3 verify-phase-4 verify-phase-5 verify-phase-6 verify-all verify-airgap verify-integrity verify-release-notes benchmark-m4 coverage-report emergency-smoke-test
+.PHONY: help setup install-full install-compact build-mega-library verify-phase-1 verify-phase-2 verify-phase-3 verify-phase-4 verify-phase-5 verify-phase-6 verify-all verify-airgap verify-integrity verify-security verify-release-notes benchmark-m4 coverage-report emergency-smoke-test
 
 PYTHON := .venv/bin/python
 PYTEST := .venv/bin/pytest
@@ -52,6 +52,7 @@ verify-phase-5:
 
 verify-phase-6:
 	$(MAKE) verify-release-notes
+	$(MAKE) verify-security
 	$(MAKE) verify-integrity
 	$(MAKE) verify-airgap
 	$(PYTEST) -m phase6 tests/recovery tests/airgap
@@ -66,6 +67,9 @@ verify-airgap:
 
 verify-integrity:
 	$(PYTHON) scripts/verify_pack_integrity.py
+
+verify-security:
+	$(PYTHON) scripts/verify_cve_and_web_security.py
 
 benchmark-m4:
 	$(PYTHON) scripts/benchmark_apple_silicon.py
